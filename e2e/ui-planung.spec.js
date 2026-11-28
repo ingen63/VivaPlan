@@ -1631,3 +1631,32 @@ test.describe("Mortgage rates from the interest environment (#307)", () => {
     await noErrors(page, errors);
   });
 });
+
+test.describe("Spending per month with estimated taxes (#335)", () => {
+  const hint = (page, i) => page.locator(`.spendtax[data-arg="${i}"]`);
+  test("AK1 AK4 AK6: every row of the spending shows the amount with taxes and follows changes in other inputs", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await page.evaluate(() => { state.flows.spending = { mode: "timed", rows: [{ from: "start", value: 6000 }, { from: "retire", value: 7200 }] }; renderSection(); refresh(); });
+    for (const i of [0, 1]) await expect(hint(page, i)).toHaveText(/^mit Steuern ≈ \d{1,3}(['’]\d{3})* \/ Monat \(\d{4}\)$/);
+    const before = await hint(page, 1).textContent();
+    const amount = t => parseNum(t.match(/≈ ([\d’']+)/)[1]);
+    expect(amount(before)).toBeGreaterThan(7200);
+    // AK4: a change in another input (here the income) gives a new estimate
+    await page.evaluate(() => { state.flows.income = { mode: "const", value: 30000 }; refresh(); });
+    await expect(hint(page, 0)).not.toHaveText(before);
+    await noErrors(page, errors);
+  });
+  test("AK2: the hint appears without the preview", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await page.evaluate(() => { const call = Engine.call.bind(Engine); Engine.call = (cmd, args) => cmd === "preview" ? new Promise(() => {}) : call(cmd, args);
+      state.flows.spending = { mode: "const", value: 7000 }; renderSection(); refresh(); });
+    await expect(hint(page, 0)).toHaveText(/^mit Steuern ≈ .+ \/ Monat \(\d{4}\)$/);
+    await noErrors(page, errors);
+  });
+  test("AK3: a row without a full calendar year shows the reason instead of a number", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await page.evaluate(() => { state.flows.spending = { mode: "timed", rows: [{ from: "start", value: 6000 }, { from: "end", value: 5000 }] }; renderSection(); refresh(); });
+    await expect(hint(page, 1)).toHaveText("Steuern nicht berechenbar: Die Zeile gilt in keinem vollen Kalenderjahr der Planung.");
+    await noErrors(page, errors);
+  });
+});

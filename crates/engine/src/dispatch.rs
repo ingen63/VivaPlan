@@ -27,6 +27,7 @@ pub const COMMANDS: &[&str] = &[
     "validate",
     "upgrade_plan",
     "preview",
+    "spending_taxes",
     "run_simulation",
     "rerun_paths",
     "series_info",
@@ -104,6 +105,7 @@ pub fn call(cmd: &str, args: &Value, library: &Path, fallback: &Path) -> Result<
             args.get("bill").unwrap_or(&Value::Null),
         ))?,
         "preview" => to(&api::preview(&plan, &base(), lib))?,
+        "spending_taxes" => to(&api::spending_taxes(&plan, &base(), lib))?,
         "run_simulation" => to(&api::run_as(job_id(args), &plan, &base(), lib))?,
         "rerun_paths" => {
             let picks: Vec<(u32, usize)> = serde_json::from_value(args.get("picks").cloned().unwrap_or_default())

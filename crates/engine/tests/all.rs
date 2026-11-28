@@ -73,6 +73,7 @@ mod robustness;
 mod series_forms;
 mod sim_rules;
 mod simulation;
+mod spending_taxes;
 mod state_curves;
 mod statistics;
 mod strategy;

@@ -97,6 +97,8 @@ Der Editor führt durch zwölf Abschnitte:
   Zustimmung des Ehepartners und Nachweis bei der Stiftung nennt die Hilfe; die App prüft sie nicht.
 - **Einnahmen & Ausgaben:** Erwerbseinkommen, Lebenshaltung und einmalige Beträge (Erbschaft, Autokauf, Reise). Jeder
   Wert kann zeitabhängig sein, zum Beispiel tiefere Ausgaben ab 80.
+  Neben jeder Zeile der Ausgaben steht der Betrag pro Monat mit den geschätzten Steuern des ersten vollen
+  Kalenderjahrs der Zeile (heutige Preise, Lauf mit fixen Renditen, unabhängig von der Vorschau; #335).
   Zeitabhängige Werte (Verläufe) gibt es als Konstante, Treppe («ab Zeitpunkt gilt Wert»), Gerade (von Wert a zu
   Zeitpunkt t1 auf Wert b zu Zeitpunkt t2, davor a, danach b), Tabelle (Stützpunkte nach Alter, Datum oder Meilenstein,
   dazwischen gleitend oder als Treppe) und Faktor (Grundwert mal Verlauf, zum Beispiel Lebenshaltung 100 % bis 80, danach

@@ -446,6 +446,15 @@ pub fn tax_estimates(records: &[MonthRecord], retire: Option<YearMonth>) -> Vec<
     out
 }
 
+/// #335: Taxes on income and wealth of every full calendar year in prices of the start month, as in the annual values.
+pub fn year_taxes(records: &[MonthRecord]) -> Vec<(i32, f64)> {
+    years(records, 0.0, true)
+        .iter()
+        .filter(|y| y.months == 12)
+        .map(|y| (y.year, y.tax_income + y.tax_wealth))
+        .collect()
+}
+
 /// Class of a success rate; decisive is the value rounded to 0.1 % as displayed (#72).
 pub fn rate_class(success_rate: f64) -> Verdict {
     let shown: f64 = format!("{:.1}", success_rate * 100.0).parse().unwrap_or(0.0);

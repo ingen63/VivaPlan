@@ -539,6 +539,7 @@ codes! {
     milestone_age_limits => "“{name}”: age {age} is outside the limits of {lo} to {hi} years (settings).",
     income_after_pk => "After the pension fund payout ({at:ym}), earned income is still {amount:int} per month.",
     income_after_pk_indexed => "After the pension fund payout ({at:ym}), earned income is still {amount:int} per month in prices at the simulation start.",
+    spending_tax_no_full_year => "The row applies in no full calendar year of the plan.",
     spending_below_housing => "Living expenses ({spending:int}) are lower than the housing costs at the simulation start ({housing:int}) that they include.",
     extra_after_end => "One-off amount “{label}” is after the simulation end.",
     weights_range => "Each regional weight must be between 0 % and 100 %.",

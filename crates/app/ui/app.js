@@ -215,6 +215,26 @@ function adapt(r) {
   return out;
 }
 
+/** #335: per row of the spending the amount per month with the estimated taxes (engine, independent of the preview). */
+let spendTaxes = [], spendTaxSeq = 0, spendTaxTimer = 0;
+function requestSpendTaxes() {
+  clearTimeout(spendTaxTimer);
+  spendTaxTimer = setTimeout(async () => {
+    const seq = ++spendTaxSeq;
+    let r = [];
+    try { r = await Engine.call("spending_taxes", { plan: state, path: currentPath }); } catch { r = []; }
+    if (seq !== spendTaxSeq) return;
+    spendTaxes = r;
+    document.querySelectorAll("[data-computed=spendTax]").forEach(el => { el.innerHTML = COMPUTED.spendTax(el.dataset.arg); });
+  }, 150);
+}
+/** #335/AK1, AK3: text of the hint of row `i`. */
+function spendTaxText(i) {
+  const h = spendTaxes.find(x => x.row === +i);
+  if (!h) return "";
+  return h.monthly != null ? esc(tr("flows.withTax", { v: fmtInt(h.monthly), year: h.year })) : esc(tr("flows.taxUnknown", { reason: msgText(h.reason) }));
+}
+
 /** `data-preview` on <html>: «pending» while a preview is outstanding, otherwise «idle» (#111: signal for the user interface tests). */
 function requestPreview() {
   requestPreview.n ??= 0;
@@ -623,7 +643,7 @@ function PointRow(path, type, ab, del = "") {
 /** Input fields of a course in its form (#243: also straight line, table and factor). */
 function seriesBody(path, type) {
   const s = seriesDef(path);
-  if (s.mode === "timed") return `<div class="rows">${s.rows.map((r, i) => `<div class="row${type === "chfyear" ? " peryear" : ""}"><span class="ab">${tr("common.from")}</span>${Ref(`${path}.rows.${i}.from`)}${F(`${path}.rows.${i}.value`, "", type, { bare: true })}<button class="btn ghost small" title="${tr("series.removeRow")}" data-action="row-del" data-path="${path}.rows" data-i="${i}">✕</button></div>`).join("")}
+  if (s.mode === "timed") return `<div class="rows">${s.rows.map((r, i) => `<div class="row${type === "chfyear" ? " peryear" : ""}${path === "flows.spending" ? " withtax" : ""}"><span class="ab">${tr("common.from")}</span>${Ref(`${path}.rows.${i}.from`)}${F(`${path}.rows.${i}.value`, "", type, { bare: true })}${spendTaxSpan(path, i)}<button class="btn ghost small" title="${tr("series.removeRow")}" data-action="row-del" data-path="${path}.rows" data-i="${i}">✕</button></div>`).join("")}
     <div><button class="btn small" data-action="row-add" data-path="${path}.rows">${tr("series.addRow")}</button></div></div>`;
   if (s.mode === "linear") return `<div class="rows" data-form="linear">${PointRow(path + ".start", type, tr("series.linearFrom"))}${PointRow(path + ".end", type, tr("series.linearTo"))}</div>`;
   if (s.mode === "table") {
@@ -643,7 +663,11 @@ function seriesBody(path, type) {
     return `<div class="rows" data-form="curve"><p class="computed shint">${tr("series.curveReadOnly", { input: esc(stateName(s.input)), eval: when })}</p>
       ${(s.points || []).map(p => `<div class="row" data-point="${path}"><span class="ab">${tr("series.at")}</span><span>${esc(stateValue(s.input, p?.[0]))}</span><span>${esc(miniValue(type, +p?.[1] || 0))}</span><span></span></div>`).join("")}</div>`;
   }
-  return `<div class="rows">${F(path + ".value", tr("series.value"), type)}</div>`;
+  return `<div class="rows">${F(path + ".value", tr("series.value"), type)}${spendTaxSpan(path, 0, true)}</div>`;
+}
+/** #335: placeholder of the hint «mit Steuern» next to a row of the spending (filled by the engine's estimate). */
+function spendTaxSpan(path, i, single = false) {
+  return path === "flows.spending" ? `<span class="computed spendtax${single ? " single" : ""}" data-computed="spendTax" data-arg="${i}">${spendTaxText(i)}</span>` : "";
 }
 function Series(path, label, type, note = "", hint = "") {
   const s = seriesDef(path);
@@ -2186,6 +2210,7 @@ function runsPerScenario() {
   return { fixed: 1, historical: 1, rolling: rollingCount(), bootstrap: r.bootstrap.paths, parametric: r.parametric.paths }[r.source];
 }
 const COMPUTED = {
+  spendTax: i => spendTaxText(i),
   taxFigures: () => taxFigures(),
   taxSwitchHint: () => taxSwitchHint(),
   taxAssumptions: () => taxAssumptions(),
@@ -2398,7 +2423,7 @@ function goto(sec) { current = sec; $("#main").scrollTop = 0; renderSection(); }
 
 let raf = 0;
 function scheduleRefresh() { cancelAnimationFrame(raf); raf = requestAnimationFrame(refresh); }
-function refresh() { if (state && seriesRef() !== seriesInfoRef) refreshSeriesInfo(); renderDerived(); requestPreview(); }
+function refresh() { if (state && seriesRef() !== seriesInfoRef) refreshSeriesInfo(); renderDerived(); requestPreview(); requestSpendTaxes(); }
 function renderDerived() {
   if (!state) return;
   const vals = collectIssues();

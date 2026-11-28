@@ -802,6 +802,17 @@ async fn preview<R: Runtime>(app: AppHandle<R>, plan: Value, path: Option<String
     api::preview(&plan, &base_dir(path.as_deref()), lib.as_deref())
 }
 
+/// #335: amount per month with the estimated taxes per row of the spending.
+#[tauri::command]
+async fn spending_taxes<R: Runtime>(
+    app: AppHandle<R>,
+    plan: Value,
+    path: Option<String>,
+) -> Vec<engine::spendtax::SpendingTax> {
+    let lib = library_dir(&app).ok();
+    api::spending_taxes(&plan, &base_dir(path.as_deref()), lib.as_deref())
+}
+
 #[tauri::command]
 async fn run_simulation<R: Runtime>(
     app: AppHandle<R>,
@@ -1297,6 +1308,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             tax_bill,
             validate,
             preview,
+            spending_taxes,
             run_simulation,
             rerun_paths,
             yearly,

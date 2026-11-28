@@ -39,6 +39,7 @@ pub mod scenarios;
 pub mod series_text;
 pub mod settings;
 pub mod sim;
+pub mod spendtax;
 pub mod state;
 pub mod strategy;
 pub mod tax;

@@ -286,6 +286,34 @@ pub fn preview(plan: &Value, base_dir: &Path, library: Option<&Path>) -> Preview
     }
 }
 
+/// #335: Per row of the spending the amount per month with the estimated taxes of its first full calendar year, from
+/// a run with fixed returns of its own (independent of the preview). With an error in the section Taxes or one that
+/// stops the simulation every row gets the reason instead of a number; an unreadable plan gives no rows.
+pub fn spending_taxes(plan: &Value, base_dir: &Path, library: Option<&Path>) -> Vec<crate::spendtax::SpendingTax> {
+    let Ok(mut p) = parse(plan) else {
+        return vec![];
+    };
+    let Ok(r) = crate::resolve::Resolver::new(&p) else {
+        return vec![];
+    };
+    let tax_error = validate::validate(&p)
+        .into_iter()
+        .find(|i| i.section == "taxes" && i.severity == validate::Severity::Error)
+        .map(|i| i.message);
+    let run = match tax_error {
+        Some(m) => Err(m),
+        None => {
+            preview_returns(&mut p, base_dir, library);
+            p.returns.source = ReturnSource::Fixed;
+            Simulator::new(&p).map_err(|e| e.message()).map(|sim| {
+                let path = market::fixed_path(&sim.fixed, sim.start, sim.months());
+                sim.run(&path, true).records
+            })
+        }
+    };
+    crate::spendtax::spending_taxes(&p, &r, run.as_deref().map_err(Clone::clone))
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunOut {

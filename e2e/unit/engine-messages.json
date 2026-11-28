@@ -863,6 +863,12 @@
     "text": "After the pension fund payout (07.2031), earned income is still 12'346 per month in prices at the simulation start."
   },
   {
+    "code": "spending_tax_no_full_year",
+    "params": {},
+    "template": "The row applies in no full calendar year of the plan.",
+    "text": "The row applies in no full calendar year of the plan."
+  },
+  {
     "code": "spending_below_housing",
     "params": {
       "housing": 12345.678,
