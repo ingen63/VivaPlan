@@ -928,19 +928,6 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #283/AK4 | Ohne Steuerdatei bleibt «Eigene Tabellen» nutzbar. | ☑ | **gilt** | `tax_location::issue_285_ak3_…` | 28.11.2026 ok (Test) |
 | #283/AK5 | Solange AK3 offen: keine öffentliche Weitergabe von ESTV-Daten. | ☑ | **gilt** nach Entscheid des Menschen (beta.3 geschlossene Beta mit 5 Testern und Token, #270) | `git show v1.0.0-beta.3:…/steuern-2026.json` | 28.11.2026 ok (Entscheid; Pakete und Git-Historie öffentlich, offen gelegt) |
 
-### #298 Hinweis auf Inkognito-Chats und Datenschutz in Hilfe und «Mit KI verbinden»
-
-[Issue #298](https://github.com/ingen63/VivaPlan/issues/298) · offen (`implemented`) · Umsetzung: a3a44dd · Entscheid vor der Umsetzung im Issue (AK1 von Hand später)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #298/AK1 | Das Verhalten ist geprüft und im Issue festgehalten, getrennt für `.mcpb`-Paket und Konfigurationseintrag; AK2 und AK3 beschreiben nur das geprüfte Verhalten. | ☐ | offen (Texte gehen von «nicht verfügbar» aus) | [QA.md](QA.md) «Claude Desktop, Inkognito-Chat (#298/AK1)» | 28.11.2026 geprüft von Hand: VivaPlan im Inkognito-Chat **verfügbar**; offen, bis AK2/AK3 angepasst |
-| #298/AK2 | Absatz «Inkognito-Chats» in `#ref-mcp`: nicht verfügbar, VivaPlan kann nichts tun, Alternativen (normaler Chat und löschen, Gedächtnis aus, LM Studio); Stichwort «Inkognito». | ☐ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) «Incognito chats and privacy (#298)» AK2, AK5 | 28.11.2026 nicht erfüllt: Hilfe sagt «nicht verfügbar», widerspricht AK1 |
-| #298/AK3 | Dialog «Mit KI verbinden» zeigt beim Datenschutzhinweis einen Satz zu Inkognito-Chats mit Verweis auf den Absatz. | ☐ | **gilt** (Verweis öffnet das Thema `ref-mcp`, nicht direkt den Absatz) | ui-ki.spec.js AK6, AK3 (#298) | 28.11.2026 nicht erfüllt: `ai.incognito` sagt «nicht verfügbar», widerspricht AK1 |
-| #298/AK4 | Hinweis im Dialog: Namen werden ersetzt, Beträge und Daten gehen an den Anbieter. | ☑ | **gilt** | ui-ki.spec.js AK4 (#298) | 27.11.2026 ok (Test) |
-| #298/AK5 | Neue Texte in de, en, fr, it; `make ui-texts` und Prüfung der Übersetzungen ohne Fehler. | ☑ | **gilt** | ui-ki.spec.js AK2, AK5 (#298), `make ui-texts`, `tools/check_i18n.py` | 27.11.2026 ok (Prüfläufe) |
-| #298/AK6 | Ein e2e-Test prüft Inkognito-Satz und Verweis im Dialog. | ☑ | **gilt** | ui-ki.spec.js AK6, AK3 (#298) | 27.11.2026 ok (Lauf, 3 bestanden) |
-
 ### #309 Automatische Updates mit Zustimmung beim ersten Start
 
 [Issue #309](https://github.com/ingen63/VivaPlan/issues/309) · offen (`implemented`) · Umsetzung: 12a1d03 · AK3, AK6, AK10 brauchen ein echtes Release mit Signaturschlüssel

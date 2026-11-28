@@ -2612,6 +2612,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #297/AK3 | Fälle für Verheiratete aus dem Walliser Steuerrechner stimmen auf ±5 %. | ☑ | **gilt** (vier Fälle in Sitten) | `tax_location.rs` `issue_297_ak3_…` | 27.11.2026 ok (Test) |
 | #297/AK4 | Hilfe und Doku sind nachgeführt. | ☑ | **gilt** | – | 27.11.2026 ok (Durchsicht) |
 
+### #298 Hinweis auf Inkognito-Chats und Datenschutz in Hilfe und «Mit KI verbinden»
+
+[Issue #298](https://github.com/ingen63/VivaPlan/issues/298) · geschlossen · Umsetzung: a3a44dd, feafcc4 · Entscheid vor der Umsetzung im Issue (AK1 von Hand später)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #298/AK1 | Das Verhalten ist geprüft und im Issue festgehalten, getrennt für `.mcpb`-Paket und Konfigurationseintrag; AK2 und AK3 beschreiben nur das geprüfte Verhalten. | ☑ | **gilt** | [QA.md](QA.md) «Claude Desktop, Inkognito-Chat (#298/AK1)» | 28.11.2026 ok (von Hand in Claude Desktop: verfügbar; Texte nachgeführt in feafcc4) |
+| #298/AK2 | Absatz «Inkognito-Chats» in `#ref-mcp`: nicht verfügbar, VivaPlan kann nichts tun, Alternativen (normaler Chat und löschen, Gedächtnis aus, LM Studio); Stichwort «Inkognito». | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) «Incognito chats and privacy (#298)» AK2, AK5 | 28.11.2026 ok (e2e, vier Sprachen, Text «verfügbar») |
+| #298/AK3 | Dialog «Mit KI verbinden» zeigt beim Datenschutzhinweis einen Satz zu Inkognito-Chats mit Verweis auf den Absatz. | ☑ | **gilt** | ui-ki.spec.js AK6, AK3 (#298) | 28.11.2026 ok (e2e) |
+| #298/AK4 | Hinweis im Dialog: Namen werden ersetzt, Beträge und Daten gehen an den Anbieter. | ☑ | **gilt** | ui-ki.spec.js AK4 (#298) | 27.11.2026 ok (Test) |
+| #298/AK5 | Neue Texte in de, en, fr, it; `make ui-texts` und Prüfung der Übersetzungen ohne Fehler. | ☑ | **gilt** | ui-ki.spec.js AK2, AK5 (#298), `make ui-texts`, `tools/check_i18n.py` | 27.11.2026 ok (Prüfläufe) |
+| #298/AK6 | Ein e2e-Test prüft Inkognito-Satz und Verweis im Dialog. | ☑ | **gilt** | ui-ki.spec.js AK6, AK3 (#298) | 27.11.2026 ok (Lauf, 3 bestanden) |
+
 ### #300 Säule 3a in Tranchen beziehen
 
 [Issue #300](https://github.com/ingen63/VivaPlan/issues/300) · geschlossen · Umsetzung: 09d6092
