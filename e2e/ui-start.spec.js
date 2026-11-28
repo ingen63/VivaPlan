@@ -22,7 +22,8 @@ test.describe("Start and navigation", () => {
     await expect(page.locator("#timeline svg g.pev").first()).toBeAttached();
     const labels = await page.$$eval("#timeline svg g.pev text.pelbl", ts => ts.map(t => t.textContent));
     expect(labels.some(t => /^Notverkauf Haus \d\d\.\d{4}$/.test(t))).toBe(true);
-    expect(labels.length).toBe(3);
+    // Example plan since #284/#307: emergency sale and purchase (two events); a third is added below
+    expect(labels.length).toBe(2);
     expect(labels.some(t => /^Kauf Eigentumswohnung \d\d\.\d{4}$/.test(t))).toBe(true);
     // No two labels overlap
     const overlap = async () => page.evaluate(() => {
