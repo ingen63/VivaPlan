@@ -2806,3 +2806,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #335/AK5 | Höchstens 5 % Abweichung zu den Jahreswerten mit fixen Renditen. | ☑ | **gilt** | `spending_taxes::issue_335_ak1_ak5_…` | 28.11.2026 ok (Test) |
 | #335/AK6 | Schweizer Format, Texte in vier Sprachen. | ☑ | **gilt** | `make ui-texts`, i18n-Prüfung | 28.11.2026 ok (Prüfläufe) |
 | #335/AK7 | Hilfe beschreibt den Hinweis als Schätzung. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht) |
+
+### #336 Mehr Platz für die Eingaben, Vorschau einklappbar
+
+[Issue #336](https://github.com/ingen63/VivaPlan/issues/336) · geschlossen · Umsetzung: fcff11a
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #336/AK1 | Karten ohne Höchstbreite, mindestens 900 px, wachsen mit dem Fenster. | ☑ | **gilt** (Feldbreiten: #337) | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 (#336) | 28.11.2026 ok (Test) |
+| #336/AK2 | Vorschau ein- und ausklappbar, Streifen mit Knopf und Ergebnis in Kurzform. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK2 AK3 (#336) | 28.11.2026 ok (Test) |
+| #336/AK3 | Zustand bleibt beim Abschnittswechsel und nach Neustart. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK2 AK3 (#336) | 28.11.2026 ok (Test) |
+| #336/AK4 | Zu schmal: zuerst Vorschau einklappen, dann waagrecht scrollen, nie umordnen. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK4 AK5 (#336) | 28.11.2026 ok (Test) |
+| #336/AK5 | Wieder breit genug: klappt auf, ausser von Hand eingeklappt. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK4 AK5 (#336) | 28.11.2026 ok (Test) |
+| #336/AK6 | Tests bei 2'400, 1'600, 1'300 und 700 px. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) (#336) | 28.11.2026 ok (Tests) |
+| #336/AK7 | Hilfe nennt das Einklappen. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht) |
