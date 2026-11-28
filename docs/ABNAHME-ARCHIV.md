@@ -2820,3 +2820,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #336/AK5 | Wieder breit genug: klappt auf, ausser von Hand eingeklappt. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK4 AK5 (#336) | 28.11.2026 ok (Test) |
 | #336/AK6 | Tests bei 2'400, 1'600, 1'300 und 700 px. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) (#336) | 28.11.2026 ok (Tests) |
 | #336/AK7 | Hilfe nennt das Einklappen. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht) |
+
+### #333 KI-Anbindung: im Ergebnis nur Felder ändern, die die App zeigt, und die Änderungen nennen
+
+[Issue #333](https://github.com/ingen63/VivaPlan/issues/333) · geschlossen · Umsetzung: 27f71e5
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #333/AK1 | Liste der Felder ohne Eingabe mit Zweck; Test bei neuem Feld. | ☑ | **gilt** | `hidden_fields::issue_333_ak1_…` | 28.11.2026 ok (Test) |
+| #333/AK2 | `evaluate` darf variieren, `plan_set` lehnt ab und nennt das sichtbare Feld. | ☑ | **gilt** | `mcp::edit::tests::issue_333_ak2_…` | 28.11.2026 ok (Test) |
+| #333/AK3 | `plan_apply` übersetzt den Faktor in sichtbare Felder. | ☑ | **gilt** (Näherung seit #334, genannt) | `hidden_fields::issue_333_ak3_…`, `mcp::edit::tests::issue_333_ak3_ak5_…` | 28.11.2026 ok (Tests) |
+| #333/AK4 | Beispiel «spending» in `describe` erklärt den Faktor. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht) |
+| #333/AK5 | Antworten nennen jede Änderung mit Bezeichnung der App; Hinweise verlangen es. | ☑ | **gilt** | `mcp::edit::tests::issue_333_ak3_ak5_…`, `issue_333_ak5_…` | 28.11.2026 ok (Tests; in Claude Desktop von Hand offen) |
+| #333/AK6 | App zeigt versteckten Wert und bietet Zurücksetzen; Variation nimmt den gespeicherten Wert. | ☑ | **gilt** | `hidden_fields::issue_333_ak6_…`; [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK6 (#333) | 28.11.2026 ok (Tests) |
+| #333/AK7 | Hilfe und Konzept beschreiben es. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht) |
