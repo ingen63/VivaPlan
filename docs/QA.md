@@ -213,7 +213,7 @@ target/release/bundle/mcpb`), `VivaPlan.app` nach `/Applications` kopiert. Beisp
    «Öffne ~/Documents/beispiel.vplan mit VivaPlan.» Werkzeugliste (Schieberegler-Symbol) ansehen.
 2. Paket deaktivieren, VivaPlan von Hand in `claude_desktop_config.json` eintragen, Claude Desktop neu starten und
    Schritt 1 wiederholen.
-3. Erwartet (Annahme der Texte): In beiden Fällen fehlen die VivaPlan-Werkzeuge, im normalen Chat sind sie da. Ergebnis
+3. Erwartet (Stand der Texte, geprüft 28.11.2026): VivaPlan steht auch im Inkognito-Chat zur Verfügung. Ergebnis
    je Fall mit Datum und Programmversion in #298 festhalten. Weicht es ab, den Absatz «Inkognito-Chats» in
    `#ref-mcp` (vier Sprachen) und den Text `ai.incognito` anpassen.
 

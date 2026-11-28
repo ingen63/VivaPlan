@@ -2288,7 +2288,7 @@
   "ai.lmstudio.steps": "In LM Studio im Bereich Program auf Install → Edit mcp.json klicken (die Datei {config}), den Eintrag unten einfügen und speichern. Mit einem lokalen Modell bleiben Ihre Daten auf diesem Rechner; kleine Modelle nutzen die Werkzeuge aber weniger zuverlässig.",
   "ai.privacy": "Datenschutz: Was die KI aus Ihrer Planung liest, geht bei Claude und ChatGPT an deren Anbieter. VivaPlan ersetzt Namen von Personen und frei eingegebene Bezeichnungen durch neutrale; Beträge und Daten wie Geburtsdaten gehen unverändert an den Anbieter. Mit einem lokalen Modell in LM Studio bleibt alles auf diesem Rechner. VivaPlan selbst sendet nichts.",
   "ai.privacyLink": "Datenschutz",
-  "ai.incognito": "In Inkognito-Chats von Claude steht VivaPlan nicht zur Verfügung; wie Sie Ihre Daten trotzdem zurückhaltend teilen, steht in der Hilfe unter {link}.",
+  "ai.incognito": "Auch in Inkognito-Chats von Claude steht VivaPlan zur Verfügung; die Daten gehen aber auch dort an den Anbieter. Mehr dazu in der Hilfe unter {link}.",
   "ai.incognitoLink": "Inkognito-Chats",
   "ai.moreLink": "Mehr zum MCP-Server",
   "welcome.video": "▶ VivaPlan in 2 Minuten ansehen",

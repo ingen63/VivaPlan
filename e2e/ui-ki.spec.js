@@ -271,14 +271,14 @@ test.describe("Incognito chats and privacy (#298)", () => {
   test("AK6, AK3: the dialog names incognito chats and links to the paragraph in «Connecting AI programs»", async ({ page }) => {
     const errors = await openApp(page, MAC_CLI);
     await openDialog(page);
-    await expect(page.locator("#aiIncognito")).toContainText("In Inkognito-Chats von Claude steht VivaPlan nicht zur Verfügung");
+    await expect(page.locator("#aiIncognito")).toContainText("Auch in Inkognito-Chats von Claude steht VivaPlan zur Verfügung");
     const link = page.locator('#aiIncognito a[data-topic="ref-mcp"]');
     await expect(link).toHaveText("Inkognito-Chats");
     await link.click();
     await expect(page.locator("#ask")).not.toHaveAttribute("open", "");
     const body = page.locator("#help:not([hidden]) #helpBody");
     await expect(body).toContainText("Inkognito-Chats:");
-    await expect(body).toContainText("VivaPlan kann nichts dagegen tun");
+    await expect(body).toContainText("wie in einem normalen Chat zur Verfügung");
     await noErrors(page, errors);
   });
 
@@ -294,15 +294,15 @@ test.describe("Incognito chats and privacy (#298)", () => {
   test("AK2, AK5: help paragraph «Incognito chats» with its alternatives and keyword, four languages", async ({ page }) => {
     const errors = await openApp(page, MAC_CLI);
     const want = {
-      de: ["Inkognito-Chats:", "VivaPlan kann nichts dagegen tun", "normalen Chat", "Gedächtnis", "LM Studio", "Inkognito-Chats"],
-      en: ["Incognito chats:", "VivaPlan cannot do anything about it", "normal chat", "memory", "LM Studio", "Incognito chats"],
-      fr: ["Chats incognito :", "VivaPlan n’y peut rien", "chat normal", "mémoire", "LM Studio", "Chats incognito"],
-      it: ["Chat in incognito:", "VivaPlan non può farci nulla", "chat normale", "memoria", "LM Studio", "Chat in incognito"] };
-    for (const [lang, [head, cannot, normal, memory, local, linkText]] of Object.entries(want)) {
+      de: ["Inkognito-Chats:", "wie in einem normalen Chat zur Verfügung", "normalen Chat", "Gedächtnis", "LM Studio", "Inkognito-Chats"],
+      en: ["Incognito chats:", "available as in a normal chat", "normal chat", "memory", "LM Studio", "Incognito chats"],
+      fr: ["Chats incognito :", "disponible comme dans un chat normal", "chat normal", "mémoire", "LM Studio", "Chats incognito"],
+      it: ["Chat in incognito:", "disponibile come in una chat normale", "chat normale", "memoria", "LM Studio", "Chat in incognito"] };
+    for (const [lang, [head, available, normal, memory, local, linkText]] of Object.entries(want)) {
       await page.evaluate(l => I18n.use(l), lang);
       await page.evaluate(() => Help.show("ref-mcp"));
       const body = page.locator("#help:not([hidden]) #helpBody");
-      for (const w of [head, cannot, normal, memory, local]) await expect(body).toContainText(w);
+      for (const w of [head, available, normal, memory, local]) await expect(body).toContainText(w);
       await page.evaluate(q => Help.show("search:" + q), lang === "de" ? "inkognito" : "incognito");
       await expect(page.locator('#help:not([hidden]) #helpBody a[data-topic="ref-mcp"]').first()).toBeVisible();
       await openDialog(page);

@@ -617,9 +617,9 @@ Claude Desktop nach dem Planordner (`user_config` vom Typ Ordner, Pflicht, Vorsc
 «Nur lesen» (Read only, Standard aus); das Paket übergibt sie als `--allow-dir <ordner>` und `--read-only=true|false`. Die Hilfe zum Datenschutz
 erklärt: Mit einer Cloud-KI gehen die gelesenen Daten an deren Anbieter, mit einem lokalen Modell bleiben sie auf dem
 Rechner. Der Dialog sagt dazu, dass VivaPlan Namen ersetzt, Beträge und Daten aber an den Anbieter gehen, und dass
-VivaPlan in Inkognito-Chats von Claude nicht zur Verfügung steht (#298); der Absatz «Inkognito-Chats» unter
-«KI-Programme verbinden» nennt die Alternativen (normaler Chat und danach löschen, Gedächtnis ausschalten, lokales
-Modell).
+VivaPlan auch in Inkognito-Chats von Claude zur Verfügung steht, die Daten aber auch dort an den Anbieter gehen (#298,
+geprüft im November 2026); der Absatz «Inkognito-Chats» unter «KI-Programme verbinden» nennt weitere Möglichkeiten
+(normaler Chat und danach löschen, Gedächtnis ausschalten, lokales Modell).
 
 ## Installation
 
