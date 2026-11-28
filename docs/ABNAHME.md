@@ -899,19 +899,6 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #213/AK6 | `BESCHREIBUNG.md`, `README.md` und `CLAUDE.md` nennen die präzisierte Netzwerkregel: Sie gilt für App, Rechenkern und `vivaplan mcp`. | ☑ | **gilt** (nur ergänzt; übrige Aussagen in #238) | Durchsicht | 24.11.2026 ok |
 
 
-### #263 MCP-Server: Pläne nur in freigegebenen Ordnern, für alle KIs
-
-[Issue #263](https://github.com/ingen63/VivaPlan/issues/263) · offen (`implemented`) · Umsetzung: bb206f3, 5b62f84, df8b47e · Kriterien vor Beginn geändert (keine Sandbox), Entscheid zu AK4 im Issue
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #263/AK1 | Manifest fragt beim Installieren nach einem Planordner (`user_config`, Ordner, Pflicht) und übergibt ihn als `--allow-dir`; `tools/mcpb.py check` prüft das. | ☐ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `issue_263_ak1_…` (2 Tests), `mcpb.py check` auf lokal gebautem Paket; [QA.md](QA.md) «Mit KI verbinden», Ein-Klick-Paket | 25.11.2026 teilweise: Manifest und Prüfung ok (Test); ob Claude Desktop beim Installieren fragt und `${user_config.plan_folder}` in die Argumente einsetzt, nur von Hand in Claude Desktop prüfbar (MCPB-Spezifikation 0.3 sagt ja) |
-| #263/AK2 | Mit `--allow-dir` endet `plan_open` ausserhalb mit verständlichem Fehler (`..`, symbolische Links); ohne wie heute. | ☑ | **gilt** (Unterordner zählen dazu) | `edit::tests::issue_263_ak2_…`, `mcp::tests::issue_263_ak2_…`, MCP `issue_263_ak2_ak3_plan_folder_over_stdio`, `issue_263_ak2_allow_dir_needs_an_existing_folder` | 25.11.2026 ok (Tests) |
-| #263/AK3 | Mit `--allow-dir` laufen `plan_open`, `plan_set`, `simulation_run`, `evaluate`, `result_get`, `plan_apply`, `plan_save` wie heute. | ☑ | **gilt** | MCP `issue_263_ak2_ak3_plan_folder_over_stdio`, `edit::tests::issue_263_ak3_…`, `test_mcpb.py` `issue_263_ak2_ak3_…` | 25.11.2026 ok (Tests) |
-| #263/AK4 | Dialog «Mit KI verbinden» lässt einen Planordner wählen und setzt ihn als `--allow-dir` in die Zeilen für alle vier KI-Programme. | ☑ | **gilt** (Vorschlag: Ordner der zuletzt geöffneten Planung, sonst Dokumente) | e2e [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK4 (#263, 4 Tests), `issue_263_ak4_…` (App, 2 Tests; Rechenkern 1 Test) | 25.11.2026 ok (Tests); nativer Ordnerdialog nur von Hand ([QA.md](QA.md) Schritt 5) |
-| #263/AK5 | Schalter «nur lesen» (Standard aus) im Paket und im Dialog: eingeschaltet kein `plan_save`; Rechnen und Ändern gehen weiter. | ☐ | **gilt** (Paket übergibt `--read-only=true\|false`) | MCP `issue_263_ak5_read_only_switch_over_stdio`, `mcp::tests::issue_263_ak5_…`, e2e AK5 (#263), `mcpb.py check` | 25.11.2026 teilweise: Server und Dialog ok (Tests); ob Claude Desktop den Schalter als `true`/`false` einsetzt, nur von Hand in Claude Desktop prüfbar (Spezifikation nennt die Form nicht) |
-| #263/AK6 | Hilfe «KI-Programme verbinden» und `docs/BESCHREIBUNG.md` erklären Warnung, Planordner und «nur lesen». | ☑ | **gilt** | `make i18n-check`, e2e `ui-sprache`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
-
 ### #269 MCP-Server: neue Planung leer beginnen und fehlende Angaben erfragen
 
 [Issue #269](https://github.com/ingen63/VivaPlan/issues/269) · offen (`implemented`) · Umsetzung: 33864ab
@@ -938,7 +925,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #270/AK5 | Eine vorhandene Aktivierung läuft weiter, auch wenn die Einlösefrist ihres Tokens vorbei ist (Uhr nach der Frist). Es erscheint weder ein Dialog noch ein Hinweis. | ☑ | **gilt** (Status prüft nur die Signatur) | `beta::tests::issue_270_ak5_activation_outlives_the_deadline` | 25.11.2026 ok (Test) |
 | #270/AK6 | Ein Update auf eine neuere Version übernimmt die Aktivierung ohne neue Eingabe. | ☐ | **gilt** (Aktivierung im Datenordner der App, nicht im Paket) | [QA.md](QA.md) «Beta-Token» Schritt 5 | offen: nur von Hand mit zwei installierten Versionen prüfbar |
 | #270/AK7 | `vivaplan mcp` läuft ohne Token, wenn die App schon aktiviert ist. | ☑ | **gilt** | MCP `issue_270_ak7_…`, `mcpb.py check` | 25.11.2026 ok (Tests) |
-| #270/AK8 | Ohne Aktivierung aktiviert `vivaplan mcp` mit einem gültigen Token aus dem Installationsfeld. Danach startet auch die App ohne Dialog. | ☐ | **gilt** (`user_config.beta_token`, Text, freiwillig, verdeckt; `--beta-token=…`) | MCP `issue_270_ak8_…`, [test_mcpb.py](../tools/test_mcpb.py) `issue_270_ak8_…` (2), `mcpb.py check --beta-token` auf lokal gebautem Paket | 25.11.2026 teilweise: Server und Paketprüfung ok; ob Claude Desktop das Feld zeigt und einsetzt, nur von Hand ([QA.md](QA.md) «Mit KI verbinden» Schritt 2) |
+| #270/AK8 | Ohne Aktivierung aktiviert `vivaplan mcp` mit einem gültigen Token aus dem Installationsfeld. Danach startet auch die App ohne Dialog. | ☑ | **gilt** (`user_config.beta_token`, Text, freiwillig, verdeckt; `--beta-token=…`) | MCP `issue_270_ak8_…`, [test_mcpb.py](../tools/test_mcpb.py) `issue_270_ak8_…` (2), `mcpb.py check --beta-token` auf lokal gebautem Paket | 28.11.2026 ok (Tests; von Hand: Token im Installationsfeld, App startet ohne Dialog) |
 | #270/AK9 | Ohne Aktivierung und ohne einlösbares Token beantwortet `vivaplan mcp` jeden Aufruf mit einer verständlichen Fehlermeldung und bricht nicht stumm ab. | ☑ | **gilt** (`initialize`, `tools/list`, `ping` gehen weiter) | MCP `issue_270_ak9_…`, `test_mcpb.py` `issue_270_ak8_ak9_…` | 25.11.2026 ok (Tests) |
 | #270/AK10 | «Über VivaPlan» zeigt das Kürzel und das Datum der Aktivierung. | ☑ | **gilt** | App `issue_270_ak1_ak10_…`, e2e AK1, AK10 (#270) | 25.11.2026 ok (Tests) |
 | #270/AK11 | Tests verwenden einen eigenen Testschlüssel. Der echte private Schlüssel kommt weder im Code noch in Tests oder im Repository vor. | ☑ | **gilt** (`TEST_SEED`; Debug-Build mit `VIVAPLAN_BETA_TEST_KEY`; `keygen` schreibt nicht ins Repository; `.gitignore`) | `beta::tests::issue_270_ak11_…` (2), Werkzeug `issue_270_ak1_…` | 25.11.2026 ok (Tests, Durchsicht) |
@@ -962,28 +949,12 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #298/AK1 | Das Verhalten ist geprüft und im Issue festgehalten, getrennt für `.mcpb`-Paket und Konfigurationseintrag; AK2 und AK3 beschreiben nur das geprüfte Verhalten. | ☐ | offen (Texte gehen von «nicht verfügbar» aus) | [QA.md](QA.md) «Claude Desktop, Inkognito-Chat (#298/AK1)» | offen: nur von Hand in Claude Desktop |
-| #298/AK2 | Absatz «Inkognito-Chats» in `#ref-mcp`: nicht verfügbar, VivaPlan kann nichts tun, Alternativen (normaler Chat und löschen, Gedächtnis aus, LM Studio); Stichwort «Inkognito». | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) «Incognito chats and privacy (#298)» AK2, AK5 | 27.11.2026 ok (Test, Durchsicht) |
-| #298/AK3 | Dialog «Mit KI verbinden» zeigt beim Datenschutzhinweis einen Satz zu Inkognito-Chats mit Verweis auf den Absatz. | ☑ | **gilt** (Verweis öffnet das Thema `ref-mcp`, nicht direkt den Absatz) | ui-ki.spec.js AK6, AK3 (#298) | 27.11.2026 ok (Test) |
+| #298/AK1 | Das Verhalten ist geprüft und im Issue festgehalten, getrennt für `.mcpb`-Paket und Konfigurationseintrag; AK2 und AK3 beschreiben nur das geprüfte Verhalten. | ☐ | offen (Texte gehen von «nicht verfügbar» aus) | [QA.md](QA.md) «Claude Desktop, Inkognito-Chat (#298/AK1)» | 28.11.2026 geprüft von Hand: VivaPlan im Inkognito-Chat **verfügbar**; offen, bis AK2/AK3 angepasst |
+| #298/AK2 | Absatz «Inkognito-Chats» in `#ref-mcp`: nicht verfügbar, VivaPlan kann nichts tun, Alternativen (normaler Chat und löschen, Gedächtnis aus, LM Studio); Stichwort «Inkognito». | ☐ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) «Incognito chats and privacy (#298)» AK2, AK5 | 28.11.2026 nicht erfüllt: Hilfe sagt «nicht verfügbar», widerspricht AK1 |
+| #298/AK3 | Dialog «Mit KI verbinden» zeigt beim Datenschutzhinweis einen Satz zu Inkognito-Chats mit Verweis auf den Absatz. | ☐ | **gilt** (Verweis öffnet das Thema `ref-mcp`, nicht direkt den Absatz) | ui-ki.spec.js AK6, AK3 (#298) | 28.11.2026 nicht erfüllt: `ai.incognito` sagt «nicht verfügbar», widerspricht AK1 |
 | #298/AK4 | Hinweis im Dialog: Namen werden ersetzt, Beträge und Daten gehen an den Anbieter. | ☑ | **gilt** | ui-ki.spec.js AK4 (#298) | 27.11.2026 ok (Test) |
 | #298/AK5 | Neue Texte in de, en, fr, it; `make ui-texts` und Prüfung der Übersetzungen ohne Fehler. | ☑ | **gilt** | ui-ki.spec.js AK2, AK5 (#298), `make ui-texts`, `tools/check_i18n.py` | 27.11.2026 ok (Prüfläufe) |
 | #298/AK6 | Ein e2e-Test prüft Inkognito-Satz und Verweis im Dialog. | ☑ | **gilt** | ui-ki.spec.js AK6, AK3 (#298) | 27.11.2026 ok (Lauf, 3 bestanden) |
-
-### #304 KI-Server: Auswahlfelder mit den Bezeichnungen der App erklären
-
-[Issue #304](https://github.com/ingen63/VivaPlan/issues/304) · offen (`implemented`) · Umsetzung: 06f3073 · Fehler aus der Nutzung (AK6, AK9 von Hand)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #304/AK1 | `describe` erklärt jeden Wert jedes Auswahlfelds einzeln mit Bedeutung und Bezeichnung in der App. | ☑ | **gilt** (eigener Abschnitt `choices`) | `describe.rs` `issue_304_ak1_…`, `issue_304_ak5_…`; `choices.rs` `issue_304_ak1_…` | 27.11.2026 ok (Tests, Durchsicht) |
-| #304/AK2 | Bezeichnungen in de, en, fr, it, in der Sprache der Oberfläche, aus `i18n`. | ☑ | **gilt** (`=SARON` als Name ohne Übersetzung) | `describe.rs` `issue_304_ak2_…`, `choices.rs` `issue_304_ak2_…`, `tools.rs` `issue_304_ak3_…` | 27.11.2026 ok (Tests) |
-| #304/AK3 | `simulation_run` verweist für die Quelle auf die Erklärung. | ☑ | **gilt** | `tools.rs` `issue_304_ak3_…`, `mcp-tools.json` | 27.11.2026 ok (Test) |
-| #304/AK4 | Test: jeder Wert hat eine Bezeichnung in vier Sprachen; neuer Wert ohne Bezeichnung scheitert. | ☑ | **gilt** (Ausnahmen begründet in `WITHOUT_LABEL`) | `describe.rs` `issue_304_ak4_…` | 27.11.2026 ok (Test, Gegenversuch) |
-| #304/AK5 | Test: «Monte Carlo · historisch» für `bootstrap`, «Alle historischen Startzeitpunkte» für `rolling`. | ☑ | **gilt** | `describe.rs` `issue_304_ak5_…` | 27.11.2026 ok (Test) |
-| #304/AK6 | Von Hand in Claude Desktop: «Rechne mit Monte Carlo historisch» setzt `bootstrap`. | ☐ | offen | – | offen: nur von Hand in Claude Desktop |
-| #304/AK7 | `BESCHREIBUNG.md` (KI-Server) nachgeführt. | ☑ | **gilt** (auch Hilfe `#ref-describe`, `vivaplan-skill`) | – | 27.11.2026 ok (Durchsicht) |
-| #304/AK8 | Jede Entnahmestrategie einzeln mit Wert, Bezeichnung und Bedeutung in einem Satz. | ☑ | **gilt** | `describe.rs` `issue_304_ak8_…` | 27.11.2026 ok (Test) |
-| #304/AK9 | Anweisungen: eingestellte Strategie nennen, auf weitere hinweisen, nur auf Wunsch wechseln; Handprüfung. | ☐ | **gilt** im Text | `mod.rs` `issue_304_ak9_…` | 27.11.2026 teilweise: Text geprüft, Verhalten in Claude Desktop von Hand offen |
 
 ### #309 Automatische Updates mit Zustimmung beim ersten Start
 
