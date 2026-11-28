@@ -2256,6 +2256,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #260/AK1 | `cargo clippy --workspace --all-targets -- -D warnings` ohne Befund, lokal und in CI. | ☑ | **gilt** | Job `clippy` | 25.11.2026 ok (lokal und Lauf 45594073984) |
 | #260/AK2 | Test in `measure.rs` rechnet unverändert (`as_chunks::<12>()`). | ☑ | **gilt** | `crates/engine/tests/measure.rs` | 25.11.2026 ok (Engine-Tests grün) |
 
+### #263 MCP-Server: Pläne nur in freigegebenen Ordnern, für alle KIs
+
+[Issue #263](https://github.com/ingen63/VivaPlan/issues/263) · geschlossen · Umsetzung: bb206f3, 5b62f84, df8b47e · Kriterien vor Beginn geändert (keine Sandbox), Entscheid zu AK4 im Issue
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #263/AK1 | Manifest fragt beim Installieren nach einem Planordner (`user_config`, Ordner, Pflicht) und übergibt ihn als `--allow-dir`; `tools/mcpb.py check` prüft das. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `issue_263_ak1_…` (2 Tests), `mcpb.py check` auf lokal gebautem Paket; [QA.md](QA.md) «Mit KI verbinden», Ein-Klick-Paket | 28.11.2026 ok (Tests; von Hand in Claude Desktop: fragt nach dem Planordner) |
+| #263/AK2 | Mit `--allow-dir` endet `plan_open` ausserhalb mit verständlichem Fehler (`..`, symbolische Links); ohne wie heute. | ☑ | **gilt** (Unterordner zählen dazu) | `edit::tests::issue_263_ak2_…`, `mcp::tests::issue_263_ak2_…`, MCP `issue_263_ak2_ak3_plan_folder_over_stdio`, `issue_263_ak2_allow_dir_needs_an_existing_folder` | 25.11.2026 ok (Tests) |
+| #263/AK3 | Mit `--allow-dir` laufen `plan_open`, `plan_set`, `simulation_run`, `evaluate`, `result_get`, `plan_apply`, `plan_save` wie heute. | ☑ | **gilt** | MCP `issue_263_ak2_ak3_plan_folder_over_stdio`, `edit::tests::issue_263_ak3_…`, `test_mcpb.py` `issue_263_ak2_ak3_…` | 25.11.2026 ok (Tests) |
+| #263/AK4 | Dialog «Mit KI verbinden» lässt einen Planordner wählen und setzt ihn als `--allow-dir` in die Zeilen für alle vier KI-Programme. | ☑ | **gilt** (Vorschlag: Ordner der zuletzt geöffneten Planung, sonst Dokumente) | e2e [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK4 (#263, 4 Tests), `issue_263_ak4_…` (App, 2 Tests; Rechenkern 1 Test) | 25.11.2026 ok (Tests); nativer Ordnerdialog nur von Hand ([QA.md](QA.md) Schritt 5) |
+| #263/AK5 | Schalter «nur lesen» (Standard aus) im Paket und im Dialog: eingeschaltet kein `plan_save`; Rechnen und Ändern gehen weiter. | ☑ | **gilt** (Paket übergibt `--read-only=true\|false`) | MCP `issue_263_ak5_read_only_switch_over_stdio`, `mcp::tests::issue_263_ak5_…`, e2e AK5 (#263), `mcpb.py check` | 28.11.2026 ok (Tests; von Hand in Claude Desktop: «nur lesen» ohne `plan_save`) |
+| #263/AK6 | Hilfe «KI-Programme verbinden» und `docs/BESCHREIBUNG.md` erklären Warnung, Planordner und «nur lesen». | ☑ | **gilt** | `make i18n-check`, e2e `ui-sprache`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
+
 ### #264 Wohnanteil der Lebenshaltungskosten ohne Amortisation
 
 [Issue #264](https://github.com/ingen63/VivaPlan/issues/264) · geschlossen · Umsetzung: 838dc12
@@ -2627,6 +2640,22 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #303/AK5 | Test: neue Planung aus `blank_plan` hat `worldJst` und `chShort`. | ☑ | **gilt** | `strategy.rs` `issue_303_ak5_…` | 27.11.2026 ok (Test) |
 | #303/AK6 | Hilfe und `BESCHREIBUNG.md` nennen die Vorgabe, falls sie dort steht. | ☑ | **gilt** (keine Vorgabe genannt, nichts zu ändern) | – | 27.11.2026 ok (Durchsicht) |
 
+### #304 KI-Server: Auswahlfelder mit den Bezeichnungen der App erklären
+
+[Issue #304](https://github.com/ingen63/VivaPlan/issues/304) · geschlossen · Umsetzung: 06f3073 · Fehler aus der Nutzung (AK6, AK9 von Hand)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #304/AK1 | `describe` erklärt jeden Wert jedes Auswahlfelds einzeln mit Bedeutung und Bezeichnung in der App. | ☑ | **gilt** (eigener Abschnitt `choices`) | `describe.rs` `issue_304_ak1_…`, `issue_304_ak5_…`; `choices.rs` `issue_304_ak1_…` | 27.11.2026 ok (Tests, Durchsicht) |
+| #304/AK2 | Bezeichnungen in de, en, fr, it, in der Sprache der Oberfläche, aus `i18n`. | ☑ | **gilt** (`=SARON` als Name ohne Übersetzung) | `describe.rs` `issue_304_ak2_…`, `choices.rs` `issue_304_ak2_…`, `tools.rs` `issue_304_ak3_…` | 27.11.2026 ok (Tests) |
+| #304/AK3 | `simulation_run` verweist für die Quelle auf die Erklärung. | ☑ | **gilt** | `tools.rs` `issue_304_ak3_…`, `mcp-tools.json` | 27.11.2026 ok (Test) |
+| #304/AK4 | Test: jeder Wert hat eine Bezeichnung in vier Sprachen; neuer Wert ohne Bezeichnung scheitert. | ☑ | **gilt** (Ausnahmen begründet in `WITHOUT_LABEL`) | `describe.rs` `issue_304_ak4_…` | 27.11.2026 ok (Test, Gegenversuch) |
+| #304/AK5 | Test: «Monte Carlo · historisch» für `bootstrap`, «Alle historischen Startzeitpunkte» für `rolling`. | ☑ | **gilt** | `describe.rs` `issue_304_ak5_…` | 27.11.2026 ok (Test) |
+| #304/AK6 | Von Hand in Claude Desktop: «Rechne mit Monte Carlo historisch» setzt `bootstrap`. | ☑ | offen | – | 28.11.2026 ok (von Hand in Claude Desktop: setzt `bootstrap`) |
+| #304/AK7 | `BESCHREIBUNG.md` (KI-Server) nachgeführt. | ☑ | **gilt** (auch Hilfe `#ref-describe`, `vivaplan-skill`) | – | 27.11.2026 ok (Durchsicht) |
+| #304/AK8 | Jede Entnahmestrategie einzeln mit Wert, Bezeichnung und Bedeutung in einem Satz. | ☑ | **gilt** | `describe.rs` `issue_304_ak8_…` | 27.11.2026 ok (Test) |
+| #304/AK9 | Anweisungen: eingestellte Strategie nennen, auf weitere hinweisen, nur auf Wunsch wechseln; Handprüfung. | ☑ | **gilt** im Text | `mod.rs` `issue_304_ak9_…` | 28.11.2026 ok (Test; von Hand in Claude Desktop: nennt Strategie, weist auf weitere hin) |
+
 ### #305 e2e-Test #190/AK8 erwartet alten Hinweistext zur AHV-Rente
 
 [Issue #305](https://github.com/ingen63/VivaPlan/issues/305) · geschlossen · Umsetzung: 6804c15 · Fehler aus dem Test (Lauf zu #303)
@@ -2735,3 +2764,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #334/AK5 | «Auf Untergrenze» (#205) und Hinweis folgen der neuen Grösse. | ☑ | **gilt** (`at_floor` aus `rule_living_bound`) | `living_bounds::issue_334_ak1_ak2_…` | 28.11.2026 ok (Test, Code) |
 | #334/AK6 | Hilfe, `BESCHREIBUNG.md` und `describe` nennen den Bezug inkl. Wohnen. | ☑ | **gilt** | `living_bounds::issue_334_ak6_…` | 28.11.2026 ok (Test, Durchsicht) |
 | #334/AK7 | Golden-Dateien mit Begründung nachgeführt. | ☑ | **gilt** (keine Golden-Datei betroffen) | `golden::…` unverändert grün | 28.11.2026 ok (Prüflauf) |
+
+### #335 Ausgaben im Editor: Hinweis pro Monat mit geschätzten Steuern
+
+[Issue #335](https://github.com/ingen63/VivaPlan/issues/335) · geschlossen · Umsetzung: 255f5d5
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #335/AK1 | Hinweis «mit Steuern ≈ … / Monat (Jahr)» je Zeile, erstes volles Kalenderjahr, heutige Preise. | ☑ | **gilt** | `spending_taxes::issue_335_ak1_ak5_…`; [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK1 (#335) | 28.11.2026 ok (Tests) |
+| #335/AK2 | Unabhängig von der Vorschau; Schätzung im Rechenkern ohne Monte Carlo. | ☑ | **gilt** | `spending_taxes::issue_335_ak2_…`; [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK2 (#335) | 28.11.2026 ok (Tests) |
+| #335/AK3 | «Steuern nicht berechenbar» mit Grund. | ☑ | **gilt** | `spending_taxes::issue_335_ak3_…`; [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK3 (#335) | 28.11.2026 ok (Tests) |
+| #335/AK4 | Neu nach jeder Eingabe, auch in anderen Abschnitten. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK4 (#335) | 28.11.2026 ok (Test; von Hand in der App offen) |
+| #335/AK5 | Höchstens 5 % Abweichung zu den Jahreswerten mit fixen Renditen. | ☑ | **gilt** | `spending_taxes::issue_335_ak1_ak5_…` | 28.11.2026 ok (Test) |
+| #335/AK6 | Schweizer Format, Texte in vier Sprachen. | ☑ | **gilt** | `make ui-texts`, i18n-Prüfung | 28.11.2026 ok (Prüfläufe) |
+| #335/AK7 | Hilfe beschreibt den Hinweis als Schätzung. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht) |
