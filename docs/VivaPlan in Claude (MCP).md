@@ -241,6 +241,15 @@ Texte, die bei der Umsetzung nachzuführen sind:
 - **Arbeitskopie:** `plan_open` lädt die Planung in den Speicher. Alle Änderungen betreffen nur diese Kopie.
 - **Sichtbar:** Jede Antwort von `plan_set` und `plan_apply` (#212, statt `optimize_apply`) nennt Feldpfad, alten und neuen Wert. `plan_changes`
   zeigt jederzeit alle Unterschiede zur Datei.
+- **Nur sichtbare Felder (#333):** `engine::hidden::HIDDEN` nennt alle Felder des Schemas, die die App nicht als
+  Eingabe zeigt, je mit Zweck (Hilfsfeld einer Variation, Marke des Programms, Wert einer Vorlage, nur ältere Pläne);
+  ein Test schlägt fehl, wenn ein neues Feld weder eine Eingabe hat noch in der Liste steht. `evaluate` darf solche
+  Felder variieren (Rechnung). `plan_set` lehnt sie ab und nennt das sichtbare Feld. `plan_apply` übersetzt
+  `flows.spendingFactor`: bei Strategien mit Entnahmerate Unter- und Obergrenze mal Faktor (ganze Prozent), bei
+  geplanten Ausgaben die Ausgaben ohne Wohnanteil mal Faktor. Jede Antwort von `plan_set`, `plan_apply` und `plan_save`
+  nennt die Änderungen zusätzlich in den Worten der App (`changes[].text`, z. B. «Untergrenze: 95 % → 81 %»); die
+  Anweisungen verlangen, sie dem Nutzer so zu nennen. Öffnet die App eine Planung mit einem solchen Wert, der nicht
+  neutral ist, zeigt sie ihn und bietet an, ihn zurückzusetzen.
 - **Rückgängig:** `plan_undo` nimmt die letzte Änderung zurück, mit `all` alle. Ein Aufruf von `plan_set` mit mehreren
   Änderungen ist ein Schritt.
 - **Speichern, Regeln im Server** (sie gelten unabhängig davon, was Claude oder der Host tun):

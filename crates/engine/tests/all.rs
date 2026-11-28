@@ -27,6 +27,7 @@ mod experiment;
 mod files;
 mod gain_location;
 mod golden;
+mod hidden_fields;
 mod household;
 mod income_deductions;
 mod income_ends;

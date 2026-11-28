@@ -462,7 +462,7 @@ async function adopt(plan, fromFile = true) {
   let notes = [];
   // #233/AK4: the affordability of an older file (before the upgrade, which leaves it as it is)
   const fileAfford = fromFile ? plan?.realestate?.affordability : null;
-  try { const r = await Engine.call("upgrade_plan", { plan }); plan = r.plan; notes = r.notes || []; }
+  try { const r = await Engine.call("upgrade_plan", { plan }); plan = r.plan; notes = r.notes || []; hiddenFound = r.hidden || []; }
   catch { /* without the engine: take over unchanged */ }
   state = normalize(plan);
   taxSwitch = null; taxOpen.settings = taxOpen.expert = taxOpen.infl = null; // #272: only for the plan of the switch
@@ -474,6 +474,20 @@ async function adopt(plan, fromFile = true) {
 }
 async function showNotes(notes) {
   if (notes?.length) await ask(tr("notes.title"), `<p>${tr("notes.intro")}</p><ul>${notes.map(n => `<li>${esc(msgText(n))}</li>`).join("")}</ul>`);
+  await offerHiddenReset();
+}
+/** #333/AK6: fields of the opened plan without an input in the app whose value is not neutral (from `upgrade_plan`). */
+let hiddenFound = [];
+/** #333/AK6: names such values with label and value and offers to reset them (they act, but the app shows no field). */
+async function offerHiddenReset() {
+  const found = hiddenFound; hiddenFound = [];
+  if (!found.length || !state) return;
+  const show = h => typeof h.value === "number" ? h.value.toLocaleString("de-CH", { maximumFractionDigits: 4 }) : esc(JSON.stringify(h.value));
+  const list = found.map(h => `<li data-hidden="${esc(h.path)}"><b>${esc(tr(`hidden.${h.path}`))}</b> = ${show(h)}</li>`).join("");
+  const reset = await ask(tr("hidden.title"), `<p>${tr("hidden.intro")}</p><ul>${list}</ul>`, null, tr("hidden.reset"), tr("hidden.keep"));
+  if (reset !== true) return;
+  for (const h of found) setP(h.path, undefined);
+  markDirty(); History.commit(); renderSection(); refresh();
 }
 
 async function refreshLibrary() {
@@ -4054,7 +4068,7 @@ function sweepNow(id) {
   if (id === "wealth.stockShare") return one(state.wealth.stockShare);
   if (id === "pension.pk.lumpsum") return one(state.pension.pk.lumpsum);
   if (id === "returns.startDate") return state.returns.startDate;
-  if (id === "flows.spendingFactor") return 1;
+  if (id === "flows.spendingFactor") return state.flows.spendingFactor ?? 1; // #333/AK6: the stored value
   if (id === "withdrawal.rate") return state.withdrawal.fixedRate?.rate;
   if (id === "milestone.retire") { const m = state.milestones.find(x => x.id === "retire"); return m?.kind === "date" ? m.date : undefined; }
 }

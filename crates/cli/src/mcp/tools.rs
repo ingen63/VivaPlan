@@ -1497,6 +1497,10 @@ mod tests {
             "engine::beta",
             "engine::message::Message|",
             "engine::msg!",
+            // #333: hidden fields, their translation and the labels of the app, no computations.
+            "engine::hidden::find",
+            "engine::hidden::translate_spending_factor",
+            "engine::labels::change_text",
         ];
         for u in uses.keys() {
             assert!(allowed.contains(&u.as_str()), "{u} bypasses engine::dispatch::call");

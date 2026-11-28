@@ -132,11 +132,28 @@ fn checks(s: &Session, plan: &Value, file: Option<&Path>) -> Result<Value, Strin
     }))
 }
 
-fn changes(a: &Value, b: &Value) -> Vec<Value> {
+/// #333/AK5: the differences with the label of the app (`text`: «Untergrenze: 95 % → 81 %»).
+fn changes(language: &str, a: &Value, b: &Value) -> Vec<Value> {
     engine::api::diff_plans(a, b)
         .into_iter()
-        .map(|c| json!({ "path": c.path, "old": c.old, "new": c.new }))
+        .map(|c| {
+            let text = engine::labels::change_text(language, &c.path, &c.old, &c.new);
+            json!({ "path": c.path, "old": c.old, "new": c.new, "text": text })
+        })
         .collect()
+}
+
+/// #333/AK2: a field the app does not show cannot be changed directly; the message names the field to change instead.
+fn refuse_hidden(path: &str) -> Result<(), String> {
+    match engine::hidden::find(path) {
+        None => Ok(()),
+        Some(h) => Err(format!(
+            "No change made: {} is not shown in the app ({}){}",
+            path.split('@').next().unwrap_or(path),
+            h.why,
+            h.instead.map(|i| format!("; change {i} instead")).unwrap_or_default()
+        )),
+    }
 }
 
 /// One step: sets the changes `path[@time]=value` in the working copy of `id`, all or none.
@@ -146,7 +163,8 @@ fn step(s: &mut Session, id: &str, assignments: &[String]) -> Outcome {
         let lines: Vec<String> = errors.iter().map(|m| m.text().to_string()).collect();
         format!("No change made:\n{}", lines.join("\n"))
     })?;
-    let changed = changes(&before, &after);
+    let language = s.data.language();
+    let changed = changes(language, &before, &after);
     let open = s.plan_mut(id)?;
     if !changed.is_empty() {
         open.history.push(before);
@@ -176,6 +194,7 @@ fn plan_set(s: &mut Session, args: &Value) -> Outcome {
         let (Some(path), Some(value)) = (c.get("path").and_then(Value::as_str), c.get("value")) else {
             return Err(format!("changes.{i} must be an object with path (text) and value"));
         };
+        refuse_hidden(path)?;
         assignments.push(format!("{path}={value}"));
     }
     step(s, id, &assignments)
@@ -198,6 +217,7 @@ fn plan_changes(s: &mut Session, args: &Value) -> Outcome {
 
 fn plan_undo(s: &mut Session, args: &Value) -> Outcome {
     let all = args.get("all").and_then(Value::as_bool).unwrap_or(false);
+    let language = s.data.language();
     let open = s.plan_mut(arg(args, "plan").unwrap_or_default())?;
     if open.history.is_empty() {
         return Err(format!("The plan {} has no step to undo", open.id));
@@ -209,7 +229,7 @@ fn plan_undo(s: &mut Session, args: &Value) -> Outcome {
     } else {
         open.history.pop().expect("not empty")
     };
-    let undone = changes(&open.plan, &restored);
+    let undone = changes(language, &open.plan, &restored);
     open.plan = restored;
     Ok(Answer::data(json!({
         "plan": open.id,
@@ -251,8 +271,30 @@ fn plan_apply(s: &mut Session, args: &Value) -> Outcome {
         ));
     }
     let (plan, result) = (r.plan.clone(), r.id.clone());
+    // #333/AK3: the factor on the spending serves only the computation: it is translated into fields the app shows
+    let factor = assignments
+        .iter()
+        .position(|a| a.starts_with("flows.spendingFactor="))
+        .map(|i| assignments.remove(i))
+        .and_then(|a| a["flows.spendingFactor=".len()..].parse::<f64>().ok());
+    for a in &assignments {
+        refuse_hidden(a.split('=').next().unwrap_or_default())?;
+    }
+    let mut notes = vec![];
+    if let Some(f) = factor {
+        let base = engine::api::set_fields(&s.plan(&plan)?.plan, &assignments).map_err(|errors| {
+            let lines: Vec<String> = errors.iter().map(|m| m.text().to_string()).collect();
+            format!("No change made:\n{}", lines.join("\n"))
+        })?;
+        let t = engine::hidden::translate_spending_factor(&base, f).map_err(|m| m.text().to_string())?;
+        assignments.extend(t.assignments);
+        notes = t.notes;
+    }
     let mut answer = step(s, &plan, &assignments)?;
     answer.data["from"] = json!({ "result": result, "rank": rank });
+    if !notes.is_empty() {
+        answer.data["translated"] = json!({ "flows.spendingFactor": factor, "notes": notes });
+    }
     Ok(answer)
 }
 
@@ -486,8 +528,10 @@ pub(crate) fn write(s: &mut Session, p: Pending) -> Outcome {
         std::fs::copy(&p.target, b).map_err(|e| format!("Backup {} not written: {e}", name_of(b)))?;
     }
     engine::api::write_plan(&p.target, &p.content).map_err(|e| e.message().text().to_string())?;
+    let language = s.data.language();
     let open = s.plan_mut(&p.plan)?;
-    let changed = engine::api::diff_plans(&open.original, &p.content).len();
+    let listed = changes(language, &open.original, &p.content);
+    let changed = listed.len();
     if opened {
         open.original = p.content.clone();
         open.stamp = Stamp::of(&p.target);
@@ -503,6 +547,7 @@ pub(crate) fn write(s: &mut Session, p: Pending) -> Outcome {
         "saved": name_of(&p.target),
         "backup": backup.as_deref().map(name_of),
         "changesAgainstOpenedFile": changed,
+        "changes": listed,
         "next": next,
     })))
 }
@@ -631,6 +676,75 @@ mod tests {
         assert_eq!(all["changesAgainstFile"], 0);
         assert_eq!(changes(&mut s)["count"], 0);
         assert!(call(&mut s, "plan_undo", &json!({ "plan": "p1" })).is_err());
+    }
+
+    /// #333/AK2: plan_set refuses a field the app does not show and names the field to change instead.
+    #[test]
+    fn issue_333_ak2_plan_set_refuses_hidden_fields() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (mut s, _) = opened(tmp.path(), "plan.vplan");
+        let e = set(&mut s, json!([{ "path": "flows.spendingFactor", "value": 0.85 }])).unwrap_err();
+        assert!(
+            e.contains("not shown in the app") && e.contains("withdrawal.floor"),
+            "{e}"
+        );
+        assert!(s.plan("p1").unwrap().plan["flows"].get("spendingFactor").is_none());
+        // all or none: a visible field in the same call is not changed either
+        let e = set(
+            &mut s,
+            json!([{ "path": "wealth.stockShare", "value": 0.3 }, { "path": "realestate.properties.0.inflation", "value": true }]),
+        )
+        .unwrap_err();
+        assert!(e.contains("inflationValue"), "{e}");
+        assert_ne!(s.plan("p1").unwrap().plan["wealth"]["stockShare"], json!(0.3));
+    }
+
+    /// #333/AK3, AK5: plan_apply of a variant with flows.spendingFactor stores no factor but floor and ceiling times
+    /// the factor (strategy with a withdrawal rate); the answer names every change with the label of the app.
+    #[test]
+    fn issue_333_ak3_ak5_plan_apply_translates_the_factor() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (mut s, _) = opened(tmp.path(), "plan.vplan");
+        ok(set(
+            &mut s,
+            json!([{ "path": "withdrawal.strategy", "value": "guardrails" }, { "path": "withdrawal.floor", "value": 0.95 },
+                   { "path": "withdrawal.ceiling", "value": 1.5 }]),
+        ));
+        let result = json!({
+            "status": "done",
+            "set": {},
+            "result": { "ranking": [ { "rank": 1, "settings": [{ "path": "flows.spendingFactor", "value": 0.85 }] } ] },
+        });
+        let id = s.add_result("p1", "evaluate", result);
+        let a = ok(call(&mut s, "plan_apply", &json!({ "result": id })));
+        let p = &s.plan("p1").unwrap().plan;
+        assert!(p["flows"].get("spendingFactor").is_none(), "{}", p["flows"]);
+        assert_eq!(p["withdrawal"]["floor"], json!(0.81));
+        assert_eq!(p["withdrawal"]["ceiling"], json!(1.28));
+        assert_eq!(a["translated"]["flows.spendingFactor"], json!(0.85));
+        let texts: Vec<&str> = a["changes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["text"].as_str().unwrap())
+            .collect();
+        assert!(texts.contains(&"Untergrenze: 95 % → 81 %"), "{texts:?}");
+        assert!(texts.contains(&"Obergrenze: 150 % → 128 %"), "{texts:?}");
+    }
+
+    /// #333/AK5: plan_set and plan_save name the changes with the label of the app.
+    #[test]
+    fn issue_333_ak5_answers_name_changes_with_labels() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (mut s, _) = opened(tmp.path(), "plan.vplan");
+        let a = ok(set(&mut s, json!([{ "path": "wealth.stockShare", "value": 0.3 }])));
+        let text = a["changes"][0]["text"].as_str().unwrap();
+        assert!(text.starts_with("Aktienquote") && text.ends_with("→ 30 %"), "{text}");
+        let saved = match save(&mut s, &json!({ "plan": "p1" }), false) {
+            Save::Done(Ok(a)) => a.data,
+            _ => panic!("gespeichert"),
+        };
+        assert_eq!(saved["changes"][0]["text"], json!(text));
     }
 
     /// #212/AK1: plan_apply takes over the fixed values and a variant of an evaluate result as one step.

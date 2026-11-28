@@ -147,6 +147,9 @@ pub(crate) fn parse(plan: &Value) -> Result<Plan, Issue> {
 pub struct UpgradeOut {
     pub plan: Value,
     pub notes: Vec<Message>,
+    /// #333/AK6: fields the app does not show whose value is not neutral (`path`, `value`, `neutral`, `why`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hidden: Vec<Value>,
 }
 
 /// Bring an older plan up to date when loading (#52, #51). The limits come along as `limits` in the
@@ -157,7 +160,8 @@ pub fn upgrade_plan(plan: &Value) -> UpgradeOut {
     if let Some(o) = v.as_object_mut() {
         o.remove("limits");
     }
-    UpgradeOut { plan: v, notes }
+    let hidden = crate::hidden::deviations(&v);
+    UpgradeOut { plan: v, notes, hidden }
 }
 
 pub fn validate(plan: &Value) -> Vec<Issue> {

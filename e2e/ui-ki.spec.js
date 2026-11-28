@@ -315,3 +315,28 @@ test.describe("Incognito chats and privacy (#298)", () => {
     await noErrors(page, errors);
   });
 });
+
+test.describe("Fields the app does not show, set by an AI (#333)", () => {
+  test("AK6: opening a plan with a spending factor names it and offers to reset it; the variation starts from it", async ({ page }) => {
+    const errors = await open(page);
+    // a plan as an AI could have saved it: factor 0.85 without an input in the app
+    const shown = page.evaluate(async () => { const p = await examplePlan(); p.flows.spendingFactor = 0.85; await showNotes(await adopt(p)); });
+    await expect(page.locator("#askTitle")).toHaveText("Werte ohne Eingabefeld");
+    await expect(page.locator('#askText li[data-hidden="flows.spendingFactor"]')).toHaveText("Faktor auf die Lebenshaltung (ohne Wohnen) = 0.85");
+    // the variation of the spending takes the stored value as the current one
+    expect(await page.evaluate(() => sweepNow("flows.spendingFactor"))).toBe(0.85);
+    await page.locator('#ask button[value="ok"]').click();
+    await shown;
+    expect(await page.evaluate(() => state.flows.spendingFactor)).toBeUndefined();
+    expect(await page.evaluate(() => sweepNow("flows.spendingFactor"))).toBe(1);
+    // keep: the value stays
+    const kept = page.evaluate(async () => { const p = await examplePlan(); p.flows.spendingFactor = 0.9; await showNotes(await adopt(p)); });
+    await page.locator('#ask button[value="discard"]').click();
+    await kept;
+    expect(await page.evaluate(() => state.flows.spendingFactor)).toBe(0.9);
+    // without such a value no question
+    await page.evaluate(async () => { await showNotes(await adopt(await examplePlan())); });
+    await expect(page.locator("#ask")).not.toHaveAttribute("open", "");
+    await noErrors(page, errors);
+  });
+});
