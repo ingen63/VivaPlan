@@ -344,3 +344,20 @@ fn issue_209_ak4_run_answer_without_new_fields() {
         assert!(run.get("yearly").is_none() && run.get("digest").is_none());
     }
 }
+
+/// #209/AK1 (review): a result cancelled before the first run (0 runs) has the share 0 at every age, not NaN.
+#[test]
+fn issue_209_ak1_compare_without_runs_has_no_nan() {
+    let batch = |runs: usize, ages: serde_json::Value| {
+        serde_json::json!({ "result": { "batch": { "summary": { "runs": runs, "successRate": 0.0 },
+            "stats": { "survival": [], "depletionAges": ages }, "details": [] } } })
+    };
+    let inputs: Vec<engine::digest::CompareInput> = serde_json::from_value(serde_json::json!([
+        batch(10, serde_json::json!([[84, 2]])),
+        batch(0, serde_json::json!([]))
+    ]))
+    .unwrap();
+    let c = engine::digest::compare(&inputs);
+    assert_eq!(c.items[0].depletion_shares, vec![0.2]);
+    assert_eq!(c.items[1].depletion_shares, vec![0.0]);
+}

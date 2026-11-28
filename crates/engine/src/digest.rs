@@ -637,7 +637,12 @@ pub fn compare(inputs: &[CompareInput]) -> Comparison {
                             .iter()
                             .find(|(x, _)| x == a)
                             .map_or(0, |(_, n)| *n);
-                        n as f64 / b.summary.runs as f64
+                        // a result cancelled before the first run has no share (not 0 / 0)
+                        if b.summary.runs == 0 {
+                            0.0
+                        } else {
+                            n as f64 / b.summary.runs as f64
+                        }
                     })
                     .collect(),
                 _ => vec![],
