@@ -268,8 +268,20 @@ pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
     let run = sim.run(&path, true);
     let ys = years(&run.records);
     let indexed = crate::indexation::Indexation::of(plan).taxes;
-    let retire = sim.retire_at();
-    let retired_before_start = retire.is_none_or(|r| r <= start);
+    // Retirement: the last pension fund payout; without one (payout «nie») the month after the last earned income.
+    // Without either the household is retired only if it has no earned income at all.
+    let earning_end = run
+        .records
+        .iter()
+        .rev()
+        .find(|r| r.earned > 0.0)
+        .map(|r| r.month.plus(1))
+        .filter(|m| run.records.last().is_some_and(|l| *m <= l.month));
+    let retire = sim.retire_at().or(earning_end);
+    let retired_before_start = match retire {
+        Some(r) => r <= start,
+        None => !ys.iter().any(|y| y.earned > 0.0),
+    };
 
     // standard deduction with earned income: first full year with earned income, else the first year (with earned
     // income until the retirement the partial first year)
@@ -298,8 +310,7 @@ pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
         tax_bill: Some(year),
     };
     let mut deductions = vec![row(TimeRef::milestone("start"), DeductionKind::Own, own, 0.0)];
-    if !retired_before_start {
-        let at = retire.expect("not retired before the start");
+    if let Some(at) = retire.filter(|_| !retired_before_start) {
         deductions.push(row(retire_ref(plan, &sim, at), DeductionKind::Canton, 0.0, rest));
     }
 

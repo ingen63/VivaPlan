@@ -506,3 +506,21 @@ fn issue_278_check_rejects_nan_amount() {
     assert_eq!(issues[0].field.as_deref(), Some("totalIncome"));
     assert!(taxbill::check(&ok(0.0), ym("2026-01")).is_empty());
 }
+
+/// #274/AK2 (review): pension fund payout «nie» with earned income until 2030: the household is not retired before
+/// the start; the standard deduction with earned income and the rest apply, the row of the rest starts after the
+/// last earned income.
+#[test]
+fn issue_274_ak2_no_pension_fund_payout_but_earned_income() {
+    let mut v = plan("2026-01");
+    v["pension"]["pk"]["at"] = json!("never");
+    v["flows"]["income"] =
+        json!({ "mode": "timed", "rows": [ { "from": "start", "value": 10_000 }, { "from": "2031-01", "value": 0 } ] });
+    let r = result(&v, &bill(2025, 120_000.0, 95_000.0, 600_000.0, None));
+    assert!(!r.retired_before_start);
+    let working = r.working.expect("standard deduction with earned income");
+    close(r.rest, 25_000.0 - working, "rest");
+    let rows = serde_json::to_value(&r.deductions).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 2, "{rows}");
+    assert_eq!(rows[1]["from"], "2031-01");
+}
