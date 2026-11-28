@@ -2481,6 +2481,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #284/AK7 | Renten ohne Anpassung bleiben vor und nach dem Bezug nominal. | ☑ | **gilt** | `ahv.rs` `issue_284_ak7_…`, `qa_matrix.rs` `ahv_fixed_and_indexed` | 27.11.2026 ok (Tests) |
 | #284/AK8 | Golden mit Begründung; Hilfe (4 Sprachen), BESCHREIBUNG und Spezifikation nachgeführt. | ☑ | **gilt** | `golden`, [docs.test.js](../e2e/unit/docs.test.js) #282/AK1, #284/AK5 | 27.11.2026 ok (Durchsicht, Tests) |
 
+### #285 Steuerfüsse der Gemeinden und Kirchen ohne weitergegebene ESTV-Daten
+
+[Issue #285](https://github.com/ingen63/VivaPlan/issues/285) · geschlossen · Umsetzung: f9a7446, de14a81, f4e239f, abf66f6, a910110, ab6aa38, f3384cc
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #285/AK1 | Weg festgehalten: (a) ESTV, (b1) Eingabe von Hand, (b2) eigener Export, (b3) offene Behördendaten. | ☑ | **gilt** (b3 plus b1) | `tax_location::issue_285_ak1_…` (3), e2e «Tax multipliers by hand (#285)» | 28.11.2026 ok (Tests, Sichtprüfung von Hand) |
+| #285/AK2 | Verteilte Version ohne Steuerfüsse aus dem ESTV-Steuerrechner. | ☑ | **gilt** | `tools/steuerdaten/nachweis.py` (alle PASS) | 28.11.2026 ok (Prüflauf) |
+| #285/AK3 | Fehlende Steuerfüsse gemeldet, «Eigene Tabellen» nutzbar. | ☑ | **gilt** | `tax_location::issue_285_ak3_…` | 28.11.2026 ok (Test) |
+| #285/AK4 | Bestehende Planungen öffnen ohne Verlust und rechnen nach dem gewählten Weg. | ☑ | **gilt** | `tax_location::issue_285_ak4_…` | 28.11.2026 ok (Test) |
+| #285/AK5 | BFS-Nummern und Namen aus dem Gemeindeverzeichnis des BFS. | ☑ | **gilt** (2110 Gemeinden, Stand 1.1.2026) | `nachweis.py` (Hash `gemeinden.csv`) | 28.11.2026 ok (Prüflauf) |
+| #285/AK6 | Hilfe und `BESCHREIBUNG.md` erklären Herkunft und Eingabe. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht de) |
+
 ### #287 Pilot Bund und Zürich: Steuerdaten aus Erlassen
 
 [Issue #287](https://github.com/ingen63/VivaPlan/issues/287) · geschlossen · Umsetzung: f0e8cd2 · Teil von #286; Aufwand im Kommentar vom 26.11.2026
