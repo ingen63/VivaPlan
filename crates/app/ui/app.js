@@ -581,10 +581,12 @@ async function blockedByErrors() {
   document.documentElement.dataset.blocked = String(errs.length);
   return true;
 }
+/** #337: kind of field per type: the kind sets the width (CSS `.inp.k-<kind>`), the same everywhere. */
+const FIELD_KIND = { chf: "amount", chfopt: "amount", chfyear: "amount", pct: "pct", pctopt: "pct", month: "month", years: "years", months: "num", num: "num", text: "text" };
 function F(path, label, type = "chf", o = {}) {
   const v = getP(path), unit = o.unit ?? (UNIT[type] ? UNIT[type]() : "");
   const cls = ["chf", "chfopt", "chfyear", "pct", "pctopt", "num", "months", "years"].includes(type) ? "num" : "";
-  const input = `<div class="inp"><input class="${cls}" data-path="${path}" data-type="${type}"${o.int ? ' data-int="1"' : ""}${o.size ? ` size="${o.size}"` : ""} value="${esc(showVal(type, v))}" ${type === "month" ? `placeholder="${tr("input.datePlaceholder")}"` : ""}>${unit ? `<span class="unit">${unit}</span>` : ""}</div>${type === "chfyear" ? perMonth(path) : ""}`;
+  const input = `<div class="inp${FIELD_KIND[type] ? ` k-${FIELD_KIND[type]}` : ""}"><input class="${cls}" data-path="${path}" data-type="${type}"${o.int ? ' data-int="1"' : ""}${o.size ? ` size="${o.size}"` : ""} value="${esc(showVal(type, v))}" ${type === "month" ? `placeholder="${tr("input.datePlaceholder")}"` : ""}>${unit ? `<span class="unit">${unit}</span>` : ""}</div>${type === "chfyear" ? perMonth(path) : ""}`;
   if (o.bare) return input;
   return `<label class="field"><span>${label}${reqMark(path)}</span>${input}${o.hint ? `<span class="computed">${o.hint}</span>` : ""}</label>`;
 }

@@ -302,3 +302,43 @@ test.describe("More room for the inputs, preview can be folded (#336)", () => {
     await noErrors(page, errors);
   });
 });
+
+test.describe("Field widths by content, little offset in the card (#337)", () => {
+  const width = (page, path) => page.locator(`[data-path="${path}"]`).first().evaluate(e => e.closest(".inp").getBoundingClientRect().width);
+  const left = (page, path) => page.locator(`[data-path="${path}"]`).first().evaluate(e => e.closest(".inp").getBoundingClientRect().left);
+  test("AK1 AK2 AK3 AK6: one width per kind in several sections, narrow income field, aligned columns", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await page.evaluate(() => { state.flows.income = { mode: "timed", rows: [{ from: "start", value: 8200 }, { from: "retire", value: 0 }] };
+      state.flows.spending = { mode: "timed", rows: [{ from: "start", value: 7000 }, { from: "retire", value: 6000 }, { from: "end", value: 5000 }] }; renderSection(); });
+    // AK2: the income «ab Simulationsstart» is as wide as an amount (before #337 the column was over 300 px)
+    const amount = await width(page, "flows.income.rows.0.value");
+    expect(amount).toBeLessThan(200);
+    // AK3: amounts of all rows exactly below each other, also between the two series of the card
+    const lefts = [];
+    for (const p of ["flows.income.rows.0.value", "flows.income.rows.1.value", "flows.spending.rows.0.value", "flows.spending.rows.1.value", "flows.spending.rows.2.value"]) lefts.push(await left(page, p));
+    expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
+    // AK1/AK6: the same kind is equally wide in three sections
+    const widths = { amount: [amount], pct: [] };
+    await page.evaluate(() => goto("pension"));
+    widths.amount.push(await width(page, "pension.pk.capital"));
+    widths.pct.push(await width(page, "pension.pk.lumpsum"));
+    await page.evaluate(() => goto("wealth"));
+    widths.amount.push(await width(page, "wealth.cash"));
+    widths.pct.push(await page.locator(".inp.k-pct").first().evaluate(e => e.getBoundingClientRect().width));
+    for (const k of Object.keys(widths)) expect(Math.max(...widths[k]) - Math.min(...widths[k]), k).toBeLessThanOrEqual(1);
+    await noErrors(page, errors);
+  });
+  test("AK5: messages next to a field stay readable and cover nothing", async ({ page }) => {
+    const errors = await open(page, "pension");
+    const f = page.locator('[data-path="pension.pk.capital"]');
+    await f.fill("abc");
+    await f.blur();
+    const msg = page.locator(".ferr").first();
+    await expect(msg).toBeVisible();
+    const [m, i] = [await msg.boundingBox(), await f.evaluate(e => e.closest(".inp").getBoundingClientRect().toJSON())];
+    expect(m.y).toBeGreaterThanOrEqual(i.y + i.height - 1); // below the field, not over it
+    await f.fill("1000000");
+    await f.blur();
+    await noErrors(page, errors);
+  });
+});
