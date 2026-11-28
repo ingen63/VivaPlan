@@ -38,6 +38,8 @@
   "actions.usedInTail": "(sections: {esc}). When it is deleted, these inputs are switched to the fixed date {date}.",
   "actions.usedReplaceFirst": "“{name}” is still in use; please replace it there first.",
   "aside.preview": "Wealth preview",
+  "aside.collapse": "Fold the preview",
+  "aside.expand": "Open the preview",
   "aside.validation": "Validation",
   "aside.validationSub": "Errors and warnings in the configuration",
   "batch.band": "Range of total wealth",

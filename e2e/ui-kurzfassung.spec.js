@@ -72,6 +72,8 @@ async function compareView(page) {
 }
 
 test.describe("Yearly values, digest and comparison from the engine (#209)", () => {
+  // The reference was recorded at 1440 px (the window size of the tests before #336).
+  test.use({ viewport: { width: 1440, height: 1000 } });
   test("AK3: the display of the example plan is unchanged (single run, several runs, comparison)", async ({ context }) => {
     test.setTimeout(240_000);
     // A new page per view: only the hash would change, and the app would not start anew

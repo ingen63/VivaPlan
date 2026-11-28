@@ -38,6 +38,8 @@
   "actions.usedInTail": "(sections: {esc}). En cas de suppression, ces saisies sont remplacées par la date fixe {date}.",
   "actions.usedReplaceFirst": "«{name}» est encore utilisé; veuillez d’abord le remplacer à ces endroits.",
   "aside.preview": "Aperçu de l’évolution de la fortune",
+  "aside.collapse": "Replier l’aperçu",
+  "aside.expand": "Déplier l’aperçu",
   "aside.validation": "Contrôle",
   "aside.validationSub": "Erreurs et avertissements concernant la configuration",
   "batch.band": "Fourchette de la fortune totale",

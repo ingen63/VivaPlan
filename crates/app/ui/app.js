@@ -2424,7 +2424,28 @@ function goto(sec) { current = sec; $("#main").scrollTop = 0; renderSection(); }
 let raf = 0;
 function scheduleRefresh() { cancelAnimationFrame(raf); raf = requestAnimationFrame(refresh); }
 function refresh() { if (state && seriesRef() !== seriesInfoRef) refreshSeriesInfo(); renderDerived(); requestPreview(); requestSpendTaxes(); }
+/**
+ * #336: The preview folds to a narrow strip: by the user (setting `previewFolded`, AK3) or because navigation, card
+ * (at least 900 px plus the margin of the editor) and preview do not fit next to each other (AK4, not stored). Folded
+ * only for lack of width, it opens again as soon as the window is wide enough (AK5). `asideForced`: the user opened it
+ * although it is too narrow (then the editor scrolls sideways).
+ */
+const ASIDE_NEED = 230 + 900 + 48 + 400;
+let asideForced = false;
+function applyFold() {
+  const layout = $(".layout"), btn = $("#asideToggle");
+  if (!layout || !btn) return;
+  const user = Pref.get("previewFolded", false) === true, auto = window.innerWidth < ASIDE_NEED;
+  if (!auto) asideForced = false;
+  const folded = user || (auto && !asideForced);
+  layout.classList.toggle("folded", folded);
+  layout.dataset.fold = folded ? (user ? "user" : "auto") : "";
+  btn.textContent = folded ? "◀" : "▶";
+  btn.title = tr(folded ? "aside.expand" : "aside.collapse");
+  btn.setAttribute("aria-label", btn.title);
+}
 function renderDerived() {
+  applyFold();
   if (!state) return;
   const vals = collectIssues();
   renderNav(vals); renderVal(vals); renderTimeline(); renderChart("#chart", "#tip", lastSim); renderKpis();
@@ -2449,6 +2470,9 @@ function renderVal(vals) {
 
 function renderKpis() {
   const s = lastSim, k = $("#kpis");
+  // #336/AK2: the result in short in the folded strip
+  const mini = $("#asideMini");
+  if (mini) mini.textContent = !s ? tr("kpi.preview") : `${tr("kpi.moneyLasts")} ${s.depleted !== null ? tr("kpi.age") + ageStr(s.depleted) : tr("kpi.endOk")}`;
   if (!s) { k.innerHTML = `<div class="kpi bad"><div class="k">${tr("kpi.preview")}</div><div class="v">–</div><div class="s">${previewError ? tr("kpi.seeValidation") : tr("kpi.computing")}</div></div>`; return; }
   const last = s.total[s.total.length - 1], e = endM();
   k.innerHTML = `
@@ -2968,6 +2992,13 @@ document.addEventListener("focusout", e => {
 const blankPlan = (now = new Date()) => Engine.call("blank_plan", { start: i2ym(now.getFullYear() * 12 + now.getMonth()) });
 const ACTIONS = {
   goto: d => goto(d.sec),
+  // #336/AK2, AK3: fold or open the preview; the choice is kept in the settings of the app
+  "aside-toggle": () => {
+    const folded = $(".layout").classList.contains("folded");
+    Pref.set("previewFolded", !folded);
+    asideForced = folded && window.innerWidth < ASIDE_NEED;
+    renderDerived();
+  },
   // #249/AK7: from the warning to the field «Steuerwert» of the property in the card «Abzüge vom Vermögen»
   "wtax-edit": d => {
     wtax.open = true; renderSection();
@@ -4984,6 +5015,7 @@ Object.assign(ACTIONS, {
 (async () => {
   const initial = location.hash.slice(1).split("/");
   await Pref.load();
+  applyFold();
   Theme.apply();
   showTaxCols = Pref.get("showTaxCols", false) === true;
   if (SECTIONS.some(s => s.id === initial[0])) current = initial[0];

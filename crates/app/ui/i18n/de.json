@@ -38,6 +38,8 @@
   "actions.usedInTail": "verwendet (Abschnitte: {esc}). Beim Löschen werden diese Eingaben auf das feste Datum {date} umgestellt.",
   "actions.usedReplaceFirst": "«{name}» wird noch verwendet; bitte zuerst dort ersetzen.",
   "aside.preview": "Vorschau Vermögensverlauf",
+  "aside.collapse": "Vorschau einklappen",
+  "aside.expand": "Vorschau ausklappen",
   "aside.validation": "Prüfung",
   "aside.validationSub": "Fehler und Hinweise zur Konfiguration",
   "batch.band": "Bandbreite des Gesamtvermögens",

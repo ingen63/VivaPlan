@@ -34,7 +34,8 @@ test.describe("#70 Welcome dialog", () => {
 
   test("AK3: start own plan opens the household and project section and shows the checklist", async ({ page }) => {
     // Window height like the desktop app: the checklist is below the preview and key figures and must be scrolled into view.
-    await page.setViewportSize({ width: 1440, height: 900 });
+    // #336: wide enough that the preview (with the checklist) is not folded.
+    await page.setViewportSize({ width: 1600, height: 900 });
     const errors = await open(page, "welcome");
     await welcome(page).getByRole("button", { name: /Eigene Planung beginnen/ }).click();
     await expect(page.locator("#nav a.active")).toContainText("Haushalt & Projekt");

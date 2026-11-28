@@ -637,7 +637,8 @@ test.describe("Result table of the optimization without horizontal scrolling (#2
     await compareFour(page);
     const max = sel => page.locator(sel).evaluateAll(els => els.map(e => getComputedStyle(e).maxWidth));
     expect(await max("#main .card.optres")).toEqual(["1400px"]);
-    expect(new Set(await max("#main .card:not(.optres)"))).toEqual(new Set(["900px"]));
+    // #336/AK1: the other cards have no maximum width any more, but at least 900 px
+    expect(new Set(await max("#main .card:not(.optres)"))).toEqual(new Set(["none"]));
     await expect(page.locator(".layout > aside")).toBeHidden();
     const geo = () => page.evaluate(() => ({ layout: document.querySelector(".layout").getBoundingClientRect().width,
       nav: document.querySelector("nav").getBoundingClientRect().width, main: document.querySelector("#main").getBoundingClientRect().width }));
@@ -648,7 +649,8 @@ test.describe("Result table of the optimization without horizontal scrolling (#2
       await expect(page.locator(".layout > aside")).toBeVisible();
       g = await geo();
       expect(g.main).toBeCloseTo(g.layout - g.nav - 400, 0);
-      expect(new Set(await max("#main .card"))).toEqual(new Set(["900px"]));
+      expect(new Set(await max("#main .card"))).toEqual(new Set(["none"]));
+      expect(new Set(await page.locator("#main .card").evaluateAll(els => els.map(e => getComputedStyle(e).minWidth)))).toEqual(new Set(["900px"]));
     }
     await page.evaluate(() => goto("optimize"));
     await expect(page.locator(".layout > aside")).toBeHidden();
@@ -690,16 +692,17 @@ test.describe("Result table of the optimization without horizontal scrolling (#2
     await context.close();
   });
 
+  // #336/AK4 replaces the narrow layout: the card keeps at least 900 px and the editor scrolls sideways; the page
+  // itself still does not scroll.
   test("AK7: below 760 px the table scrolls inside the card, the page itself does not", async ({ browser }) => {
     const context = await browser.newContext({ locale: "de-CH", viewport: { width: 700, height: 900 } });
     const page = await context.newPage();
     const errors = await open(page, "optimize/bootstrap");
     await compareFour(page);
     const w = await widths(page);
-    expect(w.scroll).toBeGreaterThan(w.client);
-    expect(w.card).toBeLessThanOrEqual(w.window);
+    expect(w.card).toBeGreaterThanOrEqual(900);
     expect(w.pageScroll).toBeLessThanOrEqual(w.window);
-    expect(w.mainScroll).toBeLessThanOrEqual(0);
+    expect(w.mainScroll).toBeGreaterThan(0);
     await noErrors(page, errors);
     await context.close();
   });

@@ -38,6 +38,8 @@
   "actions.usedInTail": "(sezioni: {esc}). Con l’eliminazione questi dati vengono convertiti nella data fissa {date}.",
   "actions.usedReplaceFirst": "«{name}» è ancora utilizzato; lo sostituisca prima là.",
   "aside.preview": "Anteprima dell’andamento della sostanza",
+  "aside.collapse": "Chiudere l’anteprima",
+  "aside.expand": "Aprire l’anteprima",
   "aside.validation": "Verifica",
   "aside.validationSub": "Errori e avvertenze sulla configurazione",
   "batch.band": "Fascia della sostanza totale",

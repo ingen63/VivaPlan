@@ -14,7 +14,7 @@ module.exports = defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     channel: "chrome",
-    viewport: { width: 1440, height: 1000 },
+    viewport: { width: 1600, height: 1000 }, // #336: navigation, card (900 px) and preview fit next to each other
     locale: "de-CH", // #170/AK7: system language German; the user interface starts in German
     acceptDownloads: true,
     trace: "retain-on-failure",

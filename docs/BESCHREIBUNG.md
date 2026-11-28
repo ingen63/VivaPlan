@@ -209,7 +209,7 @@ Planungsdateien werden beim Öffnen übernommen (feste Meilensteine, Säule 3a a
 gehen in die Einstellungen über); ein Dialog nennt jede Änderung. Gespeicherte Ergebnisse behalten die Tragbarkeit, mit der
 gerechnet wurde.
 
-Neben dem Editor zeigt eine **Live-Vorschau** den Vermögensverlauf, nach jeder Änderung neu gerechnet (bei Eingabefeldern beim Verlassen des Feldes). Eine
+Neben dem Editor zeigt eine **Live-Vorschau** den Vermögensverlauf, nach jeder Änderung neu gerechnet (bei Eingabefeldern beim Verlassen des Feldes). Die Vorschau lässt sich zu einem schmalen Streifen einklappen (Wahl bleibt erhalten); ist das Fenster zu schmal für Navigation, Karte (mindestens 900 px) und Vorschau, klappt sie von selbst ein, danach scrollt der Editor waagrecht, ohne die Felder umzuordnen (#336). Eine
 laufende **Prüfung** meldet Fehler und Hinweise, bevor gerechnet wird. Eine **Zeitleiste** zeigt alle Meilensteine.
 
 ## Renditen: fix, historisch oder Monte Carlo

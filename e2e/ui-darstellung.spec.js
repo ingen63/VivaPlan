@@ -240,3 +240,65 @@ test.describe("Active menu entry in the light theme (#235)", () => {
     await noErrors(page, errors);
   });
 });
+
+test.describe("More room for the inputs, preview can be folded (#336)", () => {
+  const box = (page, sel) => page.locator(sel).first().boundingBox();
+  const fold = page => page.locator(".layout").getAttribute("data-fold");
+  test("AK1: the card grows with the window, at least 900 px, beside it only the margin", async ({ page }) => {
+    await page.setViewportSize({ width: 2400, height: 1000 });
+    const errors = await open(page, "flows");
+    const [card, main] = [await box(page, "main .card"), await box(page, "main")];
+    expect(card.width).toBeGreaterThan(1200);
+    expect(main.width - card.width).toBeLessThanOrEqual(64); // padding of the editor and scroll bar
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await expect.poll(async () => (await box(page, "main .card")).width).toBeGreaterThanOrEqual(900);
+    expect(await fold(page)).toBe("");
+    await noErrors(page, errors);
+  });
+  test("AK2 AK3: folding by hand leaves a strip with button and result, the editor takes the width, kept after a restart", async ({ page }) => {
+    await page.setViewportSize({ width: 2400, height: 1000 });
+    const errors = await open(page, "flows");
+    const wide = (await box(page, "main")).width;
+    await page.locator("#asideToggle").click();
+    expect(await fold(page)).toBe("user");
+    expect((await box(page, "aside")).width).toBeLessThanOrEqual(50);
+    expect((await box(page, "main")).width).toBeGreaterThan(wide + 300);
+    await expect(page.locator("#asideToggle")).toBeVisible();
+    await expect(page.locator("#asideMini")).toHaveText(/^(Geld reicht bis .+|Vorschau)$/);
+    await expect(page.locator("#chart")).toBeHidden();
+    // AK3: other section, restart
+    await page.locator('nav a[data-sec="wealth"]').click();
+    expect(await fold(page)).toBe("user");
+    expect((await prefs(page)).previewFolded).toBe(true);
+    await page.reload();
+    await page.waitForSelector("html[data-ready='1']");
+    expect(await fold(page)).toBe("user");
+    await page.locator("#asideToggle").click();
+    expect(await fold(page)).toBe("");
+    expect((await prefs(page)).previewFolded).toBe(false);
+    await noErrors(page, errors);
+  });
+  test("AK4 AK5: too narrow folds the preview first, then the editor scrolls sideways; no reordering; wide again opens it", async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 900 });
+    const errors = await open(page, "flows");
+    expect(await fold(page)).toBe("auto");
+    expect((await box(page, "main .card")).width).toBeGreaterThanOrEqual(900);
+    await page.setViewportSize({ width: 700, height: 900 });
+    expect(await fold(page)).toBe("auto");
+    const [nav, main, aside] = [await box(page, "nav"), await box(page, "main"), await box(page, "aside")];
+    expect(main.x).toBeGreaterThanOrEqual(nav.x + nav.width - 1); // beside the navigation, not below
+    expect(Math.abs(aside.y - main.y)).toBeLessThanOrEqual(1); // the preview is not below the fields
+    expect(await page.locator("main").evaluate(m => m.scrollWidth > m.clientWidth)).toBe(true);
+    // fields stay in their columns (series: inputs and mini chart side by side)
+    const sb = await page.locator(".series .sbody").first().evaluate(e => getComputedStyle(e).gridTemplateColumns.split(" ").length);
+    expect(sb).toBe(2);
+    // AK5: wide enough again → open; folded by hand it stays folded
+    await page.setViewportSize({ width: 2400, height: 1000 });
+    await expect.poll(() => fold(page)).toBe("");
+    await page.locator("#asideToggle").click();
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await page.setViewportSize({ width: 2400, height: 1000 });
+    await expect.poll(() => fold(page)).toBe("user");
+    await noErrors(page, errors);
+  });
+});

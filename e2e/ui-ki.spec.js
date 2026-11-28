@@ -54,7 +54,8 @@ async function openDialog(page) {
   await page.evaluate(() => { lastCommand = {}; window.__menu("connectai"); });
   await expect(page.locator("#ask")).toHaveAttribute("open", "");
   await expect(page.locator("#connectAi")).toBeVisible();
-  return page.evaluate(n => window.__calls.slice(n), before);
+  // #335: the estimate of the taxes next to the spending computes on its own like the preview, it is not the dialog's
+  return page.evaluate(n => window.__calls.slice(n).filter(c => c !== "spending_taxes"), before);
 }
 const copyOf = async (page, locator) => {
   await locator.locator("button.aicopy").click();
