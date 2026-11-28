@@ -2708,3 +2708,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #311/AK2 | Test prüft weiter #216/AK7, unabhängig vom Tempo. | ☑ | **gilt** (Lauf zählt mindestens die Hälfte der gemessenen Zeit) | `experiment::tests::issue_311_…`, `issue_216_ak7_evaluate_stops_without_yes` | 27.11.2026 ok (Tests) |
 | #311/AK3 | 20 Läufe unter Last grün. | ☑ | **gilt** | `issue_216_ak7_evaluate_stops_without_yes`, `issue_216_ak7_long_experiment_needs_confirmation` | 27.11.2026 ok (20/20 parallel zu `cargo nextest run --workspace`) |
 | #311/AK4 | Schwestertest in `experiment.rs` ebenso. | ☑ | **gilt** (dieselbe Formel, mitbehoben) | `issue_216_ak7_long_experiment_needs_confirmation` | 27.11.2026 ok (Test, in AK3) |
+
+### #334 Grenzen der Lebenshaltung auf die Ausgaben inkl. Wohnen beziehen
+
+[Issue #334](https://github.com/ingen63/VivaPlan/issues/334) · geschlossen · Umsetzung: 4919fa7, a91f63e · Fehler aus der Nutzung
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #334/AK1 | Grenzen beziehen sich auf die Ausgaben inkl. Wohnen; Lebenshaltung + tatsächliche Wohnkosten zwischen den Grenzen. | ☑ | **gilt** | `living_bounds::issue_334_ak1_ak2_…`, `issue_334_ak1_ceiling_…` | 28.11.2026 ok (Tests) |
+| #334/AK2 | Beispiel 7'200 inkl. 1'100 Wohnen, Untergrenze 95 % → 6'840 insgesamt. | ☑ | **gilt** | `living_bounds::issue_334_ak1_ak2_…` | 28.11.2026 ok (Test) |
+| #334/AK3 | Wohnkosten über der Untergrenze → Lebenshaltung 0; Obergrenze kürzt nie die Wohnkosten. | ☑ | **gilt** | `living_bounds::issue_334_ak3_…` | 28.11.2026 ok (Test) |
+| #334/AK4 | Ohne «Ausgaben inkl. Wohnen» unverändert. | ☑ | **gilt** | `living_bounds::issue_334_ak4_…` | 28.11.2026 ok (Test) |
+| #334/AK5 | «Auf Untergrenze» (#205) und Hinweis folgen der neuen Grösse. | ☑ | **gilt** (`at_floor` aus `rule_living_bound`) | `living_bounds::issue_334_ak1_ak2_…` | 28.11.2026 ok (Test, Code) |
+| #334/AK6 | Hilfe, `BESCHREIBUNG.md` und `describe` nennen den Bezug inkl. Wohnen. | ☑ | **gilt** | `living_bounds::issue_334_ak6_…` | 28.11.2026 ok (Test, Durchsicht) |
+| #334/AK7 | Golden-Dateien mit Begründung nachgeführt. | ☑ | **gilt** (keine Golden-Datei betroffen) | `golden::…` unverändert grün | 28.11.2026 ok (Prüflauf) |
