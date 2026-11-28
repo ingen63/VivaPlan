@@ -93,3 +93,31 @@ fn issue_335_ak2_independent_of_preview_and_source() {
     assert_eq!(h[0]["year"], 2034);
     assert!(h[0]["monthly"].as_f64().unwrap() > 7200.0);
 }
+
+/// #335 (review): spending without inflation is nominal; the hint shows it in prices of the start month, as the taxes.
+#[test]
+fn issue_335_ak1_nominal_spending_in_prices_of_the_start() {
+    let mut v = plan();
+    v["flows"]["spendingIndexed"] = json!(false);
+    let h = hints(&v);
+    let tax = year_tax(&v, 2035);
+    let spending = h[1]["monthly"].as_f64().unwrap() - tax / 12.0;
+    // mean price index of 2035 with 1 % inflation from 01.2034: about 1.01^1.5
+    let expected = 7200.0 / 1.01f64.powf(1.5);
+    assert!(
+        (spending - expected).abs() < 0.002 * expected,
+        "{spending} statt {expected}"
+    );
+}
+
+/// #335/AK3 (review): if the milestones cannot be resolved, every row names the reason instead of no hint at all.
+#[test]
+fn issue_335_ak3_unresolvable_milestones_give_the_reason() {
+    let mut v = plan();
+    v["milestones"][1]["person"] = json!("X");
+    let h = hints(&v);
+    assert_eq!(h.as_array().unwrap().len(), 2, "{h}");
+    for x in h.as_array().unwrap() {
+        assert!(x.get("monthly").is_none() && x["reason"]["code"].is_string(), "{x}");
+    }
+}

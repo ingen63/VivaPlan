@@ -56,6 +56,28 @@ fn first_full_year(from: YearMonth, until: Option<YearMonth>, records: &[MonthRe
     (december <= records.last()?.month && until.is_none_or(|u| u > december)).then_some(year)
 }
 
+/// Index of every row of the spending (also when its points in time cannot be resolved).
+pub fn row_indices(plan: &Plan) -> Vec<usize> {
+    match &plan.flows.spending {
+        Series::Number(_) | Series::Def(SeriesDef::Const { .. }) => vec![0],
+        Series::Def(SeriesDef::Timed { rows }) => (0..rows.len()).collect(),
+        _ => vec![],
+    }
+}
+
+/// #335/AK3: every row with the reason why there is no number (milestones not resolvable).
+pub fn all_without(plan: &Plan, reason: &Message) -> Vec<SpendingTax> {
+    row_indices(plan)
+        .into_iter()
+        .map(|row| SpendingTax {
+            row,
+            year: None,
+            monthly: None,
+            reason: Some(reason.clone()),
+        })
+        .collect()
+}
+
 /// #335/AK1–AK3: the hint of every row. `run` is the run with fixed returns, or the reason why there is none (an
 /// error in the section Taxes or of the plan).
 pub fn spending_taxes(plan: &Plan, r: &Resolver, run: Result<&[MonthRecord], Message>) -> Vec<SpendingTax> {
@@ -75,6 +97,21 @@ pub fn spending_taxes(plan: &Plan, r: &Resolver, run: Result<&[MonthRecord], Mes
         }
     };
     let taxes = crate::digest::year_taxes(records);
+    // #335: spending without inflation is nominal: in prices of the start month with the mean price index of the year
+    let nominal = !crate::indexation::Indexation::of(plan).spending;
+    let today = |value: f64, y: i32| {
+        let idx: Vec<f64> = records
+            .iter()
+            .filter(|m| m.month.year() == y)
+            .map(|m| m.price_index)
+            .collect();
+        let mean = idx.iter().sum::<f64>() / idx.len().max(1) as f64;
+        if nominal && mean > 0.0 {
+            value / mean
+        } else {
+            value
+        }
+    };
     rows.into_iter()
         .map(|(row, value, from, until)| {
             let year = from.and_then(|f| first_full_year(f, until, records));
@@ -82,7 +119,7 @@ pub fn spending_taxes(plan: &Plan, r: &Resolver, run: Result<&[MonthRecord], Mes
                 Some(&(y, tax)) => SpendingTax {
                     row,
                     year: Some(y),
-                    monthly: Some(value + tax / 12.0),
+                    monthly: Some(today(value, y) + tax / 12.0),
                     reason: None,
                 },
                 None => SpendingTax {

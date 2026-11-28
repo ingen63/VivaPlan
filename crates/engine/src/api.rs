@@ -297,8 +297,9 @@ pub fn spending_taxes(plan: &Value, base_dir: &Path, library: Option<&Path>) -> 
     let Ok(mut p) = parse(plan) else {
         return vec![];
     };
-    let Ok(r) = crate::resolve::Resolver::new(&p) else {
-        return vec![];
+    let r = match crate::resolve::Resolver::new(&p) {
+        Ok(r) => r,
+        Err(e) => return crate::spendtax::all_without(&p, &e.message()),
     };
     let tax_error = validate::validate(&p)
         .into_iter()
