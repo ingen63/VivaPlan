@@ -96,3 +96,18 @@ fn issue_334_ak4_without_housing_in_spending_unchanged() {
     let r = run(&v);
     close(rec(&r, 2035, 3).spending, 6840.0 + 1100.0, "wie bisher");
 }
+
+/// #334/AK6: `describe` says that floor and ceiling are shares of the spending as entered, including housing.
+#[test]
+fn issue_334_ak6_describe_names_spending_including_housing() {
+    for path in ["withdrawal.floor", "withdrawal.ceiling"] {
+        let m = engine::describe::MEANINGS
+            .iter()
+            .find(|(p, _)| *p == path)
+            .map(|(_, m)| *m);
+        assert!(
+            m.is_some_and(|m| m.contains("as entered, incl. housing")),
+            "{path}: {m:?}"
+        );
+    }
+}

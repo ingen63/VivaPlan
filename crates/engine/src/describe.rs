@@ -791,10 +791,18 @@ pub const MEANINGS: &[(&str, &str)] = &[
         "withdrawal.buckets.spending",
         "Spending of the bucket strategy: planned or with guardrails.",
     ),
+    (
+        "withdrawal.ceiling",
+        "Ceiling: share of spending as entered, incl. housing.",
+    ),
     ("withdrawal.endowment.rate", "Withdrawal rate of the endowment rule."),
     (
         "withdrawal.fixedRate.rate",
         "Withdrawal rate of liquid wealth per year.",
+    ),
+    (
+        "withdrawal.floor",
+        "Floor: share of spending as entered, incl. housing.",
     ),
     ("withdrawal.guardrails.initialRate", "Initial withdrawal rate."),
     (
