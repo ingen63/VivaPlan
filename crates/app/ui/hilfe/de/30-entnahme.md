@@ -189,7 +189,7 @@ Die Entnahme ist ein **gewichteter Mittelwert** aus dem Vorjahr (mit Teuerung) u
 ## @f-wd-limits Grenzen der Lebenshaltung
 Stichworte: Untergrenze, Obergrenze, Floor, Ceiling, Mindestausgaben
 
-Bei den Strategien, die die Lebenshaltung selbst festlegen (fixe Rate, Guardrails, VPW, Endowment, 3-Topf mit Guardrails), können Sie eine **Untergrenze** und eine **Obergrenze** setzen. Beide sind **Anteile der geplanten Ausgaben**. **0 bedeutet keine Grenze.**
+Bei den Strategien, die die Lebenshaltung selbst festlegen (fixe Rate, Guardrails, VPW, Endowment, 3-Topf mit Guardrails), können Sie eine **Untergrenze** und eine **Obergrenze** setzen. Beide sind **Anteile der geplanten Ausgaben**, so wie Sie sie eingetragen haben: Sind die Ausgaben **inkl. Wohnen** eingetragen, gelten die Grenzen für Lebenshaltung und Wohnkosten zusammen. Beispiel: Ausgaben 7'200 / Monat inkl. Wohnen, Untergrenze 95 % → Lebenshaltung und Wohnkosten zusammen mindestens 6'840 / Monat. Die Wohnkosten zählen, wie sie im Monat tatsächlich anfallen (Hypothek, Miete, nach einem Verkauf). Die Obergrenze kürzt nie die Wohnkosten; sind diese höher als die Untergrenze, ist die Lebenshaltung 0. **0 bedeutet keine Grenze.**
 
 - **Untergrenze:** Die Lebenshaltung sinkt nie unter diesen Anteil der geplanten Ausgaben (in heutigen Preisen, mit der Teuerung angepasst). Beispiel: 80 % heisst, Sie geben mindestens 80 % dessen aus, was Sie geplant haben, auch wenn die Strategie weniger erlauben würde. **Dann kann das Vermögen aufgebraucht werden.** Die Untergrenze macht den Preis der Sicherheit bei den Ausgaben sichtbar.
 - **Obergrenze:** Die Lebenshaltung steigt nie über diesen Anteil. Beispiel: 130 % verhindert, dass Sie in guten Jahren wesentlich mehr ausgeben, als Sie geplant haben.

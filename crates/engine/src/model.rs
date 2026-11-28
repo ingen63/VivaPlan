@@ -929,10 +929,13 @@ pub struct Withdrawal {
     pub vpw: Option<Vpw>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub endowment: Option<Endowment>,
-    /// Floor of the living costs (share of the planned spending, 0 = none); only guardrails and fixed rate.
+    /// Floor of the living costs (share of the planned spending, 0 = none); strategies with a withdrawal rate. #334:
+    /// With spending including housing a share of the spending including housing, as entered: living plus the actual
+    /// housing costs of the month.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub floor: Option<f64>,
-    /// Ceiling of the living costs (share of the planned spending, 0 = none).
+    /// Ceiling of the living costs (share of the planned spending, 0 = none). #334: With spending including housing a
+    /// share of the spending including housing, as entered; it never cuts the housing costs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ceiling: Option<f64>,
 }

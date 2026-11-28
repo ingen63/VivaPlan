@@ -973,6 +973,8 @@ pub struct Simulator {
     /// #53: Housing share of the entered living costs (prices of the start month) and factor of the variation.
     housing_share: f64,
     spending_factor: f64,
+    /// #334: The entered spending includes housing: floor and ceiling refer to living plus actual housing costs.
+    spending_includes_housing: bool,
     savings: Curve,
     stock_share: Curve,
     /// #218: the stock share as a characteristic curve over a state variable (then `stock_share` is not used).
@@ -1401,6 +1403,7 @@ impl Simulator {
                 0.0
             },
             spending_factor: plan.flows.spending_factor.unwrap_or(1.0),
+            spending_includes_housing: plan.flows.spending_includes_housing,
             savings: plan
                 .flows
                 .savings
@@ -1500,6 +1503,18 @@ impl Simulator {
     /// nominal.
     fn living_at(&self, m: YearMonth, infl: f64) -> f64 {
         self.planned_living(m) * if self.spending_indexed { infl } else { 1.0 }
+    }
+
+    /// #334: Reference of floor and ceiling in month `m` and the housing costs counted against it: with spending
+    /// including housing the planned spending including the housing share (as entered, with inflation) and the actual
+    /// housing costs `dwelling`, otherwise the planned living costs and 0.
+    fn bound_base(&self, m: YearMonth, infl: f64, dwelling: f64) -> (f64, f64) {
+        let planned = self.living_at(m, infl);
+        if !self.spending_includes_housing {
+            return (planned, 0.0);
+        }
+        let share = self.housing_share * if self.spending_indexed { infl } else { 1.0 };
+        (planned + share, dwelling)
     }
 
     /// #271/#306: Care home costs of the household in month `m` as they are paid (price index `infl`).
@@ -3305,6 +3320,7 @@ impl<'a> Run<'a> {
                     mm,
                     a + p + s.earned(mm, self.infl_idx),
                     self.month_running + care_mm + s.pillar3a_contribution(mm, self.infl_idx, self.infl_idx_jan),
+                    self.month_running,
                 ),
                 None => s.living_at(mm, self.infl_idx),
             };
@@ -3824,24 +3840,27 @@ impl<'a> Run<'a> {
         self.cover_payments(b, m, k, pay, one_off);
     }
 
-    /// Living costs of one month by the spending rule: withdrawal / 12 + savings + income and pensions − housing costs,
-    /// limited by floor and ceiling (shares of the planned spending).
-    fn rule_living(&self, d: &Dynamic, m: YearMonth, income: f64, housing: f64) -> f64 {
-        self.rule_living_bound(d, m, income, housing).0
+    /// Living costs of one month by the spending rule: withdrawal / 12 + savings + income and pensions − `costs`
+    /// (housing, care, pillar 3a), limited by floor and ceiling. #334: With spending including housing, the limits are
+    /// shares of the planned spending including the housing share, and they apply to living plus the actual housing
+    /// costs `dwelling` of the month; otherwise shares of the planned living costs.
+    fn rule_living(&self, d: &Dynamic, m: YearMonth, income: f64, costs: f64, dwelling: f64) -> f64 {
+        self.rule_living_bound(d, m, income, costs, dwelling).0
     }
 
     /// As [`Self::rule_living`]; also tells whether the floor sets the living costs (#205).
-    fn rule_living_bound(&self, d: &Dynamic, m: YearMonth, income: f64, housing: f64) -> (f64, bool) {
+    fn rule_living_bound(&self, d: &Dynamic, m: YearMonth, income: f64, costs: f64, dwelling: f64) -> (f64, bool) {
         let s = self.s;
-        let planned = s.living_at(m, self.infl_idx);
-        let mut l = (self.budget / 12.0 + s.savings.at(m) + income - housing).max(0.0);
+        let (base, housing) = s.bound_base(m, self.infl_idx, dwelling);
+        let mut l = (self.budget / 12.0 + s.savings.at(m) + income - costs).max(0.0);
         if let Some(c) = d.ceiling {
-            l = l.min(c * planned);
+            l = l.min((c * base - housing).max(0.0));
         }
         let mut at_floor = false;
         if let Some(f) = d.floor {
-            at_floor = f * planned > l;
-            l = l.max(f * planned);
+            let low = (f * base - housing).max(0.0);
+            at_floor = low > l;
+            l = l.max(low);
         }
         (l, at_floor)
     }
@@ -4149,7 +4168,7 @@ impl<'a> Run<'a> {
             let (living, at_floor) = match s.dynamic {
                 Some(d) if self.any_retired() => {
                     self.update_budget(&d, m, infl_factor);
-                    self.rule_living_bound(&d, m, income, prop_cost + p3a_in + care)
+                    self.rule_living_bound(&d, m, income, prop_cost + p3a_in + care, prop_cost)
                 }
                 _ => (planned, false),
             };

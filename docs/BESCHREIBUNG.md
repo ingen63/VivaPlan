@@ -242,7 +242,8 @@ Einstellungen ergeben immer gleiche Ergebnisse.
 - **Endowment** (Yale/Tobin): geglättete Entnahme.
 
 Bei den vier letzten (und bei 3-Topf mit Guardrails) folgen die Ausgaben dem Vermögen; eine Unter- und Obergrenze der
-Lebenshaltung begrenzt die Schwankung. Alle Strategien, auch «Standard», gelten ab der Pensionierung (Bezug Pensionskasse) der ersten Person; davor gilt
+Lebenshaltung begrenzt die Schwankung. Die Grenzen sind Anteile der Ausgaben, wie eingetragen; mit «Ausgaben inkl. Wohnen»
+gelten sie für Lebenshaltung und tatsächliche Wohnkosten zusammen (#334), die Obergrenze kürzt nie die Wohnkosten. Alle Strategien, auch «Standard», gelten ab der Pensionierung (Bezug Pensionskasse) der ersten Person; davor gilt
 nur die Cash-Regel aus «Vermögen & Anlage».
 Ein für einen Kauf reservierter Verkaufserlös zählt nicht zum Vermögen, aus dem die Entnahme berechnet wird.
 

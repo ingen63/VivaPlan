@@ -189,7 +189,7 @@ The withdrawal is a **weighted average** of the previous year (with inflation) a
 ## @f-wd-limits Limits on living expenses
 Keywords: floor, ceiling, lower limit, upper limit, minimum spending
 
-With the strategies that set living expenses themselves (fixed rate, guardrails, VPW, endowment, 3 buckets with guardrails), you can set a **floor** and a **ceiling**. Both are **shares of the planned spending**. **0 means no limit.**
+With the strategies that set living expenses themselves (fixed rate, guardrails, VPW, endowment, 3 buckets with guardrails), you can set a **floor** and a **ceiling**. Both are **shares of the planned spending** as you entered it: if spending is entered **including housing**, the limits apply to living expenses and housing costs together. Example: spending 7'200 / month including housing, floor 95 % → living expenses and housing costs together at least 6'840 / month. Housing costs count as they actually arise in the month (mortgage, rent, after a sale). The ceiling never cuts the housing costs; if they are higher than the floor, living expenses are 0. **0 means no limit.**
 
 - **Floor:** Living expenses never fall below this share of the planned spending (in today's prices, adjusted for inflation). Example: 80 % means you spend at least 80 % of what you planned, even if the strategy would allow less. **Then wealth can be depleted.** The floor makes the price of security in spending visible.
 - **Ceiling:** Living expenses never rise above this share. Example: 130 % prevents you from spending considerably more than planned in good years.

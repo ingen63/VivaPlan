@@ -41,6 +41,7 @@ mod large_pillar3a;
 mod legacy_format;
 mod legacy_import;
 mod library;
+mod living_bounds;
 mod mandatory_inputs;
 mod measure;
 mod milestones_limits;
