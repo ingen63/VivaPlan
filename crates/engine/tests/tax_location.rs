@@ -1254,3 +1254,22 @@ fn issue_285_ak4_existing_plan_unchanged() {
     assert!(tax::tax(&r.cantonal, 100_000.0, 1.0) > 0.0);
     assert!(run(&v).records.iter().any(|r| r.taxes > 0.0));
 }
+
+/// #285/AK1 (b1): the church multiplier by hand replaces the church tax of exactly the chosen denomination, for each
+/// denomination (a wrong column of the multipliers would put it on another church).
+#[test]
+fn issue_285_ak1_church_multiplier_by_hand_per_denomination() {
+    let data = taxdata::builtin();
+    let income = |l: &TaxLocation| tax::tax(&data.resolve(l, false).unwrap().cantonal, 100_000.0, 1.0);
+    let none = income(&loc("ZH", 261, Church::None));
+    // simple tax of the canton: Zurich has no municipal tariff of its own
+    let mut simple = loc("ZH", 261, Church::None);
+    simple.multipliers = by_hand(Some(1.0), Some(0.0), None);
+    let simple = income(&simple);
+    for church in [Church::Reformed, Church::Catholic, Church::ChristCatholic] {
+        let mut l = loc("ZH", 261, church);
+        l.multipliers = by_hand(None, None, Some(0.50));
+        let got = income(&l) - none;
+        assert!((got - simple * 0.50).abs() < 1.0, "{church:?}: {got}");
+    }
+}
