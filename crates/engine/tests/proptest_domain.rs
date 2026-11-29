@@ -426,7 +426,12 @@ fn debt_costs_more(h: &Household) -> bool {
 /// the mortgage rate is above the lower fixed return (stocks, bonds), the kept debt costs more than the money earns
 /// (example: 10 % more income, repayment 2030 smaller by 40'152, mortgage 1.5 %, stocks −1.87 %, bonds 0 %: end
 /// wealth 3'897 or 0.13 % lower). The model does not repay voluntarily; that is the plan, not an error.
-/// `debt_costs_more` states whether the mortgage rate is above the lower return of the household.
+/// `debt_costs_more` states whether the mortgage rate is above the lower return of the household. Only the comparison
+/// «more income» passes it (#353): the repayment depends on the income there. «More spending» and «higher returns»
+/// pass `false`, so the exception cannot hide real errors there (see the fixed examples of #353).
+///
+/// Assumption: the simulation does not decide whether paying off debt is better than keeping wealth. The exception
+/// rests on this and has to be reassessed if that changes.
 fn not_less(more: &SimResult, less: &SimResult, debt_costs_more: bool, what: &str) -> Result<(), TestCaseError> {
     if emergency_sales(more) != emergency_sales(less) {
         return Ok(());
@@ -439,7 +444,8 @@ fn not_less(more: &SimResult, less: &SimResult, debt_costs_more: bool, what: &st
     Ok(())
 }
 
-/// AK3: 10 % more income ⇒ not less end wealth; 10 % more spending ⇒ not more end wealth.
+/// AK3: 10 % more income ⇒ not less end wealth; 10 % more spending ⇒ not more end wealth. The exception of a smaller
+/// forced repayment applies only to «more income» (#353/AK1).
 fn check_income_spending(h: &Household) -> Result<(), TestCaseError> {
     let h = comparable(h);
     let (_, base) = run_or_reject(&plan(&h))?;
@@ -452,7 +458,7 @@ fn check_income_spending(h: &Household) -> Result<(), TestCaseError> {
         spending: h.spending * 1.1,
         ..h.clone()
     }))?;
-    not_less(&base, &spender, debt_costs_more(&h), "mehr Ausgaben")
+    not_less(&base, &spender, false, "mehr Ausgaben")
 }
 
 /// AK4: higher fixed returns of stocks and bonds ⇒ not less end wealth.
@@ -464,7 +470,7 @@ fn check_returns(h: &Household) -> Result<(), TestCaseError> {
         bond_return: h.bond_return + 0.005,
         ..h.clone()
     }))?;
-    not_less(&better, &base, debt_costs_more(&h), "höhere Rendite")
+    not_less(&better, &base, false, "höhere Rendite")
 }
 
 /// AK5: with inflation 0 real and nominal values are the same.
@@ -585,25 +591,7 @@ fn issue_340_ak2_negative_liquid_wealth_with_home_is_warned() {
 /// check (see there).
 #[test]
 fn issue_352_ak3_more_income_less_forced_repayment() {
-    let h = Household {
-        married: true,
-        home: Some((1379515.1934583192, 0.6067859198217415)),
-        start_age: 40,
-        retirement: Retirement::Early(58),
-        lumpsum: 0.0,
-        municipality: 631,
-        strategy: "standard",
-        income: 5019.011603944237,
-        partner_income: 2959.7036478713508,
-        spending: 3000.0,
-        wealth: 1796782.3367149907,
-        stock_share: 0.8916961757435842,
-        pk: 872412.452998037,
-        ahv: 1200.0,
-        stock_return: -0.01874819624709952,
-        bond_return: 0.0,
-        inflation: 0.0,
-    };
+    let h = household_352();
     let (_, base) = run(&plan(&h)).expect("Plan ohne Prüffehler");
     let (_, richer) = run(&plan(&Household {
         income: h.income * 1.1,
@@ -637,4 +625,64 @@ fn issue_352_ak3_more_income_less_forced_repayment() {
     }))
     .expect("Plan ohne Prüffehler");
     assert!(not_less(&r0, &b0, false, "mehr Einkommen").is_ok());
+}
+
+/// The household of #352/AK3: the mortgage at 1.5 % costs more than stocks (−1.87 %) and bonds (0 %) yield, with a
+/// forced repayment at the renewal in 2030.
+fn household_352() -> Household {
+    Household {
+        married: true,
+        home: Some((1379515.1934583192, 0.6067859198217415)),
+        start_age: 40,
+        retirement: Retirement::Early(58),
+        lumpsum: 0.0,
+        municipality: 631,
+        strategy: "standard",
+        income: 5019.011603944237,
+        partner_income: 2959.7036478713508,
+        spending: 3000.0,
+        wealth: 1796782.3367149907,
+        stock_share: 0.8916961757435842,
+        pk: 872412.452998037,
+        ahv: 1200.0,
+        stock_return: -0.01874819624709952,
+        bond_return: 0.0,
+        inflation: 0.0,
+    }
+}
+
+/// #353/AK3: «more spending» with a mortgage above the lower return holds without the exception of #352.
+#[test]
+fn issue_353_ak3_more_spending_without_exception() {
+    let h = household_352();
+    assert!(debt_costs_more(&h));
+    let (_, base) = run(&plan(&h)).expect("Plan ohne Prüffehler");
+    assert!(forced_repayment(&base) > 0.0, "Pflicht-Amortisation bei der Erneuerung");
+    let (_, spender) = run(&plan(&Household {
+        spending: h.spending * 1.1,
+        ..h.clone()
+    }))
+    .expect("Plan ohne Prüffehler");
+    assert!(emergency_sales(&base) == emergency_sales(&spender));
+    assert!(not_less(&base, &spender, false, "mehr Ausgaben").is_ok());
+    assert!(end_real(&spender) < end_real(&base));
+}
+
+/// #353/AK3: «higher returns» with a mortgage above the lower return (also after the increase) holds without the
+/// exception of #352.
+#[test]
+fn issue_353_ak3_higher_returns_without_exception() {
+    let h = household_352();
+    let better_h = Household {
+        stock_return: h.stock_return + 0.01,
+        bond_return: h.bond_return + 0.005,
+        ..h.clone()
+    };
+    assert!(debt_costs_more(&h) && debt_costs_more(&better_h));
+    let (_, base) = run(&plan(&h)).expect("Plan ohne Prüffehler");
+    let (_, better) = run(&plan(&better_h)).expect("Plan ohne Prüffehler");
+    assert!(forced_repayment(&base) > 0.0, "Pflicht-Amortisation bei der Erneuerung");
+    assert!(emergency_sales(&base) == emergency_sales(&better));
+    assert!(not_less(&better, &base, false, "höhere Rendite").is_ok());
+    assert!(end_real(&better) > end_real(&base));
 }
