@@ -2938,3 +2938,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #349/AK5 | `instructions` und Beschreibung von `evaluate` verlangen, nur diese Texte zu nennen. | ☑ | **gilt** | [mod.rs](../crates/cli/src/mcp/mod.rs) `issue_349_ak5_…` | 29.11.2026 ok (Test) |
 | #349/AK6 | Tests über stdio: VPW mit Faktor 0.85, geplante Ausgaben, AK4 für beide Auswahlfelder. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_349_ak1_ak3_ak4_ak6_…` | 29.11.2026 ok (Test) |
 | #349/AK7 | Hilfe «Mit KI verbinden» und `docs/VivaPlan in Claude (MCP).md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
+
+### #346 Nur das Speichern verlangt im KI-Paket eine Rückfrage
+
+[Issue #346](https://github.com/ingen63/VivaPlan/issues/346) · geschlossen · Umsetzung: f8bc291, 7bccfdb, f104c72, f82a821 · Fund aus der Nutzung
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #346/AK1 | `plan_set`, `plan_undo`, `plan_apply`, `plan_changes` mit `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`. | ☑ | **gilt** | `mcp/tools.rs` `issue_346_ak1_ak2_…`, [mcp-tools.json](../crates/cli/tests/mcp-tools.json) | 29.11.2026 ok (Test) |
+| #346/AK2 | `plan_save` bleibt `readOnlyHint: false`, `destructiveHint: true`, als einziges nicht «nur lesend». | ☑ | **gilt** | `mcp/tools.rs` `issue_346_ak1_ak2_…` | 29.11.2026 ok (Test) |
+| #346/AK3 | Mit `--read-only` sind alle angebotenen Werkzeuge «nur lesend». | ☑ | **gilt** | `mcp/tools.rs` `issue_346_ak3_…` | 29.11.2026 ok (Test) |
+| #346/AK4 | Test zu #212 zur Einteilung angepasst und begründet. | ☑ | **gilt** | `mcp/tools.rs` `issue_210_ak2_tool_list_reading_only` | 29.11.2026 ok (Test, Kommentar #346/AK4) |
+| #346/AK5 | Beschreibung des Schalters im Manifest sagt, was er bewirkt. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `test_issue_346_ak5_…` | 29.11.2026 ok (Test) |
+| #346/AK6 | Hilfe und `BESCHREIBUNG.md` erklären die Rückfragen. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
+| #346/AK7 | Handtest in Claude Desktop: nur `plan_save` nicht «nur lesend»; Rückfrage höchstens einmal je Werkzeug; Texte versprechen nicht weniger Rückfragen. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `test_issue_346_ak5_…` | 29.11.2026 ok (Handtest im Chat: Rückfrage je Werkzeug einmal, `tools/list` des installierten Servers geprüft; Code-Session nicht getrennt geprüft) |
