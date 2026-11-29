@@ -2939,6 +2939,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #349/AK6 | Tests über stdio: VPW mit Faktor 0.85, geplante Ausgaben, AK4 für beide Auswahlfelder. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_349_ak1_ak3_ak4_ak6_…` | 29.11.2026 ok (Test) |
 | #349/AK7 | Hilfe «Mit KI verbinden» und `docs/VivaPlan in Claude (MCP).md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
 
+### #350 Einstellungen der KI-Ergebnisse: Meilensteine und zusammengesetzte Werte in Worten der App
+
+[Issue #350](https://github.com/ingen63/VivaPlan/issues/350) · geschlossen · Umsetzung: 5366fe9, 8c8ec8b · Fund aus der Nutzung
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #350/AK1 | Verweis auf einen Meilenstein mit Name und Alter wie in der App; «never» mit der Bezeichnung der App. | ☑ | **gilt** | [labels.rs](../crates/engine/tests/labels.rs) `issue_350_ak1_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_350_ak4_…` | 29.11.2026 ok (Test) |
+| #350/AK2 | Zusammengesetzter Wert als Liste seiner Felder mit Bezeichnung und Wert, nie als JSON. | ☑ | **gilt** | [labels.rs](../crates/engine/tests/labels.rs) `issue_350_ak2_…` | 29.11.2026 ok (Test) |
+| #350/AK3 | Dasselbe in `changes[].text` bei `plan_set` und `plan_apply`. | ☑ | **gilt** | [labels.rs](../crates/engine/tests/labels.rs) `issue_350_ak3_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_350_ak4_…` | 29.11.2026 ok (Test) |
+| #350/AK4 | Test für Planung mit Liegenschaft: kein Text enthält Meilenstein-Kennung oder `{`. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_350_ak4_…` | 29.11.2026 ok (Test) |
+
 ### #346 Nur das Speichern verlangt im KI-Paket eine Rückfrage
 
 [Issue #346](https://github.com/ingen63/VivaPlan/issues/346) · geschlossen · Umsetzung: f8bc291, 7bccfdb, f104c72, f82a821 · Fund aus der Nutzung
