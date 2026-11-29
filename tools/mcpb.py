@@ -53,9 +53,10 @@ USER_CONFIG = {
     "read_only": {
         "type": "boolean",
         "title": "Read only",
-        # #346/AK5: what the switch does; with it every offered tool counts as reading only, so Claude asks nothing.
-        "description": "The AI can open, change and compute plans but not save them; no permission prompts. When off, "
-                       "Claude asks only before saving.",
+        # #346/AK5: what the switch does; with it every offered tool counts as reading only. Claude Desktop still asks
+        # once per tool until «Always allow» (#346/AK7), so the text promises no fewer prompts.
+        "description": "The AI can open, change and compute plans but not save them. When off, the AI can also save "
+                       "plans in the plan folder.",
         "required": False,
         "default": False,
     },

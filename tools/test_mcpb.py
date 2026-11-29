@@ -143,10 +143,12 @@ class McpbTest(unittest.TestCase):
         self.assertIn("plan folder", self.manifest["long_description"])
 
     def test_issue_346_ak5_read_only_switch_says_what_it_does(self):
-        # #346/AK5: the description names what the AI can do, that it cannot save and that no prompts come
+        # #346/AK5: the description names what the AI can do and that it cannot save; it promises no fewer prompts,
+        # because Claude Desktop asks once per tool regardless of the hints (#346/AK7)
         text = self.manifest["user_config"]["read_only"]["description"]
-        for part in ("open, change and compute", "not save", "no permission prompts", "only before saving"):
+        for part in ("open, change and compute", "not save", "When off", "also save"):
             self.assertIn(part, text)
+        self.assertNotIn("prompt", text)
 
     def test_issue_345_ak1_plan_folder_has_no_default_with_placeholder(self):
         # #345/AK1: no default for the plan folder (Claude Desktop stored ${DOCUMENTS} literally); chosen at installation

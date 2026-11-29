@@ -17,7 +17,7 @@ const NEW_FILE_TAG: &str = "AI";
 const ASKED_CHANGES: usize = 30;
 
 /// Hints of the protocol: the tool changes only the working copy in memory, no file and nothing outside the server, so
-/// it counts as reading only and the AI app asks only before saving (#346/AK1).
+/// it counts as reading only (#346/AK1); whether the AI app still asks is its own decision (#346/AK7).
 fn in_memory(mut t: Value) -> Value {
     t["annotations"] =
         json!({ "readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false });
