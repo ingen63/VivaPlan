@@ -1271,7 +1271,7 @@ pub fn examples() -> Vec<Example> {
     vec![
         Example {
             name: "spending",
-            question: "How much can I spend with at most 5 % risk of ruin? (flows.spendingFactor only serves the computation: plan_apply translates it into fields the app shows, floor and ceiling or spending)",
+            question: "How much can I spend with at most 5 % risk of ruin? (flows.spendingFactor only serves the computation: plan_apply translates it into fields the app shows, floor and ceiling or spending; every variant names this translation in inAppTerms: tell the user the variants and the recommendation always in these words of the app, e.g. «Untergrenze: 95 % → 81 %», never as a spending factor)",
             experiment: json!({
                 "set": parametric,
                 "vary": [ { "path": "flows.spendingFactor", "range": [0.8, 1.4, 0.1] } ],

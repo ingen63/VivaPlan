@@ -278,7 +278,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Computes an experiment on an open plan in one call: changes by field path (set), variations as a grid or a pattern search (vary), metrics, constraints and an objective; the ranking of the variants comes with values on independent confirmation paths. This is the way to optimize and to compare variants. The format of the experiment: describe with section experiment. The plan itself stays unchanged. First the duration is estimated; from 60 s nothing is computed without confirm: true (status needsConfirmation with the estimate). Long computations report progress and can be cancelled.",
+    "description": "Computes an experiment on an open plan in one call: changes by field path (set), variations as a grid or a pattern search (vary), metrics, constraints and an objective; the ranking of the variants comes with values on independent confirmation paths. This is the way to optimize and to compare variants. The format of the experiment: describe with section experiment. The plan itself stays unchanged. First the duration is estimated; from 60 s nothing is computed without confirm: true (status needsConfirmation with the estimate). Long computations report progress and can be cancelled. A variant that sets a helper field the app does not show (flows.spendingFactor) has inAppTerms: the changes plan_apply would make, with the labels of the app (changes[].text). Name variants and recommendations to the user always in these words, never with helper fields such as the spending factor.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{json, Value};
 
+use super::edit;
 use super::session::{dispatch, Session};
 use super::tools::{self, arg, Answer, Outcome};
 
@@ -62,7 +63,10 @@ pub(crate) fn list() -> Vec<Value> {
              on independent confirmation paths. This is the way to optimize and to compare variants. The format of the \
              experiment: describe with section experiment. The plan itself stays unchanged. First the duration is \
              estimated; from 60 s nothing is computed without confirm: true (status needsConfirmation with the estimate). \
-             Long computations report progress and can be cancelled.",
+             Long computations report progress and can be cancelled. A variant that sets a helper field the app does \
+             not show (flows.spendingFactor) has inAppTerms: the changes plan_apply would make, with the labels of the \
+             app (changes[].text). Name variants and recommendations to the user always in these words, never with \
+             helper fields such as the spending factor.",
             json!({
                 "plan": { "type": "string", "description": "Id of the open plan (p1, …)." },
                 "experiment": { "type": "object", "description": "The experiment (set, vary, metrics, constraints, objective, search, budget)." },
@@ -259,6 +263,7 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
                 if let Some(o) = result.as_object_mut() {
                     o.insert("hints".into(), Value::Array(texts(&out["result"]["hints"])));
                 }
+                in_app_terms(s, &p.plan_id, &exp, &mut result)?;
                 Ok(Answer::results(json!({
                     "result": id,
                     "plan": p.plan_id,
@@ -284,6 +289,31 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
             }
         },
     }
+}
+
+/// #347/AK1: every variant that sets a field the app does not show (#333/AK1), or comes from an experiment whose
+/// fixed values set one, gets `inAppTerms`: what `plan_apply` would change, with the labels of the app.
+fn in_app_terms(s: &Session, plan_id: &str, exp: &Value, result: &mut Value) -> Result<(), String> {
+    let set = exp.get("set").cloned().unwrap_or_else(|| json!({}));
+    let hidden_set = set
+        .as_object()
+        .is_some_and(|o| o.keys().any(|k| engine::hidden::find(k).is_some()));
+    let plan = &s.plan(plan_id)?.plan;
+    let language = s.data.language();
+    for list in ["ranking", "listed"] {
+        for variant in result[list].as_array_mut().into_iter().flatten() {
+            let hidden = hidden_set
+                || variant["settings"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .any(|v| engine::hidden::find(v["path"].as_str().unwrap_or_default()).is_some());
+            if hidden {
+                variant["inAppTerms"] = edit::in_app_terms(language, plan, &set, variant);
+            }
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

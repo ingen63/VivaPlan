@@ -738,6 +738,68 @@ impl Server {
     }
 }
 
+/// #347/AK1, AK2, AK5: An optimization over flows.spendingFactor names every variant in the words of the app
+/// (`inAppTerms`), for a strategy with a withdrawal rate (VPW: floor and ceiling) and one with planned spending
+/// (standard: the spending); the changes are the same that plan_apply makes. Variants without such a field have none.
+// slow: starts the program and computes over stdio
+#[test]
+fn issue_347_ak1_ak2_ak5_evaluate_names_variants_in_app_terms() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (file, _) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 100, json!([]));
+    let mut s = Server::start(tmp.path(), &[]);
+    s.initialize();
+    let (text, error) = s.tool("plan_open", json!({ "path": file.display().to_string() }));
+    assert!(!error, "{text}");
+    let (text, error) = s.tool("evaluate", json!({ "plan": "p1", "experiment": small_experiment() }));
+    assert!(!error, "{text}");
+    let listed = data(&text)["experiment"]["listed"].clone();
+    assert!(
+        listed.as_array().unwrap().iter().all(|v| v.get("inAppTerms").is_none()),
+        "{listed}"
+    );
+    let experiment = json!({
+        "set": { "returns.source": "parametric" },
+        "budget": { "paths": 100 },
+        "metrics": [{ "name": "ruin", "quantity": "depleted", "reduce": "any", "aggregate": { "kind": "probability" } }],
+        "vary": [{ "path": "flows.spendingFactor", "values": [0.85, 1.0] }],
+    });
+    let rate = json!([{ "path": "withdrawal.strategy", "value": "vpw" }, { "path": "withdrawal.floor", "value": 0.95 },
+                      { "path": "withdrawal.ceiling", "value": 1.5 }]);
+    let planned = json!([{ "path": "withdrawal.strategy", "value": "standard" }]);
+    for (strategy, expected) in [
+        (rate, vec!["Untergrenze: 95 % → 81 %", "Obergrenze: 150 % → 128 %"]),
+        (planned, vec!["Lebenshaltung"]),
+    ] {
+        let (text, error) = s.tool("plan_set", json!({ "plan": "p1", "changes": strategy }));
+        assert!(!error, "{text}");
+        let (text, error) = s.tool("evaluate", json!({ "plan": "p1", "experiment": experiment }));
+        assert!(!error, "{text}");
+        let e = data(&text);
+        let result = e["result"].as_str().unwrap().to_string();
+        for variant in e["experiment"]["listed"].as_array().unwrap() {
+            let terms = &variant["inAppTerms"]["changes"];
+            let texts: Vec<&str> = terms
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|c| c["text"].as_str().unwrap())
+                .collect();
+            assert!(texts.iter().all(|t| !t.contains("spendingFactor")), "{texts:?}");
+            if variant["settings"][0]["value"] == json!(0.85) {
+                for x in &expected {
+                    assert!(texts.iter().any(|t| t.starts_with(x)), "{x}: {texts:?}");
+                }
+            }
+            // AK2: the same changes as plan_apply
+            let (text, error) = s.tool("plan_apply", json!({ "result": result, "rank": variant["rank"] }));
+            assert!(!error, "{text}");
+            assert_eq!(&data(&text)["changes"], terms, "{variant}");
+            let (text, error) = s.tool("plan_undo", json!({ "plan": "p1" }));
+            assert!(!error, "{text}");
+        }
+    }
+}
+
 /// #212/AK1, AK2: Over stdio: change, list the changes, undo, take over a variant of evaluate, save to a new file and
 /// replace the opened file only after the question of the server, with a backup.
 // slow: starts the program and computes over stdio

@@ -157,13 +157,18 @@ fn refuse_hidden(path: &str) -> Result<(), String> {
     }
 }
 
+/// Sets the changes `path[@time]=value` in a copy of `plan`, all or none.
+fn set_all(plan: &Value, assignments: &[String]) -> Result<Value, String> {
+    engine::api::set_fields(plan, assignments).map_err(|errors| {
+        let lines: Vec<String> = errors.iter().map(|m| m.text().to_string()).collect();
+        format!("No change made:\n{}", lines.join("\n"))
+    })
+}
+
 /// One step: sets the changes `path[@time]=value` in the working copy of `id`, all or none.
 fn step(s: &mut Session, id: &str, assignments: &[String]) -> Outcome {
     let before = s.plan(id)?.plan.clone();
-    let after = engine::api::set_fields(&before, assignments).map_err(|errors| {
-        let lines: Vec<String> = errors.iter().map(|m| m.text().to_string()).collect();
-        format!("No change made:\n{}", lines.join("\n"))
-    })?;
+    let after = set_all(&before, assignments)?;
     let language = s.data.language();
     let changed = changes(language, &before, &after);
     let open = s.plan_mut(id)?;
@@ -258,7 +263,30 @@ fn plan_apply(s: &mut Session, args: &Value) -> Outcome {
     let Some(variant) = variants.into_iter().find(|v| v["rank"].as_i64() == Some(rank)) else {
         return Err(format!("The result {} has no variant with rank {rank}", r.id));
     };
-    let mut assignments: Vec<String> = r.result["set"]
+    let (plan, result) = (r.plan.clone(), r.id.clone());
+    let t = takeover(&s.plan(&plan)?.plan, &r.result["set"], variant)?;
+    let mut answer = step(s, &plan, &t.assignments)?;
+    answer.data["from"] = json!({ "result": result, "rank": rank });
+    if !t.notes.is_empty() {
+        answer.data["translated"] = json!({ "flows.spendingFactor": t.factor, "notes": t.notes });
+    }
+    Ok(answer)
+}
+
+/// What `plan_apply` sets to take over a variant of an evaluate result.
+pub(crate) struct Takeover {
+    /// `path[@time]=value`, only fields the app shows.
+    pub(crate) assignments: Vec<String>,
+    /// The factor on the spending of the variant, translated into visible fields.
+    pub(crate) factor: Option<f64>,
+    pub(crate) notes: Vec<String>,
+}
+
+/// The assignments with which `plan_apply` takes over `variant` into `plan`: the fixed values `set` of the experiment
+/// and the settings of the variant; #333/AK3: the factor on the spending serves only the computation: it is
+/// translated into fields the app shows. Other fields the app does not show are refused.
+pub(crate) fn takeover(plan: &Value, set: &Value, variant: &Value) -> Result<Takeover, String> {
+    let mut assignments: Vec<String> = set
         .as_object()
         .into_iter()
         .flatten()
@@ -271,8 +299,6 @@ fn plan_apply(s: &mut Session, args: &Value) -> Outcome {
             setting["value"]
         ));
     }
-    let (plan, result) = (r.plan.clone(), r.id.clone());
-    // #333/AK3: the factor on the spending serves only the computation: it is translated into fields the app shows
     let factor = assignments
         .iter()
         .position(|a| a.starts_with("flows.spendingFactor="))
@@ -283,20 +309,26 @@ fn plan_apply(s: &mut Session, args: &Value) -> Outcome {
     }
     let mut notes = vec![];
     if let Some(f) = factor {
-        let base = engine::api::set_fields(&s.plan(&plan)?.plan, &assignments).map_err(|errors| {
-            let lines: Vec<String> = errors.iter().map(|m| m.text().to_string()).collect();
-            format!("No change made:\n{}", lines.join("\n"))
-        })?;
+        let base = set_all(plan, &assignments)?;
         let t = engine::hidden::translate_spending_factor(&base, f).map_err(|m| m.text().to_string())?;
         assignments.extend(t.assignments);
         notes = t.notes;
     }
-    let mut answer = step(s, &plan, &assignments)?;
-    answer.data["from"] = json!({ "result": result, "rank": rank });
-    if !notes.is_empty() {
-        answer.data["translated"] = json!({ "flows.spendingFactor": factor, "notes": notes });
+    Ok(Takeover {
+        assignments,
+        factor,
+        notes,
+    })
+}
+
+/// #347/AK1: what taking over `variant` with `plan_apply` would change in `plan`, in the words of the app (without
+/// changing anything): `changes` as `plan_apply` answers them, or `refused` with the reason.
+pub(crate) fn in_app_terms(language: &str, plan: &Value, set: &Value, variant: &Value) -> Value {
+    let after = takeover(plan, set, variant).and_then(|t| set_all(plan, &t.assignments));
+    match after {
+        Ok(after) => json!({ "changes": changes(language, plan, &after) }),
+        Err(e) => json!({ "refused": e }),
     }
-    Ok(answer)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

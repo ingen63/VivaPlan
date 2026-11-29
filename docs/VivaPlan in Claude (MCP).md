@@ -248,7 +248,11 @@ Texte, die bei der Umsetzung nachzuführen sind:
   `flows.spendingFactor`: bei Strategien mit Entnahmerate Unter- und Obergrenze mal Faktor (ganze Prozent), bei
   geplanten Ausgaben die Ausgaben ohne Wohnanteil mal Faktor. Jede Antwort von `plan_set`, `plan_apply` und `plan_save`
   nennt die Änderungen zusätzlich in den Worten der App (`changes[].text`, z. B. «Untergrenze: 95 % → 81 %»); die
-  Anweisungen verlangen, sie dem Nutzer so zu nennen. Öffnet die App eine Planung mit einem solchen Wert, der nicht
+  Anweisungen verlangen, sie dem Nutzer so zu nennen. `evaluate` liefert dazu bei jeder Variante, die ein solches
+  Feld setzt (auch über `set`), `inAppTerms.changes`: die Änderungen, die `plan_apply` machen würde, aus derselben
+  Funktion (`edit::takeover`), oder `inAppTerms.refused` mit dem Grund. Anweisungen, Beschreibung von `evaluate` und
+  Beispiel «spending» verlangen, Varianten und Empfehlungen nur so zu nennen, nie als Ausgabenfaktor (#347). Eine
+  Zeile eines Verlaufs (`flows.spending.rows.0.value`) trägt die Bezeichnung des Verlaufs mit ihrer Nummer. Öffnet die App eine Planung mit einem solchen Wert, der nicht
   neutral ist, zeigt sie ihn und bietet an, ihn zurückzusetzen.
 - **Rückgängig:** `plan_undo` nimmt die letzte Änderung zurück, mit `all` alle. Ein Aufruf von `plan_set` mit mehreren
   Änderungen ist ein Schritt.

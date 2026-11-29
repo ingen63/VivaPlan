@@ -10,9 +10,13 @@ use serde_json::Value;
 
 const APP_JS: &str = include_str!("../../app/ui/app.js");
 
-/// Path pattern (segments, `*` for an index or, in front, for any prefix) and text key of every input of the app.
-fn inputs() -> &'static Vec<(Vec<String>, String)> {
-    static INPUTS: OnceLock<Vec<(Vec<String>, String)>> = OnceLock::new();
+/// An input of the app: path pattern (segments, `*` for an index or, in front, for any prefix), text key and whether
+/// it edits a course (`Series(…)`).
+type Input = (Vec<String>, String, bool);
+
+/// Every input of the app.
+fn inputs() -> &'static Vec<Input> {
+    static INPUTS: OnceLock<Vec<Input>> = OnceLock::new();
     INPUTS.get_or_init(|| {
         let mut out = vec![];
         for call in ["F(", "Series(", "Chk("] {
@@ -34,8 +38,8 @@ fn inputs() -> &'static Vec<(Vec<String>, String)> {
                     continue;
                 };
                 let segments = normalized(path);
-                if !segments.is_empty() && !out.iter().any(|(s, _)| *s == segments) {
-                    out.push((segments, key.to_string()));
+                if !segments.is_empty() && !out.iter().any(|(s, _, _)| *s == segments) {
+                    out.push((segments, key.to_string(), call == "Series("));
                 }
             }
         }
@@ -84,16 +88,40 @@ fn fits(pattern: &[String], path: &[&str]) -> bool {
 }
 
 /// Label of the app for a field path (`withdrawal.floor` → «Untergrenze»), `None` without an input in the app.
+/// #347: a part of a course (`flows.spending.rows.0.value`) has the label of the course, a row with its number
+/// («Lebenshaltung, Zeile 1»).
 pub fn field_label(language: &str, path: &str) -> Option<String> {
     let path = path.split('@').next().unwrap_or(path);
     let parts: Vec<&str> = path.split('.').collect();
-    let mut found: Vec<&(Vec<String>, String)> = inputs().iter().filter(|(p, _)| fits(p, &parts)).collect();
-    // the most specific pattern first (fewest `*`)
-    found.sort_by_key(|(p, _)| p.iter().filter(|s| *s == "*").count());
-    found
-        .first()
-        .and_then(|(_, key)| crate::choices::label(language, key))
-        .map(|t| t.trim_end_matches(':').trim().to_string())
+    if let Some((_, key, _)) = input(&parts) {
+        return text(language, key);
+    }
+    let (i, key) = (1..parts.len()).rev().find_map(|i| match input(&parts[..i]) {
+        Some((_, key, true)) => Some((i, key)),
+        _ => None,
+    })?;
+    let course = text(language, key)?;
+    let row = match parts[i..] {
+        ["rows" | "points", n, ..] => n.parse::<usize>().ok(),
+        _ => None,
+    };
+    Some(
+        match row.and_then(|n| crate::choices::label(language, "deductions.rowN").map(|t| (n, t))) {
+            Some((n, t)) => format!("{course}, {}", t.replace("{n}", &(n + 1).to_string())),
+            None => course,
+        },
+    )
+}
+
+/// The input of the app for the path `parts`: the most specific pattern (fewest `*`).
+fn input(parts: &[&str]) -> Option<&'static Input> {
+    let mut found: Vec<&Input> = inputs().iter().filter(|(p, _, _)| fits(p, parts)).collect();
+    found.sort_by_key(|(p, _, _)| p.iter().filter(|s| *s == "*").count());
+    found.first().copied()
+}
+
+fn text(language: &str, key: &str) -> Option<String> {
+    crate::choices::label(language, key).map(|t| t.trim_end_matches(':').trim().to_string())
 }
 
 /// Unit of a field from the catalog (`share`, `CHF`, …).
