@@ -3009,3 +3009,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #346/AK5 | Beschreibung des Schalters im Manifest sagt, was er bewirkt. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `test_issue_346_ak5_…` | 29.11.2026 ok (Test) |
 | #346/AK6 | Hilfe und `BESCHREIBUNG.md` erklären die Rückfragen. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
 | #346/AK7 | Handtest in Claude Desktop: nur `plan_save` nicht «nur lesend»; Rückfrage höchstens einmal je Werkzeug; Texte versprechen nicht weniger Rückfragen. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `test_issue_346_ak5_…` | 29.11.2026 ok (Handtest im Chat: Rückfrage je Werkzeug einmal, `tools/list` des installierten Servers geprüft; Code-Session nicht getrennt geprüft) |
+
+### #353 Ausnahme debt_costs_more im Proptest auf «mehr Einkommen» begrenzen
+
+[Issue #353](https://github.com/ingen63/VivaPlan/issues/353) · geschlossen · Umsetzung: a7ab99f
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #353/AK1 | Ausnahme nur in `check_income_spending` bei «mehr Einkommen»; «mehr Ausgaben» und «höhere Rendite» ohne sie. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak3_…`, `issue_294_ak4_…` | 30.11.2026 ok (Code) |
+| #353/AK2 | Fall aus #352/AK3 mit festem Test grün. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_352_ak3_…` | 30.11.2026 ok (Test) |
+| #353/AK3 | Je ein Beispiel für «mehr Ausgaben» und «höhere Rendite» mit Hypothek über der tieferen Rendite, ohne Ausnahme. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_353_ak3_…` | 30.11.2026 ok (Test) |
+| #353/AK4 | Fehlschlag: Ursache im Issue, behoben oder als eigene Ausnahme dokumentiert. | ☑ | **gilt** | – | 30.11.2026 ok (kein Fehlschlag) |
+| #353/AK5 | Doku-Kommentar von `not_less` nennt die Annahme zum Schuldenabbau. | ☑ | **gilt** | – | 30.11.2026 ok (Code) |
+| #353/AK6 | `PROPTEST_CASES=10000` für `proptest_domain` grün. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) | 30.11.2026 ok (Lauf, 9 Tests) |
+
