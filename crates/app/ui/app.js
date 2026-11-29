@@ -468,6 +468,7 @@ async function adopt(plan, fromFile = true) {
   try { const r = await Engine.call("upgrade_plan", { plan }); plan = r.plan; notes = r.notes || []; hiddenFound = r.hidden || []; }
   catch { /* without the engine: take over unchanged */ }
   state = normalize(plan);
+  sortDated(); // #343/AK4: rows out of order stand sorted (the engine orders them by date as well)
   taxSwitch = null; taxOpen.settings = taxOpen.expert = taxOpen.infl = null; // #272: only for the plan of the switch
   delete state.realestate.affordability;
   const adopted = adoptAffordability(fileAfford);
@@ -551,6 +552,45 @@ function yearMonths(path) {
 }
 /** #342: rows of a course per year (`chfyear`): the incomes of both persons. */
 const isYearRows = path => /^(flows|partner)\.income\.rows$/.test(path || "");
+/**
+ * #343: lists whose rows have a date or a year, each as [path, month of a row]; the further places of residence
+ * only (the first row, `taxes.location`, stays on top). Not here: milestones, periods of a mortgage.
+ */
+function datedLists(p = state) {
+  const out = [];
+  for (const path of SERIES_PATHS) {
+    const s = path.split(".").reduce((a, k) => a?.[k], p);
+    if (Array.isArray(s?.rows)) out.push([path + ".rows", r => refMonth(r.from)]);
+    if (Array.isArray(s?.points)) out.push([path + ".points", pointMonth]);
+  }
+  out.push(["flows.extras", x => refMonth(x.date)], ["taxes.relocations", r => refMonth(r.from)],
+    ["taxes.deductions", r => refMonth(r.from ?? "start")], ["taxes.wealthDeductions", r => refMonth(r.from ?? "start")],
+    ["taxes.oneOffDeductions", x => +x.year * 12], ["taxes.oneOffWealthDeductions", x => +x.year * 12]);
+  return out;
+}
+/**
+ * #343/AK1–AK4: sorts every list with a date by it, the earliest row on top; stable (same month: the order stays,
+ * rows without a point in time at the end). A list with an invalid input waits. Returns whether a row moved.
+ */
+function sortDated() {
+  let moved = false;
+  for (const [path, month] of datedLists()) {
+    const rows = getP(path);
+    if (!Array.isArray(rows) || rows.length < 2 || [...invalidFields.keys()].some(k => k.startsWith(path + "."))) continue;
+    const key = r => { const m = month(r); return Number.isFinite(m) ? m : Infinity; };
+    const order = rows.map((r, i) => [key(r), i]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]).map(x => x[1]);
+    if (order.every((j, i) => j === i)) continue;
+    const old = rows.slice();
+    order.forEach((j, i) => { rows[i] = old[j]; });
+    if (path === "taxes.deductions") { // #241: shown details follow their row
+      const at = j => order.indexOf(j), ex = [...dedExtraShown], op = [...dedDetailsOpen];
+      dedExtraShown.clear(); ex.forEach(j => dedExtraShown.add(at(+j)));
+      dedDetailsOpen.clear(); op.forEach(j => dedDetailsOpen.add(String(at(+j))));
+    }
+    moved = true;
+  }
+  return moved;
+}
 /** #342/AK5: rows inserted, removed or moved keep their amounts per year, the amounts per month are calculated anew. */
 function keepYearly(rowsPath, change) {
   if (!isYearRows(rowsPath)) return change();
@@ -2460,6 +2500,7 @@ function renderNav(vals) {
 }
 function renderSection() {
   const m = $("#main"), y = m.scrollTop;
+  sortDated(); // #343/AK2: a new row or a changed point in time stands at its place
   // #200: in «Optimierung» the right column (preview, validation) gives its width to the result table
   $(".layout").classList.toggle("wide", current === "optimize");
   m.innerHTML = R[current]();
@@ -3032,7 +3073,19 @@ document.addEventListener("focusout", e => {
   releaseField(el);
   if (el.classList.contains("invalid")) return;
   const t = el.dataset.type; if (["chf", "chfopt", "chfyear", "pct", "pctopt", "month"].includes(t)) el.value = showVal(t, getP(el.dataset.path), el.dataset.path);
+  // #343/AK1: leaving a field sorts the lists; a click on a button sorts with its own new rendering
+  if (!e.relatedTarget?.closest?.("button, a, [data-action]")) sortKeepFocus(e.relatedTarget?.dataset?.path);
 });
+/** #343/AK1: sorts the lists with a date and renders anew if a row moved; the field focused next keeps the focus,
+ *  also when its row moved. */
+function sortKeepFocus(next) {
+  const hit = next && datedLists().map(([l]) => l).find(l => next.startsWith(l + "."));
+  const rest = hit ? next.slice(hit.length + 1).split(".") : [], row = hit ? getP(`${hit}.${rest[0]}`) : null;
+  if (!sortDated()) return;
+  renderSection();
+  const path = row ? [hit, getP(hit).indexOf(row), ...rest.slice(1)].join(".") : next;
+  if (path) setTimeout(() => $(`#main [data-path="${path}"]`)?.focus());
+}
 
 /**
  * Empty plan for «Neu» (#269/AK1: built by the engine, `blank_plan`, the same plan as `plan_open` with `new: true` of
@@ -3210,10 +3263,10 @@ const ACTIONS = {
   // year field of the new row focused
   "pk-buyin": d => {
     const who = state.partner ? state.household.persons[+d.n]?.name : "";
-    const list = (state.taxes.oneOffDeductions ??= []);
-    list.push({ year: Math.floor(startM() / 12) + 1, label: who ? tr("pension.buyInLabelWho", { who }) : tr("pension.buyInLabel"), amount: 0 });
+    const list = (state.taxes.oneOffDeductions ??= []), row = { year: Math.floor(startM() / 12) + 1, label: who ? tr("pension.buyInLabelWho", { who }) : tr("pension.buyInLabel"), amount: 0 };
+    list.push(row);
     markDirty(); goto("taxes");
-    const year = $(`#tax-oneoff [data-oneoff-row="${list.length - 1}"] input`);
+    const year = $(`#tax-oneoff [data-oneoff-row="${list.indexOf(row)}"] input`); // #343: the row stands sorted
     year?.scrollIntoView({ block: "center" }); year?.focus(); year?.select?.();
   },
   // #231/AK1: first row from the start, each further one a year after the previous one
@@ -4669,7 +4722,7 @@ async function viewRun(id) {
   await derive(data.result);
   resetVariation();
   if (!parkedState) parkedState = state;
-  state = normalize(JSON.parse(JSON.stringify(data.plan)));
+  state = normalize(JSON.parse(JSON.stringify(data.plan))); sortDated();
   savedView = meta; lastRun = data.result; lastRunPlan = state; resultTab = "overview"; detailP = 50;
   showResults(true); renderResults(lastRun);
   document.documentElement.dataset.rendered = "saved";

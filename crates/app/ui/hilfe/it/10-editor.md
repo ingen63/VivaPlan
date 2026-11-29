@@ -238,7 +238,7 @@ Se cambia la forma, l’app riprende ciò che si può riprendere: gradini, retta
 
 Il piccolo grafico accanto al campo mostra l’andamento (per un fattore il risultato valore di base per fattore). Con la rotella del mouse ingrandisce, i pulsanti «Tutto», ‹10 a.›, ‹5 a.› e ‹2 a.› scelgono l’intervallo.
 
-Le righe e i punti d’appoggio inseriti più in basso nell’elenco, ma che iniziano prima di un altro, l’app li ordina secondo il momento. Può quindi spostare tranquillamente le tappe, l’ordine dei valori resta coerente. Tutte le forme si trovano così anche nel [file di pianificazione](#ref-file).
+Gli elenchi con una data o un anno sono **ordinati secondo il momento**, la riga più vecchia in alto: righe e punti d’appoggio dei valori dipendenti dal tempo, gli importi unici e, nelle imposte, le deduzioni e i cambi di domicilio. Se modifica un momento, l’app riordina l’elenco quando lascia il campo; una nuova riga compare subito al suo posto. Una tappa conta con il suo mese; a parità di momento resta l’ordine precedente. Una pianificazione con righe non ordinate viene ordinata all’apertura; il calcolo non cambia. Le tappe e i periodi successivi di un’ipoteca non vengono ordinati. Tutte le forme figurano così anche nel [file di pianificazione](#ref-file).
 
 ## @s-wealth Sostanza e investimento
 Parole chiave: azioni, obbligazioni, cash, liquidità, quota azionaria, riserva, portafoglio, strategia d’investimento, indice

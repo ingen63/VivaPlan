@@ -205,6 +205,13 @@ keine Ausnahme (Markierung `indexedByDefault`); ältere Planungen übernehmen be
 (Schalter für Erwerbseinkommen, AHV, Tarife und Liegenschaften, bisher nominale einmalige Beträge und Abzüge, PK- und
 3a-Beiträge) als Ausnahmen mit einem Hinweis und rechnen unverändert.
 
+**Listen mit Datum** stehen nach dem Zeitpunkt sortiert, die früheste Zeile zuoberst (#343): Zeilen und Stützpunkte der
+zeitabhängigen Werte, einmalige Beträge, Abzüge vom Einkommen und vom Vermögen (laufend und einmalig) und die
+Wohnortwechsel (der Wohnort ab Start bleibt zuoberst). Die App sortiert beim Verlassen eines Felds, bei der Wahl eines
+Zeitpunkts und beim Hinzufügen einer Zeile; ein Meilenstein zählt mit seinem Monat, bei gleichem Zeitpunkt bleibt die
+Reihenfolge. Beim Öffnen werden unsortierte Zeilen sortiert, die Rechnung bleibt gleich (der Rechenkern ordnet die Zeilen
+ohnehin nach Datum). Nicht sortiert werden Meilensteine und Folgeperioden einer Hypothek.
+
 **Einstellungen** (macOS: Menü «VivaPlan → Einstellungen…», Windows und Linux: «Datei → Einstellungen…»), in Reitern gegliedert (Allgemein, Vorsorge, Simulation, Immobilien, #308): Sprache, Darstellung, Grenzen für AHV-Bezug und Bezug Pensionskasse, die
 Maximalbeträge der kleinen und der grossen Säule 3a, das Startjahr der Teuerung im parametrischen Modell (Standard 1950) und die Tragbarkeit der Banken (höchstens vom Einkommen, kalkulatorischer
 Zins, Nebenkosten, höchste Belehnung; Standard 33 %, 5 %, 1 %, 80 %; dazu Vermögensverzehr in der Tragbarkeit, Standard aus

@@ -712,7 +712,7 @@ test.describe("Time-dependent place of residence (#151)", () => {
     await noErrors(page, errors);
   });
 
-  test("AK6: errors per row at the field and a row before the previous one", async ({ page }) => {
+  test("AK6: errors per row at the field; a row before the previous one stands sorted (#343)", async ({ page }) => {
     const errors = await open(page);
     await zurich(page);
     await page.locator('button[data-action="loc-add"]').click();
@@ -723,9 +723,9 @@ test.describe("Time-dependent place of residence (#151)", () => {
     await expect(page.locator('[data-path="taxes.relocations.0.municipality"] + .ferr')).toContainText("liegt nicht im Kanton ZH");
     await page.evaluate(() => { Object.assign(state.taxes.relocations[0], { canton: "ZG", municipality: 1711 }); state.taxes.relocations.push({ from: i2ym(startM() + 6), canton: "ZH", municipality: 261, church: "none" }); renderSection(); scheduleRefresh(); });
     await previewIdle(page);
-    await expect(page.locator("#main")).toContainText("Zeile 3: Die Zeile beginnt");
-    await page.evaluate(() => { state.taxes.relocations[1].from = i2ym(startM() + 24); renderSection(); scheduleRefresh(); });
-    await previewIdle(page);
+    // #343/AK5: the editor sorts the row to its place, so the error «Die Zeile beginnt vor …» no longer arises
+    expect(await page.evaluate(() => state.taxes.relocations.map(r => r.canton))).toEqual(["ZH", "ZG"]);
+    await expect(page.locator("#main")).not.toContainText("Die Zeile beginnt");
     await expect(page.locator("#main .ferr")).toHaveCount(0);
     await noErrors(page, errors);
   });

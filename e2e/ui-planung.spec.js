@@ -981,12 +981,17 @@ test.describe("Income of a part of the year per month up to the next row (#342)"
   test("AK1, AK2: rows out of order count up to the next row by date (bug report)", async ({ page }) => {
     const errors = await open(page, "flows");
     await page.evaluate(() => { state.milestones.find(m => m.id === "start").date = "2026-01"; });
-    await rows(page, "flows.income", [["start", 0], ["2027-04", 0], ["2026-06", 0]]);
+    // #343/AK4: the rows out of order stand sorted by date; the amounts per month stay
+    await rows(page, "flows.income", [["start", 10000], ["2027-04", 0], ["2026-06", 8000]]);
+    expect(await page.evaluate(() => state.flows.income.rows.map(r => r.from))).toEqual(["start", "2026-06", "2027-04"]);
+    expect(await stored(page)).toEqual([10000, 8000, 0]);
+    await expect(field(page, "flows.income.rows.0.value")).toHaveValue("50'000");
+    await expect(field(page, "flows.income.rows.1.value")).toHaveValue("56'000");
     await enter(page, "flows.income.rows.0.value", "50000");
-    await enter(page, "flows.income.rows.2.value", "56000");
-    expect(await stored(page)).toEqual([10000, 0, 8000]);
+    await enter(page, "flows.income.rows.1.value", "56000");
+    expect(await stored(page)).toEqual([10000, 8000, 0]);
     await expect(perMonth(page, "flows.income.rows.0.value")).toHaveText("= 10'000 / Monat");
-    await expect(perMonth(page, "flows.income.rows.2.value")).toHaveText("= 8'000 / Monat");
+    await expect(perMonth(page, "flows.income.rows.1.value")).toHaveText("= 8'000 / Monat");
     // the engine sorts the rows by date (engine test issue_342_unsorted_rows_apply_by_date): 2026 = 106 000
     expect(await page.evaluate(() => { let t = 0; for (let m = ym2i("2026-01"); m <= ym2i("2026-12"); m++) t += seriesAt(state.flows.income, m); return t; })).toBe(106000);
     await noErrors(page, errors);
@@ -999,6 +1004,115 @@ test.describe("Income of a part of the year per month up to the next row (#342)"
     await enter(page, "partner.income.rows.0.value", "70000");
     await expect(perMonth(page, "partner.income.rows.0.value")).toHaveText("= 10'000 / Monat");
     expect(await page.evaluate(() => state.partner.income.rows[0].value)).toBe(10000);
+    await noErrors(page, errors);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+test.describe("Lists with a date sorted by date (#343)", () => {
+  const order = (page, path, key) => page.evaluate(([p, k]) => getP(p).map(r => r[k]), [path, key]);
+  const enter = async (page, p, v) => { await field(page, p).fill(v); await field(page, p).blur(); };
+
+  test("AK1–AK3, AK5: a time series sorts on leaving the date, a new row stands at its place, a milestone counts with its month", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await page.evaluate(() => { state.flows.spending = { mode: "timed", rows: [{ from: "start", value: 1 }, { from: "2030-01", value: 2 }, { from: "2035-01", value: 3 }] }; goto("flows"); });
+    // AK1: the date of the last row before the second one; while typing nothing moves, on leaving the field the list sorts
+    await field(page, "flows.spending.rows.2.from").fill("01.2028");
+    expect(await order(page, "flows.spending.rows", "value")).toEqual([1, 2, 3]);
+    await field(page, "flows.spending.rows.2.from").blur();
+    expect(await order(page, "flows.spending.rows", "value")).toEqual([1, 3, 2]);
+    await expect(field(page, "flows.spending.rows.1.from")).toHaveValue("01.2028");
+    // AK3: same date as the row above: the order stays
+    await enter(page, "flows.spending.rows.2.from", "01.2028");
+    expect(await order(page, "flows.spending.rows", "value")).toEqual([1, 3, 2]);
+    // AK3: a milestone counts with its month (end of the plan: the row moves to the bottom, then before a later date)
+    await page.locator('select[data-path="flows.spending.rows.0.from"]').selectOption("retire");
+    const retire = await page.evaluate(() => msMonth("retire"));
+    const months = await page.evaluate(() => state.flows.spending.rows.map(r => refMonth(r.from)));
+    expect(months).toEqual([...months].sort((a, b) => a - b));
+    expect(months).toContain(retire);
+    // AK2: a new row one year after the last one stands at the end
+    await page.locator('[data-action="row-add"][data-path="flows.spending.rows"]').click();
+    const after = await page.evaluate(() => state.flows.spending.rows.map(r => refMonth(r.from)));
+    expect(after).toEqual([...after].sort((a, b) => a - b));
+    await noErrors(page, errors);
+  });
+
+  test("AK1, AK2, AK5: one-off amounts sort by date, a new amount stands at its place", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await page.evaluate(() => { state.flows.extras = [{ date: "2040-01", amount: -1, label: "A" }, { date: "2045-01", amount: -2, label: "B" }]; goto("flows"); });
+    // AK2: the new amount (one year after the start) stands on top
+    await page.locator('[data-action="extra-add"]').click();
+    expect(await order(page, "flows.extras", "label")).toEqual(["Neuer Betrag", "A", "B"]);
+    // AK1: moving B before A
+    await enter(page, "flows.extras.2.date", "06.2039");
+    expect(await order(page, "flows.extras", "label")).toEqual(["Neuer Betrag", "B", "A"]);
+    await expect(field(page, "flows.extras.1.label")).toHaveValue("B");
+    await noErrors(page, errors);
+  });
+
+  test("AK1–AK3, AK5: one-off deductions in the taxes sort by year; same year keeps the order", async ({ page }) => {
+    const errors = await open(page, "taxes");
+    await page.evaluate(() => { state.taxes.oneOffDeductions = [{ year: 2040, label: "A", amount: 0 }, { year: 2045, label: "B", amount: 0 }]; goto("taxes"); });
+    // AK2: a new deduction (year after the start) stands on top
+    await page.locator('[data-action="ded-oneoff-add"][data-key="oneOffDeductions"]').click();
+    const label = await page.evaluate(() => state.taxes.oneOffDeductions.find(x => x.label !== "A" && x.label !== "B").label);
+    expect(await order(page, "taxes.oneOffDeductions", "label")).toEqual([label, "A", "B"]);
+    // AK1: B in the year of A: same year, the order stays; then before A
+    await enter(page, "taxes.oneOffDeductions.2.year", "2040");
+    expect(await order(page, "taxes.oneOffDeductions", "label")).toEqual([label, "A", "B"]);
+    await enter(page, "taxes.oneOffDeductions.2.year", "2039");
+    expect(await order(page, "taxes.oneOffDeductions", "label")).toEqual([label, "B", "A"]);
+    await noErrors(page, errors);
+  });
+
+  test("AK5: every list with a date sorts; the first place of residence stays on top", async ({ page }) => {
+    const errors = await open(page, "flows");
+    const r = await page.evaluate(() => {
+      ACTIONS["partner-add"]();
+      const two = (a, b) => [{ from: b, value: 2 }, { from: a, value: 1 }];
+      for (const path of SERIES_PATHS) setP(path, { mode: "timed", rows: two("2030-01", "2040-01") });
+      state.taxes.relocations = [{ from: "2040-01", canton: "ZH", church: "none" }, { from: "2030-01", canton: "BE", church: "none" }];
+      state.taxes.deductions = [{ from: "2040-01", kind: "own", amount: 2, rate: 0 }, { from: "start", kind: "own", amount: 1, rate: 0 }];
+      state.taxes.wealthDeductions = [{ from: "2040-01", amount: 2 }, { from: "start", amount: 1 }];
+      state.taxes.oneOffWealthDeductions = [{ year: 2040, label: "B", amount: 0 }, { year: 2030, label: "A", amount: 0 }];
+      const moved = sortDated();
+      return { moved, series: SERIES_PATHS.map(p => getP(p + ".rows").map(x => x.value).join()), loc: locRows().map(x => x.loc.canton ?? ""),
+        ded: state.taxes.deductions.map(x => x.amount), wded: state.taxes.wealthDeductions.map(x => x.amount), wone: state.taxes.oneOffWealthDeductions.map(x => x.label),
+        lists: datedLists().map(x => x[0]), again: sortDated() };
+    });
+    expect(r.moved).toBe(true);
+    expect(r.again).toBe(false);
+    expect(r.series).toEqual(Array(10).fill("1,2"));
+    expect(r.loc.slice(1)).toEqual(["BE", "ZH"]);
+    expect([r.ded, r.wded, r.wone]).toEqual([[1, 2], [1, 2], ["A", "B"]]);
+    expect(r.lists).not.toContain("milestones");
+    await noErrors(page, errors);
+  });
+
+  test("AK4, AK5: opening a plan with rows out of order sorts every list; the result stays the same", async ({ page }) => {
+    const errors = await open(page, "flows");
+    const r = await page.evaluate(async () => {
+      const p = await examplePlan(), rev = a => a.reverse();
+      p.flows.spending = { mode: "timed", rows: rev([{ from: "start", value: 4000 }, { from: "2035-01", value: 5000 }, { from: "retire", value: 4500 }]) };
+      p.wealth.stockShare = { mode: "table", interpolation: "step", points: rev([{ at: "start", value: 0.6 }, { at: "2040-01", value: 0.4 }]) };
+      p.flows.extras = rev([{ date: "2030-01", amount: -1000, label: "A" }, { date: "2032-01", amount: 2000, label: "B" }]);
+      p.taxes.oneOffDeductions = rev([{ year: 2030, label: "A", amount: 1000 }, { year: 2031, label: "B", amount: 500 }]);
+      p.taxes.oneOffWealthDeductions = rev([{ year: 2030, label: "A", amount: 1000 }, { year: 2031, label: "B", amount: 500 }]);
+      p.taxes.wealthDeductions = rev([{ from: "start", amount: 1000 }, { from: "2035-01", amount: 2000 }]);
+      const raw = JSON.parse(JSON.stringify(p)), before = await Engine.call("run_simulation", { plan: raw, path: null });
+      await adopt(p); History.reset(); goto("flows");
+      const after = await Engine.call("run_simulation", { plan: state, path: null });
+      const sorted = datedLists().map(([path, month]) => { const m = (getP(path) || []).map(month); return m.every((x, i) => !i || m[i - 1] <= x); });
+      return { sorted, summary: !!after.single?.summary && after.single.records?.length > 0,
+        same: JSON.stringify(before.single.summary) === JSON.stringify(after.single.summary) && JSON.stringify(before.single.records) === JSON.stringify(after.single.records),
+        keys: Object.keys(after.single ?? {}), extras: state.flows.extras.map(x => x.label), dirty };
+    });
+    expect(r.sorted.every(Boolean)).toBe(true);
+    expect(r.extras).toEqual(["A", "B"]);
+    expect(r.summary, r.keys.join(",")).toBe(true);
+    expect(r.same).toBe(true);
+    expect(r.dirty).toBe(false);
     await noErrors(page, errors);
   });
 });
@@ -1239,13 +1353,14 @@ test.describe("Editor for the course forms linear, table and factor (#243)", () 
     await box(page, p).locator('button[data-action="point-add"]').click();
     await box(page, p).locator('button[data-action="point-add"]').click();
     await expect(rows).toHaveCount(3);
-    await when(page, `${p}.points.1`).selectOption(`age:${pid}`);
-    await type(page, `${p}.points.1.age`, "75");
-    await type(page, `${p}.points.1.value`, "6000");
+    // #343: the support points stand sorted by their point in time, so the last one gets the latest point first
     await when(page, `${p}.points.2`).selectOption("__date");
     const d = await page.evaluate(() => i2ym(ym2i(state.household.persons[0].birth) + 85 * 12));
     await type(page, `${p}.points.2.at`, `${d.slice(5)}.${d.slice(0, 4)}`);
     await type(page, `${p}.points.2.value`, "5000");
+    await when(page, `${p}.points.1`).selectOption(`age:${pid}`);
+    await type(page, `${p}.points.1.age`, "75");
+    await type(page, `${p}.points.1.value`, "6000");
     expect(await page.evaluate(p => getP(p).points.slice(1), p)).toEqual([{ age: 75, value: 6000 }, { at: d, value: 5000 }]);
     // Linear in between by default, steps on request
     expect(await at(page, p, 80)).toBeCloseTo(5500, 6);
@@ -1300,7 +1415,7 @@ test.describe("Editor for the course forms linear, table and factor (#243)", () 
     const plan = await page.evaluate(() => {
       const s = JSON.parse(JSON.stringify(state)), pid = s.household.persons[1]?.id;
       s.wealth.stockShare = { mode: "linear", start: { age: 55, value: 0.9 }, end: { at: "2040-01", value: 0.5 } };
-      s.wealth.reserveMonths = { mode: "table", interpolation: "step", points: [{ at: "start", value: 6 }, { age: 80, value: 12 }, { at: "retire", value: 9 }] };
+      s.wealth.reserveMonths = { mode: "table", interpolation: "step", points: [{ at: "start", value: 6 }, { at: "retire", value: 9 }, { age: 80, value: 12 }] }; // #343: sorted
       s.flows.spending = { mode: "factor", base: 9000, factor: { mode: "table", points: [{ at: "start", value: 1 }, { age: 80, ...(pid ? { person: pid } : {}), value: 0.8 }] } };
       s.pension.pk.interest = { mode: "factor", base: 0.02, factor: 1 };
       return s;

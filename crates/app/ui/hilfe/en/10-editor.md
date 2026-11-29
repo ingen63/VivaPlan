@@ -238,7 +238,7 @@ If you change the form, the app takes over what can be taken over: steps, line a
 
 The small chart next to the field shows the course (for a factor the result base value times factor). With the mouse wheel you zoom in; the buttons “All”, ‘10 yrs’, ‘5 yrs’ and ‘2 yrs’ choose the range.
 
-Rows and support points that are further down in the list but begin before another one are sorted by point in time by the app. So feel free to move milestones; the order of the values stays consistent. All forms are also written like this in the [plan file](#ref-file).
+Lists with a date or year are **sorted by point in time**, the earliest row on top: rows and support points of time-dependent values, the one-off amounts and, in the taxes, the deductions and changes of residence. If you change a point in time, the app sorts the list again when you leave the field; a new row appears at its place right away. A milestone counts with its month; with the same point in time the previous order stays. A plan with unsorted rows is sorted when it is opened; this does not change the calculation. The milestones and the follow-up periods of a mortgage are not sorted. All forms are also written like this in the [plan file](#ref-file).
 
 ## @s-wealth Wealth & investment
 Keywords: stocks, bonds, cash, liquidity, stock allocation, reserve, portfolio, investment strategy, index

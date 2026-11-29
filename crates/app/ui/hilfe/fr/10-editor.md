@@ -238,7 +238,7 @@ Si vous changez la forme, l’application reprend ce qui peut l’être: paliers
 
 Le petit graphique à côté du champ montre l’évolution (pour un facteur, le résultat valeur de base fois facteur). Avec la molette de la souris, vous zoomez; les boutons «Tout», ‹10 ans›, ‹5 ans› et ‹2 ans› choisissent la plage.
 
-Les lignes et points d’appui qui figurent plus bas dans la liste mais commencent avant un autre sont classés par l’application selon leur moment. Vous pouvez donc déplacer des jalons sans crainte, l’ordre des valeurs reste cohérent. Toutes les formes figurent aussi ainsi dans le [fichier de planification](#ref-file).
+Les listes avec une date ou une année sont **triées selon le moment**, la ligne la plus ancienne en haut : lignes et points d’appui des valeurs dépendant du temps, montants uniques et, pour les impôts, les déductions et les changements de domicile. Si vous modifiez un moment, l’application trie à nouveau la liste lorsque vous quittez le champ ; une nouvelle ligne apparaît directement à sa place. Un jalon compte avec son mois ; à moment égal, l’ordre précédent est conservé. Une planification aux lignes non triées est triée à l’ouverture ; le calcul n’en change pas. Les jalons et les périodes suivantes d’une hypothèque ne sont pas triés. Toutes les formes figurent aussi ainsi dans le [fichier de planification](#ref-file).
 
 ## @s-wealth Fortune et placement
 Mots-clés: actions, obligations, cash, liquidités, quote-part d’actions, part d’actions, réserve, portefeuille, stratégie de placement, indice

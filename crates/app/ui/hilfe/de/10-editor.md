@@ -238,7 +238,7 @@ Wechseln Sie die Form, übernimmt die App, was sich übernehmen lässt: Treppe, 
 
 Die kleine Grafik neben dem Feld zeigt den Verlauf (beim Faktor das Ergebnis Grundwert mal Faktor). Mit dem Mausrad zoomen Sie hinein, die Knöpfe «Alles», «10 J.», «5 J.» und «2 J.» wählen den Ausschnitt.
 
-Zeilen und Stützpunkte, die in der Liste hinten stehen, aber vor einem anderen beginnen, ordnet die App nach dem Zeitpunkt. Verschieben Sie daher ruhig Meilensteine, die Reihenfolge der Werte bleibt konsistent. Alle Formen stehen auch so in der [Planungsdatei](#ref-file).
+Listen mit einem Datum oder Jahr stehen **nach dem Zeitpunkt sortiert**, die früheste Zeile zuoberst: Zeilen und Stützpunkte der zeitabhängigen Werte, die einmaligen Beträge und bei den Steuern die Abzüge und Wohnortwechsel. Ändern Sie einen Zeitpunkt, ordnet die App die Liste beim Verlassen des Felds neu; eine neue Zeile erscheint gleich an ihrer Stelle. Ein Meilenstein zählt mit seinem Monat, bei gleichem Zeitpunkt bleibt die bisherige Reihenfolge. Eine Planung mit unsortierten Zeilen wird beim Öffnen sortiert; an der Rechnung ändert das nichts. Nicht sortiert werden die Meilensteine und die Folgeperioden einer Hypothek. Alle Formen stehen auch so in der [Planungsdatei](#ref-file).
 
 ## @s-wealth Vermögen & Anlage
 Stichworte: Aktien, Obligationen, Cash, Liquidität, Aktienquote, Aktienanteil, Reserve, Portfolio, Anlagestrategie, Index
