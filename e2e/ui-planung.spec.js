@@ -978,6 +978,20 @@ test.describe("Income of a part of the year per month up to the next row (#342)"
     await noErrors(page, errors);
   });
 
+  test("AK1, AK2: rows out of order count up to the next row by date (bug report)", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await page.evaluate(() => { state.milestones.find(m => m.id === "start").date = "2026-01"; });
+    await rows(page, "flows.income", [["start", 0], ["2027-04", 0], ["2026-06", 0]]);
+    await enter(page, "flows.income.rows.0.value", "50000");
+    await enter(page, "flows.income.rows.2.value", "56000");
+    expect(await stored(page)).toEqual([10000, 0, 8000]);
+    await expect(perMonth(page, "flows.income.rows.0.value")).toHaveText("= 10'000 / Monat");
+    await expect(perMonth(page, "flows.income.rows.2.value")).toHaveText("= 8'000 / Monat");
+    // the engine sorts the rows by date (engine test issue_342_unsorted_rows_apply_by_date): 2026 = 106 000
+    expect(await page.evaluate(() => { let t = 0; for (let m = ym2i("2026-01"); m <= ym2i("2026-12"); m++) t += seriesAt(state.flows.income, m); return t; })).toBe(106000);
+    await noErrors(page, errors);
+  });
+
   test("AK7: the second person calculates the same way, the plan stores the amount per month", async ({ page }) => {
     const errors = await open(page, "flows");
     await page.evaluate(() => ACTIONS["partner-add"]());

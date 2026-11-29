@@ -32,6 +32,7 @@ mod household;
 mod income_deductions;
 mod income_ends;
 mod income_indexed;
+mod income_part_year;
 mod indexation;
 mod inflow_strategy;
 mod interest_environment;
