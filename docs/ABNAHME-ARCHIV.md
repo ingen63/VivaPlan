@@ -2887,3 +2887,14 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #343/AK3 | Meilenstein zählt mit seinem Monat, gleiches Datum behält die Reihenfolge. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK3 (#343) | 29.11.2026 ok (Test) |
 | #343/AK4 | Beim Öffnen sortiert, Rechnung unverändert. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK4 (#343), AK1 AK2 (#342) | 29.11.2026 ok (Test, Lauf vorher/nachher gleich) |
 | #343/AK5 | Gilt für jede genannte Liste; Oberflächentest an Zeitreihe, einmaligen Beträgen, Steuern. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK5 (#343) | 29.11.2026 ok (Test; volle e2e-Suite 510 grün) |
+
+### #344 Abzug vom Einkommen ab einem Monat zählt anteilig im Steuerjahr
+
+[Issue #344](https://github.com/ingen63/VivaPlan/issues/344) · geschlossen · Umsetzung: 889b56b · Fund aus der Nutzung
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #344/AK1 | Entscheid (a) Jahresbetrag oder (b) anteilig mit Hinweis. | ☑ | **gilt** | Kommentar im Issue: (a) Jahresbetrag | 29.11.2026 ok (Entscheid, Code) |
+| #344/AK2 | Regressionstest 50 000 ab 11.2026, nächste Zeile 01.2027 mit 0. | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_344_ak2_…` | 29.11.2026 ok (Test) |
+| #344/AK3 | Einmaliger Abzug 2026 zählt 2026, nicht 2027. | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_344_ak3_…` | 29.11.2026 ok (Test) |
+| #344/AK4 | Hilfe und `BESCHREIBUNG.md` beschreiben den Abzug ab einem Monat. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
