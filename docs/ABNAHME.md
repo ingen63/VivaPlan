@@ -973,3 +973,17 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #337/AK4 | Längster Wert und Bezeichnung passen in vier Sprachen. | ☑ | **gilt** | [ui-textfit.spec.js](../e2e/ui-textfit.spec.js) | 28.11.2026 ok (Test) |
 | #337/AK5 | Meldungen neben den Feldern lesbar, überdecken nichts. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK5 (#337) | 28.11.2026 ok (Test) |
 | #337/AK6 | Oberflächentest Breiten, Einkünfte schmaler, Kanten ≤ 1 px. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 28.11.2026 ok (Test) |
+
+### #346 Nur das Speichern verlangt im KI-Paket eine Rückfrage
+
+[Issue #346](https://github.com/ingen63/VivaPlan/issues/346) · offen (`implemented`) · Umsetzung: f8bc291, 7bccfdb, f104c72 · AK7 Handtest offen
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #346/AK1 | `plan_set`, `plan_undo`, `plan_apply`, `plan_changes` mit `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`. | ☑ | **gilt** | `mcp/tools.rs` `issue_346_ak1_ak2_…`, [mcp-tools.json](../crates/cli/tests/mcp-tools.json) | 29.11.2026 ok (Test) |
+| #346/AK2 | `plan_save` bleibt `readOnlyHint: false`, `destructiveHint: true`, als einziges nicht «nur lesend». | ☑ | **gilt** | `mcp/tools.rs` `issue_346_ak1_ak2_…` | 29.11.2026 ok (Test) |
+| #346/AK3 | Mit `--read-only` sind alle angebotenen Werkzeuge «nur lesend». | ☑ | **gilt** | `mcp/tools.rs` `issue_346_ak3_…` | 29.11.2026 ok (Test) |
+| #346/AK4 | Test zu #212 zur Einteilung angepasst und begründet. | ☑ | **gilt** | `mcp/tools.rs` `issue_210_ak2_tool_list_reading_only` | 29.11.2026 ok (Test, Kommentar #346/AK4) |
+| #346/AK5 | Beschreibung des Schalters im Manifest sagt, was er bewirkt. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `test_issue_346_ak5_…` | 29.11.2026 ok (Test) |
+| #346/AK6 | Hilfe und `BESCHREIBUNG.md` erklären die Rückfragen. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
+| #346/AK7 | Handtest in Claude Desktop (Chat und Code-Session). | ☐ | **gilt** | – | nicht geprüft (Handtest, Anleitung im Issue) |
