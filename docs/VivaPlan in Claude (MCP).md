@@ -251,7 +251,15 @@ Texte, die bei der Umsetzung nachzuführen sind:
   Anweisungen verlangen, sie dem Nutzer so zu nennen. `evaluate` liefert dazu bei jeder Variante, die ein solches
   Feld setzt (auch über `set`), `inAppTerms.changes`: die Änderungen, die `plan_apply` machen würde, aus derselben
   Funktion (`edit::takeover`), oder `inAppTerms.refused` mit dem Grund. Anweisungen, Beschreibung von `evaluate` und
-  Beispiel «spending» verlangen, Varianten und Empfehlungen nur so zu nennen, nie als Ausgabenfaktor (#347). Eine
+  Beispiel «spending» verlangen, Varianten und Empfehlungen nur so zu nennen, nie als Ausgabenfaktor (#347). Jede
+  Einstellung einer Variante trägt `text` mit Bezeichnung und Wert der App (`engine::labels::variant_setting_text`),
+  bei einem Feld aus `HIDDEN` mit der Übersetzung, z. B. «Faktor auf die Lebenshaltung (ohne Wohnen): 0.85 entspricht
+  Obergrenze: 150 % → 128 %; Untergrenze: 95 % → 81 %» (dieselben Einträge wie in `inAppTerms.changes`), ohne
+  Übersetzung mit den Feldern der App aus `instead` oder dem Hinweis, dass das Programm das Feld setzt; jedes Feld der
+  Liste hat dafür eine Bezeichnung `hidden.<Pfad>` in den Texttabellen. Auswahlfelder tragen die Bezeichnung der
+  Oberfläche (`labels::OTHER_INPUTS`), ihre Werte die Bezeichnung der Auswahl wie `describe choices` («Renditequelle:
+  Monte Carlo · historisch → Monte Carlo · parametrisch»), in allen Antworten. Die Anweisungen verlangen, Einstellungen
+  und Änderungen nur mit diesen Texten zu nennen (#349). Eine
   Zeile eines Verlaufs (`flows.spending.rows.0.value`) trägt die Bezeichnung des Verlaufs mit ihrer Nummer. Öffnet die App eine Planung mit einem solchen Wert, der nicht
   neutral ist, zeigt sie ihn und bietet an, ihn zurückzusetzen.
 - **Rückgängig:** `plan_undo` nimmt die letzte Änderung zurück, mit `all` alle. Ein Aufruf von `plan_set` mit mehreren

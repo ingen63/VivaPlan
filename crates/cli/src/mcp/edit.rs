@@ -280,6 +280,8 @@ pub(crate) struct Takeover {
     /// The factor on the spending of the variant, translated into visible fields.
     pub(crate) factor: Option<f64>,
     pub(crate) notes: Vec<String>,
+    /// #349/AK1: the fields the translation of the factor sets.
+    pub(crate) translated: Vec<String>,
 }
 
 /// The assignments with which `plan_apply` takes over `variant` into `plan`: the fixed values `set` of the experiment
@@ -307,10 +309,15 @@ pub(crate) fn takeover(plan: &Value, set: &Value, variant: &Value) -> Result<Tak
     for a in &assignments {
         refuse_hidden(a.split('=').next().unwrap_or_default())?;
     }
-    let mut notes = vec![];
+    let (mut notes, mut translated) = (vec![], vec![]);
     if let Some(f) = factor {
         let base = set_all(plan, &assignments)?;
         let t = engine::hidden::translate_spending_factor(&base, f).map_err(|m| m.text().to_string())?;
+        translated = t
+            .assignments
+            .iter()
+            .map(|a| a.split('=').next().unwrap_or_default().to_string())
+            .collect();
         assignments.extend(t.assignments);
         notes = t.notes;
     }
@@ -318,16 +325,57 @@ pub(crate) fn takeover(plan: &Value, set: &Value, variant: &Value) -> Result<Tak
         assignments,
         factor,
         notes,
+        translated,
     })
 }
 
 /// #347/AK1: what taking over `variant` with `plan_apply` would change in `plan`, in the words of the app (without
-/// changing anything): `changes` as `plan_apply` answers them, or `refused` with the reason.
-pub(crate) fn in_app_terms(language: &str, plan: &Value, set: &Value, variant: &Value) -> Value {
-    let after = takeover(plan, set, variant).and_then(|t| set_all(plan, &t.assignments));
+/// changing anything): `changes` as `plan_apply` answers them, or `refused` with the reason; #349/AK1: with the texts
+/// of the changes that come from the translation of the factor (`None` if taking over is refused).
+fn terms_and_translation(language: &str, plan: &Value, set: &Value, variant: &Value) -> (Value, Option<Vec<String>>) {
+    let after = takeover(plan, set, variant).and_then(|t| Ok((set_all(plan, &t.assignments)?, t.translated)));
     match after {
-        Ok(after) => json!({ "changes": changes(language, plan, &after) }),
-        Err(e) => json!({ "refused": e }),
+        Ok((after, translated)) => {
+            let changes = changes(language, plan, &after);
+            let of_factor = changes
+                .iter()
+                .filter(|c| {
+                    let p = c["path"].as_str().unwrap_or_default();
+                    translated
+                        .iter()
+                        .any(|t| p == t || p.strip_prefix(t.as_str()).is_some_and(|r| r.starts_with('.')))
+                })
+                .map(|c| c["text"].as_str().unwrap_or_default().to_string())
+                .collect();
+            (json!({ "changes": changes }), Some(of_factor))
+        }
+        Err(e) => (json!({ "refused": e }), None),
+    }
+}
+
+/// #349/AK1–AK3: every setting of `variant` gets `text`, its value in the words of the app; a field the app does not
+/// show with the translation into fields the app shows (the same changes as `inAppTerms`) or the field to change
+/// instead. With `hidden` the variant also gets `inAppTerms` (#347/AK1).
+pub(crate) fn name_variant(language: &str, plan: &Value, set: &Value, variant: &mut Value, hidden: bool) {
+    let (terms, translated) = if hidden {
+        let (t, tr) = terms_and_translation(language, plan, set, variant);
+        (Some(t), tr)
+    } else {
+        (None, None)
+    };
+    for setting in variant["settings"].as_array_mut().into_iter().flatten() {
+        let path = setting["path"].as_str().unwrap_or_default().to_string();
+        let factor = path.split('@').next() == Some("flows.spendingFactor");
+        let of_factor = translated.as_deref().filter(|_| factor);
+        setting["text"] = json!(engine::labels::variant_setting_text(
+            language,
+            &path,
+            &setting["value"],
+            of_factor
+        ));
+    }
+    if let Some(t) = terms {
+        variant["inAppTerms"] = t;
     }
 }
 

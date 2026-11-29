@@ -1,6 +1,6 @@
 //! #333/AK5: labels of the app for field paths and the text of a change.
 
-use engine::labels::{change_text, field_label};
+use engine::labels::{change_text, field_label, setting_text, variant_setting_text};
 use serde_json::{json, Value};
 
 #[test]
@@ -65,4 +65,106 @@ fn issue_347_ak1_parts_of_a_course_have_the_label_of_the_course() {
     );
     // a field that is no course gives no label to its parts
     assert_eq!(field_label("de", "withdrawal.floor.x"), None);
+}
+
+/// #349/AK4: choice fields have the label of the app, their values the label of the choice (as `describe choices`).
+#[test]
+fn issue_349_ak4_choice_fields_and_values_in_the_words_of_the_app() {
+    assert_eq!(field_label("de", "returns.source").as_deref(), Some("Renditequelle"));
+    assert_eq!(
+        field_label("de", "withdrawal.strategy").as_deref(),
+        Some("Entnahmestrategie")
+    );
+    assert_eq!(
+        change_text("de", "returns.source", &json!("bootstrap"), &json!("parametric")),
+        "Renditequelle: Monte Carlo · historisch → Monte Carlo · parametrisch"
+    );
+    assert_eq!(
+        change_text("de", "withdrawal.strategy", &json!("standard"), &json!("vpw")),
+        "Entnahmestrategie: Standard → Variable Prozententnahme (VPW)"
+    );
+    // the labels of describe section choices, in every language
+    for language in engine::choices::LANGUAGES {
+        for c in engine::choices::values(language)
+            .into_iter()
+            .filter(|c| ["returns.source", "withdrawal.strategy"].contains(&c.path.as_str()) && !c.labels.is_empty())
+            .filter(|c| c.value != "three_buckets_guardrails")
+        {
+            let t = change_text(language, &c.path, &json!(c.value), &json!(c.value));
+            let label = field_label(language, &c.path).unwrap();
+            assert_eq!(t, format!("{label}: {0} → {0}", c.labels[0]), "{language}");
+        }
+    }
+    // a value that is no choice stays as it is
+    assert_eq!(
+        change_text("de", "returns.source", &json!("nope"), &json!("x")),
+        "Renditequelle: nope → x"
+    );
+}
+
+/// #349/AK1, AK3: a setting in the words of the app; a helper field with its translation or without effect.
+#[test]
+fn issue_349_ak1_ak3_settings_in_the_words_of_the_app() {
+    assert_eq!(
+        setting_text("de", "withdrawal.floor@2030", &json!(0.95)),
+        "Untergrenze: 95 %"
+    );
+    assert_eq!(
+        variant_setting_text("de", "withdrawal.strategy", &json!("vpw"), None),
+        "Entnahmestrategie: Variable Prozententnahme (VPW)"
+    );
+    let factor = field_label("de", "flows.spendingFactor").unwrap();
+    let changes = [
+        "Untergrenze: 95 % → 81 %".to_string(),
+        "Obergrenze: 150 % → 128 %".to_string(),
+    ];
+    assert_eq!(
+        variant_setting_text("de", "flows.spendingFactor", &json!(0.85), Some(&changes)),
+        format!("{factor}: 0.85 entspricht Untergrenze: 95 % → 81 %; Obergrenze: 150 % → 128 %")
+    );
+    assert_eq!(
+        variant_setting_text("de", "flows.spendingFactor", &json!(1.0), Some(&[])),
+        format!("{factor}: 1 ändert in der App nichts")
+    );
+    let en = variant_setting_text("en", "flows.spendingFactor", &json!(0.85), Some(&changes[..1]));
+    assert!(en.contains("0.85 corresponds to Untergrenze"), "{en}");
+}
+
+/// #349/AK2: every field of the list of #333/AK1 has a label in every language and a translation (the spending
+/// factor) or a reference: the fields of the app to change instead, each with its label, or that the program sets it.
+#[test]
+fn issue_349_ak2_every_hidden_field_has_a_label_and_a_translation_or_a_reference() {
+    let plan = engine::api::example_plan();
+    for h in engine::hidden::HIDDEN {
+        let path = h.path.replace('*', "0");
+        for language in engine::choices::LANGUAGES {
+            let label = field_label(language, &path);
+            assert!(
+                label.as_ref().is_some_and(|l| *l != path && !l.is_empty()),
+                "{language}: {} ohne Bezeichnung",
+                h.path
+            );
+            let text = variant_setting_text(language, &path, &json!(2), None);
+            assert!(text.starts_with(label.as_deref().unwrap()), "{text}");
+            match h.instead {
+                Some(instead) => {
+                    for word in instead.split([' ', ',', '(', ')']).filter(|w| w.contains('.')) {
+                        let target = field_label(language, word);
+                        assert!(target.is_some(), "{language}: {}: {word} ohne Bezeichnung", h.path);
+                        assert!(text.contains(target.as_deref().unwrap()), "{text}");
+                    }
+                    assert!(!text.contains(instead), "{text}");
+                }
+                None => assert!(
+                    matches!(h.purpose, engine::hidden::Purpose::Program),
+                    "{}: ohne Verweis, aber nicht vom Programm gesetzt",
+                    h.path
+                ),
+            }
+        }
+        if h.purpose == engine::hidden::Purpose::Computation {
+            let t = engine::hidden::translate_spending_factor(&plan, 0.85).unwrap();
+            assert!(!t.assignments.is_empty(), "{}: ohne Übersetzung", h.path);
+        }
+    }
 }

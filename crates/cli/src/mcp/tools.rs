@@ -1538,6 +1538,8 @@ mod tests {
             "engine::hidden::find",
             "engine::hidden::translate_spending_factor",
             "engine::labels::change_text",
+            // #349: the settings of a variant in the words of the app, no computations.
+            "engine::labels::variant_setting_text",
         ];
         for u in uses.keys() {
             assert!(allowed.contains(&u.as_str()), "{u} bypasses engine::dispatch::call");

@@ -700,11 +700,14 @@ fn issue_211_ak4_key_figures_as_api_run_and_evaluate() {
     assert_eq!(answer["digest"]["runs"], 500);
     let direct = engine::api::evaluate(&plan, &small_experiment(), tmp.path(), library);
     let direct = serde_json::to_value(direct).unwrap();
-    assert_close(
-        &experiment["experiment"]["listed"],
-        &direct["result"]["listed"],
-        "listed",
-    );
+    // #349: the server adds the text of every setting in the words of the app
+    let mut listed = experiment["experiment"]["listed"].clone();
+    for v in listed.as_array_mut().unwrap() {
+        for setting in v["settings"].as_array_mut().unwrap() {
+            assert!(setting.as_object_mut().unwrap().remove("text").is_some(), "{setting}");
+        }
+    }
+    assert_close(&listed, &direct["result"]["listed"], "listed");
     assert_eq!(experiment["experiment"]["paths"], direct["result"]["paths"]);
 }
 
@@ -796,6 +799,93 @@ fn issue_347_ak1_ak2_ak5_evaluate_names_variants_in_app_terms() {
             assert_eq!(&data(&text)["changes"], terms, "{variant}");
             let (text, error) = s.tool("plan_undo", json!({ "plan": "p1" }));
             assert!(!error, "{text}");
+        }
+    }
+}
+
+/// #349/AK1, AK3, AK4, AK6: Over stdio every setting of a variant has its text in the words of the app: the spending
+/// factor 0.85 with VPW «… 0.85 entspricht Obergrenze: 150 % → 128 %; Untergrenze: 95 % → 81 %», with planned spending
+/// the spending; the factor 1 changes nothing; a visible field with label and value. Choice fields in the changes of
+/// plan_set and evaluate with the labels of the app.
+// slow: starts the program and computes over stdio
+#[test]
+fn issue_349_ak1_ak3_ak4_ak6_settings_of_evaluate_in_the_words_of_the_app() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (file, _) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 100, json!([]));
+    let mut s = Server::start(tmp.path(), &[]);
+    s.initialize();
+    let (text, error) = s.tool("plan_open", json!({ "path": file.display().to_string() }));
+    assert!(!error, "{text}");
+    // AK3: a visible field
+    let (text, error) = s.tool("evaluate", json!({ "plan": "p1", "experiment": small_experiment() }));
+    assert!(!error, "{text}");
+    let e = data(&text);
+    for v in e["experiment"]["listed"].as_array().unwrap() {
+        let t = v["settings"][0]["text"].as_str().unwrap();
+        assert!(t.contains(": ") && !t.contains("pension.pk.lumpsum"), "{t}");
+    }
+    let experiment = json!({
+        "set": { "returns.source": "parametric" },
+        "budget": { "paths": 100 },
+        "metrics": [{ "name": "ruin", "quantity": "depleted", "reduce": "any", "aggregate": { "kind": "probability" } }],
+        "vary": [{ "path": "flows.spendingFactor", "values": [0.85, 1.0] }],
+    });
+    // AK4: choice fields in the changes of plan_set
+    let rate = json!([{ "path": "withdrawal.strategy", "value": "vpw" }, { "path": "withdrawal.floor", "value": 0.95 },
+                      { "path": "withdrawal.ceiling", "value": 1.5 }]);
+    let (text, error) = s.tool("plan_set", json!({ "plan": "p1", "changes": rate }));
+    assert!(!error, "{text}");
+    let set = data(&text);
+    assert!(
+        set["changes"].as_array().unwrap().iter().any(|c| c["text"]
+            .as_str()
+            .unwrap()
+            .ends_with("→ Variable Prozententnahme (VPW)")
+            && c["text"].as_str().unwrap().starts_with("Entnahmestrategie: ")),
+        "{set}"
+    );
+    let planned = json!([{ "path": "withdrawal.strategy", "value": "standard" }]);
+    for (step, expected) in [
+        (None, vec!["Untergrenze: 95 % → 81 %", "Obergrenze: 150 % → 128 %"]),
+        (Some(planned), vec!["Lebenshaltung"]),
+    ] {
+        if let Some(step) = step {
+            let (text, error) = s.tool("plan_set", json!({ "plan": "p1", "changes": step }));
+            assert!(!error, "{text}");
+        }
+        let (text, error) = s.tool("evaluate", json!({ "plan": "p1", "experiment": experiment }));
+        assert!(!error, "{text}");
+        let e = data(&text);
+        for variant in e["experiment"]["listed"].as_array().unwrap() {
+            let setting = &variant["settings"][0];
+            let t = setting["text"].as_str().unwrap();
+            assert!(!t.contains("spendingFactor"), "{t}");
+            let changes: Vec<&str> = variant["inAppTerms"]["changes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|c| c["text"].as_str().unwrap())
+                .collect();
+            // AK4: the fixed value of the experiment with the labels of the choice
+            assert!(
+                changes.contains(&"Renditequelle: Monte Carlo · historisch → Monte Carlo · parametrisch"),
+                "{changes:?}"
+            );
+            if setting["value"] == json!(0.85) {
+                assert!(t.contains(": 0.85 entspricht "), "{t}");
+                for x in &expected {
+                    assert!(t.contains(x), "{x}: {t}");
+                }
+                // AK1: the same changes as inAppTerms
+                let of_factor: Vec<&str> = changes
+                    .iter()
+                    .copied()
+                    .filter(|c| !c.starts_with("Renditequelle"))
+                    .collect();
+                assert!(t.ends_with(&format!(" entspricht {}", of_factor.join("; "))), "{t}");
+            } else {
+                assert!(t.ends_with(": 1 ändert in der App nichts"), "{t}");
+            }
         }
     }
 }

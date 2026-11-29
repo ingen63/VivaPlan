@@ -570,7 +570,9 @@ historisch», `rolling` «Alle historischen Startzeitpunkte»; bei den Entnahmes
 (`three_buckets` mit `withdrawal.buckets.spending` = `guardrails`). Die Bezeichnungen stammen aus den Texttabellen der
 Oberfläche (`ui/i18n`), in der Sprache der Oberfläche (Einstellung der App, bei «wie System» die Sprache der Umgebung,
 sonst Deutsch); Werte ohne Auswahl in der App (z. B. Grundstückgewinnsteuer-Modelle `curve` und `return` aus den
-Steuerdaten) haben nur die Bedeutung.
+Steuerdaten) haben nur die Bedeutung. Dieselben Bezeichnungen nennt der MCP-Server in den Änderungstexten
+(«Renditequelle: Monte Carlo · historisch → Monte Carlo · parametrisch») und in den Einstellungen der Varianten von
+`evaluate`, ein Hilfsfeld samt Übersetzung in Felder der App (#349).
 
 Agent Skill (#208): Dem Paket liegt die Anleitung `vivaplan-skill` (Ordner mit `SKILL.md`, offenes Format) für
 KI-Assistenten mit Zugriff auf die Kommandozeile bei, etwa Claude Code oder Claude Desktop (Bereich «Code»). Sie

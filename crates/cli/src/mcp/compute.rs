@@ -65,8 +65,10 @@ pub(crate) fn list() -> Vec<Value> {
              estimated; from 60 s nothing is computed without confirm: true (status needsConfirmation with the estimate). \
              Long computations report progress and can be cancelled. A variant that sets a helper field the app does \
              not show (flows.spendingFactor) has inAppTerms: the changes plan_apply would make, with the labels of the \
-             app (changes[].text). Name variants and recommendations to the user always in these words, never with \
-             helper fields such as the spending factor.",
+             app (changes[].text). Every setting of a variant has text, its value in the words of the app, for \
+             a helper field with its translation (settings[].text). Name variants, settings, changes and \
+             recommendations to the user only with these texts, never with field paths or internal values and never \
+             with helper fields such as the spending factor.",
             json!({
                 "plan": { "type": "string", "description": "Id of the open plan (p1, …)." },
                 "experiment": { "type": "object", "description": "The experiment (set, vary, metrics, constraints, objective, search, budget)." },
@@ -292,7 +294,8 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
 }
 
 /// #347/AK1: every variant that sets a field the app does not show (#333/AK1), or comes from an experiment whose
-/// fixed values set one, gets `inAppTerms`: what `plan_apply` would change, with the labels of the app.
+/// fixed values set one, gets `inAppTerms`: what `plan_apply` would change, with the labels of the app. #349: every
+/// setting of every variant gets its text in the words of the app.
 fn in_app_terms(s: &Session, plan_id: &str, exp: &Value, result: &mut Value) -> Result<(), String> {
     let set = exp.get("set").cloned().unwrap_or_else(|| json!({}));
     let hidden_set = set
@@ -308,9 +311,7 @@ fn in_app_terms(s: &Session, plan_id: &str, exp: &Value, result: &mut Value) -> 
                     .into_iter()
                     .flatten()
                     .any(|v| engine::hidden::find(v["path"].as_str().unwrap_or_default()).is_some());
-            if hidden {
-                variant["inAppTerms"] = edit::in_app_terms(language, plan, &set, variant);
-            }
+            edit::name_variant(language, plan, &set, variant, hidden);
         }
     }
     Ok(())
