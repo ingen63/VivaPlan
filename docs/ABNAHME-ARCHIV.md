@@ -2911,3 +2911,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #345/AK4 | Mit einem weiteren gültigen Ordner gilt nur dieser; ungültige gemeldet. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_345_ak4_ak5_…` | 29.11.2026 ok (Test) |
 | #345/AK5 | Tests der Kommandozeile für AK2–AK4. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_345_…` | 29.11.2026 ok (Test) |
 | #345/AK6 | Hilfe «Mit KI verbinden» und `BESCHREIBUNG.md` nennen Pflichtangabe und Abhilfe. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
+
+### #347 Ergebnisse der KI-Experimente in den Feldern der App nennen
+
+[Issue #347](https://github.com/ingen63/VivaPlan/issues/347) · geschlossen · Umsetzung: 32c2d01 · Fund aus der Nutzung
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #347/AK1 | `evaluate` nennt je Variante mit Hilfsfeld die Übersetzung in sichtbare Felder, mit Bezeichnung, altem und neuem Wert. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_347_ak1_ak2_ak5_…`, [labels.rs](../crates/engine/tests/labels.rs) `issue_347_ak1_…` | 29.11.2026 ok (Test) |
+| #347/AK2 | Übersetzung aus derselben Funktion wie `plan_apply`; ein Test vergleicht beide. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_347_ak1_ak2_ak5_…` | 29.11.2026 ok (Test) |
+| #347/AK3 | `instructions` und Beschreibung von `evaluate` verlangen die Worte der App, nie Hilfsfelder. | ☑ | **gilt** | [mod.rs](../crates/cli/src/mcp/mod.rs) `issue_347_ak3_ak4_…` | 29.11.2026 ok (Test) |
+| #347/AK4 | Beispiel «spending» in `describe` sagt dasselbe. | ☑ | **gilt** | [mod.rs](../crates/cli/src/mcp/mod.rs) `issue_347_ak3_ak4_…` | 29.11.2026 ok (Test) |
+| #347/AK5 | Test einer Optimierung mit `flows.spendingFactor` für Entnahmerate und geplante Ausgaben. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_347_ak1_ak2_ak5_…` | 29.11.2026 ok (Test) |
+| #347/AK6 | Hilfe «Mit KI verbinden» und `docs/VivaPlan in Claude (MCP).md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
