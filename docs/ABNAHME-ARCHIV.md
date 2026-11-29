@@ -2834,3 +2834,14 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #333/AK5 | Antworten nennen jede Änderung mit Bezeichnung der App; Hinweise verlangen es. | ☑ | **gilt** | `mcp::edit::tests::issue_333_ak3_ak5_…`, `issue_333_ak5_…` | 28.11.2026 ok (Tests; in Claude Desktop von Hand offen) |
 | #333/AK6 | App zeigt versteckten Wert und bietet Zurücksetzen; Variation nimmt den gespeicherten Wert. | ☑ | **gilt** | `hidden_fields::issue_333_ak6_…`; [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK6 (#333) | 28.11.2026 ok (Tests) |
 | #333/AK7 | Hilfe und Konzept beschreiben es. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht) |
+
+### #340 Negatives liquides Vermögen mit Wohneigentum ohne Notverkauf und ohne Warnung
+
+[Issue #340](https://github.com/ingen63/VivaPlan/issues/340) · geschlossen · Umsetzung: fc2ef88 · Fund aus #294/AK2
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #340/AK1 | Entscheid: Notverkauf, Warnung oder Überbrückung. | ☑ | **gilt** | – | 29.11.2026 ok (Entscheid: Warnung) |
+| #340/AK2 | Umgesetzt mit Regressionstest für das Beispiel. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_340_ak2_…` | 29.11.2026 ok (Test) |
+| #340/AK3 | Kennzahl zeigt negativen Wert. | ☑ | **gilt** | [ui-ergebnisse.spec.js](../e2e/ui-ergebnisse.spec.js) AK3 (#340) | 29.11.2026 ok (Test) |
+| #340/AK4 | Ausnahme in #294/AK2 entfernt. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak2_…` | 29.11.2026 ok (Test) |
