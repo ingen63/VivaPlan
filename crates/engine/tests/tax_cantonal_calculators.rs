@@ -123,6 +123,13 @@ const SOURCES: &[Source] = &[
         retrieved: "30.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "NE",
+        name: "Calcul de l'impôt direct - Personnes physiques (Service des contributions Neuchâtel)",
+        url: "https://sccoonlinecalculatorpp.ne.ch/",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
@@ -141,6 +148,11 @@ const WITHOUT_CALCULATOR: &[(&str, &str)] = &[
         "BL",
         "The tax administration links to the calculator of the ESTV for income, wealth and lump sums of private \
      persons (baselland.ch, «Steuerrechner», 30.11.2026); the ESTV calculator is not used (#283/AK2).",
+    ),
+    (
+        "FR",
+        "No online calculator: the tax administration offers only a guide to the calculation (fr.ch, «Le calcul des \
+     impôts sur le revenu et/ou la fortune», PDF 2019, 30.11.2026). «check-english: allow»",
     ),
     (
         "SH",
@@ -269,6 +281,9 @@ struct LumpSum {
 // wealth raised by the social deductions, so that the taxable amounts («assiettes ICC») are those of the households.
 // Canton: cantonal tax including the 12 % reduction and the additional centime for home care; municipality: share
 // and additional centimes of the city. «check-english: allow»
+// Neuchâtel (BFS 6458): canton 124 %, municipality 65 %; the income tax of the household with children before the
+// reduction for children (shown on the total); the calculator subtracts 251 instead of 263 per child from the
+// federal tax. «check-english: allow»
 // St. Gallen (BFS 3203): canton and municipality (and church) together, multiplier 243 % (Reformed 268 %).
 const CASES: &[Case] = &[
     Case {
@@ -781,6 +796,46 @@ const CASES: &[Case] = &[
         income: [15358.05, 8187.45, 0.0],
         wealth: [779.40, 394.75, 0.0],
     },
+    Case {
+        canton: "NE",
+        bfs: 6458,
+        municipality: "Neuchâtel",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [6682.05, 3502.70, 0.0],
+        wealth: [1612.00, 845.00, 0.0],
+    },
+    Case {
+        canton: "NE",
+        bfs: 6458,
+        municipality: "Neuchâtel",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [8916.95, 4674.20, 0.0],
+        wealth: [3910.70, 2049.95, 0.0],
+    },
+    Case {
+        canton: "NE",
+        bfs: 6458,
+        municipality: "Neuchâtel",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [15292.10, 8016.05, 0.0],
+        wealth: [372.00, 195.00, 0.0],
+    },
+    Case {
+        canton: "NE",
+        bfs: 6458,
+        municipality: "Neuchâtel",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4906.00,
+        income: [18550.20, 9723.90, 0.0],
+        wealth: [758.30, 397.50, 0.0],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -923,6 +978,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         married: true,
         amount: 600_000.0,
         parts: [23157.60, 11728.20, 0.0, 12776.00],
+    },
+    LumpSum {
+        canton: "NE",
+        bfs: 6458,
+        married: false,
+        amount: 300_000.0,
+        parts: [12346.65, 6472.05, 0.0, 5257.20],
+    },
+    LumpSum {
+        canton: "NE",
+        bfs: 6458,
+        married: true,
+        amount: 600_000.0,
+        parts: [24704.10, 12949.70, 0.0, 12814.20],
     },
 ];
 
@@ -1118,7 +1187,7 @@ fn issue_293_ak2_lump_sums_match_the_cantonal_calculators() {
 #[test]
 fn issue_293_ak2_every_canton_has_church_and_lump_sum_cases() {
     // Geneva: the church tax is voluntary and not part of the calculator
-    const NO_CHURCH_TAX: &[&str] = &["TI", "VS", "GE", "VD"];
+    const NO_CHURCH_TAX: &[&str] = &["TI", "VS", "GE", "VD", "NE"];
     for s in SOURCES {
         let has = |k: Kind| CASES.iter().any(|c| c.canton == s.canton && c.kind == k);
         if !NO_CHURCH_TAX.contains(&s.canton) {
