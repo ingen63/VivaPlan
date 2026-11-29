@@ -1273,3 +1273,16 @@ fn issue_285_ak1_church_multiplier_by_hand_per_denomination() {
         assert!((got - simple * 0.50).abs() < 1.0, "{church:?}: {got}");
     }
 }
+
+/// #338/AK1: In Valais the reduction of married couples is rounded on its own part of the tax; the income tax after it
+/// is never negative (municipality 6252, taxable 12'000: it was −0.01).
+#[test]
+fn issue_338_ak1_valais_married_tax_not_negative() {
+    let loc: TaxLocation =
+        serde_json::from_value(json!({ "canton": "VS", "municipality": 6252, "church": "reformed" })).unwrap();
+    let r = taxdata::builtin().resolve(&loc, true).unwrap();
+    for k in 0..=40 {
+        let x = k as f64 * 1_000.0;
+        assert!(r.income_tax_on(x, x, 1.0) >= 0.0, "Steuer bei {x}");
+    }
+}

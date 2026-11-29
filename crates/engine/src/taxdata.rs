@@ -494,7 +494,9 @@ impl Resolved {
             .iter()
             .map(|r| r.rule.amount(tax_indexed(&r.table, canton, 1.0, index), index))
             .sum();
-        tax_indexed(&self.cantonal, canton, 1.0, index) - rebate + tax_indexed(&self.federal, federal, 1.0, index)
+        // #338: the rebate is rounded on its own part of the tax and may exceed the rounded total by a centime
+        (tax_indexed(&self.cantonal, canton, 1.0, index) - rebate).max(0.0)
+            + tax_indexed(&self.federal, federal, 1.0, index)
     }
 
     /// Wealth tax of a year.
