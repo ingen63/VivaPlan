@@ -1774,6 +1774,26 @@ impl PayoutUse {
 /// #301: Months between two early withdrawals for home ownership (BVV 3 Art. 3 para. 4: every five years).
 pub const EARLY_WITHDRAWAL_GAP_MONTHS: i32 = 60;
 
+/// #341: Months before the reference age from which the pillar 3a may be drawn, and the longest deferral after it while
+/// the person is gainfully employed (BVV 3 Art. 3 para. 1).
+pub const PILLAR3A_WINDOW_MONTHS: i32 = 60;
+
+/// #341: Earliest ordinary payout of the pillar 3a: 5 years before the reference age.
+pub fn pillar3a_earliest(birth: YearMonth) -> YearMonth {
+    birth.plus(crate::ahv::REFERENCE_AGE_MONTHS - PILLAR3A_WINDOW_MONTHS)
+}
+
+/// #341: End of the pillar 3a (last month of the payout of the remainder; contributions and indirect amortization run
+/// until before it): the reference age; with earned income in that month the first month without earned income, at
+/// the latest 5 years after the reference age. `earning(m)`: the person has earned income in month `m`.
+pub fn pillar3a_end(birth: YearMonth, earning: impl Fn(YearMonth) -> bool) -> YearMonth {
+    let reference = birth.plus(crate::ahv::REFERENCE_AGE_MONTHS);
+    (0..PILLAR3A_WINDOW_MONTHS)
+        .map(|k| reference.plus(k))
+        .find(|&m| !earning(m))
+        .unwrap_or(reference.plus(PILLAR3A_WINDOW_MONTHS))
+}
+
 /// Deprecated pillar 3a on the mortgage (before #52); only for loading older files.
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]

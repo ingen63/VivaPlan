@@ -182,7 +182,7 @@ fn issue_300_ak4_last_tranche_at_the_latest_at_ahv() {
         e,
         vec![(
             Some("pillar3a.0.tranches.count".into()),
-            "Pillar 3a: the last tranche at age 66 (01.2046) is after the start of the AHV pension (01.2045); it must be paid out at the latest in that month.".into()
+            "Pillar 3a: the last tranche at age 66 (01.2046) is after the end of the pillar 3a (01.2045: reference age, with earned income at most 5 years later); it must be paid out at the latest in that month.".into()
         )]
     );
     let e = errors(&base(on(59, 7)));
@@ -200,12 +200,12 @@ fn issue_300_ak4_last_tranche_at_the_latest_at_ahv() {
         ]
     );
     assert_eq!(errors(&base(on(66, 0))).len(), 2);
-    // AHV payout at 66: the first tranche at 60 is more than 5 years before it (rule of the payout plan, #52).
+    // #341/AK1: AHV payout at 66: the first tranche at 60 is allowed (5 years before the reference age, not before the
+    // AHV payout; before #341 this was an error).
     let mut v = base(on(60, 3));
     v["milestones"][2]["years"] = json!(66);
     let e = errors(&v);
-    assert_eq!(e.len(), 1, "{e:?}");
-    assert_eq!(e[0].0.as_deref(), Some("pillar3a.0.tranches.fromAge"));
+    assert!(e.is_empty(), "{e:?}");
     // switched off: no check of the tranches
     assert!(errors(&base(json!({ "enabled": false, "fromAge": 64, "count": 6 }))).is_empty());
 }

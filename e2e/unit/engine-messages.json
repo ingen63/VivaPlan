@@ -2226,9 +2226,9 @@
   {
     "code": "pillar3a_payout_too_early",
     "params": {
-      "ahv": "2031-07",
       "date": "2031-07",
       "earliest": "2031-07",
+      "reference": "2031-07",
       "who": {
         "code": "person_n",
         "params": {
@@ -2237,14 +2237,14 @@
         "text": "Person 2"
       }
     },
-    "template": "{who}: the payout in {date:ym} is more than 5 years before the start of the AHV pension ({ahv:ym}); at the earliest in {earliest:ym}.",
-    "text": "Person 2: the payout in 07.2031 is more than 5 years before the start of the AHV pension (07.2031); at the earliest in 07.2031."
+    "template": "{who}: the payout in {date:ym} is more than 5 years before the reference age ({reference:ym}); at the earliest in {earliest:ym}.",
+    "text": "Person 2: the payout in 07.2031 is more than 5 years before the reference age (07.2031); at the earliest in 07.2031."
   },
   {
     "code": "pillar3a_payout_after_ahv",
     "params": {
-      "ahv": "2031-07",
       "date": "2031-07",
+      "end": "2031-07",
       "who": {
         "code": "person_n",
         "params": {
@@ -2253,8 +2253,8 @@
         "text": "Person 2"
       }
     },
-    "template": "{who}: the payout in {date:ym} is after the start of the AHV pension ({ahv:ym}); the balance will already have been paid out by then.",
-    "text": "Person 2: the payout in 07.2031 is after the start of the AHV pension (07.2031); the balance will already have been paid out by then."
+    "template": "{who}: the payout in {date:ym} is after the end of the pillar 3a ({end:ym}: reference age, with earned income at most 5 years later); the balance will already have been paid out by then.",
+    "text": "Person 2: the payout in 07.2031 is after the end of the pillar 3a (07.2031: reference age, with earned income at most 5 years later); the balance will already have been paid out by then."
   },
   {
     "code": "pillar3a_payout_amount",
@@ -2384,8 +2384,8 @@
         },
         "text": "Person 2"
       },
-      "ahv": "2031-07",
       "date": "2031-07",
+      "end": "2031-07",
       "who": {
         "code": "person_n",
         "params": {
@@ -2394,8 +2394,8 @@
         "text": "Person 2"
       }
     },
-    "template": "{who}: the last tranche at age {age} ({date:ym}) is after the start of the AHV pension ({ahv:ym}); it must be paid out at the latest in that month.",
-    "text": "Person 2: the last tranche at age Person 2 (07.2031) is after the start of the AHV pension (07.2031); it must be paid out at the latest in that month."
+    "template": "{who}: the last tranche at age {age} ({date:ym}) is after the end of the pillar 3a ({end:ym}: reference age, with earned income at most 5 years later); it must be paid out at the latest in that month.",
+    "text": "Person 2: the last tranche at age Person 2 (07.2031) is after the end of the pillar 3a (07.2031: reference age, with earned income at most 5 years later); it must be paid out at the latest in that month."
   },
   {
     "code": "milestone_person_unknown",
@@ -5559,8 +5559,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Amortization of mortgage {name}{tranche} from the start of the AHV pension{who} directly instead of via pillar 3a: {amount:fix0} {currency} per year",
-    "text": "Amortization of mortgage Person 2Person 2 from the start of the AHV pensionPerson 2 directly instead of via pillar 3a: 12346 Person 2 per year"
+    "template": "Amortization of mortgage {name}{tranche} from the end of the pillar 3a{who} directly instead of via pillar 3a: {amount:fix0} {currency} per year",
+    "text": "Amortization of mortgage Person 2Person 2 from the end of the pillar 3aPerson 2 directly instead of via pillar 3a: 12346 Person 2 per year"
   },
   {
     "code": "event_pillar3a_short",
@@ -5625,8 +5625,8 @@
   {
     "code": "payout_rest",
     "params": {},
-    "template": "Payout of the remainder at the start of the AHV pension",
-    "text": "Payout of the remainder at the start of the AHV pension"
+    "template": "Payout of the remainder at the end of the pillar 3a",
+    "text": "Payout of the remainder at the end of the pillar 3a"
   },
   {
     "code": "payout_tranche",

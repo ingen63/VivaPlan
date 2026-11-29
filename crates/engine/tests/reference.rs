@@ -113,7 +113,10 @@ fn pension_fund_pro_rata_interest_at_retirement() {
 fn capital_withdrawals_in_same_year_are_combined_and_counted() {
     let mut v = base();
     v["milestones"][1]["date"] = json!("2030-06");
-    // AHV payout 2035-01: the 3a payout in September 2030 is allowed (#52).
+    // #341: born 1966-01, reference age 2031-01: the 3a payout in September 2030 is allowed and before the end of the
+    // pillar 3a (born 1965-01 the remainder would already be paid out at the start, at the reference age).
+    v["household"]["persons"][0]["birth"] = json!("1966-01");
+    // AHV payout 2035-01 (#52).
     v["milestones"].as_array_mut().unwrap().insert(
         2,
         json!({ "id": "ahv", "name": "AHV", "kind": "date", "date": "2035-01" }),

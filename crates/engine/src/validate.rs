@@ -5,7 +5,10 @@ use serde::{Serialize, Serializer};
 
 use crate::message::{arg, Arg, Message};
 
-use crate::model::{fixed_milestone_message, person_milestones, PayoutAt, PayoutUse, EARLY_WITHDRAWAL_GAP_MONTHS};
+use crate::model::{
+    fixed_milestone_message, person_milestones, pillar3a_earliest, pillar3a_end, PayoutAt, PayoutUse,
+    EARLY_WITHDRAWAL_GAP_MONTHS,
+};
 use crate::model::{
     AmortMode, AmountMode, GainModel, MilestoneKind, Plan, PropertyStatus, RateKind, ReturnSource, Series, SeriesDef,
     StateSeries, Strategy, TaxValueKind, Withdrawal,
@@ -341,6 +344,27 @@ fn large_pillar3a_over_income(
         m = m.plus(1);
     }
     None
+}
+
+/// #341: End of the pillar 3a of person `i` as the simulation computes it (reference age, with earned income up to 5
+/// years later); `None` without the person.
+fn pillar3a_end_of(plan: &Plan, r: &Resolver, i: usize) -> Option<YearMonth> {
+    let birth = plan.household.persons.get(i)?.birth;
+    let (income, ends) = if i == 0 {
+        (&plan.flows.income, plan.flows.income_ends_at_retirement)
+    } else {
+        let q = plan.partner.as_ref()?;
+        (&q.income, q.income_ends_at_retirement)
+    };
+    let curve = Curve::compile(income, r).ok()?;
+    let stop = if ends {
+        r.milestone(person_milestones(i).0).ok()
+    } else {
+        None
+    };
+    Some(pillar3a_end(birth, |m| {
+        !stop.is_some_and(|e| m >= e) && curve.at(m) > 0.0
+    }))
 }
 
 /// Name of person `i` for a message; «Person n» while the name is still empty.
@@ -1410,7 +1434,7 @@ fn check(plan: &Plan, v: &mut Issues) {
                     i
                 }
             };
-            let ahv_of = account.and_then(|i| r.milestone(person_milestones(i).1).ok());
+            let ahv_of = account.and_then(|i| pillar3a_end_of(plan, &r, i));
             let mut max_q: f64 = 0.0;
             for (k, d) in t.periods.iter().enumerate() {
                 if d.term > 100.0 {
@@ -1478,7 +1502,10 @@ fn check(plan: &Plan, v: &mut Issues) {
                 msg!(pillar3a_contribution_range, who = who, max = max),
             );
         }
-        let ahv = r.milestone(person_milestones(i).1).ok();
+        // #341: end of the pillar 3a and earliest ordinary payout (by the reference age, not the AHV payout)
+        let ahv = pillar3a_end_of(plan, &r, i);
+        let birth = plan.household.persons[i].birth;
+        let reference = birth.plus(crate::ahv::REFERENCE_AGE_MONTHS);
         let indirect = indirect_per_person[i.min(1)];
         if acc.contribution + indirect > max + 0.005 && max >= 0.0 {
             v.warn(
@@ -1531,9 +1558,8 @@ fn check(plan: &Plan, v: &mut Issues) {
                 );
             }
             if let (Some(a), true, true) = (ahv, ok_age, ok_count) {
-                let birth = plan.household.persons[i].birth;
                 let (first, last) = (t.month(birth, 0), t.month(birth, t.count - 1));
-                let earliest = a.plus(-60);
+                let earliest = pillar3a_earliest(birth);
                 if first < earliest {
                     v.err_at(
                         "pillar3a",
@@ -1542,12 +1568,12 @@ fn check(plan: &Plan, v: &mut Issues) {
                             pillar3a_payout_too_early,
                             who = who,
                             date = first,
-                            ahv = a,
+                            reference = reference,
                             earliest = earliest
                         ),
                     );
                 }
-                // #300/AK4: the last tranche at the latest in the month of the AHV payout.
+                // #300/AK4, #341/AK4: the last tranche at the latest at the end of the pillar 3a.
                 if last > a {
                     v.err_at(
                         "pillar3a",
@@ -1557,15 +1583,15 @@ fn check(plan: &Plan, v: &mut Issues) {
                             who = who,
                             age = t.from_age + t.count - 1,
                             date = last,
-                            ahv = a
+                            end = a
                         ),
                     );
                 }
             }
         }
-        // #301: early withdrawals for home ownership (before the limit of 5 years before the AHV payout).
+        // #301: early withdrawals for home ownership (#341: before 5 years before the reference age).
         let tranches = acc.tranches_on().is_some();
-        let earliest = ahv.map(|a| a.plus(-60));
+        let earliest = ahv.map(|_| pillar3a_earliest(birth));
         let mut early: Vec<(YearMonth, String)> = Vec::new();
         for (j, x) in acc.payouts.iter().enumerate() {
             // #300: with tranches the payout plan is locked; #301: except early withdrawals.
@@ -1600,14 +1626,14 @@ fn check(plan: &Plan, v: &mut Issues) {
                             pillar3a_payout_too_early,
                             who = who,
                             date = date,
-                            ahv = a,
+                            reference = reference,
                             earliest = earliest
                         ),
                     );
                 } else if date > a {
                     v.warn(
                         "pillar3a",
-                        msg!(pillar3a_payout_after_ahv, who = who, date = date, ahv = a),
+                        msg!(pillar3a_payout_after_ahv, who = who, date = date, end = a),
                     );
                 }
             }
@@ -1680,7 +1706,7 @@ fn check(plan: &Plan, v: &mut Issues) {
                 ),
             );
         } else {
-            let ahv = r.milestone(person_milestones(i).1).unwrap_or(end).min(end.plus(1));
+            let ahv = pillar3a_end_of(plan, &r, i).unwrap_or(end).min(end.plus(1));
             if let Some(text) = large_pillar3a_over_income(plan, &r, i, start, ahv, 0.0, indirect, &who) {
                 v.warn("pillar3a", text);
             }
@@ -2115,15 +2141,14 @@ mod tests {
                 json!({"person": "A", "balance": 10_000, "rate": 0.01, "payouts": [{"date": date, "amount": 5000}]}),
             )
         };
-        const EARLY: &str =
-            "is more than 5 years before the start of the AHV pension (11.2031); at the earliest in 11.2026";
+        const EARLY: &str = "is more than 5 years before the reference age (11.2031); at the earliest in 11.2026";
         assert!(!has(&pay("2026-11"), EARLY), "genau 5 Jahre vorher ist gültig");
         assert!(has(&pay("2026-10"), EARLY));
         assert!(messages(&pay("2026-10"))
             .iter()
             .any(|m| m.contains("Pillar 3a: the payout in 10.2026")));
-        assert!(has(&pay("2031-12"), "is after the start of the AHV pension"));
-        assert!(!has(&pay("2031-11"), "is after the start of the AHV pension"));
+        assert!(has(&pay("2031-12"), "is after the end of the pillar 3a"));
+        assert!(!has(&pay("2031-11"), "is after the end of the pillar 3a"));
         let zero =
             with_3a(json!({"person": "A", "balance": 1, "rate": 0, "payouts": [{"date": "2030-01", "amount": 0}]}));
         assert!(has(&zero, "must be greater than 0"));

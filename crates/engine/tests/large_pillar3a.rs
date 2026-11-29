@@ -229,9 +229,10 @@ fn issue_152_ak8_contribution_limit_follows_the_deduction() {
     assert!(has(&v, over), "6'000 > 20 % of 20'000");
     v["flows"]["income"] = json!(30_000.0 / 12.0);
     assert!(!has(&v, over), "6'000 = 20 % of 30'000");
-    // The contributions end before the AHV pension: no income from then on is fine.
+    // The contributions end before the end of the pillar 3a (#341: reference age 2031-01 without earned income from then
+    // on): no income from then on is fine.
     let mut v = base(0.0, 20_000.0, true);
-    v["milestones"][2] = json!({ "id": "ahv", "name": "AHV-Bezug", "kind": "date", "date": "2031-01" });
+    v["household"]["persons"][0]["birth"] = json!("1966-01");
     v["flows"]["income"] = json!({ "mode": "timed", "rows": [
         { "from": "start", "value": 100_000.0 / 12.0 }, { "from": "ahv", "value": 0 } ] });
     assert!(!has(&v, over), "{:?}", issues(&v));

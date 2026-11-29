@@ -79,7 +79,7 @@ fn issue_52_ak3_payout_plan_and_rest_at_ahv() {
     );
     assert!(
         p[2].1
-            .contains("Payout of the remainder at the start of the AHV pension 20000 CHF"),
+            .contains("Payout of the remainder at the end of the pillar 3a 20000 CHF"),
         "{}",
         p[2].1
     );
@@ -90,14 +90,23 @@ fn issue_52_ak3_payout_plan_and_rest_at_ahv() {
         "Zufluss 2041",
     );
 
-    // AHV payout one year later (2046-01): the plan stays valid, the remainder comes in 2046.
+    // #341/AK2: AHV payout one year later (2046-01) without earned income: the remainder still comes at the reference
+    // age (2045-01; before #341 it came with the AHV payout in 2046).
     v["milestones"][2]["years"] = json!(66);
     let r = run(&v);
     assert_eq!(
         payouts(&r).iter().map(|x| x.0).collect::<Vec<_>>(),
-        vec![ym(2041, 1), ym(2042, 1), ym(2046, 1)]
+        vec![ym(2041, 1), ym(2042, 1), ym(2045, 1)]
     );
-    close(rec(&r, 2045, 12).pillar3a, 20_000.0, "bis 2046");
+    // #341/AK3: with earned income until 2046-05 the remainder comes in the first month without it (2046-06).
+    v["flows"]["income"] =
+        json!({ "mode": "timed", "rows": [ { "from": "start", "value": 3000 }, { "from": "2046-06", "value": 0 } ] });
+    let r = run(&v);
+    assert_eq!(
+        payouts(&r).iter().map(|x| x.0).collect::<Vec<_>>(),
+        vec![ym(2041, 1), ym(2042, 1), ym(2046, 6)]
+    );
+    close(rec(&r, 2046, 5).pillar3a, 20_000.0, "bis Ende Erwerb");
 }
 
 /// #52/AK5: An amount larger than the balance only pays out the balance, with a note in the events.
@@ -299,7 +308,7 @@ fn issue_50_switch_to_direct_is_an_event() {
         switches(&r),
         vec![(
             ym(2045, 1),
-            "Amortization of mortgage Haus from the start of the AHV pension directly instead of via pillar 3a: 3000 CHF per year".to_string()
+            "Amortization of mortgage Haus from the end of the pillar 3a directly instead of via pillar 3a: 3000 CHF per year".to_string()
         )]
     );
     // Renewal from the AHV payout (indirect before): also a switch.
@@ -520,7 +529,7 @@ fn issue_124_ak3_switch_to_direct_needs_amortization_before_and_after() {
         switches(&run(&v)),
         vec![(
             ym(2045, 1),
-            "Amortization of mortgage Haus (T1) from the start of the AHV pension directly instead of via pillar 3a: 3000 CHF per year"
+            "Amortization of mortgage Haus (T1) from the end of the pillar 3a directly instead of via pillar 3a: 3000 CHF per year"
                 .to_string()
         )]
     );

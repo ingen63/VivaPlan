@@ -488,8 +488,11 @@ fn issue_271_ledger_balances() {
 fn issue_271_ak2_yearly_values_add_the_care_home() {
     let mut v = base();
     v["realestate"] = json!({ "properties": [rent("start")] });
-    v["household"]["persons"][0]["careHome"] = care(85.0, 9000.0, false);
-    // pillar 3a contribution 100 a month until before the AHV payout (2047-01)
+    // #341: born 1980-01 with earned income, so the pillar 3a contribution runs past the reference age (2045-01) while
+    // the care home starts at 65 (2045-01)
+    v["household"]["persons"][0]["birth"] = json!("1980-01");
+    v["household"]["persons"][0]["careHome"] = care(65.0, 9000.0, false);
+    // pillar 3a contribution 100 a month until before the end of the pillar 3a (earned income until the end of the plan)
     v["milestones"]
         .as_array_mut()
         .unwrap()

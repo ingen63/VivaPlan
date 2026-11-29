@@ -68,7 +68,7 @@ pub enum EventKind {
     EmergencySale,
     MortgageRenewal,
     MortgageRepayment,
-    /// Switch from indirect to direct amortization in the month of the AHV payout (#50).
+    /// Switch from indirect to direct amortization at the end of the pillar 3a (#50, #341).
     AmortizationSwitch,
     Pillar3aPayout,
     Buckets,
@@ -707,11 +707,15 @@ pub fn ahv_view(plan: &Plan) -> Vec<AhvView> {
 #[serde(rename_all = "camelCase")]
 pub struct Pillar3aView {
     pub person: String,
-    /// Balance of every month from the simulation start before that month's payouts, up to the AHV payout.
+    /// Balance of every month from the simulation start before that month's payouts, up to the end of the pillar 3a.
     pub balances: Vec<f64>,
     pub payouts: Vec<Pillar3aPayoutView>,
-    /// Payout of the remainder at the AHV payout.
+    /// Payout of the remainder at the end of the pillar 3a (#341).
     pub rest: Option<Pillar3aRest>,
+    /// #341: End of the pillar 3a (reference age, with earned income up to 5 years later), also after the end of the
+    /// plan: end of contributions and of indirect amortization.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<YearMonth>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -838,7 +842,7 @@ struct CAccount {
     who: crate::message::Arg,
     balance: f64,
     rate_m: f64,
-    /// Contribution per month (one twelfth of the annual contribution), until before the AHV payout.
+    /// Contribution per month (one twelfth of the annual contribution), until before the end of the pillar 3a.
     contribution_m: f64,
     /// #306: The contribution is in prices of the start and grows with inflation, at most to the maximum of the year.
     indexed: bool,
@@ -848,8 +852,9 @@ struct CAccount {
     person: String,
     /// Planned payouts: month, amount (missing: whole balance), repay mortgage, row in the plan.
     payouts: Vec<(YearMonth, Option<f64>, bool, usize)>,
-    /// AHV payout: end of contributions and of indirect amortization, payout of the remainder.
-    ahv: Option<YearMonth>,
+    /// #341: End of the pillar 3a (reference age, with earned income up to 5 years later): end of contributions and of
+    /// indirect amortization, payout of the remainder.
+    end: Option<YearMonth>,
     rest_repay: bool,
     /// #300: Payout in tranches instead of the payout plan: months of all tranches (the last one gets the remainder).
     tranches: Vec<YearMonth>,
@@ -1324,7 +1329,11 @@ impl Simulator {
                 } else {
                     crate::message::Arg::Null
                 };
-                let ahv = r.milestone(crate::model::person_milestones(i).1).ok();
+                let earning = |m: YearMonth| {
+                    let p = &people[i];
+                    !p.income_end.is_some_and(|e| m >= e) && p.income.at(m) > 0.0
+                };
+                let end = Some(crate::model::pillar3a_end(person.birth, earning));
                 let max = if person.no_pension_fund {
                     plan.limits.pillar3a_max_large
                 } else {
@@ -1333,7 +1342,7 @@ impl Simulator {
                 match plan.pillar3a.iter().enumerate().find(|(_, a)| a.person == person.id) {
                     None => CAccount {
                         who,
-                        ahv,
+                        end,
                         max,
                         person: person.id.clone(),
                         ..Default::default()
@@ -1355,11 +1364,13 @@ impl Simulator {
                             .collect();
                         payouts.sort_by_key(|x| (x.0, x.3));
                         // #300/AK5: with tranches the payout plan is locked; #301: early withdrawals for home
-                        // ownership before the limit of 5 years before the AHV payout still apply.
+                        // ownership before the earliest ordinary payout (#341: 5 years before the reference age) still
+                        // apply.
                         let tranches: Vec<YearMonth> = match a.tranches_on() {
                             Some(t) => {
                                 let early = |j: usize, m: YearMonth| {
-                                    a.payouts[j].usage.allows_early() && ahv.is_some_and(|h| m < h.plus(-60))
+                                    a.payouts[j].usage.allows_early()
+                                        && m < crate::model::pillar3a_earliest(person.birth)
                                 };
                                 payouts.retain(|x| early(x.3, x.0));
                                 (0..t.count).map(|n| t.month(person.birth, n)).collect()
@@ -1375,7 +1386,7 @@ impl Simulator {
                             indexed: ix.pillar3a[j],
                             max,
                             payouts,
-                            ahv,
+                            end,
                             rest_repay: a.usage == PayoutUse::Repay,
                             tranches,
                         }
@@ -1758,7 +1769,7 @@ impl Simulator {
         self.months
     }
 
-    /// Planned pillar 3a contributions in month `m` (until before the person's AHV payout); `infl`, `infl_jan`: price
+    /// Planned pillar 3a contributions in month `m` (until before the end of the person's pillar 3a, #341); `infl`, `infl_jan`: price
     /// index of the month and of January (#306).
     fn pillar3a_contribution(&self, m: YearMonth, infl: f64, infl_jan: f64) -> f64 {
         (0..self.accounts.len())
@@ -1772,7 +1783,7 @@ impl Simulator {
     fn pillar3a_contribution_of(&self, i: usize, m: YearMonth, infl: f64, infl_jan: f64) -> f64 {
         self.accounts
             .get(i)
-            .filter(|a| a.ahv.is_none_or(|h| m < h))
+            .filter(|a| a.end.is_none_or(|h| m < h))
             .map_or(0.0, |a| self.account_contribution(a, infl, infl_jan))
     }
 
@@ -2182,6 +2193,7 @@ impl<'a> Run<'a> {
                 .iter()
                 .map(|a| Pillar3aView {
                     person: a.person.clone(),
+                    end: a.end,
                     ..Default::default()
                 })
                 .collect(),
@@ -3009,11 +3021,11 @@ impl<'a> Run<'a> {
                     );
                     continue;
                 }
-                // #50: In the month of the AHV payout an indirectly amortized tranche switches to direct; shown as an event
+                // #50, #341: At the end of the pillar 3a an indirectly amortized tranche switches to direct; shown as an event
                 // if it was amortized indirectly before and amortization continues from now on.
                 if k > 0 && b > 0.0 {
                     let a = t.account.min(s.accounts.len().saturating_sub(1));
-                    if let Some(c) = s.accounts.get(a).filter(|c| c.ahv == Some(m)) {
+                    if let Some(c) = s.accounts.get(a).filter(|c| c.end == Some(m)) {
                         let was_indirect = t.periods.iter().any(|x| !x.direct && x.amort_q > 0.0 && x.start < m);
                         if let Some(x) = per.filter(|x| x.amort_q > 0.0 && was_indirect) {
                             let tn = if tranches.len() > 1 {
@@ -3045,9 +3057,9 @@ impl<'a> Run<'a> {
                         running += x.amort_q / 3.0;
                         self.month_amort += x.amort_q / 3.0;
                         if m.is_quarter_end() {
-                            // #50: Indirect only until before the person's AHV payout; direct afterwards.
+                            // #50, #341: Indirect only until before the end of the person's pillar 3a; direct afterwards.
                             let a = t.account.min(s.accounts.len().saturating_sub(1));
-                            let after_ahv = s.accounts.get(a).is_some_and(|c| c.ahv.is_some_and(|h| m >= h));
+                            let after_ahv = s.accounts.get(a).is_some_and(|c| c.end.is_some_and(|h| m >= h));
                             if x.direct || after_ahv || s.accounts.is_empty() {
                                 let a = x.amort_q.min(b);
                                 self.props[i].balances[j] -= a;
@@ -3080,8 +3092,8 @@ impl<'a> Run<'a> {
         (cost, running)
     }
 
-    /// Pillar 3a (#52): interest, contribution until before the AHV payout, planned payouts and payout of the remainder in
-    /// the month of the AHV payout. Returns the month's contribution (it counts as spending).
+    /// Pillar 3a (#52): interest, contribution until before the end of the pillar 3a (#341: reference age, with earned
+    /// income up to 5 years later), planned payouts and payout of the remainder in the month of the end. Returns the month's contribution (it counts as spending).
     fn pillar3a(&mut self, m: YearMonth) -> f64 {
         let s = self.s;
         let mut paid_in = 0.0;
@@ -3092,7 +3104,7 @@ impl<'a> Run<'a> {
             }
             self.ledger.p3a_interest += self.p3a[a] * c.rate_m;
             self.p3a[a] *= 1.0 + c.rate_m;
-            if c.contribution_m > 0.0 && c.ahv.is_none_or(|h| m < h) {
+            if c.contribution_m > 0.0 && c.end.is_none_or(|h| m < h) {
                 // #306/AK7: in prices of the start, at most the maximum of the year
                 let contribution = s.account_contribution(c, self.infl_idx, self.infl_idx_jan);
                 self.p3a[a] += contribution;
@@ -3105,7 +3117,7 @@ impl<'a> Run<'a> {
                 self.p3a_view[a].balances.push(self.p3a[a]);
             }
             for &(date, amount, repay, j) in &c.payouts {
-                if date != m || c.ahv.is_some_and(|h| date > h) {
+                if date != m || c.end.is_some_and(|h| date > h) {
                     continue;
                 }
                 let available = self.p3a[a];
@@ -3137,14 +3149,14 @@ impl<'a> Run<'a> {
             }
             // #300/AK2: tranche = balance of the month divided by the tranches left; the last one is the remainder.
             if let Some(n) = c.tranches.iter().position(|&t| t == m) {
-                if c.ahv.is_none_or(|h| m <= h) {
+                if c.end.is_none_or(|h| m <= h) {
                     let left = c.tranches.len() - n;
                     let gross = self.p3a[a] / left as f64;
                     let what = msg!(payout_tranche, n = n + 1, count = c.tranches.len());
                     self.pay_out_3a(a, m, gross, c.rest_repay, what);
                 }
             }
-            if c.ahv.is_some_and(|h| m >= h) {
+            if c.end.is_some_and(|h| m >= h) {
                 let rest = self.p3a[a];
                 if rest > 0.005 {
                     self.pay_out_3a(a, m, rest, c.rest_repay, msg!(payout_rest));

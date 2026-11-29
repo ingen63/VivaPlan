@@ -157,7 +157,8 @@ fn indirect_amortization_goes_to_pillar_3a() {
         ],
         "pillar3a": { "balance": 10_000, "rate": 0.0, "payout": "2031-06", "use": "repay" }
     }));
-    // AHV payout 2035-01: indirect until then (#50), payout 2031-06 allowed (#52).
+    // #341: born 1971-01, reference age 2036-01: indirect until then (#50), payout 2031-06 allowed (at 60, #52).
+    p.household.persons[0].birth = engine::time::YearMonth::new(1971, 1);
     p.milestones.push(
         serde_json::from_value(json!({ "id": "ahv", "name": "AHV", "kind": "date", "date": "2035-01" })).unwrap(),
     );

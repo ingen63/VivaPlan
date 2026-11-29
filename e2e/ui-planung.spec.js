@@ -103,7 +103,7 @@ test.describe("Settings, fixed milestones and pillar 3a (#25, #50, #52, #51)", (
     // AK4: a payout more than 5 years before the AHV start is an error (#301: into wealth; home ownership and mortgage
     // repayment may be earlier)
     await page.evaluate(() => { Object.assign(state.pillar3a[0].payouts[0], { date: "2028-01", use: "wealth" }); renderSection(); });
-    await expect(page.locator("#val li.err").first()).toContainText("liegt mehr als 5 Jahre vor dem AHV-Bezug");
+    await expect(page.locator("#val li.err").first()).toContainText("liegt mehr als 5 Jahre vor dem Referenzalter");
     // AK7: contribution above the maximum amount
     await page.evaluate(() => { state.pillar3a[0].payouts[0].date = "2031-01"; state.pillar3a[0].contribution = 8000; renderSection(); });
     await expect(page.locator("#val li.err").first()).toContainText("Die Einzahlung muss zwischen 0 und dem Maximalbetrag von 7'258 pro Jahr liegen");
@@ -126,15 +126,16 @@ test.describe("Settings, fixed milestones and pillar 3a (#25, #50, #52, #51)", (
     await noErrors(page, errors);
   });
 
-  test("#50/AK4: period from the AHV start amortizes directly", async ({ page }) => {
+  // #341: from the end of the pillar 3a (reference age, with earned income up to 5 years later) instead of the AHV start
+  test("#50/AK4: period from the end of the pillar 3a amortizes directly", async ({ page }) => {
     const errors = await open(page, "realestate");
     await page.evaluate(() => {
       const t = state.realestate.properties[0].mortgage.tranches[1];
       t.periods.push(newPeriod({ term: 5, amort: 1500, amortMode: "indirect" }), newPeriod({ term: 5, amort: 1500, amortMode: "indirect" }));
       renderSection();
     });
-    await expect(page.locator("#main")).toContainText("direkt (ab AHV)");
-    await expect(page.locator("#main")).toContainText("+ 3a bis AHV");
+    await expect(page.locator("#main")).toContainText("direkt (ab Ende 3a)");
+    await expect(page.locator("#main")).toContainText("+ 3a bis Ende 3a");
     await noErrors(page, errors);
   });
 
@@ -278,7 +279,7 @@ test.describe("Pillar 3a: payout plan with date or age (#55)", () => {
   test("#55/AK3, AK4: at the earliest 5 years before the AHV start also by age; without a preview a dash is shown", async ({ page }) => {
     const errors = await open(page);
     await setup(page, [{ kind: "age", years: 59.9, amount: 50000, use: "wealth" }]);
-    await expect(page.locator("#val li.err").first()).toContainText("Die Auszahlung im 05.2040 liegt mehr als 5 Jahre vor dem AHV-Bezug (06.2045)");
+    await expect(page.locator("#val li.err").first()).toContainText("Die Auszahlung im 05.2040 liegt mehr als 5 Jahre vor dem Referenzalter (06.2045)");
     await expect(val(page, 0, "before")).toHaveText("–");
     await expect(val(page, 0, "after")).toHaveText("–");
     await expect(page.locator('#main [data-p3a="rest"]')).toHaveText("–");
@@ -368,7 +369,7 @@ test.describe("Pillar 3a in tranches (#300)", () => {
     // AK4: 4 tranches from 63 end at 66, after the AHV start
     await field(page, "pillar3a.0.tranches.count").fill("4");
     await field(page, "pillar3a.0.tranches.count").press("Tab");
-    await expect(page.locator("#val li.err").first()).toContainText("Die letzte Tranche mit 66 Jahren (06.2046) liegt nach dem AHV-Bezug (06.2045)");
+    await expect(page.locator("#val li.err").first()).toContainText("Die letzte Tranche mit 66 Jahren (06.2046) liegt nach dem Ende der Säule 3a (06.2045");
     await noErrors(page, errors);
   });
 });

@@ -163,8 +163,9 @@ function trancheSchedule(p, t) {
   if (!Number.isFinite(m) || !(e > s0)) return [];
   const lim = planned ? e + 1 : Math.min(e + 1, refMonth(p.sell));
   const out = []; let amount = +t.amount || 0;
-  // #50: Indirect amortization only until before the AHV payout of the pillar 3a person, direct afterwards.
-  const ahv = msMonth(ahvIdOf(t.pillar3a));
+  // #50, #341: Indirect amortization only until before the end of the pillar 3a of the person (from the preview of the
+  // engine: reference age, with earned income up to 5 years later), direct afterwards.
+  const ahv = p3aEndOf(t.pillar3a);
   for (let i = 0; i < 100 && m < lim; i++) {
     if (i >= t.periods.length && t.after !== "renew") break;
     const d = t.periods[Math.min(i, t.periods.length - 1)];
@@ -832,6 +833,13 @@ function payoutMonth(x, pid) {
   return ym2i(x.date);
 }
 const p3aViewOf = pid => lastSim?.p3aView?.find(v => v.person === pid) ?? null;
+/** #341: End of the pillar 3a of the person of a tranche (`pid`, missing: person 1) as month index: from the preview,
+ * without a preview the AHV payout. */
+function p3aEndOf(pid) {
+  const id = pid || state.household.persons[0]?.id;
+  const end = p3aViewOf(id)?.end;
+  return end ? ym2i(end) : msMonth(ahvIdOf(pid));
+}
 /** #300: Tranches when switched on first: first tranche at the earliest 5 years before the AHV payout (at least 60),
  * the last one at the latest in the month of the AHV payout (at most 6). */
 function tranchesDefault(pid) {
@@ -2136,7 +2144,7 @@ onLanguage(() => PSTAT = [["owned", tr("property.owned")], ["planned", tr("prope
 /** #50: Period that only starts from the AHV payout (then only direct amortization). */
 function periodAfterAhv(p, t, k) {
   const r = trancheSchedule(p, t).find(x => x.i === k);
-  return !!r && r.start >= msMonth(ahvIdOf(t.pillar3a));
+  return !!r && r.start >= p3aEndOf(t.pillar3a);
 }
 function MortgageUI(p, i) {
   const M = `realestate.properties.${i}.mortgage`, mg = p.mortgage, multi = mg.tranches.length > 1, owned = p.status === "owned";

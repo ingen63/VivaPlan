@@ -79,13 +79,15 @@ Der Editor führt durch zwölf Abschnitte:
   weist die Prüfung darauf hin.
 - **Säule 3a:** ein Konto je Person mit Guthaben, Verzinsung, Einzahlung pro Jahr (bis zum Maximalbetrag; für eine
   Person «Ohne Pensionskasse (grosse Säule 3a)» bis 20 % des Erwerbseinkommens, höchstens der Maximalbetrag der grossen
-  Säule 3a, #152; zählt zu den Ausgaben, bis vor dem AHV-Bezug) und Auszahlungsplan (frühestens 5 Jahre vor dem AHV-Bezug, ausser Vorbezug für Wohneigentum); der Rest wird spätestens
-  im AHV-Bezug ausbezahlt. Der Zeitpunkt einer Auszahlung ist ein Datum oder ein Alter der Kontoinhaberin bzw. des
+  Säule 3a, #152; zählt zu den Ausgaben, bis vor dem Ende der Säule 3a) und Auszahlungsplan (frühestens 5 Jahre vor
+  dem Referenzalter, ausser Vorbezug für Wohneigentum); der Rest wird spätestens am Ende der Säule 3a ausbezahlt. Das
+  Ende ist das Referenzalter (65), unabhängig vom AHV-Bezug; mit Erwerbseinkommen der erste Monat ohne
+  Erwerbseinkommen, höchstens 5 Jahre später (BVV 3 Art. 3, #341). Der Zeitpunkt einer Auszahlung ist ein Datum oder ein Alter der Kontoinhaberin bzw. des
   Kontoinhabers; jede Zeile zeigt das Guthaben vor und nach der Auszahlung aus der Vorschau, und eine neue Zeile erhält
   als Betrag das Guthaben zu ihrem Zeitpunkt.
   Mit dem Schalter **«In Tranchen beziehen»** (ab Alter 60 bis 65, 1 bis 6 Tranchen, #300) bezieht die App statt des
   Auszahlungsplans jedes Jahr im Geburtsmonat eine Tranche: Guthaben ÷ Zahl der verbleibenden Tranchen, die letzte ist
-  der Rest, spätestens im AHV-Bezug. Das senkt die Kapitalbezugssteuer. Vereinfachung: ein Konto mit Teilbezügen statt
+  der Rest, spätestens am Ende der Säule 3a. Das senkt die Kapitalbezugssteuer. Vereinfachung: ein Konto mit Teilbezügen statt
   n Konten, die gesetzlich je ganz bezogen werden; steuerlich gleich.
   **Vorbezug für Wohneigentum (#301):** Eine Auszahlung mit der Verwendung «Wohneigentum (Vorbezug)» oder «Hypothek
   zurückzahlen» darf in jedem Alter liegen (BVV 3 Art. 3), als Teilbetrag oder ganzes Guthaben. «Wohneigentum
@@ -284,7 +286,7 @@ Pfades: Der SARON stammt aus den historischen Daten (vor seiner Einführung 1999
 Eidgenossenschaft) oder folgt im parametrischen Modell der gezogenen Teuerung; eine Periode «Fest (Markt)» erhält bei der
 Erneuerung die Rendite der Bundesobligationen 10 Jahre des Pfades plus eine Marge aus den Einstellungen. Die
 Ereignisse nennen bei jeder Erneuerung den neuen Satz und seine Herkunft. Die Amortisation erfolgt direkt oder indirekt
-über die Säule 3a; indirekt nur bis zum AHV-Bezug, danach direkt.
+über die Säule 3a; indirekt nur bis zum Ende der Säule 3a (#341), danach direkt.
 
 Beim Kauf prüft die App die Tragbarkeit wie eine Bank (Werte in den Einstellungen) und kürzt die Hypothek nötigenfalls;
 auf Wunsch wird mit der höchsten Belehnung (Standard 80 %) finanziert. Eingeschaltet zählt ein Anteil des freien Vermögens

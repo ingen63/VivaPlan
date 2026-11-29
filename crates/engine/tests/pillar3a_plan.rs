@@ -70,7 +70,7 @@ fn issue_55_ak3_earliest_rule_for_age_rows() {
     let e = errors(&base(json!([{ "kind": "age", "years": 59.9, "amount": 1000 }])));
     assert_eq!(e.len(), 1, "{e:?}");
     assert_eq!(e[0].0.as_deref(), Some("pillar3a.0.payouts.0.years"));
-    assert_eq!(e[0].1, "Pillar 3a: the payout in 05.2040 is more than 5 years before the start of the AHV pension (06.2045); at the earliest in 06.2040.");
+    assert_eq!(e[0].1, "Pillar 3a: the payout in 05.2040 is more than 5 years before the reference age (06.2045); at the earliest in 06.2040.");
     // As a date: the same rule at the field «date»
     let e = errors(&base(json!([{ "date": "2040-05", "amount": 1000 }])));
     assert_eq!(e[0].0.as_deref(), Some("pillar3a.0.payouts.0.date"));

@@ -356,7 +356,9 @@ fn pillar_3a_payout_variants() {
         v["wealth"]["cash"] = json!(0);
         v["flows"]["spending"] = json!(0);
         v["milestones"][1]["date"] = json!("2032-01");
-        // AHV payout 2035-06: all payouts lie within the 5 years before it (#52).
+        // AHV payout 2035-06: all payouts lie within the 5 years before it (#52); #341: born 1970-06, the reference age
+        // is the same month.
+        v["household"]["persons"][0]["birth"] = json!("1970-06");
         v["milestones"].as_array_mut().unwrap().insert(
             2,
             json!({ "id": "ahv", "name": "AHV", "kind": "date", "date": "2035-06" }),
