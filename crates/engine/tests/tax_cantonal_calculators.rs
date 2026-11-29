@@ -176,7 +176,7 @@ struct LumpSum {
 // citizens' community tax (Bürgergemeinde) is 0 for persons without citizenship of Zug. «check-english: allow»
 // Aargau (Aarau, BFS 4001): simple tax × multiplier (canton 103 %, municipality 96 %, Reformed church 15 %), without
 // the fire service tax.
-// Graubünden (Chur, BFS 3901): the calculator shows the cantonal tax (92 %) on income and on wealth, the municipal tax
+// Grisons (Chur, BFS 3901): the calculator shows the cantonal tax (92 %) on income and on wealth, the municipal tax
 // (88 %) and the church tax (Reformed 14.5 %) of the simple cantonal tax on both together; the parts are split with
 // the simple tax (cantonal tax / 0.92). Without the tax of the fraction.
 // St. Gallen (BFS 3203): canton and municipality (and church) together, multiplier 243 % (Reformed 268 %).
