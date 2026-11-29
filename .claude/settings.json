@@ -30,7 +30,12 @@
       "Bash(gh issue view:*)",
       "Bash(gh issue list:*)",
       "Bash(git status:*)",
-      "Bash(git show:*)"
+      "Bash(git show:*)",
+      "Bash(gh issue comment:*)",
+      "Bash(gh issue edit:*)",
+      "Bash(gh issue close:*)",
+      "Bash(gh issue create:*)",
+      "Bash(git restore:*)"
     ],
     "deny": []
   },
