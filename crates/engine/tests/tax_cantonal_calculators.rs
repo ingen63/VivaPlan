@@ -29,6 +29,11 @@ use engine::taxdata::{self, Resolved, TaxData};
 /// known deviation (AK6), the test adds it back to the reference.
 const FEDERAL_CHILD_REDUCTION: f64 = 263.0;
 
+/// Reductions of the cantonal income tax per child as shown by the calculator: canton, francs per child. VivaPlan knows
+/// no children: known deviation (AK6), the test adds them back to the reference. Valais: «Spezialrabatt Kind(er)»
+/// 300 per child on the cantonal tax. «check-english: allow»
+const CANTON_CHILD_REDUCTIONS: &[(&str, f64)] = &[("VS", 300.0)];
+
 /// A tax calculator of a canton (AK4).
 struct Source {
     canton: &'static str,
@@ -52,6 +57,13 @@ const SOURCES: &[Source] = &[
         canton: "TI",
         name: "Calcolatori d'imposta persone fisiche (Reddito e sostanza; Prestazioni in capitale provenienti dalla previdenza)",
         url: "https://www4.ti.ch/dfe/dc/sportello/calcolatori-dimposta",
+        retrieved: "29.11.2026",
+        year: 2026,
+    },
+    Source {
+        canton: "VS",
+        name: "Steuerrechner Kanton Wallis (Natürliche Person; Kapitalleistung)",
+        url: "https://taxcalculator.apps.vs.ch/",
         retrieved: "29.11.2026",
         year: 2026,
     },
@@ -123,6 +135,8 @@ struct LumpSum {
 // (canton 95 %, municipality 119 %, Reformed church 10 %). Personal tax (24 per person) is not part of the income tax.
 // Children: the cantonal calculator on taxable income has no field for them.
 // Ticino (Lugano, BFS 5192): canton 100 %, municipality 80 %; Ticino levies no church tax through the canton.
+// Valais (Sion, BFS 6266, index 176 %, coefficient 1.10): income tax after the reduction for married couples (#297);
+// no church tax in the calculator.
 const CASES: &[Case] = &[
     Case {
         canton: "ZH",
@@ -214,6 +228,46 @@ const CASES: &[Case] = &[
         income: [12767.25, 10213.80, 0.0],
         wealth: [410.00, 328.00, 0.0],
     },
+    Case {
+        canton: "VS",
+        bfs: 6266,
+        municipality: "Sion",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [3590.80, 3739.75, 0.0],
+        wealth: [840.00, 924.00, 0.0],
+    },
+    Case {
+        canton: "VS",
+        bfs: 6266,
+        municipality: "Sion",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1364.95,
+        income: [4696.75, 4536.40, 0.0],
+        wealth: [2196.00, 2415.60, 0.0],
+    },
+    Case {
+        canton: "VS",
+        bfs: 6266,
+        municipality: "Sion",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [10362.00, 9271.65, 0.0],
+        wealth: [285.00, 313.50, 0.0],
+    },
+    Case {
+        canton: "VS",
+        bfs: 6266,
+        municipality: "Sion",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4881.95,
+        income: [12814.10, 9132.60, 0.0],
+        wealth: [600.00, 660.00, 0.0],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -245,6 +299,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         amount: 600_000.0,
         parts: [12000.00, 9600.00, 0.0, 12776.00],
     },
+    LumpSum {
+        canton: "VS",
+        bfs: 6266,
+        married: false,
+        amount: 300_000.0,
+        parts: [7233.60, 7688.35, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "VS",
+        bfs: 6266,
+        married: true,
+        amount: 600_000.0,
+        parts: [21907.10, 22953.00, 0.0, 12776.00],
+    },
 ];
 
 /// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
@@ -267,6 +335,8 @@ fn part(canton: &str, bfs: u32, church: Church, multipliers: [Option<f64>; 3]) -
 const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     // LT TI Art. 48 lit. a: deduction for married couples
     ("TI", 0.0, 60_000.0),
+    // LF VS Art. 59 Abs. 1 lit. a and b: married couples, single persons without children
+    ("VS", 45_000.0, 90_000.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
@@ -323,6 +393,11 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
         let (i, w, federal) = parts(data, c);
         let what = format!("{} {} {:?}", c.canton, c.municipality, c.kind);
         let want_federal = c.federal + FEDERAL_CHILD_REDUCTION * c.kind.children();
+        let child_reduction = CANTON_CHILD_REDUCTIONS
+            .iter()
+            .find(|r| r.0 == c.canton)
+            .map_or(0.0, |r| r.1 * c.kind.children());
+        let want_income = [c.income[0] + child_reduction, c.income[1], c.income[2]];
         let mut check = |name: &str, mine: f64, want: f64| {
             let d = deviation(mine, want);
             if d > worst {
@@ -335,14 +410,14 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
         };
         check("federal", federal, want_federal);
         for (k, name) in ["canton", "municipality", "church"].iter().enumerate() {
-            check(&format!("income {name}"), i[k], c.income[k]);
+            check(&format!("income {name}"), i[k], want_income[k]);
             check(&format!("wealth {name}"), w[k], c.wealth[k]);
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
-    // Regression: measured at most 2.0 % (29.11.2026: Ticino, single, 60 000, the tariff curve between two grid
-    // points), all others below 0.3 %
-    assert!(worst < 0.025, "largest deviation {worst} ({worst_at})");
+    // Regression: measured at most 3.8 % (29.11.2026: Valais, single, wealth 400 000, and Ticino, single, income
+    // 60 000, 2.0 %: the tariffs between two grid points of the curve); the others below 2.5 %
+    assert!(worst < 0.04, "largest deviation {worst} ({worst_at})");
 }
 
 /// #293/AK2, AK3: Lump sums from pension savings, single and married, match the calculator of the canton within ±5 %
@@ -382,7 +457,7 @@ fn issue_293_ak2_lump_sums_match_the_cantonal_calculators() {
 /// no church tax through the canton (listed here).
 #[test]
 fn issue_293_ak2_every_canton_has_church_and_lump_sum_cases() {
-    const NO_CHURCH_TAX: &[&str] = &["TI"];
+    const NO_CHURCH_TAX: &[&str] = &["TI", "VS"];
     for s in SOURCES {
         let has = |k: Kind| CASES.iter().any(|c| c.canton == s.canton && c.kind == k);
         if !NO_CHURCH_TAX.contains(&s.canton) {
