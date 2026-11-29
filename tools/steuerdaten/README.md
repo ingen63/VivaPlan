@@ -182,9 +182,12 @@ Jede gemeldete Abweichung wird im Teil-Issue erklärt (Erfassungsfehler oder ech
 5. **Abgleichen:** `vergleich.py` gegen die Datei des Vorjahres; jede Abweichung über 1 % mit der Teuerung oder einer
    Gesetzesänderung erklären.
 6. Den Dateinamen in `crates/engine/src/taxdata.rs` (`BUILTIN`) anpassen.
-7. **Referenzfälle:** Die Fälle aus den kantonalen Steuerrechnern (ZH, ZG, AG, GR, VS) und aus den amtlichen Tarifblättern
-   (Tests `issue_287_…` bis `issue_291_…`, `issue_296_…`) für das neue Jahr neu rechnen. Die älteren Fälle aus dem ESTV-Steuerrechner
-   in `tax_location.rs` und `tax_capital_location.rs` bleiben als zweite Prüfung (#292); Toleranz ±5 %.
+7. **Referenzfälle:** Die Fälle aus den kantonalen Steuerrechnern in `crates/engine/tests/tax_cantonal_calculators.rs`
+   (#293, je Kanton dieselben Haushalte) mit Claude im Browser für das neue Jahr neu erfassen; Ablauf in `docs/TESTS.md`,
+   Abschnitt «Steuer-Referenzfälle aus den kantonalen Steuerrechnern». Ebenso die Einzelfälle aus den Rechnern (ZH, ZG,
+   AG, GR, VS) und aus den amtlichen Tarifblättern (Tests `issue_287_…` bis `issue_291_…`, `issue_296_…`). Die älteren
+   Fälle aus dem ESTV-Steuerrechner in `tax_location.rs` und `tax_capital_location.rs` bleiben als zweite Prüfung der
+   Abzüge (#292); Toleranz ±5 %.
 8. Tests: `python3 -I -m unittest discover -s tools/steuerdaten` und `make test`.
 
 ## Steuerfüsse aus den Quellen der Kantone (#285)

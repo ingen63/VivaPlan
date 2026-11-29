@@ -182,6 +182,34 @@ Geprüft am 16.11.2026 auf einem Rechner mit 10 Kernen: mit 2 Workern (wie der G
 mehrmals hintereinander grün; der ganze Satz dauert mit 2 Workern rund 1 Minute (vorher rund 5 Minuten). Bei starker
 Überbelegung (16 Worker) kann einzelnes an den Grenzwerten scheitern; das ist gewollt, die Grenzwerte schützen vor Hängern.
 
+### Steuer-Referenzfälle aus den kantonalen Steuerrechnern (#293)
+
+`crates/engine/tests/tax_cantonal_calculators.rs` prüft die Steuer im Modus «Wohnort» gegen die amtlichen Steuerrechner
+der Kantone, als Massstab ausserhalb von VivaPlan. Je Kanton dieselben erfundenen Haushalte auf steuerbarem Einkommen und
+Vermögen (Tabelle im Dateikopf): ledig und verheiratet pensioniert, ledig erwerbstätig, verheiratet erwerbstätig mit zwei
+Kindern, ledig reformiert, Kapitalbezug ledig und verheiratet. Verglichen werden Bund, Kanton, Gemeinde und Kirche je
+für Einkommen und Vermögen (Kapitalbezug: Summe), Toleranz ±5 % oder 10 Franken. `SOURCES` nennt je Kanton Rechner,
+Adresse, Abrufdatum und Steuerjahr; Kantone ohne eigenen Rechner stehen mit Begründung in `WITHOUT_CALCULATOR`.
+Bekannte Abweichungen stehen mit Begründung im Test (VivaPlan kennt keine Kinder: die Bundessteuer-Ermässigung je Kind
+wird zur Referenz addiert). Die Tests laufen ohne Netz; kein Werkzeug fragt einen Rechner ab.
+
+**Nachführen für ein neues Steuerjahr** (einmal je Jahr, nach dem neuen Steuerdatensatz, `tools/steuerdaten/README.md`):
+
+1. Die Nutzungsbedingungen der Rechner kurz prüfen. Jeden Fall einzeln von Hand eingeben wie ein Mensch, keine
+   Massenabfragen, keine undokumentierten Schnittstellen, nur erfundene Werte.
+2. Mit Claude im eingebauten Browser oder in Chrome: «Rechne die Fälle aus `tax_cantonal_calculators.rs` für <Kanton>
+   im Rechner <Adresse> für das Steuerjahr <Jahr> und notiere Bund, Kanton, Gemeinde und Kirche je Einkommen und
+   Vermögen.» Claude füllt die Felder aus und liest das Ergebnis ab; die Rohwerte gehen nach `local/issues/<Nr>/`.
+   Zeigt ein Rechner nur die einfache Steuer (z. B. Zürich), werden die Teile mit dem Steuerfuss gerechnet, den der
+   Rechner anzeigt. Fehlt die Bundessteuer, liefert sie der Bundessteuerrechner desselben Kantons.
+3. Werte, Abrufdatum und Steuerjahr in `CASES`, `LUMP_SUMS` und `SOURCES` eintragen, dann
+   `cargo nextest run -p vivaplan-engine -E 'test(issue_293)'`.
+4. Weicht ein Fall über die Toleranz ab: zuerst im Rechner wiederholen (ein Ablesefehler würde als «Wahrheit»
+   festgeschrieben). Bleibt die Abweichung, die Ursache suchen: Sozialabzüge, die die Vermögenskurve enthält, gehören in
+   `WEALTH_DEDUCTIONS`; ein Fehler der Steuerdaten bekommt ein eigenes Issue; was VivaPlan bewusst nicht abbildet, wird
+   im Test mit Begründung als bekannte Abweichung markiert.
+5. Fünf zufällig gewählte Fälle von Hand nachprüfen und das Ergebnis im Issue festhalten.
+
 ## Ausführen
 
 ```sh

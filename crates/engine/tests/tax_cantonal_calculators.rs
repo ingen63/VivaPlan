@@ -1,0 +1,466 @@
+//! #293: Reference cases from the official tax calculators of the cantons (mode «Wohnort»).
+//!
+//! Every case is made up and entered by hand into the calculator of the canton, as a person would (with Claude in
+//! the browser, see `docs/TESTS.md`); no tool queries a calculator. The calculators take the taxable income and the
+//! taxable wealth, so the cases check tariffs, multipliers, church tax and special rules of the canton, not the
+//! deductions (those are checked by the ESTV cases in `tax_location.rs`). Federal tax is compared in every case; it
+//! does not depend on the canton (DBG), but every calculator shows it.
+//!
+//! The same households in every canton (taxable amounts, canton and federal alike):
+//!
+//! | Kind                          | Income  | Wealth  |
+//! |-------------------------------|---------|---------|
+//! | single, retired               |  60 000 | 400 000 |
+//! | married, retired              |  90 000 | 900 000 |
+//! | single, employed              | 110 000 | 150 000 |
+//! | married, employed, 2 children | 150 000 | 300 000 |
+//! | single, Reformed church       |  80 000 | 200 000 |
+//! | lump sum, single (age 65)     | 300 000 |         |
+//! | lump sum, married (age 65)    | 600 000 |         |
+//!
+//! Tolerance ±5 % per part (federal, canton, municipality, church; income and wealth separately) or 10 francs for small
+//! amounts; lump sums: sum of all parts. Measured deviations are far smaller; the test keeps them as a regression bound.
+
+use engine::model::{Church, ManualMultipliers, TaxLocation};
+use engine::tax;
+use engine::taxdata::{self, Resolved, TaxData};
+
+/// Federal reduction per child on the tax amount (DBG Art. 36 para. 2bis, 2025 and later). VivaPlan knows no children: «check-english: allow»
+/// known deviation (AK6), the test adds it back to the reference.
+const FEDERAL_CHILD_REDUCTION: f64 = 263.0;
+
+/// A tax calculator of a canton (AK4).
+struct Source {
+    canton: &'static str,
+    /// Name of the calculator as shown on the page. «check-english: allow»
+    name: &'static str,
+    url: &'static str,
+    /// Date of retrieval.
+    retrieved: &'static str,
+    year: i32,
+}
+
+const SOURCES: &[Source] = &[
+    Source {
+        canton: "ZH",
+        name: "Steuerrechner Kanton Zürich (Staats- und Gemeindesteuern, Direkte Bundessteuer, je auch auf Kapitalleistungen)",
+        url: "https://www.zh.ch/de/steuern-finanzen/steuern/steuern-natuerliche-personen/steuererklaerung-natuerliche-personen/steuerrechner.html",
+        retrieved: "29.11.2026",
+        year: 2026,
+    },
+    Source {
+        canton: "TI",
+        name: "Calcolatori d'imposta persone fisiche (Reddito e sostanza; Prestazioni in capitale provenienti dalla previdenza)",
+        url: "https://www4.ti.ch/dfe/dc/sportello/calcolatori-dimposta",
+        retrieved: "29.11.2026",
+        year: 2026,
+    },
+];
+
+/// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
+const WITHOUT_CALCULATOR: &[(&str, &str)] = &[];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Kind {
+    RetiredSingle,
+    RetiredMarried,
+    EmployedSingle,
+    EmployedMarriedTwoChildren,
+    ChurchSingle,
+}
+
+impl Kind {
+    fn married(self) -> bool {
+        matches!(self, Kind::RetiredMarried | Kind::EmployedMarriedTwoChildren)
+    }
+
+    fn children(self) -> f64 {
+        if self == Kind::EmployedMarriedTwoChildren {
+            2.0
+        } else {
+            0.0
+        }
+    }
+
+    /// Taxable income and wealth of the household.
+    fn amounts(self) -> (f64, f64) {
+        match self {
+            Kind::RetiredSingle => (60_000.0, 400_000.0),
+            Kind::RetiredMarried => (90_000.0, 900_000.0),
+            Kind::EmployedSingle => (110_000.0, 150_000.0),
+            Kind::EmployedMarriedTwoChildren => (150_000.0, 300_000.0),
+            Kind::ChurchSingle => (80_000.0, 200_000.0),
+        }
+    }
+}
+
+/// Income and wealth tax of one case as shown by the calculator, in francs.
+struct Case {
+    canton: &'static str,
+    bfs: u32,
+    /// Municipality as named by the calculator. «check-english: allow»
+    municipality: &'static str,
+    kind: Kind,
+    church: Church,
+    federal: f64,
+    /// Income tax: canton, municipality, church.
+    income: [f64; 3],
+    /// Wealth tax: canton, municipality, church.
+    wealth: [f64; 3],
+}
+
+/// Lump sum from pension savings: sum of canton, municipality, church and federal tax.
+struct LumpSum {
+    canton: &'static str,
+    bfs: u32,
+    married: bool,
+    amount: f64,
+    /// Canton, municipality, church, federal.
+    parts: [f64; 4],
+}
+
+// Zurich (BFS 261): the calculator shows the simple tax of income and of wealth; the parts are simple tax × multiplier
+// (canton 95 %, municipality 119 %, Reformed church 10 %). Personal tax (24 per person) is not part of the income tax.
+// Children: the cantonal calculator on taxable income has no field for them.
+// Ticino (Lugano, BFS 5192): canton 100 %, municipality 80 %; Ticino levies no church tax through the canton.
+const CASES: &[Case] = &[
+    Case {
+        canton: "ZH",
+        bfs: 261,
+        municipality: "Zürich",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [2733.0 * 0.95, 2733.0 * 1.19, 0.0],
+        wealth: [198.0 * 0.95, 198.0 * 1.19, 0.0],
+    },
+    Case {
+        canton: "ZH",
+        bfs: 261,
+        municipality: "Zürich",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [4005.0 * 0.95, 4005.0 * 1.19, 0.0],
+        wealth: [665.0 * 0.95, 665.0 * 1.19, 0.0],
+    },
+    Case {
+        canton: "ZH",
+        bfs: 261,
+        municipality: "Zürich",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [7069.0 * 0.95, 7069.0 * 1.19, 0.0],
+        wealth: [34.0 * 0.95, 34.0 * 1.19, 0.0],
+    },
+    Case {
+        canton: "ZH",
+        bfs: 261,
+        municipality: "Zürich",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [8955.0 * 0.95, 8955.0 * 1.19, 0.0],
+        wealth: [69.0 * 0.95, 69.0 * 1.19, 0.0],
+    },
+    Case {
+        canton: "ZH",
+        bfs: 261,
+        municipality: "Zürich",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [4369.0 * 0.95, 4369.0 * 1.19, 4369.0 * 0.10],
+        wealth: [59.0 * 0.95, 59.0 * 1.19, 59.0 * 0.10],
+    },
+    Case {
+        canton: "TI",
+        bfs: 5192,
+        municipality: "Lugano",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [4063.10, 3250.50, 0.0],
+        wealth: [660.00, 528.00, 0.0],
+    },
+    Case {
+        canton: "TI",
+        bfs: 5192,
+        municipality: "Lugano",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [5275.60, 4220.50, 0.0],
+        wealth: [2010.00, 1608.00, 0.0],
+    },
+    Case {
+        canton: "TI",
+        bfs: 5192,
+        municipality: "Lugano",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [10050.35, 8040.30, 0.0],
+        wealth: [0.0, 0.0, 0.0],
+    },
+    Case {
+        canton: "TI",
+        bfs: 5192,
+        municipality: "Lugano",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [12767.25, 10213.80, 0.0],
+        wealth: [410.00, 328.00, 0.0],
+    },
+];
+
+const LUMP_SUMS: &[LumpSum] = &[
+    LumpSum {
+        canton: "ZH",
+        bfs: 261,
+        married: false,
+        amount: 300_000.0,
+        parts: [5700.00, 7140.00, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "ZH",
+        bfs: 261,
+        married: true,
+        amount: 600_000.0,
+        parts: [11400.00, 14280.00, 0.0, 12776.00],
+    },
+    LumpSum {
+        canton: "TI",
+        bfs: 5192,
+        married: false,
+        amount: 300_000.0,
+        parts: [6000.00, 4800.00, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "TI",
+        bfs: 5192,
+        married: true,
+        amount: 600_000.0,
+        parts: [12000.00, 9600.00, 0.0, 12776.00],
+    },
+];
+
+/// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
+fn part(canton: &str, bfs: u32, church: Church, multipliers: [Option<f64>; 3]) -> TaxLocation {
+    TaxLocation {
+        canton: canton.into(),
+        municipality: Some(bfs),
+        church,
+        multipliers: Some(ManualMultipliers {
+            canton: multipliers[0],
+            municipal: multipliers[1],
+            church: multipliers[2],
+        }),
+    }
+}
+
+/// Social deductions from wealth that the wealth curve of the tax data holds (it is a curve on the wealth before
+/// deductions), while the calculators take the taxable wealth: canton, single, married. Cantons with the allowance in
+/// the tariff itself (Zurich: StG § 47) are not listed.
+const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
+    // LT TI Art. 48 lit. a: deduction for married couples
+    ("TI", 0.0, 60_000.0),
+];
+
+/// Wealth before deductions for the taxable wealth of a case.
+fn gross_wealth(c: &Case) -> f64 {
+    let (_, taxable) = c.kind.amounts();
+    let d = WEALTH_DEDUCTIONS
+        .iter()
+        .find(|d| d.0 == c.canton)
+        .map_or(0.0, |d| if c.kind.married() { d.2 } else { d.1 });
+    taxable + d
+}
+
+/// Canton, municipality and church alone: `(income tax, wealth tax)` each, and the federal tax.
+fn parts(data: &TaxData, c: &Case) -> ([f64; 3], [f64; 3], f64) {
+    let (income, _) = c.kind.amounts();
+    let wealth = gross_wealth(c);
+    let only = [
+        [None, Some(0.0), Some(0.0)],
+        [Some(0.0), None, Some(0.0)],
+        [Some(0.0), Some(0.0), None],
+    ];
+    let mut i = [0.0; 3];
+    let mut w = [0.0; 3];
+    let mut federal = 0.0;
+    for (k, m) in only.iter().enumerate() {
+        let r: Resolved = data
+            .resolve(&part(c.canton, c.bfs, c.church, *m), c.kind.married())
+            .unwrap();
+        i[k] = r.income_tax_on(income, 0.0, 1.0);
+        w[k] = r.wealth_tax(wealth, 1.0);
+        federal = tax::tax(&r.federal, income, 1.0);
+    }
+    (i, w, federal)
+}
+
+/// Deviation from the reference: relative, or 0 if within 10 francs (small amounts, wealth below the threshold).
+fn deviation(mine: f64, want: f64) -> f64 {
+    if (mine - want).abs() <= 10.0 {
+        0.0
+    } else {
+        (mine / want - 1.0).abs()
+    }
+}
+
+/// #293/AK1, AK3: Every case matches the calculator of its canton within ±5 %, federal, canton, municipality and church
+/// separately, income and wealth separately.
+#[test]
+fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
+    let data = taxdata::builtin();
+    let mut worst: f64 = 0.0;
+    let mut worst_at = String::new();
+    let mut failures = Vec::new();
+    for c in CASES {
+        let (i, w, federal) = parts(data, c);
+        let what = format!("{} {} {:?}", c.canton, c.municipality, c.kind);
+        let want_federal = c.federal + FEDERAL_CHILD_REDUCTION * c.kind.children();
+        let mut check = |name: &str, mine: f64, want: f64| {
+            let d = deviation(mine, want);
+            if d > worst {
+                worst = d;
+                worst_at = format!("{what} {name}: {mine:.2} instead of {want:.2}");
+            }
+            if d > 0.05 {
+                failures.push(format!("{what} {name}: {mine:.2} instead of {want:.2}"));
+            }
+        };
+        check("federal", federal, want_federal);
+        for (k, name) in ["canton", "municipality", "church"].iter().enumerate() {
+            check(&format!("income {name}"), i[k], c.income[k]);
+            check(&format!("wealth {name}"), w[k], c.wealth[k]);
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    // Regression: measured at most 2.0 % (29.11.2026: Ticino, single, 60 000, the tariff curve between two grid
+    // points), all others below 0.3 %
+    assert!(worst < 0.025, "largest deviation {worst} ({worst_at})");
+}
+
+/// #293/AK2, AK3: Lump sums from pension savings, single and married, match the calculator of the canton within ±5 %
+/// (sum of all parts).
+#[test]
+fn issue_293_ak2_lump_sums_match_the_cantonal_calculators() {
+    let data = taxdata::builtin();
+    let mut worst: f64 = 0.0;
+    for l in LUMP_SUMS {
+        let r = data
+            .resolve(
+                &TaxLocation {
+                    canton: l.canton.into(),
+                    municipality: Some(l.bfs),
+                    church: Church::None,
+                    multipliers: None,
+                },
+                l.married,
+            )
+            .unwrap();
+        let mine = tax::tax(&r.capital, l.amount, 1.0);
+        let want: f64 = l.parts.iter().sum();
+        let d = deviation(mine, want);
+        assert!(
+            d <= 0.05,
+            "{} married={} {}: {mine:.2} instead of {want:.2}",
+            l.canton,
+            l.married,
+            l.amount
+        );
+        worst = worst.max(d);
+    }
+    assert!(worst < 0.01, "largest deviation {worst}");
+}
+
+/// #293/AK2: Every canton with cases has a church case and a lump sum for single and married persons, unless it levies
+/// no church tax through the canton (listed here).
+#[test]
+fn issue_293_ak2_every_canton_has_church_and_lump_sum_cases() {
+    const NO_CHURCH_TAX: &[&str] = &["TI"];
+    for s in SOURCES {
+        let has = |k: Kind| CASES.iter().any(|c| c.canton == s.canton && c.kind == k);
+        if !NO_CHURCH_TAX.contains(&s.canton) {
+            assert!(has(Kind::ChurchSingle), "{}: church case missing", s.canton);
+        }
+        for married in [false, true] {
+            assert!(
+                LUMP_SUMS.iter().any(|l| l.canton == s.canton && l.married == married),
+                "{}: lump sum (married={married}) missing",
+                s.canton
+            );
+        }
+    }
+}
+
+/// #293/AK1, AK4: Every canton with cases has the four households and a source with calculator, address, date and
+/// tax year; no case without source; no canton twice. Progress: the cantons still missing are listed in the issue.
+#[test]
+fn issue_293_ak1_ak4_every_case_has_a_source_and_four_households() {
+    let data = taxdata::builtin();
+    let mut seen = std::collections::BTreeSet::new();
+    for s in SOURCES {
+        assert!(seen.insert(s.canton), "{} twice", s.canton);
+        assert!(data.canton(s.canton).is_some(), "{}", s.canton);
+        assert!(!s.name.is_empty() && s.url.starts_with("https://"), "{}", s.canton);
+        assert_eq!(s.year, data.year, "{}: tax year", s.canton);
+        assert_eq!(s.retrieved.len(), 10, "{}: date dd.mm.yyyy", s.canton);
+        for k in [
+            Kind::RetiredSingle,
+            Kind::RetiredMarried,
+            Kind::EmployedSingle,
+            Kind::EmployedMarriedTwoChildren,
+        ] {
+            assert!(
+                CASES.iter().any(|c| c.canton == s.canton && c.kind == k),
+                "{}: {k:?} missing",
+                s.canton
+            );
+        }
+    }
+    for c in CASES {
+        assert!(seen.contains(c.canton), "{}: case without source", c.canton);
+        let m = data.municipality(c.bfs).expect("municipality");
+        assert_eq!(m.2, c.canton, "{} {}", c.canton, c.municipality);
+    }
+    for l in LUMP_SUMS {
+        assert!(seen.contains(l.canton), "{}: lump sum without source", l.canton);
+    }
+    for (canton, reason) in WITHOUT_CALCULATOR {
+        assert!(!seen.contains(canton) && !reason.is_empty(), "{canton}");
+    }
+}
+
+/// #293 with #339: Ticino, Lugano, taxable income without wealth, simple cantonal tax (coefficient 100 %) from the
+/// calculator of the canton (29.11.2026): `(income, single, married)`. Above about 630 000 married couples pay more
+/// than single persons; the calculator of the canton does the same.
+const TI_HIGH_INCOMES: [(f64, f64, f64); 3] = [
+    (700_000.0, 91_604.10, 92_108.80),
+    (1_000_000.0, 133_604.00, 134_507.00),
+    (2_000_000.0, 273_604.00, 274_506.00),
+];
+
+/// #293 (#339): The simple cantonal tax of Ticino on high incomes matches the calculator of the canton within 0.1 %,
+/// married couples above single persons as there.
+#[test]
+fn issue_293_ticino_high_incomes_as_the_calculator() {
+    let data = taxdata::builtin();
+    let simple = |married: bool, income: f64| {
+        let l = part("TI", 5192, Church::None, [Some(1.0), Some(0.0), Some(0.0)]);
+        data.resolve(&l, married).unwrap().income_tax_on(income, 0.0, 1.0)
+    };
+    for (income, single, married) in TI_HIGH_INCOMES {
+        let (s, m) = (simple(false, income), simple(true, income));
+        assert!(deviation(s, single) < 0.001, "{income} single: {s} instead of {single}");
+        assert!(
+            deviation(m, married) < 0.001,
+            "{income} married: {m} instead of {married}"
+        );
+        assert!(m > s, "{income}: married {m} not above single {s}");
+    }
+}
