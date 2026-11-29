@@ -2860,3 +2860,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #341/AK6 | Regressionstests, Golden mit Begründung. | ☑ | **gilt** | – | 29.11.2026 ok (Commit cfeb7e7) |
 | #341/AK7 | Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku) |
 
+### #342 Einkünfte im Teiljahr auf die Monate bis zum nächsten Eintrag umrechnen
+
+[Issue #342](https://github.com/ingen63/VivaPlan/issues/342) · geschlossen · Umsetzung: acbfbbd · Fund aus der Nutzung
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #342/AK1 | 01.2027 bis 06.2027: 50 000 ergibt 10 000 / Monat. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK1 (#342) | 29.11.2026 ok (Test) |
+| #342/AK2 | Ohne nächste Zeile bis Dezember, Monatsbetrag bleibt ab Januar. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK2 (#342) | 29.11.2026 ok (Test) |
+| #342/AK3 | Nächste Zeile im Folgejahr: Umrechnung bis Jahresende. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK3 (#342) | 29.11.2026 ok (Test) |
+| #342/AK4 | Ab Januar ohne nächste Zeile im Jahr: / 12. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK4 (#342), #232 | 29.11.2026 ok (Test) |
+| #342/AK5 | Einfügen oder Verschieben: Beträge bleiben, Monatsbeträge neu. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK5 (#342) | 29.11.2026 ok (Test) |
+| #342/AK6 | Meilenstein zählt mit seinem Monat, fester Wert / 12. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK6 (#342) | 29.11.2026 ok (Test; Annahme: «ab Simulationsstart» = ganzes Startjahr) |
+| #342/AK7 | Beide Personen, Monatsbetrag gespeichert, Rechenkern unverändert. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK7 (#342) | 29.11.2026 ok (Test, Commit acbfbbd) |
+| #342/AK8 | Oberflächentests, Hilfe und `BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Tests, Doku) |
+
