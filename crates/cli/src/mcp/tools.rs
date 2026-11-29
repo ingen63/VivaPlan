@@ -1002,8 +1002,11 @@ mod tests {
             ]
         );
         for t in list() {
-            let changing = super::super::edit::list().iter().any(|e| e["name"] == t["name"]);
-            assert_eq!(t["annotations"]["readOnlyHint"], !changing, "{}", t["name"]);
+            // #346/AK4: plan_set, plan_changes, plan_undo and plan_apply change only the working copy in memory, no
+            // file and nothing outside the server, so they count as reading only; plan_save is the only exception.
+            let writes = t["name"] == "plan_save";
+            assert_eq!(t["annotations"]["readOnlyHint"], !writes, "{}", t["name"]);
+            assert_eq!(t["annotations"]["openWorldHint"], false, "{}", t["name"]);
             // #212: only plan_save writes on the disk (concept, section 5).
             assert_eq!(
                 t["annotations"]["destructiveHint"],
@@ -1032,6 +1035,40 @@ mod tests {
         assert!(!left.contains(&"plan_save".to_string()));
         assert!(left.contains(&"plan_set".to_string()) && left.contains(&"plan_apply".to_string()));
         assert!(call(&mut s, "plan_save", &json!({ "plan": "p1" })).is_none());
+    }
+
+    /// #346/AK1, AK2: the tools that change the working copy count as reading only; plan_save writes and destroys.
+    #[test]
+    fn issue_346_ak1_ak2_only_plan_save_is_not_read_only() {
+        let hints = |name: &str| list().into_iter().find(|t| t["name"] == name).unwrap()["annotations"].clone();
+        for name in ["plan_set", "plan_undo", "plan_apply", "plan_changes"] {
+            let h = hints(name);
+            assert_eq!(h["readOnlyHint"], true, "{name}");
+            assert_eq!(h["destructiveHint"], false, "{name}");
+            assert_eq!(h["openWorldHint"], false, "{name}");
+        }
+        let save = hints("plan_save");
+        assert_eq!(save["readOnlyHint"], false);
+        assert_eq!(save["destructiveHint"], true);
+        let not_read_only: Vec<Value> = list()
+            .into_iter()
+            .filter(|t| t["annotations"]["readOnlyHint"] != true)
+            .map(|t| t["name"].clone())
+            .collect();
+        assert_eq!(not_read_only, [json!("plan_save")]);
+    }
+
+    /// #346/AK3: with --read-only every offered tool is marked as reading only, so the AI app asks for nothing.
+    #[test]
+    fn issue_346_ak3_read_only_offers_only_read_only_tools() {
+        let mut s = session();
+        s.read_only = true;
+        let offered = listed(&s);
+        assert!(!offered.is_empty());
+        for t in offered {
+            assert_eq!(t["annotations"]["readOnlyHint"], true, "{}", t["name"]);
+            assert_eq!(t["annotations"]["destructiveHint"], false, "{}", t["name"]);
+        }
     }
 
     /// #210/AK2: plan_open, plan_get, plan_validate on the example plan; the first opening brings the notes.

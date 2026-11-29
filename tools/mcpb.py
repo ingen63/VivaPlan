@@ -53,7 +53,9 @@ USER_CONFIG = {
     "read_only": {
         "type": "boolean",
         "title": "Read only",
-        "description": "The AI can open, change and compute plans but not save them.",
+        # #346/AK5: what the switch does; with it every offered tool counts as reading only, so Claude asks nothing.
+        "description": "The AI can open, change and compute plans but not save them; no permission prompts. When off, "
+                       "Claude asks only before saving.",
         "required": False,
         "default": False,
     },

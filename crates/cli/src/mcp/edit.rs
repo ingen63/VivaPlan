@@ -16,10 +16,11 @@ const NEW_FILE_TAG: &str = "AI";
 /// Changes shown in the question before replacing a file.
 const ASKED_CHANGES: usize = 30;
 
-/// Hints of the protocol: the tool changes only the working copy in memory.
+/// Hints of the protocol: the tool changes only the working copy in memory, no file and nothing outside the server, so
+/// it counts as reading only and the AI app asks only before saving (#346/AK1).
 fn in_memory(mut t: Value) -> Value {
     t["annotations"] =
-        json!({ "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false });
+        json!({ "readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false });
     t
 }
 

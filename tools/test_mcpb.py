@@ -142,6 +142,12 @@ class McpbTest(unittest.TestCase):
         self.assertEqual(mcpb.with_config(args, {"plan_folder": "/a", "read_only": False})[-2], "--read-only=false")
         self.assertIn("plan folder", self.manifest["long_description"])
 
+    def test_issue_346_ak5_read_only_switch_says_what_it_does(self):
+        # #346/AK5: the description names what the AI can do, that it cannot save and that no prompts come
+        text = self.manifest["user_config"]["read_only"]["description"]
+        for part in ("open, change and compute", "not save", "no permission prompts", "only before saving"):
+            self.assertIn(part, text)
+
     def test_issue_345_ak1_plan_folder_has_no_default_with_placeholder(self):
         # #345/AK1: no default for the plan folder (Claude Desktop stored ${DOCUMENTS} literally); chosen at installation
         folder = self.manifest["user_config"]["plan_folder"]

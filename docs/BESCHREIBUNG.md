@@ -637,7 +637,12 @@ zuletzt geöffneten Planung, sonst der Dokumente-Ordner, änderbar über «Ordne
 enthält jede Version das Ein-Klick-Paket `VivaPlan_<Version>_aarch64.mcpb` (MCP Bundle mit `manifest.json`, dem
 Programm `vivaplan` und dem Symbol); ein Doppelklick installiert VivaPlan als Erweiterung. Beim Installieren fragt
 Claude Desktop nach dem Planordner (`user_config` vom Typ Ordner, Pflicht, ohne Vorgabe: der Ordner wird bei der Installation gewählt, weil Claude Desktop einen Platzhalter wie `${DOCUMENTS}` wörtlich speichert, #345) und dem Schalter
-«Nur lesen» (Read only, Standard aus); das Paket übergibt sie als `--allow-dir <ordner>` und `--read-only=true|false`. Die Hilfe zum Datenschutz
+«Nur lesen» (Read only, Standard aus); das Paket übergibt sie als `--allow-dir <ordner>` und `--read-only=true|false`.
+Rückfragen (#346): Ausser `plan_save` sind alle Werkzeuge als «nur lesend» markiert (`readOnlyHint`), auch `plan_set`,
+`plan_undo`, `plan_apply` und `plan_changes`, die nur die Arbeitskopie im Speicher ändern. Das KI-Programm fragt darum
+nur vor dem Speichern um Erlaubnis (bis «Immer erlauben»); ersetzt `plan_save` eine bestehende Datei, fragt zusätzlich
+der Server (Regel 2). Mit «Nur lesen» fehlt `plan_save`, und es kommt keine Rückfrage. Ob gefragt wird, entscheidet das
+KI-Programm; in Claude Code können zusätzlich dessen Freigaben gelten. Die Hilfe zum Datenschutz
 erklärt: Mit einer Cloud-KI gehen die gelesenen Daten an deren Anbieter, mit einem lokalen Modell bleiben sie auf dem
 Rechner. Der Dialog sagt dazu, dass VivaPlan Namen ersetzt, Beträge und Daten aber an den Anbieter gehen, und dass
 VivaPlan auch in Inkognito-Chats von Claude zur Verfügung steht, die Daten aber auch dort an den Anbieter gehen (#298,
