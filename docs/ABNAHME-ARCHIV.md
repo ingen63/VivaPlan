@@ -2845,3 +2845,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #340/AK2 | Umgesetzt mit Regressionstest für das Beispiel. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_340_ak2_…` | 29.11.2026 ok (Test) |
 | #340/AK3 | Kennzahl zeigt negativen Wert. | ☑ | **gilt** | [ui-ergebnisse.spec.js](../e2e/ui-ergebnisse.spec.js) AK3 (#340) | 29.11.2026 ok (Test) |
 | #340/AK4 | Ausnahme in #294/AK2 entfernt. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak2_…` | 29.11.2026 ok (Test) |
+
+### #341 Säule 3a: Bezug und Einzahlungen nach dem Referenzalter statt dem AHV-Bezug
+
+[Issue #341](https://github.com/ingen63/VivaPlan/issues/341) · geschlossen · Umsetzung: cfeb7e7 · Befund 4 aus dem Code-Review von `validate.rs`
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #341/AK1 | Frühester Bezug 5 Jahre vor dem Referenzalter. | ☑ | **gilt** | [pillar3a_reference_age.rs](../crates/engine/tests/pillar3a_reference_age.rs) `issue_341_ak1_…` | 29.11.2026 ok (Test) |
+| #341/AK2 | Ohne Erwerb Rest spätestens im Referenzalter. | ☑ | **gilt** | [pillar3a_reference_age.rs](../crates/engine/tests/pillar3a_reference_age.rs) `issue_341_ak2_…` | 29.11.2026 ok (Test) |
+| #341/AK3 | Mit Erwerb Aufschub bis höchstens 5 Jahre. | ☑ | **gilt** | [pillar3a_reference_age.rs](../crates/engine/tests/pillar3a_reference_age.rs) `issue_341_ak3_…` | 29.11.2026 ok (Test) |
+| #341/AK4 | Prüfung nach dem Ende der Säule 3a. | ☑ | **gilt** | [pillar3a_reference_age.rs](../crates/engine/tests/pillar3a_reference_age.rs) `issue_341_ak4_…` | 29.11.2026 ok (Test) |
+| #341/AK5 | Indirekte Amortisation nach denselben Regeln. | ☑ | **gilt** | [pillar3a_reference_age.rs](../crates/engine/tests/pillar3a_reference_age.rs) `issue_341_ak5_…`, [ui-planung.spec.js](../e2e/ui-planung.spec.js) #50/AK4 | 29.11.2026 ok (Test) |
+| #341/AK6 | Regressionstests, Golden mit Begründung. | ☑ | **gilt** | – | 29.11.2026 ok (Commit cfeb7e7) |
+| #341/AK7 | Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku) |
+
