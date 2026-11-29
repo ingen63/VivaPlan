@@ -1093,6 +1093,7 @@
   "hidden.taxes.propertyGain.returnMaxDuration": "Grundstückgewinnsteuer: höchste Besitzdauer der Rendite",
   "hidden.taxes.propertyGain.shortSurcharge": "Grundstückgewinnsteuer: Zuschlag bei kurzer Besitzdauer",
   "hidden.taxes.propertyGain.uniformAbove": "Grundstückgewinnsteuer: einheitlicher Satz ab",
+  "ai.milestone": "{name} (Alter {age})",
   "ai.setting_translated": "{setting} entspricht {changes}",
   "ai.setting_unchanged": "{setting} ändert in der App nichts",
   "ai.setting_instead": "{setting} gibt es in der App nicht; stattdessen ändern: {instead}",

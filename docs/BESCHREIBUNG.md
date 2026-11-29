@@ -572,7 +572,8 @@ Oberfläche (`ui/i18n`), in der Sprache der Oberfläche (Einstellung der App, be
 sonst Deutsch); Werte ohne Auswahl in der App (z. B. Grundstückgewinnsteuer-Modelle `curve` und `return` aus den
 Steuerdaten) haben nur die Bedeutung. Dieselben Bezeichnungen nennt der MCP-Server in den Änderungstexten
 («Renditequelle: Monte Carlo · historisch → Monte Carlo · parametrisch») und in den Einstellungen der Varianten von
-`evaluate`, ein Hilfsfeld samt Übersetzung in Felder der App (#349).
+`evaluate`, ein Hilfsfeld samt Übersetzung in Felder der App (#349), einen Meilenstein mit Name und Alter, einen
+zusammengesetzten Wert als Liste seiner Felder (#350).
 
 Agent Skill (#208): Dem Paket liegt die Anleitung `vivaplan-skill` (Ordner mit `SKILL.md`, offenes Format) für
 KI-Assistenten mit Zugriff auf die Kommandozeile bei, etwa Claude Code oder Claude Desktop (Bereich «Code»). Sie

@@ -1103,6 +1103,7 @@
   "hidden.taxes.propertyGain.returnMaxDuration": "Property gains tax: longest holding period of the return",
   "hidden.taxes.propertyGain.shortSurcharge": "Property gains tax: surcharge for a short holding period",
   "hidden.taxes.propertyGain.uniformAbove": "Property gains tax: uniform rate from",
+  "ai.milestone": "{name} (age {age})",
   "ai.setting_translated": "{setting} corresponds to {changes}",
   "ai.setting_unchanged": "{setting} changes nothing in the app",
   "ai.setting_instead": "{setting} does not exist in the app; change instead: {instead}",

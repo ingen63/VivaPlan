@@ -20,18 +20,18 @@ fn issue_333_ak5_point_in_time_suffix_is_ignored_and_unknown_paths_have_no_label
 
 #[test]
 fn issue_333_ak5_shares_are_shown_in_percent() {
-    let t = change_text("de", "withdrawal.floor", &json!(0.95), &json!(0.805));
+    let t = change_text("de", &Value::Null, "withdrawal.floor", &json!(0.95), &json!(0.805));
     assert_eq!(t, "Untergrenze: 95 % → 80.5 %");
 }
 
 #[test]
 fn issue_333_ak5_numbers_use_thousands_separators_and_trim_zeros() {
     assert_eq!(
-        change_text("de", "wealth.cash", &json!(1234567), &json!(-1500.5)),
+        change_text("de", &Value::Null, "wealth.cash", &json!(1234567), &json!(-1500.5)),
         "Cash: 1'234'567 → -1'500.5"
     );
     assert_eq!(
-        change_text("de", "wealth.cash", &json!(999), &json!(1000)),
+        change_text("de", &Value::Null, "wealth.cash", &json!(999), &json!(1000)),
         "Cash: 999 → 1'000"
     );
 }
@@ -39,12 +39,12 @@ fn issue_333_ak5_numbers_use_thousands_separators_and_trim_zeros() {
 #[test]
 fn issue_333_ak5_other_values_and_missing_labels() {
     assert_eq!(
-        change_text("de", "no.such.field", &Value::Null, &json!("x")),
+        change_text("de", &Value::Null, "no.such.field", &Value::Null, &json!("x")),
         "no.such.field: – → x"
     );
     assert_eq!(
-        change_text("de", "no.such.field", &json!(true), &json!([1])),
-        "no.such.field: true → [1]"
+        change_text("de", &Value::Null, "no.such.field", &json!(true), &json!([1])),
+        "no.such.field: ja → 1"
     );
 }
 
@@ -60,7 +60,13 @@ fn issue_347_ak1_parts_of_a_course_have_the_label_of_the_course() {
     let en = field_label("en", "flows.spending").unwrap();
     assert_eq!(label("en", "flows.spending.rows.1.value"), format!("{en}, Row 2"));
     assert_eq!(
-        change_text("de", "flows.spending.rows.0.value", &json!(9700), &json!(8425)),
+        change_text(
+            "de",
+            &Value::Null,
+            "flows.spending.rows.0.value",
+            &json!(9700),
+            &json!(8425)
+        ),
         format!("{de}, Zeile 1: 9'700 → 8'425")
     );
     // a field that is no course gives no label to its parts
@@ -76,11 +82,23 @@ fn issue_349_ak4_choice_fields_and_values_in_the_words_of_the_app() {
         Some("Entnahmestrategie")
     );
     assert_eq!(
-        change_text("de", "returns.source", &json!("bootstrap"), &json!("parametric")),
+        change_text(
+            "de",
+            &Value::Null,
+            "returns.source",
+            &json!("bootstrap"),
+            &json!("parametric")
+        ),
         "Renditequelle: Monte Carlo · historisch → Monte Carlo · parametrisch"
     );
     assert_eq!(
-        change_text("de", "withdrawal.strategy", &json!("standard"), &json!("vpw")),
+        change_text(
+            "de",
+            &Value::Null,
+            "withdrawal.strategy",
+            &json!("standard"),
+            &json!("vpw")
+        ),
         "Entnahmestrategie: Standard → Variable Prozententnahme (VPW)"
     );
     // the labels of describe section choices, in every language
@@ -90,14 +108,14 @@ fn issue_349_ak4_choice_fields_and_values_in_the_words_of_the_app() {
             .filter(|c| ["returns.source", "withdrawal.strategy"].contains(&c.path.as_str()) && !c.labels.is_empty())
             .filter(|c| c.value != "three_buckets_guardrails")
         {
-            let t = change_text(language, &c.path, &json!(c.value), &json!(c.value));
+            let t = change_text(language, &Value::Null, &c.path, &json!(c.value), &json!(c.value));
             let label = field_label(language, &c.path).unwrap();
             assert_eq!(t, format!("{label}: {0} → {0}", c.labels[0]), "{language}");
         }
     }
     // a value that is no choice stays as it is
     assert_eq!(
-        change_text("de", "returns.source", &json!("nope"), &json!("x")),
+        change_text("de", &Value::Null, "returns.source", &json!("nope"), &json!("x")),
         "Renditequelle: nope → x"
     );
 }
@@ -106,11 +124,11 @@ fn issue_349_ak4_choice_fields_and_values_in_the_words_of_the_app() {
 #[test]
 fn issue_349_ak1_ak3_settings_in_the_words_of_the_app() {
     assert_eq!(
-        setting_text("de", "withdrawal.floor@2030", &json!(0.95)),
+        setting_text("de", &Value::Null, "withdrawal.floor@2030", &json!(0.95)),
         "Untergrenze: 95 %"
     );
     assert_eq!(
-        variant_setting_text("de", "withdrawal.strategy", &json!("vpw"), None),
+        variant_setting_text("de", &Value::Null, "withdrawal.strategy", &json!("vpw"), None),
         "Entnahmestrategie: Variable Prozententnahme (VPW)"
     );
     let factor = field_label("de", "flows.spendingFactor").unwrap();
@@ -119,14 +137,20 @@ fn issue_349_ak1_ak3_settings_in_the_words_of_the_app() {
         "Obergrenze: 150 % → 128 %".to_string(),
     ];
     assert_eq!(
-        variant_setting_text("de", "flows.spendingFactor", &json!(0.85), Some(&changes)),
+        variant_setting_text("de", &Value::Null, "flows.spendingFactor", &json!(0.85), Some(&changes)),
         format!("{factor}: 0.85 entspricht Untergrenze: 95 % → 81 %; Obergrenze: 150 % → 128 %")
     );
     assert_eq!(
-        variant_setting_text("de", "flows.spendingFactor", &json!(1.0), Some(&[])),
+        variant_setting_text("de", &Value::Null, "flows.spendingFactor", &json!(1.0), Some(&[])),
         format!("{factor}: 1 ändert in der App nichts")
     );
-    let en = variant_setting_text("en", "flows.spendingFactor", &json!(0.85), Some(&changes[..1]));
+    let en = variant_setting_text(
+        "en",
+        &Value::Null,
+        "flows.spendingFactor",
+        &json!(0.85),
+        Some(&changes[..1]),
+    );
     assert!(en.contains("0.85 corresponds to Untergrenze"), "{en}");
 }
 
@@ -144,7 +168,7 @@ fn issue_349_ak2_every_hidden_field_has_a_label_and_a_translation_or_a_reference
                 "{language}: {} ohne Bezeichnung",
                 h.path
             );
-            let text = variant_setting_text(language, &path, &json!(2), None);
+            let text = variant_setting_text(language, &Value::Null, &path, &json!(2), None);
             assert!(text.starts_with(label.as_deref().unwrap()), "{text}");
             match h.instead {
                 Some(instead) => {
@@ -167,4 +191,104 @@ fn issue_349_ak2_every_hidden_field_has_a_label_and_a_translation_or_a_reference
             assert!(!t.assignments.is_empty(), "{}: ohne Übersetzung", h.path);
         }
     }
+}
+
+/// A plan with a property, a named and an unnamed milestone (made up).
+fn plan_350() -> Value {
+    let mut p = engine::api::example_plan();
+    p["milestones"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "id": "msx1y2z3", "kind": "date", "date": "2045-06" }));
+    p
+}
+
+/// #350/AK1: a reference to a milestone with its name and age as in the app, «never» and «after sale» with the
+/// labels of the app; never the id of the milestone.
+#[test]
+fn issue_350_ak1_references_to_milestones_in_the_words_of_the_app() {
+    let p = plan_350();
+    let sell = "realestate.properties.1.sell";
+    assert_eq!(setting_text("de", &p, sell, &json!("never")), "Verkauf ab: nie");
+    assert_eq!(
+        setting_text("de", &p, sell, &json!("sell_house")),
+        "Verkauf ab: 75 Jahre (Alter 75)"
+    );
+    // unnamed milestone: «Meilenstein» with its number in the list, the age of the first person
+    assert_eq!(
+        change_text("de", &p, sell, &json!("never"), &json!("msx1y2z3")),
+        "Verkauf ab: nie → Meilenstein 6 (Alter 75)"
+    );
+    // fixed milestone: its name from the text table
+    assert_eq!(
+        setting_text("de", &p, sell, &json!("retire")),
+        "Verkauf ab: Bezug Pensionskasse (Alter 58)"
+    );
+    assert_eq!(
+        setting_text("de", &p, "realestate.properties.1.buy", &json!("afterSale:obji5sap")),
+        "Kauf ab: nach Verkauf von Haus"
+    );
+    assert_eq!(
+        setting_text("de", &p, "realestate.properties.2.from", &json!("afterSale")),
+        "Miete ab: nach Verkauf"
+    );
+    assert_eq!(setting_text("de", &p, sell, &json!("2031-04")), "Verkauf ab: 04.2031");
+    assert_eq!(setting_text("en", &p, sell, &json!("never")), "Sale from: never");
+    assert!(setting_text("fr", &p, sell, &json!("sell_house")).ends_with("(âge 75)"));
+    // a free text is never taken for a reference
+    assert_eq!(
+        setting_text("de", &p, "milestones.3.name", &json!("retire")),
+        "milestones.3.name: retire"
+    );
+}
+
+/// #350/AK2: an object as the list of its fields with label and value in the units of the app, never as JSON.
+#[test]
+fn issue_350_ak2_objects_as_list_of_their_fields() {
+    let p = plan_350();
+    let a = json!({ "sustainability": 0.33, "wealthDrawdown": true, "wealthDrawdownRate": 0.03 });
+    let t = setting_text("de", &p, "realestate.affordability", &a);
+    assert_eq!(
+        t,
+        "Tragbarkeit: Höchstens vom Einkommen: 33 %, Vermögensverzehr in der Tragbarkeit anrechnen: ja, \
+         Vermögensverzehr pro Jahr: 3 %"
+    );
+    // a constant course with its value, a list of objects in parentheses, unknown keys by their name
+    let spending = field_label("de", "flows.spending").unwrap();
+    assert_eq!(
+        setting_text("de", &p, "flows.spending", &json!({ "mode": "const", "value": 9000 })),
+        format!("{spending}: 9'000")
+    );
+    let t = setting_text("de", &p, "no.such", &json!([{ "a": 1 }, { "b": "never" }]));
+    assert_eq!(t, "no.such: (a: 1); (b: nie)");
+    for v in [&a, &p["realestate"]["properties"][0]] {
+        let t = setting_text("de", &p, "realestate.properties.0", v);
+        assert!(!t.contains('{') && !t.contains('['), "{t}");
+    }
+}
+
+/// #350/AK3: the same in the text of a change.
+#[test]
+fn issue_350_ak3_changes_name_references_and_objects_in_the_words_of_the_app() {
+    let p = plan_350();
+    assert_eq!(
+        change_text(
+            "de",
+            &p,
+            "realestate.affordability",
+            &Value::Null,
+            &json!({ "fixCosts": 0.01 })
+        ),
+        "Tragbarkeit: – → Nebenkosten p.a. (vom Preis): 1 %"
+    );
+    assert_eq!(
+        change_text(
+            "de",
+            &p,
+            "realestate.properties.0.sell",
+            &json!("sell_house"),
+            &json!("never")
+        ),
+        "Verkauf ab: 75 Jahre (Alter 75) → nie"
+    );
 }

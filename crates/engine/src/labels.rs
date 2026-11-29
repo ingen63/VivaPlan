@@ -149,6 +149,23 @@ pub const OTHER_INPUTS: &[(&str, &str)] = &[
     ("realestate.properties.*.inflationValue", "infl.value"),
     ("realestate.properties.*.inflationRent", "infl.rent"),
     ("realestate.properties.*.inflationFixCosts", "infl.fixCosts"),
+    // #350: points in time of a property (`Ref(…)`) and the affordability (settings of the app)
+    ("realestate.properties.*.sell", "realestate.sellFrom"),
+    ("realestate.properties.*.buy", "realestate.buyFrom"),
+    ("realestate.properties.*.from", "realestate.rentFrom"),
+    ("realestate.affordability", "realestate.affordability"),
+    ("realestate.affordability.sustainability", "realestate.maxIncomeShare"),
+    ("realestate.affordability.imputedRate", "realestate.imputedRate"),
+    ("realestate.affordability.fixCosts", "realestate.costs"),
+    ("realestate.affordability.maxLoanToValue", "realestate.maxLtv"),
+    (
+        "realestate.affordability.maxLoanToValueRetired",
+        "realestate.maxLtvRetired",
+    ),
+    ("realestate.affordability.wealthDrawdown", "realestate.drawdown"),
+    ("realestate.affordability.wealthDrawdownRate", "realestate.drawdownRate"),
+    ("realestate.affordability.saronMargin", "settings.saronMargin"),
+    ("realestate.affordability.fixedMargin", "settings.fixedMargin"),
 ];
 
 /// Whether the path `path` (indices as numbers) matches the pattern `pattern` (`*` for an index).
@@ -197,8 +214,10 @@ fn unit(path: &str) -> Option<&'static str> {
 }
 
 /// A value for the text of a change: shares in percent, numbers in the Swiss format, values of a choice field with
-/// their label in the app (#349/AK4), other values as JSON.
-fn shown(language: &str, path: &str, v: &Value, unit: Option<&str>) -> String {
+/// their label in the app (#349/AK4). #350/AK1: a reference to a milestone with its name and age, «never» and «after
+/// sale» with the label of the app, a month as MM.YYYY; #350/AK2: an object as the list of its fields with label and
+/// value, a list as its entries, yes/no for a switch.
+fn shown(language: &str, plan: &Value, path: &str, v: &Value, unit: Option<&str>) -> String {
     match (v, unit) {
         (Value::String(s), _) if choice_label(language, path, s).is_some() => {
             choice_label(language, path, s).unwrap_or_default()
@@ -209,9 +228,127 @@ fn shown(language: &str, path: &str, v: &Value, unit: Option<&str>) -> String {
         }
         (Value::Number(n), _) => trim(n.as_f64().unwrap_or(0.0)),
         (Value::Null, _) => "–".to_string(),
-        (Value::String(s), _) => s.clone(),
-        _ => v.to_string(),
+        (Value::Bool(b), _) => {
+            text(language, if *b { "common.yes" } else { "common.no" }).unwrap_or_else(|| b.to_string())
+        }
+        (Value::String(s), _) if is_free_text(path) => s.clone(),
+        (Value::String(s), _) => reference(language, plan, s).unwrap_or_else(|| s.clone()),
+        (Value::Object(o), _) if is_course(path) && o.get("mode").and_then(Value::as_str) == Some("const") => {
+            let p = format!("{path}.value");
+            shown(language, plan, &p, &o["value"], unit.or_else(|| self::unit(&p)))
+        }
+        (Value::Object(o), _) => {
+            let own = field_label(language, path);
+            o.iter()
+                .map(|(k, x)| {
+                    let p = format!("{path}.{k}");
+                    let name = field_label(language, &p)
+                        .filter(|l| Some(l) != own.as_ref())
+                        .unwrap_or_else(|| k.clone());
+                    format!("{name}: {}", nested(language, plan, &p, x))
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        }
+        (Value::Array(a), _) => a
+            .iter()
+            .enumerate()
+            .map(|(i, x)| nested(language, plan, &format!("{path}.{i}"), x))
+            .collect::<Vec<_>>()
+            .join("; "),
     }
+}
+
+/// A value inside an object or a list: an object or a list in parentheses.
+fn nested(language: &str, plan: &Value, path: &str, v: &Value) -> String {
+    let s = shown(language, plan, path, v, unit(path));
+    match v {
+        Value::Object(_) | Value::Array(_) if !s.is_empty() => format!("({s})"),
+        _ => s,
+    }
+}
+
+/// Whether the field holds a text the user enters freely (never a reference).
+fn is_free_text(path: &str) -> bool {
+    matches!(path.rsplit('.').next(), Some("name" | "label"))
+}
+
+/// Whether the field is a course of the app (`Series(…)`).
+fn is_course(path: &str) -> bool {
+    let parts: Vec<&str> = path.split('.').collect();
+    input(&parts).is_some_and(|(_, _, course)| *course)
+}
+
+/// #350/AK1: a point in time as the app names it in its choice (`Ref`): «nie», «nach Verkauf (von …)», a milestone
+/// with its name and the age of the first person («Meilenstein 6 (Alter 85)»), a month as MM.YYYY; `None` for any
+/// other text.
+fn reference(language: &str, plan: &Value, s: &str) -> Option<String> {
+    let label = |key: &str| crate::choices::label(language, key);
+    match s {
+        "never" => return label("ref.never"),
+        "afterSale" => return label("ref.afterSale"),
+        _ => {}
+    }
+    if let Some(id) = s.strip_prefix("afterSale:") {
+        let name = plan["realestate"]["properties"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|p| p["id"] == id)
+            .and_then(|p| p["name"].as_str())
+            .filter(|n| !n.trim().is_empty())
+            .unwrap_or("?");
+        return label("ref.afterSaleOf").map(|t| t.replace("{propById}", name));
+    }
+    if let Some(m) = month(s) {
+        return Some(format!("{:02}.{}", m % 12 + 1, m / 12));
+    }
+    let list = plan["milestones"].as_array();
+    let found = list.into_iter().flatten().enumerate().find(|(_, m)| m["id"] == s);
+    let fixed = FIXED_MILESTONES.contains(&s);
+    let name = match found {
+        _ if fixed => label(&format!("milestone.{s}"))?,
+        Some((_, m)) if m["name"].as_str().is_some_and(|n| !n.trim().is_empty()) => {
+            m["name"].as_str().unwrap_or_default().to_string()
+        }
+        Some((i, _)) => format!("{} {}", label("ref.milestone")?, i + 1),
+        None => return None,
+    };
+    let persons = plan["household"]["persons"].as_array();
+    let birth = |id: Option<&str>| {
+        persons
+            .into_iter()
+            .flatten()
+            .find(|p| id.is_none_or(|id| p["id"] == id))
+            .and_then(|p| month(p["birth"].as_str()?))
+    };
+    let at = found.and_then(|(_, m)| match m["kind"].as_str() {
+        Some("date") => month(m["date"].as_str()?),
+        Some("age") => Some(birth(m["person"].as_str())? + (m["years"].as_f64()? * 12.0).round() as i64),
+        _ => None,
+    });
+    Some(match at.zip(birth(None)) {
+        Some((at, b)) => sentence(
+            language,
+            "ai.milestone",
+            &[
+                ("name", &name),
+                ("age", &trim((((at - b) as f64) / 12.0 * 10.0).round() / 10.0)),
+            ],
+        ),
+        None => name,
+    })
+}
+
+/// Fixed milestones: they store no name, the app takes it from the text table by the id (#170/AK8).
+const FIXED_MILESTONES: &[&str] = &["start", "end", "retire", "ahv", "retire2", "ahv2"];
+
+/// A month `YYYY-MM` as months since the year 0.
+fn month(s: &str) -> Option<i64> {
+    let (y, m) = s.split_once('-')?;
+    let ok = y.len() == 4 && m.len() == 2 && s.bytes().filter(u8::is_ascii_digit).count() == 6;
+    let (y, m): (i64, i64) = (y.parse().ok()?, m.parse().ok()?);
+    (ok && (1..=12).contains(&m)).then_some(y * 12 + m - 1)
 }
 
 /// Up to two decimals, without trailing zeros, thousands with «'».
@@ -231,22 +368,24 @@ fn trim(x: f64) -> String {
 }
 
 /// #333/AK5: a change in the words of the app: label (or the path without a label), old and new value.
-pub fn change_text(language: &str, path: &str, old: &Value, new: &Value) -> String {
+/// `plan` gives the milestones and properties a value may refer to (#350/AK3).
+pub fn change_text(language: &str, plan: &Value, path: &str, old: &Value, new: &Value) -> String {
     let u = unit(path);
     let name = field_label(language, path).unwrap_or_else(|| path.to_string());
     format!(
         "{name}: {} → {}",
-        shown(language, path, old, u),
-        shown(language, path, new, u)
+        shown(language, plan, path, old, u),
+        shown(language, plan, path, new, u)
     )
 }
 
 /// #349/AK3: a value of a field in the words of the app: «Untergrenze: 95 %», a choice with the label of the
 /// value.
-pub fn setting_text(language: &str, path: &str, value: &Value) -> String {
+/// `plan` gives the milestones and properties a value may refer to (#350/AK1).
+pub fn setting_text(language: &str, plan: &Value, path: &str, value: &Value) -> String {
     let path = path.split('@').next().unwrap_or(path);
     let name = field_label(language, path).unwrap_or_else(|| path.to_string());
-    format!("{name}: {}", shown(language, path, value, unit(path)))
+    format!("{name}: {}", shown(language, plan, path, value, unit(path)))
 }
 
 /// A sentence of the text tables with its placeholders `{name}` filled in.
@@ -278,8 +417,14 @@ fn instead_labels(language: &str, instead: &str) -> String {
 /// the app does not show (#333/AK1): with `translated` (the changes of the translation into fields the app shows, as
 /// texts) «Faktor …: 0.85 entspricht Untergrenze: 95 % → 81 %; …»; without a translation the fields of the app to
 /// change instead, or that the program sets it.
-pub fn variant_setting_text(language: &str, path: &str, value: &Value, translated: Option<&[String]>) -> String {
-    let setting = setting_text(language, path, value);
+pub fn variant_setting_text(
+    language: &str,
+    plan: &Value,
+    path: &str,
+    value: &Value,
+    translated: Option<&[String]>,
+) -> String {
+    let setting = setting_text(language, plan, path, value);
     let Some(h) = crate::hidden::find(path) else {
         return setting;
     };

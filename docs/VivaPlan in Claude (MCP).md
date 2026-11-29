@@ -259,7 +259,10 @@ Texte, die bei der Umsetzung nachzuführen sind:
   Liste hat dafür eine Bezeichnung `hidden.<Pfad>` in den Texttabellen. Auswahlfelder tragen die Bezeichnung der
   Oberfläche (`labels::OTHER_INPUTS`), ihre Werte die Bezeichnung der Auswahl wie `describe choices` («Renditequelle:
   Monte Carlo · historisch → Monte Carlo · parametrisch»), in allen Antworten. Die Anweisungen verlangen, Einstellungen
-  und Änderungen nur mit diesen Texten zu nennen (#349). Eine
+  und Änderungen nur mit diesen Texten zu nennen (#349). Ein Verweis auf einen Zeitpunkt trägt die Worte der Auswahl
+  der App: ein Meilenstein Name und Alter («Verkauf ab: Meilenstein 6 (Alter 85)», ohne Namen «Meilenstein» mit seiner
+  Nummer), «nie», «nach Verkauf (von …)», ein Monat MM.JJJJ; ein zusammengesetzter Wert (z. B. die Tragbarkeit) die
+  Liste seiner Felder mit Bezeichnung und Wert, ein Schalter «ja»/«nein», nie JSON (#350). Eine
   Zeile eines Verlaufs (`flows.spending.rows.0.value`) trägt die Bezeichnung des Verlaufs mit ihrer Nummer. Öffnet die App eine Planung mit einem solchen Wert, der nicht
   neutral ist, zeigt sie ihn und bietet an, ihn zurückzusetzen.
 - **Rückgängig:** `plan_undo` nimmt die letzte Änderung zurück, mit `all` alle. Ein Aufruf von `plan_set` mit mehreren

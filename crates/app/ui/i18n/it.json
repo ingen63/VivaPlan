@@ -1103,6 +1103,7 @@
   "hidden.taxes.propertyGain.returnMaxDuration": "Imposta sugli utili da sostanza immobiliare: durata di possesso massima del rendimento",
   "hidden.taxes.propertyGain.shortSurcharge": "Imposta sugli utili da sostanza immobiliare: supplemento per una breve durata di possesso",
   "hidden.taxes.propertyGain.uniformAbove": "Imposta sugli utili da sostanza immobiliare: aliquota uniforme da",
+  "ai.milestone": "{name} (età {age})",
   "ai.setting_translated": "{setting} corrisponde a {changes}",
   "ai.setting_unchanged": "{setting} non cambia nulla nell’app",
   "ai.setting_instead": "{setting} non esiste nell’app; modificare invece: {instead}",

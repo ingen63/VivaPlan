@@ -138,7 +138,7 @@ fn changes(language: &str, a: &Value, b: &Value) -> Vec<Value> {
     engine::api::diff_plans(a, b)
         .into_iter()
         .map(|c| {
-            let text = engine::labels::change_text(language, &c.path, &c.old, &c.new);
+            let text = engine::labels::change_text(language, b, &c.path, &c.old, &c.new);
             json!({ "path": c.path, "old": c.old, "new": c.new, "text": text })
         })
         .collect()
@@ -369,6 +369,7 @@ pub(crate) fn name_variant(language: &str, plan: &Value, set: &Value, variant: &
         let of_factor = translated.as_deref().filter(|_| factor);
         setting["text"] = json!(engine::labels::variant_setting_text(
             language,
+            plan,
             &path,
             &setting["value"],
             of_factor

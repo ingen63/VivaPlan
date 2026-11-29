@@ -1103,6 +1103,7 @@
   "hidden.taxes.propertyGain.returnMaxDuration": "Impôt sur les gains immobiliers : durée de possession maximale du rendement",
   "hidden.taxes.propertyGain.shortSurcharge": "Impôt sur les gains immobiliers : supplément pour une courte durée de possession",
   "hidden.taxes.propertyGain.uniformAbove": "Impôt sur les gains immobiliers : taux uniforme dès",
+  "ai.milestone": "{name} (âge {age})",
   "ai.setting_translated": "{setting} correspond à {changes}",
   "ai.setting_unchanged": "{setting} ne change rien dans l’application",
   "ai.setting_instead": "{setting} n’existe pas dans l’application ; modifier à la place : {instead}",

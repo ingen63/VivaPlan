@@ -890,6 +890,90 @@ fn issue_349_ak1_ak3_ak4_ak6_settings_of_evaluate_in_the_words_of_the_app() {
     }
 }
 
+/// #350/AK1–AK4: Over stdio, for a plan with a property: no text of the settings of evaluate or of the changes of
+/// plan_set and plan_apply contains the id of a milestone or `{`; the sale names the milestone and «nie».
+// slow: starts the program and computes over stdio
+#[test]
+fn issue_350_ak4_no_milestone_id_or_json_in_the_texts_over_stdio() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (file, plan) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 50, json!([]));
+    let ids: Vec<String> = plan["milestones"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["id"].as_str().unwrap().to_string())
+        .collect();
+    let clean = |t: &str| {
+        assert!(!t.contains('{'), "{t}");
+        for id in &ids {
+            assert!(
+                !t.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == id),
+                "{id}: {t}"
+            );
+        }
+    };
+    let mut s = Server::start(tmp.path(), &[]);
+    s.initialize();
+    let (text, error) = s.tool("plan_open", json!({ "path": file.display().to_string() }));
+    assert!(!error, "{text}");
+    // AK3: plan_set with a reference and an object
+    let afford = json!({ "fixCosts": 0.01, "imputedRate": 0.05, "maxLoanToValue": 0.8, "sustainability": 0.3,
+                         "wealthContribution": 0.03, "wealthDrawdown": true, "wealthDrawdownRate": 0.03 });
+    let step = json!([{ "path": "realestate.properties.0.sell", "value": "never" },
+                      { "path": "realestate.affordability", "value": afford }]);
+    let (text, error) = s.tool("plan_set", json!({ "plan": "p1", "changes": step }));
+    assert!(!error, "{text}");
+    let texts: Vec<String> = data(&text)["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["text"].as_str().unwrap().to_string())
+        .collect();
+    texts.iter().for_each(|t| clean(t));
+    assert!(
+        texts
+            .iter()
+            .any(|t| t.starts_with("Verkauf ab: ") && t.ends_with("(Alter 75) → nie")),
+        "{texts:?}"
+    );
+    // AK1, AK2: the settings of evaluate
+    let experiment = json!({
+        "budget": { "paths": 50 },
+        "metrics": [{ "name": "ruin", "quantity": "depleted", "reduce": "any", "aggregate": { "kind": "probability" } }],
+        "vary": [{ "path": "realestate.properties.0.sell", "values": ["never", "sell_house"] }],
+    });
+    let (text, error) = s.tool("evaluate", json!({ "plan": "p1", "experiment": experiment }));
+    assert!(!error, "{text}");
+    let e = data(&text);
+    let listed = e["experiment"]["listed"].as_array().unwrap();
+    let mut seen = vec![];
+    for v in listed {
+        for setting in v["settings"].as_array().unwrap() {
+            let t = setting["text"].as_str().unwrap();
+            clean(t);
+            seen.push(t.to_string());
+        }
+    }
+    assert!(seen.iter().any(|t| t == "Verkauf ab: nie"), "{seen:?}");
+    assert!(
+        seen.iter()
+            .any(|t| t.starts_with("Verkauf ab: ") && t.ends_with("(Alter 75)")),
+        "{seen:?}"
+    );
+    // AK3: plan_apply
+    let result = e["result"].as_str().unwrap();
+    let rank = listed
+        .iter()
+        .find(|v| v["settings"][0]["value"] == "sell_house")
+        .unwrap()["rank"]
+        .clone();
+    let (text, error) = s.tool("plan_apply", json!({ "result": result, "rank": rank }));
+    assert!(!error, "{text}");
+    let changes = data(&text)["changes"].as_array().unwrap().clone();
+    assert!(!changes.is_empty(), "{text}");
+    changes.iter().for_each(|c| clean(c["text"].as_str().unwrap()));
+}
+
 /// #212/AK1, AK2: Over stdio: change, list the changes, undo, take over a variant of evaluate, save to a new file and
 /// replace the opened file only after the question of the server, with a backup.
 // slow: starts the program and computes over stdio
