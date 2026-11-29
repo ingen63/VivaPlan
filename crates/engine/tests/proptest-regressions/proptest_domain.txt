@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 3ce5d04ca5d7d1212204e58b8f1b16b8290c7e99a991a04071158ebb80733df6 # shrinks to h = Household { married: false, home: Some((400000.0, 0.0)), start_age: 56, retirement: Early(58), lumpsum: 1.0, municipality: 221, strategy: "guardrails", income: 8043.812354357667, partner_income: 0.0, spending: 6399.199733060468, wealth: 0.0, stock_share: 0.0, pk: 1377932.8106267268, ahv: 1200.0, stock_return: 0.0, bond_return: 0.0, inflation: 0.0 }

@@ -61,6 +61,7 @@ mod pillar3a_tranches;
 mod plan_builder;
 mod property_gain_models;
 mod property_tax_value;
+mod proptest_domain;
 mod proptest_parsers;
 mod proptest_plans;
 mod proptest_tax;

@@ -23,9 +23,9 @@ slow-timeout = { period = "120s", terminate-after = 5 }
 filter = 'test(/^command_sweep::/)'
 slow-timeout = { period = "120s", terminate-after = 10 }
 
-# #85: Zufällige Planungen; nächtlich mit PROPTEST_CASES=10000 (rund 40-mal so viele Fälle wie bei einem Push).
+# #85, #294: Zufällige Planungen und fachliche Invarianten; nächtlich mit PROPTEST_CASES=10000 (rund 40-mal so viele Fälle wie bei einem Push).
 [[profile.ci.overrides]]
-filter = 'test(/^proptest_plans::/)'
+filter = 'test(/^proptest_(plans|domain)::/)'
 slow-timeout = { period = "120s", terminate-after = 15 }
 
 # #43: Profil für Mutationstests (cargo-mutants, .cargo/mutants.toml). Jeder Mutant führt die Tests neu aus; die
