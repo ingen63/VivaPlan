@@ -204,7 +204,7 @@ Una scheda propria per persona nella scheda «Previdenza». Con **«Prevedere un
 
 **Imposte (semplificato):** Le spese della casa di cura contano come spese di malattia e spese dovute a disabilità. Sono deducibili per l’imposta federale e l’imposta del cantone nella misura in cui superano il 5 % del reddito netto; il reddito netto è il reddito dopo le altre [deduzioni](#f-tax-deductions). Esempio: reddito netto 60 000, spese della casa di cura 108 000 all’anno → deduzione 108 000 − 3 000 = 105 000; il reddito imponibile non scende mai sotto 0. L’app applica questa regola per tutti i cantoni; alcuni cantoni calcolano diversamente, per esempio solo con la quota per le cure. L’app non calcola le prestazioni complementari.
 
-**Controllo:** Un’entrata mancante, un’età al di fuori da 0 a 150 anni o spese negative sono errori. Dopo la vendita dell’ultimo immobile (pianificata o a causa della casa di cura) il controllo segnala quando non segue né un affitto né una casa di cura, perché allora la pianificazione non avrebbe più spese d’alloggio.
+**Controllo:** Un’entrata mancante, un’età al di fuori da 0 a 150 anni o spese negative sono errori. Dopo la vendita dell’ultimo immobile (pianificata o a causa della casa di cura) il controllo segnala quando non segue né un affitto né una casa di cura, perché allora la pianificazione non avrebbe più spese d’alloggio. Un affitto o una casa di cura conta solo se inizia al più tardi nel mese dopo la vendita.
 
 ## @s-flows Entrate e spese
 Parole chiave: reddito, costo della vita, spese, importi unici, eredità, inflazione

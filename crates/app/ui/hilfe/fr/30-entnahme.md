@@ -163,7 +163,7 @@ Chaque janvier, on prélève la part de la fortune liquide qui, à un **rendemen
 
 **Saisies:**
 
-- **Âge de planification** (âge de la personne principale, standard 100): la fortune doit suffire jusque-là. Choisissez-le suffisamment élevé pour que la sécurité demeure.
+- **Âge de planification** (âge de la personne principale, standard 100): la fortune doit suffire jusque-là. Choisissez-le suffisamment élevé pour que la sécurité demeure. Il doit être supérieur à l’âge à la retraite, sinon la vérification signale une erreur (la stratégie retirerait sinon toute la fortune liquide la première année).
 - **Rendement réel** (standard 2 %): le rendement annuel réel de la fortune que la stratégie suppose. Une hypothèse trop élevée conduit à des prélèvements qui épuisent la fortune plus rapidement.
 
 **Caractéristiques:**

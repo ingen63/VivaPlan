@@ -163,7 +163,7 @@ Jeden Januar wird der Anteil des liquiden Vermögens entnommen, der es bei einer
 
 **Eingaben:**
 
-- **Planungsalter** (Alter der Hauptperson, Standard 100): Bis dahin soll das Vermögen reichen. Wählen Sie es hoch genug, damit die Sicherheit bleibt.
+- **Planungsalter** (Alter der Hauptperson, Standard 100): Bis dahin soll das Vermögen reichen. Wählen Sie es hoch genug, damit die Sicherheit bleibt. Es muss über dem Alter bei der Pensionierung liegen, sonst meldet die Prüfung einen Fehler (die Strategie würde sonst das ganze liquide Vermögen im ersten Jahr entnehmen).
 - **Realrendite** (Standard 2 %): Die reale Jahresrendite des Vermögens, die die Strategie annimmt. Eine zu hohe Annahme führt zu Entnahmen, die das Vermögen schneller aufbrauchen.
 
 **Eigenschaften:**

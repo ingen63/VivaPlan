@@ -504,14 +504,10 @@ fn negative_spending_or_income_is_not_silently_accepted() {
     ] {
         let mut v = base();
         v["flows"] = flows;
-        let res = run(&v);
         // Either the validation reports it, or the balance still adds up exactly.
-        assert!(
-            !api::validate(&v).is_empty() || {
-                check_books(&res, "negativ");
-                true
-            }
-        );
+        if api::validate(&v).is_empty() {
+            check_books(&run(&v), "negativ");
+        }
     }
 }
 

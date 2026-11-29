@@ -163,7 +163,7 @@ Every January, the share of liquid wealth is withdrawn that **uses it up evenly 
 
 **Inputs:**
 
-- **Planning age** (age of the main person, default 100): Wealth should last until then. Choose it high enough to keep a safety margin.
+- **Planning age** (age of the main person, default 100): Wealth should last until then. Choose it high enough to keep a safety margin. It must be above the age at retirement, otherwise the check reports an error (the strategy would otherwise withdraw the whole liquid wealth in the first year).
 - **Real return** (default 2 %): The real annual return on wealth that the strategy assumes. An assumption that is too high leads to withdrawals that use up wealth faster.
 
 **Properties:**

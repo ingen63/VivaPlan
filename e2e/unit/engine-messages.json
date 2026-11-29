@@ -272,6 +272,60 @@
     "text": "Lump-sum tax (married)"
   },
   {
+    "code": "term_pk_capital",
+    "params": {},
+    "template": "Retirement savings",
+    "text": "Retirement savings"
+  },
+  {
+    "code": "term_pk_capital_2",
+    "params": {},
+    "template": "Retirement savings (person 2)",
+    "text": "Retirement savings (person 2)"
+  },
+  {
+    "code": "term_pk_conversion",
+    "params": {},
+    "template": "Conversion rate",
+    "text": "Conversion rate"
+  },
+  {
+    "code": "term_pk_conversion_2",
+    "params": {},
+    "template": "Conversion rate (person 2)",
+    "text": "Conversion rate (person 2)"
+  },
+  {
+    "code": "term_ahv_monthly",
+    "params": {},
+    "template": "AHV pension per month",
+    "text": "AHV pension per month"
+  },
+  {
+    "code": "term_ahv_monthly_2",
+    "params": {},
+    "template": "AHV pension per month (person 2)",
+    "text": "AHV pension per month (person 2)"
+  },
+  {
+    "code": "term_cash",
+    "params": {},
+    "template": "Cash",
+    "text": "Cash"
+  },
+  {
+    "code": "term_stocks",
+    "params": {},
+    "template": "Stocks",
+    "text": "Stocks"
+  },
+  {
+    "code": "term_bonds",
+    "params": {},
+    "template": "Bonds",
+    "text": "Bonds"
+  },
+  {
     "code": "labeled",
     "params": {
       "problem": {
@@ -628,6 +682,20 @@
     },
     "template": "{what}: values must be between {lo} and {hi}.",
     "text": "Person 2: values must be between Person 2 and Person 2."
+  },
+  {
+    "code": "amount_negative",
+    "params": {
+      "what": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{what}: the value must not be negative.",
+    "text": "Person 2: the value must not be negative."
   },
   {
     "code": "pk_lumpsum_range",
@@ -990,6 +1058,27 @@
     "params": {},
     "template": "VPW: planning age and real return are invalid.",
     "text": "VPW: planning age and real return are invalid."
+  },
+  {
+    "code": "vpw_horizon_too_low",
+    "params": {
+      "age": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "horizon": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "VPW: the planning age ({horizon} years) must be above the age at retirement ({age} years); otherwise the whole liquid wealth is withdrawn in the first year.",
+    "text": "VPW: the planning age (Person 2 years) must be above the age at retirement (Person 2 years); otherwise the whole liquid wealth is withdrawn in the first year."
   },
   {
     "code": "endowment_invalid",

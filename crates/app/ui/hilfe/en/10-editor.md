@@ -204,7 +204,7 @@ One card of its own per person in the tab “Pensions”. With **“Plan a care 
 
 **Taxes (simplified):** The care home costs count as costs of illness and disability. They are deductible for the federal and the cantonal tax as far as they exceed 5 % of the net income; the net income is the income after the other [deductions](#f-tax-deductions). Example: net income 60 000, care home costs 108 000 a year → deduction 108 000 − 3 000 = 105 000; the taxable income never drops below 0. The app applies this rule for every canton; some cantons calculate differently, for example only with the share for care. The app does not calculate supplementary benefits.
 
-**Validation:** A missing entry, an age outside 0 to 150 years or negative costs are errors. After the sale of the last property (planned or because of the care home) the validation points out when neither a rent nor a care home follows, because then the plan would have no housing costs.
+**Validation:** A missing entry, an age outside 0 to 150 years or negative costs are errors. After the sale of the last property (planned or because of the care home) the validation points out when neither a rent nor a care home follows, because then the plan would have no housing costs. A rent or a care home counts only if it starts at the latest in the month after the sale.
 
 ## @s-flows Income & spending
 Keywords: income, living expenses, spending, one-off amounts, inheritance, inflation

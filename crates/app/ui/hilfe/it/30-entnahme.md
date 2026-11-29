@@ -163,7 +163,7 @@ Ogni gennaio viene prelevata la quota della sostanza liquida che, con un **rendi
 
 **Dati:**
 
-- **Età di pianificazione** (età della persona principale, standard 100): fino ad allora la sostanza deve bastare. La scelga abbastanza alta da mantenere la sicurezza.
+- **Età di pianificazione** (età della persona principale, standard 100): fino ad allora la sostanza deve bastare. La scelga abbastanza alta da mantenere la sicurezza. Deve essere superiore all’età al pensionamento, altrimenti la verifica segnala un errore (la strategia preleverebbe altrimenti tutta la sostanza liquida nel primo anno).
 - **Rendimento reale** (standard 2 %): il rendimento annuo reale della sostanza ipotizzato dalla strategia. Un’ipotesi troppo alta porta a prelievi che consumano la sostanza più rapidamente.
 
 **Caratteristiche:**

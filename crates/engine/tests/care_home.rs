@@ -285,8 +285,11 @@ fn issue_271_ak6_note_without_housing_after_the_sale() {
     v["realestate"] = json!({ "properties": [f.clone(), rent("afterSale")] });
     assert!(!has_code(&v, NOTE));
     // a rent with a fixed start that goes on after the sale
-    v["realestate"] = json!({ "properties": [f.clone(), rent("2046-01")] });
+    v["realestate"] = json!({ "properties": [f.clone(), rent("2040-01")] });
     assert!(!has_code(&v, NOTE));
+    // code review of validate.rs: a rent that starts only a year after the sale leaves a gap: note
+    v["realestate"] = json!({ "properties": [f.clone(), rent("2046-01")] });
+    assert!(has_code(&v, NOTE));
     // a care home from the sale on
     v["realestate"] = json!({ "properties": [f.clone()] });
     v["household"]["persons"][0]["careHome"] = care(85.0, 9000.0, false);

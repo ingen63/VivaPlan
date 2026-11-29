@@ -961,9 +961,11 @@ fn indices_lowest_liquidity_and_depletion() {
     // Constant cash: lowest level in the first month
     assert_eq!(r.summary.min_liquid_month, Some(ym(2026, 11)));
 
-    // Debt with covered spending: depleted from the start
+    // Debt with covered spending: depleted from the start (a negative balance at the start is an input error, so the
+    // debt comes from a one-off expense in the first month)
     let mut v = base();
-    v["wealth"]["cash"] = json!(-10_000);
+    v["wealth"] = json!({ "stocks": 0, "bonds": 0, "cash": 0, "stockShare": 0, "reserveMonths": 0 });
+    v["flows"]["extras"] = json!([{ "date": "2026-11", "amount": -10_000, "label": "Schuld" }]);
     v["flows"]["income"] = json!(2000);
     let r = run(&v);
     assert_eq!(r.summary.depleted, Some(ym(2026, 11)));

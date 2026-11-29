@@ -179,7 +179,7 @@ fn housing_gap_after_sale(plan: &Plan, r: &Resolver, end: YearMonth) -> Option<Y
     let rent = plan.realestate.properties.iter().any(|p| {
         p.status == PropertyStatus::Rent
             && (p.from.as_ref().is_some_and(|f| f.is_dynamic())
-                || (resolve(&p.from).is_some() && resolve(&p.until).is_none_or(|u| u > sold)))
+                || (resolve(&p.from).is_some_and(|f| f <= sold.plus(1)) && resolve(&p.until).is_none_or(|u| u > sold)))
     });
     let people = if plan.partner.is_some() { 2 } else { 1 };
     let entries: Vec<YearMonth> = plan
@@ -343,6 +343,14 @@ fn large_pillar3a_over_income(
     None
 }
 
+/// Name of person `i` for a message; «Person n» while the name is still empty.
+fn person_name(plan: &Plan, i: usize) -> Arg {
+    match plan.household.persons.get(i).map(|p| p.name.trim()) {
+        Some(n) if !n.is_empty() => arg(&n.to_string()),
+        _ => arg(&msg!(person_n, n = i + 1)),
+    }
+}
+
 /// #217: a table without support points, or a factor of an empty course.
 fn series_def_empty(def: &SeriesDef) -> bool {
     match def {
@@ -429,11 +437,7 @@ fn check(plan: &Plan, v: &mut Issues) {
         }
     }
     for (i, p) in plan.household.persons.iter().enumerate() {
-        let who = if p.name.trim().is_empty() {
-            arg(&msg!(person_n, n = i + 1))
-        } else {
-            arg(&p.name)
-        };
+        let who = person_name(plan, i);
         if p.birth > start {
             v.err_at(
                 "general",
@@ -517,7 +521,11 @@ fn check(plan: &Plan, v: &mut Issues) {
             }
         };
         if let Some((lo, hi)) = range {
-            if values.iter().any(|x| *x < lo || *x > hi) {
+            if hi == f64::INFINITY {
+                if values.iter().any(|x| *x < lo) {
+                    v.err(section, msg!(amount_negative, what = what));
+                }
+            } else if values.iter().any(|x| *x < lo || *x > hi) {
                 v.err(section, msg!(series_out_of_range, what = what, lo = lo, hi = hi));
             }
         }
@@ -571,6 +579,30 @@ fn check(plan: &Plan, v: &mut Issues) {
     if pk.conversion > 0.08 {
         v.warn("pension", msg!(pk_conversion_high, rate = pk.conversion));
     }
+    // Amounts and rates that must not be negative
+    let negative = |v: &mut Issues, section: &'static str, field: &str, what: Message, x: f64| {
+        if x < 0.0 {
+            v.err_at(section, field, msg!(amount_negative, what = term(what)));
+        }
+    };
+    negative(v, "pension", "pension.pk.capital", msg!(term_pk_capital), pk.capital);
+    negative(
+        v,
+        "pension",
+        "pension.pk.conversion",
+        msg!(term_pk_conversion),
+        pk.conversion,
+    );
+    negative(
+        v,
+        "pension",
+        "pension.ahv.monthly",
+        msg!(term_ahv_monthly),
+        plan.pension.ahv.monthly,
+    );
+    negative(v, "wealth", "wealth.cash", msg!(term_cash), plan.wealth.cash);
+    negative(v, "wealth", "wealth.stocks", msg!(term_stocks), plan.wealth.stocks);
+    negative(v, "wealth", "wealth.bonds", msg!(term_bonds), plan.wealth.bonds);
     series(v, "pension", term(msg!(term_pk_contribution)), &pk.contribution, None);
     series(
         v,
@@ -589,6 +621,27 @@ fn check(plan: &Plan, v: &mut Issues) {
         if q.pk.conversion > 0.08 {
             v.warn("pension", msg!(pk_conversion_high_2, rate = q.pk.conversion));
         }
+        negative(
+            v,
+            "pension",
+            "partner.pk.capital",
+            msg!(term_pk_capital_2),
+            q.pk.capital,
+        );
+        negative(
+            v,
+            "pension",
+            "partner.pk.conversion",
+            msg!(term_pk_conversion_2),
+            q.pk.conversion,
+        );
+        negative(
+            v,
+            "pension",
+            "partner.ahv.monthly",
+            msg!(term_ahv_monthly_2),
+            q.ahv.monthly,
+        );
         series(
             v,
             "pension",
@@ -603,7 +656,13 @@ fn check(plan: &Plan, v: &mut Issues) {
             &q.pk.interest,
             Some((-0.5, 1.0)),
         );
-        series(v, "flows", term(msg!(term_income_2)), &q.income, None);
+        series(
+            v,
+            "flows",
+            term(msg!(term_income_2)),
+            &q.income,
+            Some((0.0, f64::INFINITY)),
+        );
     }
     let retire_of = [retire_dates[0], retire_dates.get(1).copied().flatten()];
     let pk_lumpsum = [pk.lumpsum, plan.partner.as_ref().map_or(0.0, |q| q.pk.lumpsum)];
@@ -686,7 +745,7 @@ fn check(plan: &Plan, v: &mut Issues) {
                     v.warn(
                         "flows",
                         if plan.household.persons.len() > 1 {
-                            msg!(labeled, what = p.name, problem = text)
+                            msg!(labeled, what = person_name(plan, i), problem = text)
                         } else {
                             text
                         },
@@ -697,7 +756,13 @@ fn check(plan: &Plan, v: &mut Issues) {
     }
 
     // Cash flows and wealth
-    series(v, "flows", term(msg!(term_income)), &plan.flows.income, None);
+    series(
+        v,
+        "flows",
+        term(msg!(term_income)),
+        &plan.flows.income,
+        Some((0.0, f64::INFINITY)),
+    );
     series(v, "flows", term(msg!(term_spending)), &plan.flows.spending, None);
     // #53: Living costs include housing costs; every row must contain at least the housing share.
     if plan.flows.spending_includes_housing {
@@ -876,6 +941,22 @@ fn check(plan: &Plan, v: &mut Issues) {
                 let x = w.vpw.clone().unwrap_or_default();
                 if x.horizon_age <= 0.0 || x.real_return <= -1.0 {
                     v.err("withdrawal", msg!(vpw_invalid));
+                } else {
+                    // The withdrawals start at the retirement (at the latest the start); a planning age at or below the
+                    // age then would withdraw the whole liquid wealth in the first year.
+                    let from = retire.unwrap_or(start).max(start);
+                    let age = f64::from(plan.household.persons[0].birth.until(from)) / 12.0;
+                    if x.horizon_age <= age {
+                        v.err_at(
+                            "withdrawal",
+                            "withdrawal.vpw.horizonAge",
+                            msg!(
+                                vpw_horizon_too_low,
+                                horizon = x.horizon_age,
+                                age = (age * 10.0).floor() / 10.0
+                            ),
+                        );
+                    }
                 }
             } else if plan.withdrawal.strategy == Strategy::Endowment {
                 let x = w.endowment.clone().unwrap_or_default();
@@ -1303,6 +1384,9 @@ fn check(plan: &Plan, v: &mut Issues) {
             if t.periods.is_empty() {
                 v.err("realestate", msg!(tranche_no_period, name = tn));
             }
+            if t.amount < 0.0 {
+                v.err("realestate", msg!(amount_negative, what = arg(&tn)));
+            }
             if p.status == PropertyStatus::Owned {
                 match t.start {
                     None => v.err("realestate", msg!(tranche_start_missing, name = tn)),
@@ -1372,7 +1456,7 @@ fn check(plan: &Plan, v: &mut Issues) {
             continue;
         };
         let who = if plan.household.persons.len() > 1 {
-            msg!(pillar3a_of, name = plan.household.persons[i].name)
+            msg!(pillar3a_of, name = person_name(plan, i))
         } else {
             msg!(pillar3a)
         };
@@ -1580,7 +1664,7 @@ fn check(plan: &Plan, v: &mut Issues) {
         let indirect = indirect_per_person[i];
         let max = pillar3a_max_of(&lim, p);
         let who = if plan.household.persons.len() > 1 {
-            msg!(pillar3a_of, name = p.name)
+            msg!(pillar3a_of, name = person_name(plan, i))
         } else {
             msg!(pillar3a)
         };
@@ -2223,5 +2307,91 @@ mod tests {
         assert_eq!(crate::message::group(-0.4), "0");
         assert_eq!(crate::message::group(-1234.4), "-1'234");
         assert_eq!(crate::message::group(1_234_567.0), "1'234'567");
+    }
+
+    // Code review of validate.rs (29.11.2026): amounts that must not be negative.
+    #[test]
+    fn review_negative_amounts_are_errors() {
+        const NEG: &str = "must not be negative";
+        assert!(!has(&base(), NEG));
+        for f in [
+            |v: &mut Value| v["wealth"]["cash"] = json!(-1),
+            |v: &mut Value| v["wealth"]["stocks"] = json!(-1),
+            |v: &mut Value| v["wealth"]["bonds"] = json!(-1),
+            |v: &mut Value| v["pension"]["pk"]["capital"] = json!(-1),
+            |v: &mut Value| v["pension"]["pk"]["conversion"] = json!(-0.05),
+            |v: &mut Value| v["pension"]["ahv"]["monthly"] = json!(-1),
+            |v: &mut Value| v["flows"]["income"] = json!(-1),
+        ] {
+            let v = with(f);
+            assert!(has(&v, NEG), "{:?}", messages(&v));
+        }
+        let mortgage = |amount: f64| {
+            with_props(vec![house(
+                "owned",
+                json!({"sell": "never", "worth": 1_000_000,
+                       "mortgage": {"tranches": [tranche(amount, Some("2020-01"), json!([{"type": "fixed", "term": 10, "rate": 0.01}]))]}}),
+            )])
+        };
+        assert!(!has(&mortgage(0.0), NEG));
+        assert!(has(&mortgage(-1.0), "Haus: the value must not be negative"));
+    }
+
+    // Code review of validate.rs: a VPW planning age at or below the age at retirement withdraws everything at once.
+    #[test]
+    fn review_vpw_planning_age_above_retirement_age() {
+        let vpw = |h: f64| {
+            with(|v| {
+                v["withdrawal"]["strategy"] = json!("vpw");
+                v["withdrawal"]["vpw"] = json!({"horizonAge": h, "realReturn": 0.02});
+            })
+        };
+        const LOW: &str = "must be above the age at retirement";
+        // retirement 2031-11 at 65.0
+        assert!(has(&vpw(50.0), LOW));
+        assert!(has(&vpw(65.0), LOW));
+        assert!(!has(&vpw(65.5), LOW));
+        assert!(!has(&vpw(100.0), LOW));
+    }
+
+    // Code review of validate.rs: a rent that starts only later after the last sale leaves a gap without housing.
+    #[test]
+    fn review_late_rent_after_sale_is_a_housing_gap() {
+        let plan = |from: &str| {
+            with_props(vec![
+                house(
+                    "owned",
+                    json!({"sell": "2035-06", "worth": 1_000_000, "bought": "2000-01"}),
+                ),
+                json!({"id": "m", "name": "Miete", "status": "rent", "from": from, "rent": 2000}),
+            ])
+        };
+        const GAP: &str = "neither a rent nor a care home follows";
+        assert!(!has(&plan("2035-07"), GAP));
+        assert!(!has(&plan("2030-01"), GAP));
+        assert!(has(&plan("2045-01"), GAP), "{:?}", messages(&plan("2045-01")));
+    }
+
+    // Code review of validate.rs: messages name «Person 2» while the name is still empty.
+    #[test]
+    fn review_messages_name_person_without_name() {
+        let v = with(|v| {
+            v["household"]["persons"] =
+                json!([{"id": "A", "name": "A", "birth": "1966-11"}, {"id": "B", "name": "", "birth": "1968-01"}]);
+            v["partner"] = json!({"income": 1000, "pk": {"capital": 0, "at": "retire", "lumpsum": 0, "conversion": 0.05},
+                                  "ahv": {"monthly": 0, "at": "ahv", "indexed": true}});
+            v["pillar3a"] = json!([{"person": "B", "balance": 0, "contribution": 7258, "rate": 0.0}]);
+            v["realestate"]["properties"] = json!([{"id": "h", "name": "Haus", "status": "owned", "price": 500000, "fixCosts": 0,
+                "inflation": false, "sell": "never", "worth": 500000, "mortgage": {"tranches": [{"name": "T", "amount": 100000,
+                "start": "2020-01", "pillar3a": "B", "periods": [{"type": "fixed", "term": 20, "rate": 0.01, "amort": 2000,
+                "amortMode": "indirect"}]}]}}]);
+            v["taxes"]["propertyGain"] = json!({"brackets": [[0, 0.2]]});
+        });
+        let m = messages(&v);
+        let over = m
+            .iter()
+            .find(|x| x.contains("above the maximum") || x.contains("maximum"))
+            .cloned();
+        assert!(over.as_deref().is_some_and(|x| x.contains("Person 2")), "{m:?}");
     }
 }

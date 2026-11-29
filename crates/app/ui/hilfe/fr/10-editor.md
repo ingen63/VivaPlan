@@ -204,7 +204,7 @@ Une carte propre par personne dans l’onglet «Prévoyance». Avec **«Prévoir
 
 **Impôts (simplifié):** Les frais d’EMS comptent comme frais de maladie et frais liés à un handicap. Ils sont déductibles pour l’impôt fédéral et l’impôt du canton dans la mesure où ils dépassent 5 % du revenu net; le revenu net est le revenu après les autres [déductions](#f-tax-deductions). Exemple: revenu net 60 000, frais d’EMS 108 000 par année → déduction 108 000 − 3 000 = 105 000; le revenu imposable ne descend jamais sous 0. L’app applique cette règle pour tous les cantons; certains cantons calculent autrement, par exemple seulement avec la part des soins. L’app ne calcule pas les prestations complémentaires.
 
-**Contrôle:** Une entrée manquante, un âge en dehors de 0 à 150 ans ou des frais négatifs sont des erreurs. Après la vente du dernier bien immobilier (planifiée ou en raison de l’EMS), le contrôle signale lorsque ni un loyer ni un EMS ne suit, car la planification n’aurait alors plus de frais de logement.
+**Contrôle:** Une entrée manquante, un âge en dehors de 0 à 150 ans ou des frais négatifs sont des erreurs. Après la vente du dernier bien immobilier (planifiée ou en raison de l’EMS), le contrôle signale lorsque ni un loyer ni un EMS ne suit, car la planification n’aurait alors plus de frais de logement. Un loyer ou un EMS ne compte que s’il commence au plus tard le mois suivant la vente.
 
 ## @s-flows Revenus et dépenses
 Mots-clés: revenu, coût de la vie, dépenses, montants uniques, succession, inflation

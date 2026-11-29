@@ -204,7 +204,7 @@ Je Person eine eigene Karte im Reiter «Vorsorge». Mit **«Pflegeheim einplanen
 
 **Steuern (vereinfacht):** Die Heimkosten zählen als Krankheitskosten und Behinderungskosten. Sie sind bei Bund und Kanton abziehbar, soweit sie 5 % des Nettoeinkommens übersteigen; Nettoeinkommen ist das Einkommen nach den übrigen [Abzügen](#f-tax-deductions). Beispiel: Nettoeinkommen 60 000, Heimkosten 108 000 im Jahr → Abzug 108 000 − 3 000 = 105 000; das steuerbare Einkommen sinkt nie unter 0. Die App wendet diese Regel für alle Kantone an; einzelne Kantone rechnen anders, zum Beispiel nur mit dem Anteil für die Pflege. Ergänzungsleistungen rechnet die App nicht.
 
-**Prüfung:** Fehlt der Eintritt, liegt das Alter ausserhalb von 0 bis 150 Jahren oder sind die Kosten negativ, ist das ein Fehler. Nach dem Verkauf der letzten Immobilie (geplant oder wegen des Pflegeheims) weist die Prüfung darauf hin, wenn weder eine Miete noch ein Pflegeheim folgt, denn dann hätte die Planung keine Wohnkosten mehr.
+**Prüfung:** Fehlt der Eintritt, liegt das Alter ausserhalb von 0 bis 150 Jahren oder sind die Kosten negativ, ist das ein Fehler. Nach dem Verkauf der letzten Immobilie (geplant oder wegen des Pflegeheims) weist die Prüfung darauf hin, wenn weder eine Miete noch ein Pflegeheim folgt, denn dann hätte die Planung keine Wohnkosten mehr. Eine Miete oder ein Pflegeheim zählt nur, wenn es spätestens im Monat nach dem Verkauf beginnt.
 
 ## @s-flows Einnahmen & Ausgaben
 Stichworte: Einkommen, Lebenshaltung, Ausgaben, einmalige Beträge, Erbschaft, Inflation
