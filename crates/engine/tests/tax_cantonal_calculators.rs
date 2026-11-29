@@ -88,6 +88,13 @@ const SOURCES: &[Source] = &[
         retrieved: "30.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "GR",
+        name: "Steuern berechnen Kanton Graubünden (Einkommens- und Vermögenssteuer; Kapitalleistung aus Vorsorge)",
+        url: "https://www.gr.ch/DE/institutionen/verwaltung/dfg/stv/berechnen/Seiten/einkommens_und_vermoegenssteuer.aspx",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
@@ -169,6 +176,9 @@ struct LumpSum {
 // citizens' community tax (Bürgergemeinde) is 0 for persons without citizenship of Zug. «check-english: allow»
 // Aargau (Aarau, BFS 4001): simple tax × multiplier (canton 103 %, municipality 96 %, Reformed church 15 %), without
 // the fire service tax.
+// Graubünden (Chur, BFS 3901): the calculator shows the cantonal tax (92 %) on income and on wealth, the municipal tax
+// (88 %) and the church tax (Reformed 14.5 %) of the simple cantonal tax on both together; the parts are split with
+// the simple tax (cantonal tax / 0.92). Without the tax of the fraction.
 // St. Gallen (BFS 3203): canton and municipality (and church) together, multiplier 243 % (Reformed 268 %).
 const CASES: &[Case] = &[
     Case {
@@ -451,6 +461,56 @@ const CASES: &[Case] = &[
         income: [13883.45, 0.0, 0.0],
         wealth: [911.20, 0.0, 0.0],
     },
+    Case {
+        canton: "GR",
+        bfs: 3901,
+        municipality: "Chur",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [3447.85, 3447.85 / 0.92 * 0.88, 0.0],
+        wealth: [526.35, 526.35 / 0.92 * 0.88, 0.0],
+    },
+    Case {
+        canton: "GR",
+        bfs: 3901,
+        municipality: "Chur",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [4276.70, 4276.70 / 0.92 * 0.88, 0.0],
+        wealth: [1407.60, 1407.60 / 0.92 * 0.88, 0.0],
+    },
+    Case {
+        canton: "GR",
+        bfs: 3901,
+        municipality: "Chur",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [8330.00, 8330.00 / 0.92 * 0.88, 0.0],
+        wealth: [145.45, 145.45 / 0.92 * 0.88, 0.0],
+    },
+    Case {
+        canton: "GR",
+        bfs: 3901,
+        municipality: "Chur",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [10030.45, 10030.45 / 0.92 * 0.88, 0.0],
+        wealth: [357.35, 357.35 / 0.92 * 0.88, 0.0],
+    },
+    Case {
+        canton: "GR",
+        bfs: 3901,
+        municipality: "Chur",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [5381.85, 5381.85 / 0.92 * 0.88, 5381.85 / 0.92 * 0.145],
+        wealth: [212.80, 212.80 / 0.92 * 0.88, 212.80 / 0.92 * 0.145],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -538,6 +598,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         amount: 600_000.0,
         parts: [29160.00, 0.0, 0.0, 12776.00],
     },
+    LumpSum {
+        canton: "GR",
+        bfs: 3901,
+        married: false,
+        amount: 300_000.0,
+        parts: [4140.00, 3960.00, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "GR",
+        bfs: 3901,
+        married: true,
+        amount: 600_000.0,
+        parts: [8280.00, 7920.00, 0.0, 12776.00],
+    },
 ];
 
 /// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
@@ -568,6 +642,8 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     ("AG", 130_000.0, 260_000.0),
     // StG SG Art. 64 Abs. 1 lit. a: 75 000 per taxable person
     ("SG", 75_000.0, 150_000.0),
+    // StG GR Art. 63 Abs. 1 lit. a and c (indexed amounts 2026)
+    ("GR", 69_000.0, 138_000.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
