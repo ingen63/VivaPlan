@@ -2875,3 +2875,15 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #342/AK7 | Beide Personen, Monatsbetrag gespeichert, Rechenkern unverändert. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK7 (#342) | 29.11.2026 ok (Test, Commit acbfbbd) |
 | #342/AK8 | Oberflächentests, Hilfe und `BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Tests, Doku) |
 
+
+### #343 Listen mit Datum nach Datum sortieren
+
+[Issue #343](https://github.com/ingen63/VivaPlan/issues/343) · geschlossen · Umsetzung: bdecdcc
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #343/AK1 | Nach dem Ändern eines Datums (beim Verlassen) neu sortiert. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK1 (#343) | 29.11.2026 ok (Test) |
+| #343/AK2 | Eine neue Zeile erscheint an ihrer Stelle. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK2 (#343) | 29.11.2026 ok (Test) |
+| #343/AK3 | Meilenstein zählt mit seinem Monat, gleiches Datum behält die Reihenfolge. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK3 (#343) | 29.11.2026 ok (Test) |
+| #343/AK4 | Beim Öffnen sortiert, Rechnung unverändert. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK4 (#343), AK1 AK2 (#342) | 29.11.2026 ok (Test, Lauf vorher/nachher gleich) |
+| #343/AK5 | Gilt für jede genannte Liste; Oberflächentest an Zeitreihe, einmaligen Beträgen, Steuern. | ☑ | **gilt** | [ui-planung.spec.js](../e2e/ui-planung.spec.js) AK5 (#343) | 29.11.2026 ok (Test; volle e2e-Suite 510 grün) |
