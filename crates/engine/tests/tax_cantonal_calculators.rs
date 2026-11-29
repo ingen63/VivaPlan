@@ -81,10 +81,24 @@ const SOURCES: &[Source] = &[
         retrieved: "29.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "SG",
+        name: "Steuerkalkulator Kanton St.Gallen (Privatperson; Vorsorgeleistung)",
+        url: "https://www.sg.ch/steuern-finanzen/steuern/steuerkalkulator.html",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
-const WITHOUT_CALCULATOR: &[(&str, &str)] = &[];
+const WITHOUT_CALCULATOR: &[(&str, &str)] = &[(
+    "BE",
+    "The tax administration links to the calculator of the ESTV for income, wealth and lump sums (sv.fin.be.ch, \
+     «Steuern berechnen», 30.11.2026); the ESTV calculator is not used (#283/AK2). «check-english: allow»",
+)];
+
+/// Cantons whose calculator shows canton, municipality and church only together: the test compares the sum (AK3).
+const COMBINED: &[&str] = &["SG"];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Kind {
@@ -155,6 +169,7 @@ struct LumpSum {
 // citizens' community tax (Bürgergemeinde) is 0 for persons without citizenship of Zug. «check-english: allow»
 // Aargau (Aarau, BFS 4001): simple tax × multiplier (canton 103 %, municipality 96 %, Reformed church 15 %), without
 // the fire service tax.
+// St. Gallen (BFS 3203): canton and municipality (and church) together, multiplier 243 % (Reformed 268 %).
 const CASES: &[Case] = &[
     Case {
         canton: "ZH",
@@ -386,6 +401,56 @@ const CASES: &[Case] = &[
         income: [5038.0 * 1.03, 5038.0 * 0.96, 5038.0 * 0.15],
         wealth: [167.90 * 1.03, 167.90 * 0.96, 167.90 * 0.15],
     },
+    Case {
+        canton: "SG",
+        bfs: 3203,
+        municipality: "St. Gallen",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.35,
+        income: [8125.90, 0.0, 0.0],
+        wealth: [1652.40, 0.0, 0.0],
+    },
+    Case {
+        canton: "SG",
+        bfs: 3203,
+        municipality: "St. Gallen",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [10419.85, 0.0, 0.0],
+        wealth: [3717.90, 0.0, 0.0],
+    },
+    Case {
+        canton: "SG",
+        bfs: 3203,
+        municipality: "St. Gallen",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [19351.05, 0.0, 0.0],
+        wealth: [619.65, 0.0, 0.0],
+    },
+    Case {
+        canton: "SG",
+        bfs: 3203,
+        municipality: "St. Gallen",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [22941.15, 0.0, 0.0],
+        wealth: [1239.30, 0.0, 0.0],
+    },
+    Case {
+        canton: "SG",
+        bfs: 3203,
+        municipality: "St. Gallen",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [13883.45, 0.0, 0.0],
+        wealth: [911.20, 0.0, 0.0],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -459,6 +524,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         amount: 600_000.0,
         parts: [16998.10, 15842.90, 0.0, 12776.00],
     },
+    LumpSum {
+        canton: "SG",
+        bfs: 3203,
+        married: false,
+        amount: 300_000.0,
+        parts: [16038.00, 0.0, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "SG",
+        bfs: 3203,
+        married: true,
+        amount: 600_000.0,
+        parts: [29160.00, 0.0, 0.0, 12776.00],
+    },
 ];
 
 /// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
@@ -487,6 +566,8 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     ("ZG", 204_000.0, 408_000.0),
     // StG AG § 54 Abs. 1 lit. a and b: single persons, married couples
     ("AG", 130_000.0, 260_000.0),
+    // StG SG Art. 64 Abs. 1 lit. a: 75 000 per taxable person
+    ("SG", 75_000.0, 150_000.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
@@ -559,9 +640,16 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
             }
         };
         check("federal", federal, want_federal);
-        for (k, name) in ["canton", "municipality", "church"].iter().enumerate() {
-            check(&format!("income {name}"), i[k], want_income[k]);
-            check(&format!("wealth {name}"), w[k], c.wealth[k]);
+        if COMBINED.contains(&c.canton) {
+            // the calculator shows canton, municipality and church together, in the first part
+            let sum = |p: [f64; 3]| p[0] + p[1] + p[2];
+            check("income together", sum(i), sum(want_income));
+            check("wealth together", sum(w), sum(c.wealth));
+        } else {
+            for (k, name) in ["canton", "municipality", "church"].iter().enumerate() {
+                check(&format!("income {name}"), i[k], want_income[k]);
+                check(&format!("wealth {name}"), w[k], c.wealth[k]);
+            }
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
