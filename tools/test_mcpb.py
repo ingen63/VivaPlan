@@ -142,6 +142,13 @@ class McpbTest(unittest.TestCase):
         self.assertEqual(mcpb.with_config(args, {"plan_folder": "/a", "read_only": False})[-2], "--read-only=false")
         self.assertIn("plan folder", self.manifest["long_description"])
 
+    def test_issue_345_ak1_plan_folder_has_no_default_with_placeholder(self):
+        # #345/AK1: no default for the plan folder (Claude Desktop stored ${DOCUMENTS} literally); chosen at installation
+        folder = self.manifest["user_config"]["plan_folder"]
+        self.assertNotIn("default", folder)
+        self.assertIs(folder["required"], True)
+        self.assertNotIn("${", json.dumps(self.manifest["user_config"]))
+
     def test_issue_263_ak1_check_reports_missing_plan_folder_or_switch(self):
         good = self.manifest
         config = good["user_config"]
@@ -150,6 +157,7 @@ class McpbTest(unittest.TestCase):
             "plan_folder ": {**config, "plan_folder": {**config["plan_folder"], "multiple": True}},
             "plan_folder  ": {k: v for k, v in config.items() if k != "plan_folder"},
             "read_only": {**config, "read_only": {**config["read_only"], "default": True}},
+            "no default": {**config, "plan_folder": {**config["plan_folder"], "default": "${DOCUMENTS}"}},
             "without title": {**config, "read_only": {**config["read_only"], "title": ""}},
         }
         for want, c in cases.items():

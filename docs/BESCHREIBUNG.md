@@ -613,7 +613,12 @@ Ordnernamen.
 Planordner (#263): Mit `--allow-dir <ordner>` (auch mehrfach) öffnet und speichert der Server Planungen nur in diesen
 Ordnern und ihren Unterordnern; verglichen werden kanonische Pfade, so dass `..` und symbolische Links aus dem Ordner
 hinaus abgewiesen werden (Fehler «outside the plan folder», nur mit dem Dateinamen). Der Datenordner der App bleibt
-lesbar. Ohne `--allow-dir` bleibt alles wie oben. Die Begrenzung setzt der Server selbst durch, nicht das Betriebssystem
+lesbar. Ohne `--allow-dir` bleibt alles wie oben. Ein unbrauchbarer Ordner (fehlt, kein Ordner oder ein nicht
+ersetzter Platzhalter `${…}`) bricht den Start nicht ab (#345): Der Server meldet ihn auf stderr («Plan folder not
+usable», mit Ordner und Abhilfe) und gibt ihn nicht frei. Gilt kein anderer Ordner, ist keiner freigegeben und der
+Server verschlossen: `plan_open` mit Datei und `plan_save` lehnen ab und nennen die Abhilfe (Planordner in den
+Einstellungen der Erweiterung wählen, Erweiterung aus- und einschalten); neue Planung, Beispiel, `describe` und Rechnen
+gehen weiter. Ein unbrauchbarer Ordner gibt also nie mehr frei als ein brauchbarer. Die Begrenzung setzt der Server selbst durch, nicht das Betriebssystem
 (keine Sandbox). Claude Desktop warnt beim Installieren jeder Erweiterung, sie erhalte Zugriff auf alles auf dem
 Computer, weil das Paketformat keine Rechte kennt; der Server läuft mit den Rechten des Benutzers, in den anderen
 KI-Programmen ebenso, nur ohne Warnung. Die Hilfe «KI-Programme verbinden» erklärt, was der Server tatsächlich tut.
@@ -631,7 +636,7 @@ zuletzt geöffneten Planung, sonst der Dokumente-Ordner, änderbar über «Ordne
 (Standard aus) ergänzt `--read-only`. Die App richtet nichts selbst ein und greift nicht aufs Netz zu. Für Claude Desktop unter macOS
 enthält jede Version das Ein-Klick-Paket `VivaPlan_<Version>_aarch64.mcpb` (MCP Bundle mit `manifest.json`, dem
 Programm `vivaplan` und dem Symbol); ein Doppelklick installiert VivaPlan als Erweiterung. Beim Installieren fragt
-Claude Desktop nach dem Planordner (`user_config` vom Typ Ordner, Pflicht, Vorschlag Dokumente-Ordner) und dem Schalter
+Claude Desktop nach dem Planordner (`user_config` vom Typ Ordner, Pflicht, ohne Vorgabe: der Ordner wird bei der Installation gewählt, weil Claude Desktop einen Platzhalter wie `${DOCUMENTS}` wörtlich speichert, #345) und dem Schalter
 «Nur lesen» (Read only, Standard aus); das Paket übergibt sie als `--allow-dir <ordner>` und `--read-only=true|false`. Die Hilfe zum Datenschutz
 erklärt: Mit einer Cloud-KI gehen die gelesenen Daten an deren Anbieter, mit einem lokalen Modell bleiben sie auf dem
 Rechner. Der Dialog sagt dazu, dass VivaPlan Namen ersetzt, Beträge und Daten aber an den Anbieter gehen, und dass

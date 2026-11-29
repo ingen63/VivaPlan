@@ -351,6 +351,7 @@ fn extension(path: &Path) -> String {
 
 /// Rule 6: the folder of the target, if it is the folder of the opened plan or a folder released with `--allow-dir`.
 fn allowed_folder(s: &Session, file: Option<&Path>, target: &Path) -> Result<PathBuf, String> {
+    s.open_folders()?;
     let parent = target
         .parent()
         .filter(|p| !p.as_os_str().is_empty())

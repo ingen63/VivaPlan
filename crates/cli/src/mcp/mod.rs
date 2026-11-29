@@ -79,9 +79,16 @@ pub(crate) fn cmd_mcp(args: &[String]) -> crate::R {
     let mut session = Session::new(data, args.iter().any(|a| a == "--names"));
     session.read_only = args.iter().any(|a| read_only_flag(a) == Some(true));
     // #212: rule 6 compares canonical folders; #263: reading too.
+    // #345/AK2, AK4: an unusable folder does not end the start; it is reported and released nothing.
     for (i, a) in args.iter().enumerate() {
         if a == "--allow-dir" {
-            session.allowed.push(released_folder(&args[i + 1])?);
+            match released_folder(&args[i + 1]) {
+                Ok(dir) => session.allowed.push(dir),
+                Err(why) => {
+                    eprintln!("{why}. {}", session::CHOOSE_PLAN_FOLDER);
+                    session.rejected.push(args[i + 1].clone());
+                }
+            }
         }
     }
     session.locked = beta_lock(args);
@@ -170,13 +177,20 @@ pub(crate) fn with_home(path: &str, home: Option<&Path>) -> PathBuf {
 }
 
 /// #263: a folder of `--allow-dir`, canonical (`..` and symbolic links resolved); `~/` stands for the home folder,
-/// because a configuration file passes it to the server unexpanded.
+/// because a configuration file passes it to the server unexpanded. #345/AK2: a placeholder `${…}` the program of the
+/// AI did not replace is never a folder, even if one of that name exists.
 fn released_folder(dir: &str) -> Result<PathBuf, String> {
+    if dir.contains("${") {
+        return Err(format!(
+            "Plan folder not usable: {dir} is a placeholder that was not replaced"
+        ));
+    }
     let path = with_home(dir, home_folder().as_deref());
-    std::fs::canonicalize(&path)
-        .ok()
-        .filter(|d| d.is_dir())
-        .ok_or_else(|| format!("Folder not found: {dir}"))
+    match std::fs::canonicalize(&path) {
+        Ok(d) if d.is_dir() => Ok(d),
+        Ok(_) => Err(format!("Plan folder not usable: {dir} is not a folder")),
+        Err(_) => Err(format!("Plan folder not usable: {dir} was not found")),
+    }
 }
 
 /// #211: Progress notifications come about once a second (concept, section 8).
@@ -831,8 +845,16 @@ mod tests {
         );
         assert!(released_folder(tmp.path().join("none").to_str().unwrap())
             .unwrap_err()
-            .starts_with("Folder not found"));
-        assert!(released_folder(tmp.path().join("f.txt").to_str().unwrap()).is_err());
+            .ends_with("was not found"));
+        assert!(released_folder(tmp.path().join("f.txt").to_str().unwrap())
+            .unwrap_err()
+            .ends_with("is not a folder"));
+        // #345/AK2: a placeholder not replaced is never a folder, even if one of that name exists
+        let placeholder = tmp.path().join("${DOCUMENTS}");
+        std::fs::create_dir(&placeholder).unwrap();
+        assert!(released_folder(placeholder.to_str().unwrap())
+            .unwrap_err()
+            .ends_with("placeholder that was not replaced"));
         let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
         if let Some(home) = home.and_then(|h| std::fs::canonicalize(h).ok()) {
             assert_eq!(released_folder("~"), Ok(home.clone()));

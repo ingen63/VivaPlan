@@ -1000,19 +1000,14 @@ fn issue_263_ak5_read_only_switch_over_stdio() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("--read-only=maybe"));
 }
 
-/// #263/AK2: --allow-dir without a folder, or with a folder that does not exist, ends the start with a message instead of
-/// running without the limit.
+/// #263/AK2: --allow-dir without a folder ends the start with a message instead of running without the limit (a folder
+/// that is not usable: #345 below).
 #[test]
-fn issue_263_ak2_allow_dir_needs_an_existing_folder() {
+fn issue_263_ak2_allow_dir_needs_a_folder() {
     let tmp = tempfile::tempdir().unwrap();
-    let missing = tmp.path().join("none");
     for (args, want) in [
         (vec!["mcp", "--allow-dir"], "Unknown option --allow-dir"),
         (vec!["mcp", "--names", "--allow-dir"], "Unknown option --allow-dir"),
-        (
-            vec!["mcp", "--allow-dir", missing.to_str().unwrap()],
-            "Folder not found",
-        ),
     ] {
         let out = Command::new(env!("CARGO_BIN_EXE_vivaplan"))
             .args(&args)
@@ -1025,6 +1020,122 @@ fn issue_263_ak2_allow_dir_needs_an_existing_folder() {
         assert!(err.contains(want), "{args:?}: {err}");
         assert!(!err.contains("panicked"), "{args:?}: {err}");
     }
+}
+
+/// #345/AK2: The start with folders of --allow-dir; the server runs until the input ends, the message on stderr.
+fn start_stderr(home: &Path, dirs: &[&str]) -> String {
+    activate(&app_data_in(home));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_vivaplan"));
+    cmd.arg("mcp");
+    for d in dirs {
+        cmd.args(["--allow-dir", d]);
+    }
+    let out = cmd
+        .env(engine::beta::TEST_KEY_VAR, "1")
+        .env("HOME", home)
+        .env("APPDATA", home.join("AppData").join("Roaming"))
+        .env("USERPROFILE", home)
+        .env_remove("XDG_DATA_HOME")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    let err = String::from_utf8_lossy(&out.stderr).to_string();
+    assert!(out.status.success(), "{dirs:?}: {err}");
+    assert!(!err.contains("panicked"), "{err}");
+    err
+}
+
+/// #345/AK2, AK5: A folder of --allow-dir that is a placeholder not replaced, missing or not a folder does not end the
+/// start; stderr names the folder and the way out.
+#[test]
+fn issue_345_ak2_ak5_unusable_plan_folder_starts_with_a_message() {
+    let tmp = tempfile::tempdir().unwrap();
+    let missing = tmp.path().join("none");
+    let file = tmp.path().join("file.txt");
+    std::fs::write(&file, "x").unwrap();
+    for dir in ["${DOCUMENTS}", missing.to_str().unwrap(), file.to_str().unwrap()] {
+        let err = start_stderr(tmp.path(), &[dir]);
+        assert!(err.contains(&format!("Plan folder not usable: {dir}")), "{dir}: {err}");
+        assert!(
+            err.contains("Choose the plan folder in the settings of the extension"),
+            "{err}"
+        );
+    }
+}
+
+/// #345/AK3, AK5: With no usable folder the server is closed: plan_open of a file and plan_save refuse with the way out,
+/// the other tools work.
+// slow: starts the program and computes over stdio
+#[test]
+fn issue_345_ak3_ak5_unusable_plan_folder_releases_nothing() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (file, _) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 300, json!([]));
+    for dir in [
+        "${DOCUMENTS}".to_string(),
+        tmp.path().join("none").to_str().unwrap().to_string(),
+    ] {
+        let mut s = Server::start(tmp.path(), &["--allow-dir", &dir]);
+        s.initialize();
+        let (text, error) = s.tool("plan_open", json!({ "path": file.to_str().unwrap() }));
+        assert!(error, "{text}");
+        assert!(text.contains("No plan folder is released"), "{text}");
+        assert!(
+            text.contains("Choose the plan folder in the settings of the extension"),
+            "{text}"
+        );
+        assert!(!text.contains(tmp.path().to_str().unwrap()), "names no folder: {text}");
+        let (text, error) = s.tool("describe", json!({}));
+        assert!(!error, "{text}");
+        let (text, error) = s.tool("plan_open", json!({ "example": true }));
+        assert!(!error, "{text}");
+        let (text, error) = s.tool("simulation_run", json!({ "plan": "p1" }));
+        assert!(!error, "{text}");
+        let (text, error) = s.tool("plan_open", json!({ "new": true }));
+        assert!(!error, "{text}");
+        for path in [
+            "copy.vplan".to_string(),
+            tmp.path().join("copy.vplan").to_str().unwrap().to_string(),
+        ] {
+            let (text, error) = s.tool("plan_save", json!({ "plan": "p1", "path": path }));
+            assert!(error, "{text}");
+            assert!(
+                text.contains("Choose the plan folder in the settings of the extension"),
+                "{text}"
+            );
+        }
+        assert!(!tmp.path().join("copy.vplan").exists());
+        s.close();
+    }
+}
+
+/// #345/AK4, AK5: With one usable and one unusable folder only the usable one is released; the other is reported.
+// slow: starts the program over stdio
+#[test]
+fn issue_345_ak4_ak5_only_the_usable_folder_counts() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (a, b) = (tmp.path().join("A"), tmp.path().join("B"));
+    std::fs::create_dir(&a).unwrap();
+    std::fs::create_dir(&b).unwrap();
+    let (inside, _) = plan_file(&a, "plan.vplan", "bootstrap", 300, json!([]));
+    let (outside, _) = plan_file(&b, "other.vplan", "bootstrap", 300, json!([]));
+    let missing = tmp.path().join("none");
+    let dirs = [missing.to_str().unwrap(), a.to_str().unwrap()];
+    let err = start_stderr(tmp.path(), &dirs);
+    assert!(
+        err.contains(&format!("Plan folder not usable: {}", missing.display())),
+        "{err}"
+    );
+    assert!(!err.contains(a.to_str().unwrap()), "{err}");
+    let mut s = Server::start(tmp.path(), &["--allow-dir", dirs[0], "--allow-dir", dirs[1]]);
+    s.initialize();
+    let (text, error) = s.tool("plan_open", json!({ "path": inside.to_str().unwrap() }));
+    assert!(!error, "{text}");
+    let (text, error) = s.tool("plan_open", json!({ "path": outside.to_str().unwrap() }));
+    assert!(error && text.contains("outside the plan folder"), "{text}");
+    let (text, error) = s.tool("plan_save", json!({ "plan": "p1", "path": "copy.vplan" }));
+    assert!(!error, "{text}");
+    assert!(a.join("copy.vplan").is_file());
+    s.close();
 }
 
 /// #269/AK2, AK4: Over stdio a new plan opens empty with the missing inputs; after plan_set it is saved as a new file in

@@ -48,7 +48,7 @@ USER_CONFIG = {
         "description": "Folder with your VivaPlan plans. The server opens and saves plans only in this folder and its "
                        "subfolders.",
         "required": True,
-        "default": "${DOCUMENTS}",
+        # #345/AK1: no default; Claude Desktop stores a placeholder such as ${DOCUMENTS} literally as the value.
     },
     "read_only": {
         "type": "boolean",
@@ -230,6 +230,8 @@ def check_manifest(m: dict, names: set[str]) -> list[str]:
     folder = config.get("plan_folder", {})
     if folder.get("type") != "directory" or folder.get("required") is not True or folder.get("multiple"):
         errors.append("user_config.plan_folder must be one folder (type directory), required")
+    if "default" in folder:
+        errors.append("user_config.plan_folder must have no default: the folder is chosen at installation (#345)")
     switch = config.get("read_only", {})
     if switch.get("type") != "boolean" or switch.get("default") is not False:
         errors.append("user_config.read_only must be a switch (type boolean), default off")

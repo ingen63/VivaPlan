@@ -66,6 +66,10 @@ pub(crate) struct SessionResult {
     pub(crate) at: Instant,
 }
 
+/// #345/AK2, AK3: The way out when the plan folder of the installation is not usable.
+pub(crate) const CHOOSE_PLAN_FOLDER: &str = "Choose the plan folder in the settings of the extension (Claude Desktop: \
+     Settings, Extensions, VivaPlan) and switch the extension off and on again.";
+
 pub(crate) struct Session {
     pub(crate) data: AppData,
     /// `--names`: names are not replaced.
@@ -75,6 +79,8 @@ pub(crate) struct Session {
     /// #212: Folders released with `--allow-dir` for `plan_save` (rule 6), canonical; #263: with at least one, plans
     /// are read and written only inside them (subfolders included).
     pub(crate) allowed: Vec<PathBuf>,
+    /// #345/AK3: Folders of `--allow-dir` that were not usable (as given); with none usable the server is closed.
+    pub(crate) rejected: Vec<String>,
     /// #302/AK3: The home folder for `~/` in the paths of `plan_open` and `plan_save` (set by tests).
     pub(crate) home: Option<PathBuf>,
     pub(crate) plans: Vec<OpenPlan>,
@@ -94,6 +100,7 @@ impl Session {
             names,
             read_only: false,
             allowed: Vec::new(),
+            rejected: Vec::new(),
             home: super::home_folder(),
             plans: Vec::new(),
             results: Vec::new(),
@@ -104,9 +111,22 @@ impl Session {
         }
     }
 
+    /// #345/AK3: Refused if folders were given with `--allow-dir` but none is usable: then no folder is released and no
+    /// file is opened or saved, never more than with a usable folder (#263). The answer names no folder.
+    pub(crate) fn open_folders(&self) -> Result<(), String> {
+        if self.allowed.is_empty() && !self.rejected.is_empty() {
+            return Err(format!(
+                "No plan folder is released: the plan folder given when setting up VivaPlan is not usable, so this \
+                 server opens and saves no plan files. {CHOOSE_PLAN_FOLDER}"
+            ));
+        }
+        Ok(())
+    }
+
     /// #263/AK2: The canonical path of a plan file to read. With folders released by `--allow-dir` only a file inside
     /// one of them (`..` and symbolic links are resolved first); without, every path as before.
     pub(crate) fn readable(&self, path: &Path) -> Result<PathBuf, String> {
+        self.open_folders()?;
         if self.allowed.is_empty() {
             return Ok(path.to_path_buf());
         }
