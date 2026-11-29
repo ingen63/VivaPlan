@@ -130,6 +130,13 @@ const SOURCES: &[Source] = &[
         retrieved: "30.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "JU",
+        name: "Guichet virtuel Jura, Calculez vos impôts (personnes physiques; prestations en capital)",
+        url: "https://guichet.jura.ch/ExternalServices/TaxCalculator_v2/calculator.aspx",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
@@ -175,6 +182,10 @@ const GE_WEALTH_SUPPLEMENT: &[(Kind, f64)] = &[
 /// income tax of natural persons, not on lump sums); the tax data do not hold it yet (issue draft in the report of
 /// #293). The test adds the reduction back to the reference.
 const VD_CANTON_INCOME_REDUCTION: f64 = 0.05;
+
+/// Known deviation (AK6): the church tax of Jura is a percentage of the cantonal tax (simple tax × 2.85), the tax data
+/// apply it to the simple tax (issue draft in the report of #293). The test divides the reference by this factor.
+const JU_CHURCH_ON_CANTONAL_TAX: f64 = 2.85;
 
 /// Known deviation (AK6): parts that VivaPlan does not model, with the reason: canton, household, income (true) or
 /// wealth, reason. These parts are not compared.
@@ -284,6 +295,7 @@ struct LumpSum {
 // Neuchâtel (BFS 6458): canton 124 %, municipality 65 %; the income tax of the household with children before the
 // reduction for children (shown on the total); the calculator subtracts 251 instead of 263 per child from the
 // federal tax. «check-english: allow»
+// Jura (Delémont, BFS 6711): the Reformed church tax is 8.1 % of the cantonal tax, split on income and wealth.
 // St. Gallen (BFS 3203): canton and municipality (and church) together, multiplier 243 % (Reformed 268 %).
 const CASES: &[Case] = &[
     Case {
@@ -836,6 +848,56 @@ const CASES: &[Case] = &[
         income: [18550.20, 9723.90, 0.0],
         wealth: [758.30, 397.50, 0.0],
     },
+    Case {
+        canton: "JU",
+        bfs: 6711,
+        municipality: "Delémont",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [5459.35, 3639.55, 0.0],
+        wealth: [775.20, 516.80, 0.0],
+    },
+    Case {
+        canton: "JU",
+        bfs: 6711,
+        municipality: "Delémont",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [7519.60, 5013.05, 0.0],
+        wealth: [2125.80, 1417.20, 0.0],
+    },
+    Case {
+        canton: "JU",
+        bfs: 6711,
+        municipality: "Delémont",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [12774.65, 8516.45, 0.0],
+        wealth: [240.85, 160.55, 0.0],
+    },
+    Case {
+        canton: "JU",
+        bfs: 6711,
+        municipality: "Delémont",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [15666.90, 10444.60, 0.0],
+        wealth: [561.45, 374.30, 0.0],
+    },
+    Case {
+        canton: "JU",
+        bfs: 6711,
+        municipality: "Delémont",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [8257.50, 5505.00, 8257.50 * 0.081],
+        wealth: [347.70, 231.80, 347.70 * 0.081],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -993,6 +1055,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         amount: 600_000.0,
         parts: [24704.10, 12949.70, 0.0, 12814.20],
     },
+    LumpSum {
+        canton: "JU",
+        bfs: 6711,
+        married: false,
+        amount: 300_000.0,
+        parts: [12919.05, 8612.70, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "JU",
+        bfs: 6711,
+        married: true,
+        amount: 600_000.0,
+        parts: [21260.45, 14173.60, 0.0, 12776.00],
+    },
 ];
 
 /// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
@@ -1031,6 +1107,7 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     ("TG", 100_000.0, 200_000.0),
     // LIPP GE Art. 58 Abs. 1, RCEPF Art. 16 Abs. 1 (indexed 2026)
     ("GE", 87_872.0, 175_743.0),
+    ("JU", 28_500.0, 57_000.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
@@ -1100,7 +1177,12 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
         } else {
             1.0
         };
-        let want_income = [c.income[0] / vd + child_reduction, c.income[1], c.income[2]];
+        let ju = if c.canton == "JU" {
+            JU_CHURCH_ON_CANTONAL_TAX
+        } else {
+            1.0
+        };
+        let want_income = [c.income[0] / vd + child_reduction, c.income[1], c.income[2] / ju];
         let skip = |income: bool| {
             NOT_COMPARED
                 .iter()
@@ -1111,7 +1193,7 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
         } else {
             0.0
         };
-        let want_wealth = [c.wealth[0] - supplement, c.wealth[1], c.wealth[2]];
+        let want_wealth = [c.wealth[0] - supplement, c.wealth[1], c.wealth[2] / ju];
         let mut check = |name: &str, mine: f64, want: f64| {
             let d = deviation(mine, want);
             if d > worst {
