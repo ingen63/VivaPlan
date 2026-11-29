@@ -67,6 +67,13 @@ const SOURCES: &[Source] = &[
         retrieved: "29.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "ZG",
+        name: "Steuerrechner Kanton Zug (Einkommens- und Vermögenssteuern; Kapitalabfindungen aus Vorsorge)",
+        url: "https://steuern.zg.ch/private/calculator",
+        retrieved: "29.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
@@ -137,6 +144,8 @@ struct LumpSum {
 // Ticino (Lugano, BFS 5192): canton 100 %, municipality 80 %; Ticino levies no church tax through the canton.
 // Valais (Sion, BFS 6266, index 176 %, coefficient 1.10): income tax after the reduction for married couples (#297);
 // no church tax in the calculator.
+// Zug (BFS 1711): simple tax × multiplier as for Zurich (canton 78 %, municipality 52 %, Reformed church 6 %); the
+// citizens' community tax (Bürgergemeinde) is 0 for persons without citizenship of Zug. «check-english: allow»
 const CASES: &[Case] = &[
     Case {
         canton: "ZH",
@@ -268,6 +277,56 @@ const CASES: &[Case] = &[
         income: [12814.10, 9132.60, 0.0],
         wealth: [600.00, 660.00, 0.0],
     },
+    Case {
+        canton: "ZG",
+        bfs: 1711,
+        municipality: "Zug",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [2551.0 * 0.78, 2551.0 * 0.52, 0.0],
+        wealth: [232.05 * 0.78, 232.05 * 0.52, 0.0],
+    },
+    Case {
+        canton: "ZG",
+        bfs: 1711,
+        municipality: "Zug",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [3446.0 * 0.78, 3446.0 * 0.52, 0.0],
+        wealth: [882.25 * 0.78, 882.25 * 0.52, 0.0],
+    },
+    Case {
+        canton: "ZG",
+        bfs: 1711,
+        municipality: "Zug",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [6634.50 * 0.78, 6634.50 * 0.52, 0.0],
+        wealth: [63.75 * 0.78, 63.75 * 0.52, 0.0],
+    },
+    Case {
+        canton: "ZG",
+        bfs: 1711,
+        municipality: "Zug",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [7061.0 * 0.78, 7061.0 * 0.52, 0.0],
+        wealth: [147.0 * 0.78, 147.0 * 0.52, 0.0],
+    },
+    Case {
+        canton: "ZG",
+        bfs: 1711,
+        municipality: "Zug",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [3930.50 * 0.78, 3930.50 * 0.52, 3930.50 * 0.06],
+        wealth: [85.0 * 0.78, 85.0 * 0.52, 85.0 * 0.06],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -313,6 +372,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         amount: 600_000.0,
         parts: [21907.10, 22953.00, 0.0, 12776.00],
     },
+    LumpSum {
+        canton: "ZG",
+        bfs: 1711,
+        married: false,
+        amount: 300_000.0,
+        parts: [5659.30, 3772.85, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "ZG",
+        bfs: 1711,
+        married: true,
+        amount: 600_000.0,
+        parts: [12819.05, 8546.00, 0.0, 12776.00],
+    },
 ];
 
 /// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
@@ -337,6 +410,8 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     ("TI", 0.0, 60_000.0),
     // LF VS Art. 59 Abs. 1 lit. a and b: married couples, single persons without children
     ("VS", 45_000.0, 90_000.0),
+    // StG ZG § 44 Abs. 1 and § 45: single persons, married couples (indexed amounts 2026)
+    ("ZG", 204_000.0, 408_000.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
