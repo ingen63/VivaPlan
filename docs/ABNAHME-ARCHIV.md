@@ -2924,3 +2924,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #347/AK4 | Beispiel «spending» in `describe` sagt dasselbe. | ☑ | **gilt** | [mod.rs](../crates/cli/src/mcp/mod.rs) `issue_347_ak3_ak4_…` | 29.11.2026 ok (Test) |
 | #347/AK5 | Test einer Optimierung mit `flows.spendingFactor` für Entnahmerate und geplante Ausgaben. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_347_ak1_ak2_ak5_…` | 29.11.2026 ok (Test) |
 | #347/AK6 | Hilfe «Mit KI verbinden» und `docs/VivaPlan in Claude (MCP).md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
+
+### #349 Einstellungen der KI-Ergebnisse immer mit Bezeichnung und Übersetzung der App nennen
+
+[Issue #349](https://github.com/ingen63/VivaPlan/issues/349) · geschlossen · Umsetzung: 4ce772c · Fund aus der Nutzung
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #349/AK1 | Einstellung zu internem Feld trägt `text` «<Bezeichnung>: <Wert> entspricht <Änderungen>», dieselben wie in `inAppTerms.changes`. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_349_ak1_ak3_ak4_ak6_…`, [labels.rs](../crates/engine/tests/labels.rs) `issue_349_ak1_ak3_…` | 29.11.2026 ok (Test) |
+| #349/AK2 | Alle Felder aus #333/AK1: Bezeichnung und Übersetzung oder Verweis auf das sichtbare Feld; Test über die ganze Liste. | ☑ | **gilt** | [labels.rs](../crates/engine/tests/labels.rs) `issue_349_ak2_…` | 29.11.2026 ok (Test) |
+| #349/AK3 | Einstellungen sichtbarer Felder mit Bezeichnung und Wert der App. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_349_ak1_ak3_ak4_ak6_…`, [labels.rs](../crates/engine/tests/labels.rs) `issue_349_ak1_ak3_…` | 29.11.2026 ok (Test) |
+| #349/AK4 | `field_label`/`change_text` mit Bezeichnungen der Auswahlfelder und -werte (`returns.source`, `withdrawal.strategy`). | ☑ | **gilt** | [labels.rs](../crates/engine/tests/labels.rs) `issue_349_ak4_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_349_ak1_ak3_ak4_ak6_…` | 29.11.2026 ok (Test) |
+| #349/AK5 | `instructions` und Beschreibung von `evaluate` verlangen, nur diese Texte zu nennen. | ☑ | **gilt** | [mod.rs](../crates/cli/src/mcp/mod.rs) `issue_349_ak5_…` | 29.11.2026 ok (Test) |
+| #349/AK6 | Tests über stdio: VPW mit Faktor 0.85, geplante Ausgaben, AK4 für beide Auswahlfelder. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_349_ak1_ak3_ak4_ak6_…` | 29.11.2026 ok (Test) |
+| #349/AK7 | Hilfe «Mit KI verbinden» und `docs/VivaPlan in Claude (MCP).md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
