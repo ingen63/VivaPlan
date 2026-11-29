@@ -2939,6 +2939,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #349/AK6 | Tests über stdio: VPW mit Faktor 0.85, geplante Ausgaben, AK4 für beide Auswahlfelder. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_349_ak1_ak3_ak4_ak6_…` | 29.11.2026 ok (Test) |
 | #349/AK7 | Hilfe «Mit KI verbinden» und `docs/VivaPlan in Claude (MCP).md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
 
+### #352 Proptest: mehr Einkommen ergibt weniger Endvermögen (#294/AK3)
+
+[Issue #352](https://github.com/ingen63/VivaPlan/issues/352) · geschlossen · Umsetzung: 8156261 · Fund aus Test (geplanter Lauf «Test quality»)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #352/AK1 | Ursache geklärt und im Issue beschrieben (Fehler im Rechenkern oder fachlich begründete Ausnahme). | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_352_ak3_…` | 29.11.2026 ok (Kommentar: weniger Pflicht-Amortisation bei mehr Einkommen, Hypothekarzins über Rendite) |
+| #352/AK2 | Ausnahme erkennt `not_less` mit Begründung, ohne pauschal gelockerte Toleranz. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak3_…`, `issue_352_ak3_…` | 29.11.2026 ok (Test, auch mit 20'000 Fällen) |
+| #352/AK3 | Gefundener Fall als fester Regressionstest. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_352_ak3_…` | 29.11.2026 ok (Test) |
+| #352/AK4 | Golden-Änderungen nur mit Begründung. | ☑ | **gilt** | – | 29.11.2026 ok (keine Golden-Datei geändert) |
+
 ### #350 Einstellungen der KI-Ergebnisse: Meilensteine und zusammengesetzte Werte in Worten der App
 
 [Issue #350](https://github.com/ingen63/VivaPlan/issues/350) · geschlossen · Umsetzung: 5366fe9, 8c8ec8b · Fund aus der Nutzung
