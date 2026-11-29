@@ -612,6 +612,8 @@ If liquid wealth runs low, the app sells the property in the following month. Th
 
 An emergency sale shows that the plan does not work out without selling the property. If [Never sell properties](#f-re-never-sell) is switched on, there is no emergency sale. It appears in the [events](#r-events) of the results. The higher the threshold, the earlier the sale.
 
+**Liquid wealth negative:** If the income covers the running costs, there is no emergency sale, even if a larger payment (for example the tax) takes the liquid wealth below zero. The app then warns: an event names the month and the missing amount, the check list shows a warning, and the figure «Lowest liquid wealth» shows the negative value. The gap is not financed in the plan (for example with a loan).
+
 ## @f-re-never-sell Never sell properties
 Keywords: switch, sale, emergency sale, affordability, without sale, keep
 

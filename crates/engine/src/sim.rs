@@ -74,6 +74,8 @@ pub enum EventKind {
     Buckets,
     Withdrawal,
     Depleted,
+    /// #340: Liquid wealth negative for the first time while a property is kept (no emergency sale, not depleted).
+    LiquidNegative,
 }
 
 /// #65: Rules of the property gain tax for one property.
@@ -1991,6 +1993,8 @@ struct Run<'a> {
     s: &'a Simulator,
     path: &'a MarketPath,
     record: bool,
+    /// #340: the warning «liquid wealth negative» is logged (once per run).
+    liquid_negative_noted: bool,
     cash: f64,
     stocks: f64,
     bonds: f64,
@@ -2140,6 +2144,7 @@ impl<'a> Run<'a> {
             s,
             path,
             record,
+            liquid_negative_noted: false,
             cash: s.cash0,
             stocks: s.stocks0,
             bonds: s.bonds0,
@@ -4351,6 +4356,13 @@ impl<'a> Run<'a> {
             {
                 self.summary.depleted = Some(m);
                 self.event(m, EventKind::Depleted, msg!(event_depleted));
+            }
+            // #340: warning when the liquid wealth falls below zero without depletion (an owned home is kept because
+            // the emergency criterion does not apply, for example a tax payment while the income covers the costs)
+            if liquid < -0.005 && self.summary.depleted.is_none() && !self.liquid_negative_noted {
+                self.liquid_negative_noted = true;
+                let text = msg!(event_liquid_negative, amount = -liquid, currency = self.s.currency);
+                self.event(m, EventKind::LiquidNegative, text);
             }
             if s.retire_at() == Some(m) {
                 self.summary.total_at_retirement = Some(total);

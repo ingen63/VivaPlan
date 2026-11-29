@@ -202,7 +202,7 @@ function adapt(r) {
   // #241: with the price index of December for the additional amount (prices of the start) in the details of a row
   out.taxBasis = new Map(r.records.filter(x => x.taxBasis).map(x => [x.month.slice(0, 4), { ...x.taxBasis, priceIndex: x.priceIndex }]));
   for (const e of r.events) {
-    out.events.push({ m: ym2i(e.month), label: msgText(e), kind: e.kind, tick: TICK_KINDS.includes(e.kind), bad: e.kind === "emergencySale" || e.kind === "depleted" });
+    out.events.push({ m: ym2i(e.month), label: msgText(e), kind: e.kind, tick: TICK_KINDS.includes(e.kind), bad: e.kind === "emergencySale" || e.kind === "depleted" || e.kind === "liquidNegative" });
     if (e.kind === "pillar3aPayout") out.p3a.push({ m: ym2i(e.month), text: msgText(e) });
   }
   // Purchase, sale and emergency sale of properties for the timeline
@@ -265,6 +265,8 @@ function collectIssues() {
   if (lastSim) {
     if (lastSim.depleted !== null) v.push({ sev: "err", sec: "flows", text: tr("issues.previewDepleted", { ymShow: ymShow(i2ym(lastSim.depleted)), depleted: ageStr(lastSim.depleted) }) });
     for (const ev of lastSim.events) if (ev.kind === "emergencySale") v.push({ sev: "warn", sec: "realestate", text: tr("issues.previewEmergency", { ymShow: ymShow(i2ym(ev.m)), m: ageStr(ev.m) }) });
+    // #340: liquid wealth below zero without an emergency sale
+    for (const ev of lastSim.events) if (ev.kind === "liquidNegative") v.push({ sev: "warn", sec: "realestate", text: tr("issues.previewLiquidNegative", { ymShow: ymShow(i2ym(ev.m)), m: ageStr(ev.m) }) });
   }
   return v;
 }
@@ -2495,7 +2497,7 @@ function renderKpis() {
     <div class="kpi"><div class="k">${tr("kpi.wealthAtRetire")}</div><div class="v">${s.totalAtRetire != null ? fmtMio(s.totalAtRetire) : "–"}</div><div class="s">${ymShow(i2ym(s.retireM))}</div></div>
     <div class="kpi ${last > 0 ? "good" : "bad"}"><div class="k">${tr("kpi.wealthAtEnd")}</div><div class="v">${fmtMio(last)}</div><div class="s">${tr("kpi.ageNominal", { e: ageStr(e) })}</div></div>
     <div class="kpi ${s.depleted !== null ? "bad" : "good"}"><div class="k">${tr("kpi.moneyLasts")}</div><div class="v">${s.depleted !== null ? tr("kpi.age") + ageStr(s.depleted) : tr("kpi.endOk")}</div><div class="s">${s.depleted !== null ? ymShow(i2ym(s.depleted)) : tr("kpi.wholePeriod")}</div></div>
-    <div class="kpi"><div class="k">${tr("kpi.minLiquid")}</div><div class="v">${fmtMio(Math.max(0, s.minLiquid))}</div><div class="s">${tr("kpi.ageAt", { minLiquidM: ageStr(s.minLiquidM) })}</div></div>`;
+    <div class="kpi"><div class="k">${tr("kpi.minLiquid")}</div><div class="v">${fmtMio(s.minLiquid)}</div><div class="s">${tr("kpi.ageAt", { minLiquidM: ageStr(s.minLiquidM) })}</div></div>`;
 }
 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -3965,7 +3967,7 @@ function runChartsHtml(res, p) {
 function drawRunCharts(res, p) {
   const recs = res.records, x = recs.map(r => ym2i(r.month));
   const tipHead = i => `${tr("runTip.head", { ymShow: ymShow(recs[i].month), ageStr: ageStr(x[i]) })}<br>`;
-  const marks = res.events.filter(e => ["retirement", "ahvStart", "sale", "emergencySale", "purchase", "depleted"].includes(e.kind)).map(e => ({ x: ym2i(e.month), label: `${atAge(e.month)}: ${msgText(e)}`, color: e.kind === "depleted" || e.kind === "emergencySale" ? "--err" : "--muted" }));
+  const marks = res.events.filter(e => ["retirement", "ahvStart", "sale", "emergencySale", "purchase", "depleted", "liquidNegative"].includes(e.kind)).map(e => ({ x: ym2i(e.month), label: `${atAge(e.month)}: ${msgText(e)}`, color: e.kind === "depleted" || e.kind === "emergencySale" || e.kind === "liquidNegative" ? "--err" : "--muted" }));
   const w = k => recs.map(r => rv(r, k(r)));
   Charts.time($(`#${p}-wealth`), $(`#${p}-wealth-tip`), { x, xFmt: xLabel, view: resultView(), onZoom: zoomAbs, yFmt: fmtMio, marks,
     stack: [{ color: "--c3", values: w(r => Math.max(0, r.pensionFund + r.pillar3a)) }, { color: "--c2", values: w(r => Math.max(0, r.propertyEquity)) }, { color: "--c1", values: w(r => Math.max(0, r.liquid)) }],

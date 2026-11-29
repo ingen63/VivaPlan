@@ -612,6 +612,8 @@ Wird das liquide Vermögen knapp, verkauft die App die Immobilie im Folgemonat. 
 
 Ein Notverkauf zeigt, dass die Planung ohne Immobilienverkauf nicht aufgeht. Ist [Immobilien nie verkaufen](#f-re-never-sell) eingeschaltet, gibt es keinen Notverkauf. Er erscheint in den [Ereignissen](#r-events) der Ergebnisse. Je höher die Schwelle, desto früher wird verkauft.
 
+**Liquides Vermögen negativ:** Deckt das Einkommen die laufenden Kosten, gibt es keinen Notverkauf, auch wenn eine grössere Zahlung (zum Beispiel die Steuer) das liquide Vermögen unter null bringt. Die App warnt dann: Ein Ereignis nennt Monat und fehlenden Betrag, die Prüfliste zeigt eine Warnung, und die Kennzahl «Tiefstes liquides Vermögen» zeigt den negativen Wert. Die Lücke ist in der Planung nicht finanziert (etwa mit einem Kredit).
+
 ## @f-re-never-sell Immobilien nie verkaufen
 Stichworte: Schalter, Verkauf, Notverkauf, Tragbarkeit, ohne Verkauf, behalten
 

@@ -612,6 +612,8 @@ Si la fortune liquide devient insuffisante, l’application vend le bien immobil
 
 Une vente forcée montre que la planification ne fonctionne pas sans vente immobilière. Si [Ne jamais vendre les biens immobiliers](#f-re-never-sell) est activé, il n’y a pas de vente forcée. Elle apparaît dans les [événements](#r-events) des résultats. Plus le seuil est élevé, plus la vente intervient tôt.
 
+**Fortune liquide négative:** Si le revenu couvre les frais courants, il n’y a pas de vente forcée, même si un paiement plus important (par exemple l’impôt) fait passer la fortune liquide sous zéro. L’app avertit alors: un événement indique le mois et le montant manquant, la liste de contrôle affiche un avertissement, et l’indicateur «Fortune liquide la plus basse» affiche la valeur négative. Le manque n’est pas financé dans la planification (par exemple par un crédit).
+
 ## @f-re-never-sell Ne jamais vendre les biens immobiliers
 Mots-clés: commutateur, vente, vente forcée, capacité financière, sans vente, conserver
 

@@ -5700,6 +5700,21 @@
     "text": "Wealth depleted"
   },
   {
+    "code": "event_liquid_negative",
+    "params": {
+      "amount": 12345.678,
+      "currency": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "Liquid wealth negative ({amount:fix0} {currency} missing): no emergency sale because the income covers the running costs; the gap is not financed in the plan",
+    "text": "Liquid wealth negative (12346 Person 2 missing): no emergency sale because the income covers the running costs; the gap is not financed in the plan"
+  },
+  {
     "code": "reason_emergency_criterion",
     "params": {},
     "template": "Emergency sale criterion",

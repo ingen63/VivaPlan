@@ -921,6 +921,7 @@ codes! {
     event_guardrail_raise => "Guardrail: withdrawal raised by {adjust:pct0} % to {amount:fix0} {currency} per year (rate {rate:pct1} %)",
     event_strategy_applied => "Withdrawal strategy applied after {reasons}",
     event_depleted => "Wealth depleted",
+    event_liquid_negative => "Liquid wealth negative ({amount:fix0} {currency} missing): no emergency sale because the income covers the running costs; the gap is not financed in the plan",
     // Reasons (emergency sale, withdrawal strategy, inflows into the buckets)
     reason_emergency_criterion => "Emergency sale criterion",
     reason_wealth_negative => "Wealth < 0",

@@ -1163,3 +1163,23 @@ test.describe("Percentiles ordered by the chosen view (#265)", () => {
     await noErrors(page, errors);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+test.describe("Negative liquid wealth without an emergency sale (#340)", () => {
+  test("AK3: the check list warns and the figure shows the negative value", async ({ page }) => {
+    const errors = await open(page);
+    await previewIdle(page);
+    const out = await page.evaluate(() => {
+      const m = lastSim.events.length ? lastSim.events[0].m : startM();
+      lastSim.events.push({ m, label: "x", kind: "liquidNegative", tick: false, bad: true });
+      lastSim.minLiquid = -4933;
+      const issues = collectIssues().filter(x => x.text.includes("liquides Vermögen negativ"));
+      renderKpis();
+      const kpi = [...document.querySelectorAll("#kpis .kpi")].map(k => k.innerText.replace(/\s+/g, " ")).find(t => t.startsWith("Tiefstes liquides Vermögen"));
+      return { issues: issues.map(x => x.sev), kpi };
+    });
+    expect(out.issues).toEqual(["warn"]);
+    expect(out.kpi).toMatch(/-5k|−5k/);
+    await noErrors(page, errors);
+  });
+});

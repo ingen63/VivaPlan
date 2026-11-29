@@ -612,6 +612,8 @@ Se la sostanza liquida diventa scarsa, l’app vende l’immobile nel mese succe
 
 Una vendita forzata mostra che la pianificazione non funziona senza vendita immobiliare. Se [Non vendere mai gli immobili](#f-re-never-sell) è attivato, non c’è vendita forzata. Appare negli [eventi](#r-events) dei risultati. Più alta è la soglia, prima si vende.
 
+**Sostanza liquida negativa:** Se il reddito copre i costi correnti, non c’è vendita forzata, anche se un pagamento più grande (per esempio l’imposta) porta la sostanza liquida sotto zero. L’app allora avverte: un evento indica il mese e l’importo mancante, la lista di controllo mostra un avviso, e l’indicatore «Sostanza liquida minima» mostra il valore negativo. La lacuna non è finanziata nella pianificazione (per esempio con un credito).
+
 ## @f-re-never-sell Non vendere mai gli immobili
 Parole chiave: commutatore, vendita, vendita forzata, sostenibilità, senza vendita, mantenere
 

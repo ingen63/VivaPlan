@@ -11,7 +11,7 @@
 //! `tests/proptest-regressions/proptest_domain.txt`.
 
 use engine::model::{Plan, TaxLocation};
-use engine::sim::{PropertyEventKind, SimResult, Simulator};
+use engine::sim::{EventKind, PropertyEventKind, SimResult, Simulator};
 use engine::taxdata::{self, Resolved};
 use engine::time::YearMonth;
 use engine::validate::{self, Severity};
@@ -356,14 +356,15 @@ fn check_bounds(h: &Household) -> Result<(), TestCaseError> {
             expected
         );
     }
-    // Reserve: liquid wealth below zero ⇒ emergency sale or warning «aufgebraucht»
-    // #340: exception until clarified: an owned home whose emergency criterion does not apply because the income of
-    // the month covers the spending (a tax payment makes the account negative)
-    let exception =
-        |r: &engine::sim::MonthRecord| h.home.is_some() && r.property_equity > 0.0 && r.income >= r.spending;
-    if let Some(r) = res.records.iter().find(|r| r.liquid < -0.005 && !exception(r)) {
+    // Reserve: liquid wealth below zero ⇒ emergency sale, warning «aufgebraucht» or the warning «liquid wealth
+    // negative» (#340)
+    if let Some(r) = res.records.iter().find(|r| r.liquid < -0.005) {
+        let warned = res
+            .events
+            .iter()
+            .any(|e| e.kind == EventKind::LiquidNegative && e.month <= r.month);
         prop_assert!(
-            res.summary.emergency_sales > 0 || res.summary.depleted.is_some(),
+            res.summary.emergency_sales > 0 || res.summary.depleted.is_some() || warned,
             "liquides Vermögen {} im {} ohne Notverkauf und ohne Warnung",
             r.liquid,
             r.month
@@ -509,4 +510,46 @@ proptest! {
     fn issue_294_ak5_no_inflation_real_equals_nominal(h in household()) {
         with_plan(check_no_inflation(&h), &h)?;
     }
+}
+
+/// #340/AK2: found by #294/AK2: single, 56, home 400'000 without a mortgage, no free wealth, income above the spending,
+/// retirement at 58 with a lump sum. A tax payment made the liquid wealth negative (−4'933 in 05.2028) without an
+/// emergency sale and without a warning; now an event warns in the first negative month.
+#[test]
+fn issue_340_ak2_negative_liquid_wealth_with_home_is_warned() {
+    let h = Household {
+        married: false,
+        home: Some((400_000.0, 0.0)),
+        start_age: 56,
+        retirement: Retirement::Early(58),
+        lumpsum: 1.0,
+        municipality: 221,
+        strategy: "guardrails",
+        income: 8043.812354357667,
+        partner_income: 0.0,
+        spending: 6399.199733060468,
+        wealth: 0.0,
+        stock_share: 0.0,
+        pk: 1377932.8106267268,
+        ahv: 1200.0,
+        stock_return: 0.0,
+        bond_return: 0.0,
+        inflation: 0.0,
+    };
+    let (_, res) = run(&plan(&h)).expect("Plan ohne Prüffehler");
+    let first = res
+        .records
+        .iter()
+        .find(|r| r.liquid < -0.005)
+        .expect("liquides Vermögen wird negativ");
+    assert_eq!(res.summary.emergency_sales, 0);
+    assert!(res.summary.depleted.is_none());
+    let warnings: Vec<_> = res
+        .events
+        .iter()
+        .filter(|e| e.kind == EventKind::LiquidNegative)
+        .collect();
+    assert_eq!(warnings.len(), 1, "genau eine Warnung je Lauf");
+    assert_eq!(warnings[0].month, first.month);
+    assert!(res.summary.min_liquid < 0.0, "die Kennzahl hat den negativen Wert");
 }
