@@ -1610,6 +1610,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #201/AK8 | Ohne IndexedDB (gesperrter Speicher) bleibt das Ergebnis bis zum Schliessen im Arbeitsspeicher, wie bei Simulationen. … | ☑ | **gilt** | [ui-optimierung.spec.js](../e2e/ui-optimierung.spec.js) «AK8» (#201) | 22.11.2026 ok |
 | #201/AK9 | Hilfe und `docs/BESCHREIBUNG.md` beschreiben das Speichern und Öffnen von Optimierungen. | ☑ | **gilt** | kein Test (Durchsicht); Hilfe-Tests [help.rs](../crates/app/tests/help.rs) | 22.11.2026 ok: vier Sprachen, Beschreibung, Spezifikation |
 
+### #202 GitHub-Actions-Verbrauch senken
+
+[Issue #202](https://github.com/ingen63/VivaPlan/issues/202) · geschlossen · Umsetzung: 12c3a2f
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #202/AK1 | `mutants-diff` startet nicht mehr nächtlich, sondern einmal pro Woche zu einer festen Zeit (`schedule`). Die übrigen nächtlichen … | ☑ | **gilt** | kein Test (Durchsicht `test-quality.yml`, `actionlint`) | 29.11.2026 ok: wöchentlicher Lauf 46252251593 nur mit `mutants-diff`; nächtlicher Lauf 46253191203 ohne `mutants-diff`, übrige Jobs liefen |
+| #202/AK2 | `mutants-diff` läuft in 4 Teilen (`--shard i/4`) statt in 16. | ☑ | **gilt** | kein Test (Durchsicht `test-quality.yml`) | 22.11.2026 ok |
+| #202/AK3 | Der wöchentliche Lauf mutiert nur die geänderten Zeilen des Rechenkerns (`crates/engine`). Er vergleicht mit dem letzten … | ☑ | **gilt** | kein Test (Durchsicht; Abfrage `gh run list`/`gh run view` lokal gegen vorhandene Läufe) | 29.11.2026 ok: Lauf 46252251593, nur `crates/engine/*.rs`, Basis = Commit vor 7 Tagen (kein früherer grüner Wochenlauf), in der Zusammenfassung; der Lauf selbst rot (Zeitlimit, 15 nicht erkannte Mutanten, Kommentar im Issue) |
+| #202/AK4 | Ein Start von Hand mit `nightly` startet `mutants-diff` weiterhin. Bei einem Pull Request bleibt das Verhalten gleich. | ☑ | **gilt** | kein Test (Durchsicht `test-quality.yml`) | 22.11.2026 ok |
+| #202/AK5 | «Installationspakete» baut nur das `.dmg` für macOS, als Start von Hand und durch ein Versions-Tag. Der Release-Entwurf … | ☑ | **gilt** | kein Test (Durchsicht `pakete.yml`, `actionlint`) | 25.11.2026 überholt durch #203: neues Verhalten geprüft (Lauf 45577107168 baut alle drei Plattformen, Release-Entwurf mit allen Paketen) |
+| #202/AK6 | `docs/TESTS.md` und die Kommentare in den Workflows beschreiben den neuen Ablauf. Hilfe und Übersicht nennen die Pakete für … | ☑ | **gilt** | kein Test (Durchsicht, `grep`) | 22.11.2026 ok: TESTS, ENTWICKLUNG, BESCHREIBUNG, README; Hilfe nannte nie Pakete |
+
 ### #203 Installationspakete für Linux und Windows wieder einschalten
 
 [Issue #203](https://github.com/ingen63/VivaPlan/issues/203) · geschlossen · Umsetzung: 14af567

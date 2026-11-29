@@ -829,19 +829,6 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #188/AK7 | `pakete.yml` setzt diesen Text als Beschreibung des Release-Entwurfs. Der Paketbau bricht ab, wenn die Version des Tags in einer der … | ☐ | **gilt** (dazu der Titel, Kommentar im Issue) | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak7_…» | 21.11.2026 nicht geprüft: nur lokal nachgestellt; auf GitHub erst beim nächsten Tag |
 | #188/AK8 | `docs/ENTWICKLUNG.md` beschreibt den Ablauf pro Release: deutschen Eintrag schreiben, übersetzen, prüfen, taggen. | ☑ | **gilt** | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak8_…» | 21.11.2026 ok |
 
-### #202 GitHub-Actions-Verbrauch senken
-
-[Issue #202](https://github.com/ingen63/VivaPlan/issues/202) · offen (`implemented`) · Umsetzung: 12c3a2f
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #202/AK1 | `mutants-diff` startet nicht mehr nächtlich, sondern einmal pro Woche zu einer festen Zeit (`schedule`). Die übrigen nächtlichen … | ☐ | **gilt** | kein Test (Durchsicht `test-quality.yml`, `actionlint`) | 25.11.2026 teilweise: nächtliche Läufe 23.11./24.11. ohne `mutants-diff`, übrige Jobs liefen; erster wöchentlicher Lauf am 29.11.2026 |
-| #202/AK2 | `mutants-diff` läuft in 4 Teilen (`--shard i/4`) statt in 16. | ☑ | **gilt** | kein Test (Durchsicht `test-quality.yml`) | 22.11.2026 ok |
-| #202/AK3 | Der wöchentliche Lauf mutiert nur die geänderten Zeilen des Rechenkerns (`crates/engine`). Er vergleicht mit dem letzten … | ☐ | **gilt** | kein Test (Durchsicht; Abfrage `gh run list`/`gh run view` lokal gegen vorhandene Läufe) | 25.11.2026 offen: erst mit dem wöchentlichen Lauf belegbar |
-| #202/AK4 | Ein Start von Hand mit `nightly` startet `mutants-diff` weiterhin. Bei einem Pull Request bleibt das Verhalten gleich. | ☑ | **gilt** | kein Test (Durchsicht `test-quality.yml`) | 22.11.2026 ok |
-| #202/AK5 | «Installationspakete» baut nur das `.dmg` für macOS, als Start von Hand und durch ein Versions-Tag. Der Release-Entwurf … | ☑ | **gilt** | kein Test (Durchsicht `pakete.yml`, `actionlint`) | 25.11.2026 überholt durch #203: neues Verhalten geprüft (Lauf 45577107168 baut alle drei Plattformen, Release-Entwurf mit allen Paketen) |
-| #202/AK6 | `docs/TESTS.md` und die Kommentare in den Workflows beschreiben den neuen Ablauf. Hilfe und Übersicht nennen die Pakete für … | ☑ | **gilt** | kein Test (Durchsicht, `grep`) | 22.11.2026 ok: TESTS, ENTWICKLUNG, BESCHREIBUNG, README; Hilfe nannte nie Pakete |
-
 ### #208 Agent Skill «VivaPlan» mitliefern
 
 [Issue #208](https://github.com/ingen63/VivaPlan/issues/208) · offen (`implemented`) · Umsetzung: e6e2757
