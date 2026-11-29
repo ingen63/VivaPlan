@@ -109,6 +109,13 @@ const SOURCES: &[Source] = &[
         retrieved: "30.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "GE",
+        name: "Simulation fiscale ICC/IFD Etat de Genève («Calculer mes impôts et modifier mes acomptes»)",
+        url: "https://ge.ch/afcaelp1dmapublic/2026",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
@@ -133,6 +140,29 @@ const WITHOUT_CALCULATOR: &[(&str, &str)] = &[
         "The «eSteuerrechner» of the canton links to the calculator of the ESTV for private persons and lump sums \
      (sh.ch, 30.11.2026); the ESTV calculator is not used (#283/AK2). «check-english: allow»",
     ),
+];
+
+/// Known deviation (AK6): Geneva levies a supplementary tax on wealth («impôt supplémentaire», LIPP GE) that the tax
+/// data do not hold yet (issue draft in the report of #293). Amounts shown by the calculator, subtracted from the
+/// cantonal wealth tax of the reference. «check-english: allow»
+const GE_WEALTH_SUPPLEMENT: &[(Kind, f64)] = &[
+    (Kind::RetiredSingle, 36.45),
+    (Kind::RetiredMarried, 204.85),
+    (Kind::EmployedSingle, 3.00),
+    (Kind::EmployedMarriedTwoChildren, 18.65),
+];
+
+/// Cantons whose calculator offers lump sums only in a form that cannot be used here, with the reason (open, AK2).
+const LUMP_SUMS_OPEN: &[(&str, &str)] = &[(
+    "GE",
+    "only a calculator as Excel file to download (ge.ch, «Calculer l'impôt sur une prestation en capital»)",
+)];
+
+/// Federal taxable income where the calculator takes gross values and applies the federal deductions itself
+/// (married couples, children): canton, household, federal taxable income shown by the calculator.
+const FEDERAL_TAXABLE: &[(&str, Kind, f64)] = &[
+    ("GE", Kind::RetiredMarried, 87_200.0),
+    ("GE", Kind::EmployedMarriedTwoChildren, 160_996.0),
 ];
 
 /// Cantons whose calculator shows canton, municipality and church only together: the test compares the sum (AK3).
@@ -214,6 +244,10 @@ struct LumpSum {
 // (50) is not part of the income tax.
 // Thurgau (Frauenfeld, BFS 4566): simple tax × total multiplier of canton, municipality and school 253 % (Reformed
 // church included 269 %), compared together; the calculator uses the municipal multipliers of 2025 for 2026.
+// Geneva (BFS 6621): the calculator takes gross values; income entered as «autres revenus» without deductions and
+// wealth raised by the social deductions, so that the taxable amounts («assiettes ICC») are those of the households.
+// Canton: cantonal tax including the 12 % reduction and the additional centime for home care; municipality: share
+// and additional centimes of the city. «check-english: allow»
 // St. Gallen (BFS 3203): canton and municipality (and church) together, multiplier 243 % (Reformed 268 %).
 const CASES: &[Case] = &[
     Case {
@@ -646,6 +680,46 @@ const CASES: &[Case] = &[
         income: [4275.0 * 2.69, 0.0, 0.0],
         wealth: [220.0 * 2.69, 0.0, 0.0],
     },
+    Case {
+        canton: "GE",
+        bfs: 6621,
+        municipality: "Genève",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [6114.65, 2126.55, 0.0],
+        wealth: [1214.45, 360.85, 0.0],
+    },
+    Case {
+        canton: "GE",
+        bfs: 6621,
+        municipality: "Genève",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1253.00,
+        income: [7085.55, 2464.25, 0.0],
+        wealth: [3470.10, 1000.20, 0.0],
+    },
+    Case {
+        canton: "GE",
+        bfs: 6621,
+        municipality: "Genève",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [15169.55, 5275.70, 0.0],
+        wealth: [354.40, 107.65, 0.0],
+    },
+    Case {
+        canton: "GE",
+        bfs: 6621,
+        municipality: "Genève",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 6271.00,
+        income: [17408.95, 6054.50, 0.0],
+        wealth: [835.45, 250.20, 0.0],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -811,6 +885,8 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     ("LU", 62_500.0, 125_000.0),
     // StG TG § 53 Abs. 1 Ziff. 1 and 2
     ("TG", 100_000.0, 200_000.0),
+    // LIPP GE Art. 58 Abs. 1, RCEPF Art. 16 Abs. 1 (indexed 2026)
+    ("GE", 87_872.0, 175_743.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
@@ -841,7 +917,11 @@ fn parts(data: &TaxData, c: &Case) -> ([f64; 3], [f64; 3], f64) {
             .unwrap();
         i[k] = r.income_tax_on(income, 0.0, 1.0);
         w[k] = r.wealth_tax(wealth, 1.0);
-        federal = tax::tax(&r.federal, income, 1.0);
+        let federal_income = FEDERAL_TAXABLE
+            .iter()
+            .find(|f| f.0 == c.canton && f.1 == c.kind)
+            .map_or(income, |f| f.2);
+        federal = tax::tax(&r.federal, federal_income, 1.0);
     }
     (i, w, federal)
 }
@@ -872,6 +952,12 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
             .find(|r| r.0 == c.canton)
             .map_or(0.0, |r| r.1 * c.kind.children());
         let want_income = [c.income[0] + child_reduction, c.income[1], c.income[2]];
+        let supplement = if c.canton == "GE" {
+            GE_WEALTH_SUPPLEMENT.iter().find(|g| g.0 == c.kind).map_or(0.0, |g| g.1)
+        } else {
+            0.0
+        };
+        let want_wealth = [c.wealth[0] - supplement, c.wealth[1], c.wealth[2]];
         let mut check = |name: &str, mine: f64, want: f64| {
             let d = deviation(mine, want);
             if d > worst {
@@ -887,11 +973,11 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
             // the calculator shows canton, municipality and church together, in the first part
             let sum = |p: [f64; 3]| p[0] + p[1] + p[2];
             check("income together", sum(i), sum(want_income));
-            check("wealth together", sum(w), sum(c.wealth));
+            check("wealth together", sum(w), sum(want_wealth));
         } else {
             for (k, name) in ["canton", "municipality", "church"].iter().enumerate() {
                 check(&format!("income {name}"), i[k], want_income[k]);
-                check(&format!("wealth {name}"), w[k], c.wealth[k]);
+                check(&format!("wealth {name}"), w[k], want_wealth[k]);
             }
         }
     }
@@ -938,11 +1024,15 @@ fn issue_293_ak2_lump_sums_match_the_cantonal_calculators() {
 /// no church tax through the canton (listed here).
 #[test]
 fn issue_293_ak2_every_canton_has_church_and_lump_sum_cases() {
-    const NO_CHURCH_TAX: &[&str] = &["TI", "VS"];
+    // Geneva: the church tax is voluntary and not part of the calculator
+    const NO_CHURCH_TAX: &[&str] = &["TI", "VS", "GE"];
     for s in SOURCES {
         let has = |k: Kind| CASES.iter().any(|c| c.canton == s.canton && c.kind == k);
         if !NO_CHURCH_TAX.contains(&s.canton) {
             assert!(has(Kind::ChurchSingle), "{}: church case missing", s.canton);
+        }
+        if LUMP_SUMS_OPEN.iter().any(|o| o.0 == s.canton) {
+            continue;
         }
         for married in [false, true] {
             assert!(
