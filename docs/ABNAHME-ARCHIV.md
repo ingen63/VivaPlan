@@ -2898,3 +2898,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #344/AK2 | Regressionstest 50 000 ab 11.2026, nächste Zeile 01.2027 mit 0. | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_344_ak2_…` | 29.11.2026 ok (Test) |
 | #344/AK3 | Einmaliger Abzug 2026 zählt 2026, nicht 2027. | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_344_ak3_…` | 29.11.2026 ok (Test) |
 | #344/AK4 | Hilfe und `BESCHREIBUNG.md` beschreiben den Abzug ab einem Monat. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
+
+### #345 KI-Paket startet nicht, wenn der Planordner «${DOCUMENTS}» lautet
+
+[Issue #345](https://github.com/ingen63/VivaPlan/issues/345) · geschlossen · Umsetzung: b3ff995 · Fund aus der Nutzung
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #345/AK1 | Manifest ohne Vorgabe mit Platzhalter für `plan_folder`; Ordner wird bei der Installation gewählt. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `test_issue_345_ak1_…` | 29.11.2026 ok (Test) |
+| #345/AK2 | Ungültiger Ordner: Start läuft, stderr nennt Ordner und Abhilfe. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_345_ak2_ak5_…` | 29.11.2026 ok (Test) |
+| #345/AK3 | Kein Ordner freigegeben: `plan_open` mit Datei und `plan_save` lehnen mit Abhilfe ab, Übriges geht. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_345_ak3_ak5_…` | 29.11.2026 ok (Test) |
+| #345/AK4 | Mit einem weiteren gültigen Ordner gilt nur dieser; ungültige gemeldet. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_345_ak4_ak5_…` | 29.11.2026 ok (Test) |
+| #345/AK5 | Tests der Kommandozeile für AK2–AK4. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_345_…` | 29.11.2026 ok (Test) |
+| #345/AK6 | Hilfe «Mit KI verbinden» und `BESCHREIBUNG.md` nennen Pflichtangabe und Abhilfe. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
