@@ -376,15 +376,15 @@ fn check_bounds(h: &Household) -> Result<(), TestCaseError> {
 // ---------------------------------------------------------------------------------------------------------------
 // AK3–AK5: comparisons of two plans
 
-/// Strategies whose spending does not depend on the course of the wealth: «Standard» (planned spending) and the
-/// fixed rate (on the wealth at retirement). With guardrails, VPW and endowment higher wealth means higher
-/// spending, so more income or higher returns may end in less wealth; that is the strategy, not an error.
+/// Strategy whose spending does not depend on the wealth: «Standard» (planned spending). With every strategy with a
+/// withdrawal rate the spending follows the wealth: guardrails, VPW and endowment year by year, the fixed rate on the
+/// wealth at retirement (more income ⇒ more wealth at retirement ⇒ higher withdrawals for the rest of life; with a
+/// negative stock return this can end in less wealth). That is the strategy, not an error.
 fn comparable(h: &Household) -> Household {
-    let mut h = h.clone();
-    if !matches!(h.strategy, "standard" | "fixed_rate") {
-        h.strategy = "standard";
+    Household {
+        strategy: "standard",
+        ..h.clone()
     }
-    h
 }
 
 fn end_real(r: &SimResult) -> f64 {
