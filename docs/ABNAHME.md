@@ -928,6 +928,22 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #283/AK4 | Ohne Steuerdatei bleibt «Eigene Tabellen» nutzbar. | ☑ | **gilt** | `tax_location::issue_285_ak3_…` | 28.11.2026 ok (Test) |
 | #283/AK5 | Solange AK3 offen: keine öffentliche Weitergabe von ESTV-Daten. | ☑ | **gilt** nach Entscheid des Menschen (beta.3 geschlossene Beta mit 5 Testern und Token, #270) | `git show v1.0.0-beta.3:…/steuern-2026.json` | 28.11.2026 ok (Entscheid; Pakete und Git-Historie öffentlich, offen gelegt) |
 
+### #294 Fachliche Invarianten und Vergleichstests auf Zufallsplänen
+
+[Issue #294](https://github.com/ingen63/VivaPlan/issues/294) · offen · Umsetzung: e365f19, 09ef765 (#338) · Funde #338 (behoben), #339, #340
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #294/AK1 | Generator typischer Haushalte, verkleinerter Plan im Protokoll. | ☐ | **gilt** teilweise | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak2_…` | 29.11.2026 teilweise: Kinder fehlen im Modell |
+| #294/AK2 | Grenzen je Monat: Steuer, AHV-Satz, PK-Rente, Reserve. | ☐ | **gilt** teilweise | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak2_…` | 29.11.2026 teilweise: Reserve mit Ausnahme bis #340 |
+| #294/AK3 | Mehr Einkommen / Ausgaben: Endvermögen nicht kleiner / grösser. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak3_…` | 29.11.2026 ok (Test) |
+| #294/AK4 | Höhere Renditen: Endvermögen nicht kleiner. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak4_…` | 29.11.2026 ok (Test) |
+| #294/AK5 | Inflation 0: real = nominal. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak5_…` | 29.11.2026 ok (Test) |
+| #294/AK6 | Steuer jeder Gemeinde steigend, Verheiratete vs. Ledige. | ☐ | **gilt** teilweise | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak6_…` | 29.11.2026 teilweise: Vergleich geändert (Entscheid), Ausnahme Tessin bis #339 |
+| #294/AK7 | Unter 30 s, nachts mehr Fälle. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) | 29.11.2026 ok (rund 3 s) |
+| #294/AK8 | Funde als Issue mit Regressionstest. | ☐ | **gilt** teilweise | [tax_location.rs](../crates/engine/tests/tax_location.rs) `issue_338_ak1_…` | 29.11.2026 teilweise: Tests zu #339, #340 mit der Korrektur |
+| #294/AK9 | `docs/TESTS.md` beschreibt die Invarianten. | ☑ | **gilt** | – | 29.11.2026 ok (Doku) |
+
 ### #309 Automatische Updates mit Zustimmung beim ersten Start
 
 [Issue #309](https://github.com/ingen63/VivaPlan/issues/309) · offen (`implemented`) · Umsetzung: 12a1d03 · AK3, AK6, AK10 brauchen ein echtes Release mit Signaturschlüssel
