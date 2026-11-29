@@ -31,8 +31,8 @@ const FEDERAL_CHILD_REDUCTION: f64 = 263.0;
 
 /// Reductions of the cantonal income tax per child as shown by the calculator: canton, francs per child. VivaPlan knows
 /// no children: known deviation (AK6), the test adds them back to the reference. Valais: «Spezialrabatt Kind(er)»
-/// 300 per child on the cantonal tax. «check-english: allow»
-const CANTON_CHILD_REDUCTIONS: &[(&str, f64)] = &[("VS", 300.0)];
+/// 300 per child on the cantonal tax; Thurgau 100 per minor child on canton and municipality. «check-english: allow»
+const CANTON_CHILD_REDUCTIONS: &[(&str, f64)] = &[("VS", 300.0), ("TG", 100.0)];
 
 /// A tax calculator of a canton (AK4).
 struct Source {
@@ -102,17 +102,31 @@ const SOURCES: &[Source] = &[
         retrieved: "30.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "TG",
+        name: "Steuerkalkulatoren Kanton Thurgau (Einkommens- und Vermögenssteuern; Kapitalleistungen aus Vorsorge)",
+        url: "https://steuerverwaltung.tg.ch/hilfsmittel/steuerkalkulatoren.html/2947",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
-const WITHOUT_CALCULATOR: &[(&str, &str)] = &[(
-    "BE",
-    "The tax administration links to the calculator of the ESTV for income, wealth and lump sums (sv.fin.be.ch, \
+const WITHOUT_CALCULATOR: &[(&str, &str)] = &[
+    (
+        "BE",
+        "The tax administration links to the calculator of the ESTV for income, wealth and lump sums (sv.fin.be.ch, \
      «Steuern berechnen», 30.11.2026); the ESTV calculator is not used (#283/AK2). «check-english: allow»",
-)];
+    ),
+    (
+        "SO",
+        "The canton replaced its calculator by the one of the ESTV at the turn of 2024/2025 (so.ch, newsletter of the \
+     tax office 01/2025, 30.11.2026); the ESTV calculator is not used (#283/AK2).",
+    ),
+];
 
 /// Cantons whose calculator shows canton, municipality and church only together: the test compares the sum (AK3).
-const COMBINED: &[&str] = &["SG"];
+const COMBINED: &[&str] = &["SG", "TG"];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Kind {
@@ -188,6 +202,8 @@ struct LumpSum {
 // the simple tax (cantonal tax / 0.92). Without the tax of the fraction.
 // Lucerne (BFS 1061): simple tax × units (canton 1.45, municipality 1.45, Reformed church 0.25); the personal tax
 // (50) is not part of the income tax.
+// Thurgau (Frauenfeld, BFS 4566): simple tax × total multiplier of canton, municipality and school 253 % (Reformed
+// church included 269 %), compared together; the calculator uses the municipal multipliers of 2025 for 2026.
 // St. Gallen (BFS 3203): canton and municipality (and church) together, multiplier 243 % (Reformed 268 %).
 const CASES: &[Case] = &[
     Case {
@@ -570,6 +586,56 @@ const CASES: &[Case] = &[
         income: [3158.50 * 1.45, 3158.50 * 1.45, 3158.50 * 0.25],
         wealth: [150.0 * 1.45, 150.0 * 1.45, 150.0 * 0.25],
     },
+    Case {
+        canton: "TG",
+        bfs: 4566,
+        municipality: "Frauenfeld",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [2875.0 * 2.53, 0.0, 0.0],
+        wealth: [440.0 * 2.53, 0.0, 0.0],
+    },
+    Case {
+        canton: "TG",
+        bfs: 4566,
+        municipality: "Frauenfeld",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [3650.0 * 2.53, 0.0, 0.0],
+        wealth: [990.0 * 2.53, 0.0, 0.0],
+    },
+    Case {
+        canton: "TG",
+        bfs: 4566,
+        municipality: "Frauenfeld",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [6502.95 * 2.53, 0.0, 0.0],
+        wealth: [165.0 * 2.53, 0.0, 0.0],
+    },
+    Case {
+        canton: "TG",
+        bfs: 4566,
+        municipality: "Frauenfeld",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [7849.95 * 2.53, 0.0, 0.0],
+        wealth: [330.0 * 2.53, 0.0, 0.0],
+    },
+    Case {
+        canton: "TG",
+        bfs: 4566,
+        municipality: "Frauenfeld",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.22,
+        income: [4275.0 * 2.69, 0.0, 0.0],
+        wealth: [220.0 * 2.69, 0.0, 0.0],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -685,6 +751,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         amount: 600_000.0,
         parts: [11658.00, 11658.00, 0.0, 12776.00],
     },
+    LumpSum {
+        canton: "TG",
+        bfs: 4566,
+        married: false,
+        amount: 300_000.0,
+        parts: [18216.00, 0.0, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "TG",
+        bfs: 4566,
+        married: true,
+        amount: 600_000.0,
+        parts: [30360.00, 0.0, 0.0, 12776.00],
+    },
 ];
 
 /// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
@@ -719,6 +799,8 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     ("GR", 69_000.0, 138_000.0),
     // StG LU § 52 Abs. 1 lit. a and b
     ("LU", 62_500.0, 125_000.0),
+    // StG TG § 53 Abs. 1 Ziff. 1 and 2
+    ("TG", 100_000.0, 200_000.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
