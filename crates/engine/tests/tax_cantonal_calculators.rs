@@ -123,6 +123,16 @@ const WITHOUT_CALCULATOR: &[(&str, &str)] = &[
         "The canton replaced its calculator by the one of the ESTV at the turn of 2024/2025 (so.ch, newsletter of the \
      tax office 01/2025, 30.11.2026); the ESTV calculator is not used (#283/AK2).",
     ),
+    (
+        "BL",
+        "The tax administration links to the calculator of the ESTV for income, wealth and lump sums of private \
+     persons (baselland.ch, «Steuerrechner», 30.11.2026); the ESTV calculator is not used (#283/AK2).",
+    ),
+    (
+        "SH",
+        "The «eSteuerrechner» of the canton links to the calculator of the ESTV for private persons and lump sums \
+     (sh.ch, 30.11.2026); the ESTV calculator is not used (#283/AK2). «check-english: allow»",
+    ),
 ];
 
 /// Cantons whose calculator shows canton, municipality and church only together: the test compares the sum (AK3).
