@@ -360,6 +360,12 @@ würde die Scheingenauigkeit verstärken.
   Erwerbseinkommens im Jahr, höchstens der Maximalbetrag der grossen Säule 3a (#152). Steuerbares Einkommen nie negativ;
   Hypothekarzinsen nie automatisch (Wohneigentum gehört in den eigenen Wert). Bestehende Planungen rechnen wie bisher.
   Die Jahreswerte zeigen mit den Steuerspalten Einkommen und Abzüge mit Herkunft.
+- **Abzug ab einem Monat (#344):** Beginnt eine Zeile der Abzüge vom Einkommen im Lauf eines Jahres, zählt ihr ganzer
+  Betrag pro Jahr (eigener Wert und «zusätzlich») schon in diesem Steuerjahr, verteilt auf die Monate bis zur nächsten
+  Zeile, höchstens bis Dezember. In den folgenden Jahren zählt der Betrag pro Jahr anteilig bis zur nächsten Zeile.
+  Beispiel: Start 01.2026, 50 000 ab 11.2026 ergibt 2026 einen Abzug von 50 000 (vorher 2/12). Für einen Abzug nur in
+  einem Jahr: Zeile ab dem Folgejahr mit 0 oder ein einmaliger Abzug (zählt im Steuerjahr). Der Prozentsatz des
+  Einkommens und der Anteil des Vorschlags des Kantons zählen weiter je Monat.
 - **Steuerbares Einkommen in den Jahreswerten (#281):** Mit den Steuerspalten steht direkt vor den Steuern die Spalte
   «Steuerbares Einkommen»: steuerbares Einkommen des Steuerjahres beim Kanton (nach den Abzügen, nie negativ, ohne
   Kapitalbezüge); weicht der Bund ab, zeigt der Tooltip beide Werte. Jahre ohne Veranlagung zeigen 0. Die Spalte folgt

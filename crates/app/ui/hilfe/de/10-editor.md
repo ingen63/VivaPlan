@@ -355,7 +355,7 @@ Stichworte: Abzüge, Vorschlag des Kantons, eigener Wert, Steuerveranlagung, ste
 
 Die Karte **Abzüge vom Einkommen** im Abschnitt Steuern (unter «Experte») legt fest, was vom Einkommen des Jahres (Erwerb netto, Pensionskassenrente, AHV) abgezogen wird. Das **steuerbare Einkommen** = Einkommen − Abzüge, nie negativ.
 
-**Zeilen:** Die Abzüge sind zeitabhängig wie das Erwerbseinkommen; eine Zeile gilt ab ihrem Zeitpunkt bis zur nächsten. Neue Planungen haben zwei Zeilen mit dem Vorschlag des Kantons, «ab Simulationsstart» (bis Pensionierung) und «ab Bezug Pensionskasse» (ab Pensionierung); weitere Zeilen sind möglich, zum Beispiel «ab 2029» wegen des Wegfalls des Eigenmietwerts. Wechselt die Zeile im Lauf eines Jahres, zählt jede Zeile für ihre Monate.
+**Zeilen:** Die Abzüge sind zeitabhängig wie das Erwerbseinkommen; eine Zeile gilt ab ihrem Zeitpunkt bis zur nächsten. Neue Planungen haben zwei Zeilen mit dem Vorschlag des Kantons, «ab Simulationsstart» (bis Pensionierung) und «ab Bezug Pensionskasse» (ab Pensionierung); weitere Zeilen sind möglich, zum Beispiel «ab 2029» wegen des Wegfalls des Eigenmietwerts. Beginnt eine Zeile im Lauf eines Jahres, zählt ihr ganzer Betrag pro Jahr schon in diesem Steuerjahr (verteilt auf die Monate bis zur nächsten Zeile, höchstens bis Dezember); in den folgenden Jahren zählt wieder der Betrag pro Jahr, bis zur nächsten Zeile, im Jahr des Wechsels für die Monate davor. Beispiel: Start Januar 2026, eigener Wert 50 000 ab November 2026: Abzug 2026 50 000, ebenso 2027 und später. Soll der Abzug nur 2026 zählen, legen Sie eine Zeile ab Januar 2027 mit 0 an oder erfassen ihn als einmaligen Abzug (siehe unten).
 
 Jede Zeile ist entweder (die Erklärungen dazu stehen auch im ⓘ neben dem Titel der Karte):
 

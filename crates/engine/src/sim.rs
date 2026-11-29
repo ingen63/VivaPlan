@@ -296,6 +296,12 @@ struct YearDeductions {
     own_rate: f64,
     /// #230: Sum of the additional amounts per year of the months with a proposal of the canton (divided by `months`).
     extra: f64,
+    /// #344: Amounts per year of the rows that start in the tax year: counted in full, not per month.
+    own_fixed: f64,
+    /// #344: Additional amounts per year of the rows with a proposal of the canton that start in the tax year.
+    extra_fixed: f64,
+    /// #344: Start (`from`) of the row of the last month added, to count a row starting in the year only once.
+    row_from: Option<i32>,
     /// #230: One-off deductions of the tax year (nominal); set at the assessment, not in the estimate of the net need.
     one_off: f64,
     pillar3a: [f64; 2],
@@ -1630,25 +1636,36 @@ impl Simulator {
         }
     }
 
-    /// #131: Adds month `m` with the income `income` to the deductions of the tax year.
+    /// #131: Adds month `m` with the income `income` to the deductions of the tax year. #344: The amount per year of a
+    /// row that starts in the tax year counts in full in this year (spread over its months up to the next row, at most
+    /// up to December); in the following years the amount per year counts per month up to the next row.
     fn add_deduction_month(&self, acc: &mut YearDeductions, m: YearMonth, income: f64) {
         acc.months += 1;
-        if let Some(y) = self.deduction_at(m).and_then(|d| d.tax_bill) {
+        let row = self.deduction_at(m);
+        if let Some(y) = row.and_then(|d| d.tax_bill) {
             acc.tax_bill = Some(y);
         }
-        match self.deduction_at(m) {
-            Some(d) if d.kind == crate::model::DeductionKind::Canton => {
-                // Own tables: no proposal (#131).
-                if !self.locations.is_empty() {
-                    acc.canton_months += 1;
+        let Some(d) = row else { return };
+        let starts_in_year = YearMonth(d.from).year() == m.year();
+        let first_month = acc.row_from != Some(d.from);
+        acc.row_from = Some(d.from);
+        if d.kind == crate::model::DeductionKind::Canton {
+            // Own tables: no proposal (#131).
+            if !self.locations.is_empty() {
+                acc.canton_months += 1;
+                if !starts_in_year {
                     acc.extra += d.extra;
+                } else if first_month {
+                    acc.extra_fixed += d.extra;
                 }
             }
-            Some(d) => {
+        } else {
+            if !starts_in_year {
                 acc.own_amount += d.amount;
-                acc.own_rate += d.rate * income;
+            } else if first_month {
+                acc.own_fixed += d.amount;
             }
-            None => {}
+            acc.own_rate += d.rate * income;
         }
     }
 
@@ -1665,9 +1682,9 @@ impl Simulator {
     ) -> (f64, TaxBasis) {
         let months = f64::from(acc.months.max(1));
         let share = f64::from(acc.canton_months) / months;
-        let own = acc.own_amount / months * index + acc.own_rate;
+        let own = (acc.own_amount / months + acc.own_fixed) * index + acc.own_rate;
         // #230: additional amount to the proposal of the canton (prices of the start) and one-off deductions (nominal)
-        let extra = acc.extra / months * index;
+        let extra = (acc.extra / months + acc.extra_fixed) * index;
         let one_off = acc.one_off;
         let pillar3a = if self.deduct_pillar3a {
             (0..self.people.len().min(2))
@@ -4778,7 +4795,7 @@ mod tests_deductions {
         assert_eq!(b.one_off, 50_000.0);
     }
 
-    /// #131/AK3: Before the first row there is no deduction; months without a row count for the share of the year.
+    /// #131/AK3: Before the first row there is no deduction; #344: a row starting in the year counts in full.
     #[test]
     fn issue_131_ak3_deduction_row_lookup() {
         let mut v = plan(false);
@@ -4793,8 +4810,9 @@ mod tests_deductions {
         for m in 1..=12 {
             s.add_deduction_month(&mut acc, YearMonth::new(2030, m), 1000.0);
         }
+        // #344: the row starting in the year counts its whole amount per year
         let (_, b) = s.income_tax(YearMonth::new(2030, 12), 12_000.0, &[], &acc, 1.0);
-        assert_eq!(b.own, 600.0);
-        assert_eq!(b.taxable_canton, 11_400.0);
+        assert_eq!(b.own, 1200.0);
+        assert_eq!(b.taxable_canton, 10_800.0);
     }
 }

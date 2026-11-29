@@ -140,7 +140,7 @@ fn issue_131_ak2_pillar3a_deduction_can_be_switched_off() {
 }
 
 /// #131/AK3, AK16: Time-dependent rows: own value 10'000 from the start, 20'000 from 2031 → taxable 90'000 and
-/// 80'000; a row from July counts for half of the year (6 of 12 months of 12'000 = 6'000).
+/// 80'000; #344: a row from July counts its whole amount per year in its first year (12'000).
 #[test]
 fn issue_131_ak3_rows_apply_from_their_point_in_time() {
     let mut v = base();
@@ -154,7 +154,7 @@ fn issue_131_ak3_rows_apply_from_their_point_in_time() {
         { "from": "start", "kind": "own", "amount": 0 },
         { "from": "2030-07", "kind": "own", "amount": 12_000 } ]);
     let r = run(&v);
-    close(basis(&r, 2030).own, 6000.0, "half a year");
+    close(basis(&r, 2030).own, 12_000.0, "first year in full (#344)");
     close(basis(&r, 2031).own, 12_000.0, "whole year");
 }
 
@@ -499,7 +499,7 @@ fn issue_230_ak1_extra_grows_with_indexed_tariffs() {
 }
 
 /// #230/AK1: A row «canton» with own tables has no proposal and no extra (as #131/AK11); the extra counts only for
-/// the months of the row.
+/// the months of the row (#344: in its first year the whole amount per year).
 #[test]
 fn issue_230_ak1_extra_only_with_proposal_months() {
     let mut v = base();
@@ -512,7 +512,7 @@ fn issue_230_ak1_extra_only_with_proposal_months() {
         { "from": "start", "kind": "own", "amount": 0 },
         { "from": "2030-07", "kind": "canton", "extra": 3000 }
     ]);
-    close(basis(&run(&v), 2030).extra, 1500.0, "half a year");
+    close(basis(&run(&v), 2030).extra, 3000.0, "first year in full (#344)");
 }
 
 /// #230/AK2: Income 120'000, own value 30'000, one-off 50'000 in 2027 → taxable 40'000 in 2027, 90'000 otherwise.
@@ -664,4 +664,69 @@ fn issue_230_ak7_existing_plans_unchanged() {
     let out = serde_json::to_value(&plan).unwrap();
     assert!(out["taxes"].get("oneOffDeductions").is_none());
     assert!(out["taxes"]["deductions"][0].get("extra").is_none());
+}
+
+/// #344/AK2: Start 01.2026, own value 50'000 per year from 11.2026, next row from 01.2027 with 0: the deduction counts
+/// 50'000 in 2026 and nothing in 2027 (also for the federal tax); without the next row 50'000 in 2027 as well.
+#[test]
+fn issue_344_ak2_row_from_a_month_counts_in_its_tax_year() {
+    let mut v = three_years();
+    v["taxes"]["deductions"] = json!([
+        { "from": "2026-11", "kind": "own", "amount": 50_000 },
+        { "from": "2027-01", "kind": "own", "amount": 0 } ]);
+    let r = run(&v);
+    close(basis(&r, 2026).own, 50_000.0, "2026");
+    close(basis(&r, 2026).taxable_canton, 70_000.0, "2026 canton");
+    close(basis(&r, 2026).taxable_federal, 70_000.0, "2026 federal");
+    assert_eq!(basis(&r, 2027).own, 0.0);
+    close(basis(&r, 2027).taxable_canton, 120_000.0, "2027");
+    close(tax(&r, 2026), 7000.0, "10 % of 70'000");
+    v["taxes"]["deductions"] = json!([{ "from": "2026-11", "kind": "own", "amount": 50_000 }]);
+    let r = run(&v);
+    close(basis(&r, 2026).own, 50_000.0, "2026 without next row");
+    close(basis(&r, 2027).own, 50_000.0, "2027 whole year");
+    close(basis(&r, 2028).own, 50_000.0, "2028 whole year");
+}
+
+/// #344/AK2: In a following year the amount per year counts up to the next row (3 of 12 months of 12'000), the next
+/// row counts in full in its first year; two rows starting in the same year both count in full.
+#[test]
+fn issue_344_ak2_following_year_up_to_the_next_row() {
+    let mut v = three_years();
+    v["taxes"]["deductions"] = json!([
+        { "from": "2026-07", "kind": "own", "amount": 12_000 },
+        { "from": "2027-04", "kind": "own", "amount": 24_000 },
+        { "from": "2028-03", "kind": "own", "amount": 6000 },
+        { "from": "2028-09", "kind": "own", "amount": 1200 } ]);
+    let r = run(&v);
+    close(basis(&r, 2026).own, 12_000.0, "2026");
+    close(basis(&r, 2027).own, 3000.0 + 24_000.0, "2027");
+    close(basis(&r, 2028).own, 24_000.0 * 2.0 / 12.0 + 6000.0 + 1200.0, "2028");
+}
+
+/// #344/AK2: The additional amount to the proposal of the canton from a month counts in full in its tax year.
+#[test]
+fn issue_344_ak2_extra_from_a_month_in_its_tax_year() {
+    let mut v = location("ZH", 261, 100_000.0);
+    v["taxes"]["deductions"] = json!([
+        { "from": "start", "kind": "canton" },
+        { "from": "2030-11", "kind": "canton", "extra": 50_000 },
+        { "from": "2031-01", "kind": "canton" } ]);
+    let r = run(&v);
+    close(basis(&r, 2030).extra, 50_000.0, "2030");
+    assert_eq!(basis(&r, 2031).extra, 0.0);
+    assert_eq!(basis(&r, 2030).proposal_share, 1.0);
+}
+
+/// #344/AK3: A one-off deduction with tax year 2026 counts in 2026 and not in 2027.
+#[test]
+fn issue_344_ak3_one_off_counts_in_its_tax_year() {
+    let mut v = three_years();
+    v["taxes"]["deductions"] = json!([]);
+    v["taxes"]["oneOffDeductions"] = json!([{ "year": 2026, "label": "", "amount": 50_000 }]);
+    let r = run(&v);
+    close(basis(&r, 2026).one_off, 50_000.0, "2026");
+    close(basis(&r, 2026).taxable_canton, 70_000.0, "2026 taxable");
+    assert_eq!(basis(&r, 2027).one_off, 0.0);
+    close(basis(&r, 2027).taxable_canton, 120_000.0, "2027 taxable");
 }

@@ -355,7 +355,7 @@ Keywords: deductions, proposal of the canton, own value, tax assessment, taxable
 
 The card **Deductions from income** in the section Taxes (under “Expert”) sets what is deducted from the income of the year (earned income net, pension fund pension, AHV). The **taxable income** = income − deductions, never negative.
 
-**Rows:** The deductions are time-dependent like the earned income; a row applies from its point in time until the next one. New plans have two rows with the proposal of the canton, “from the simulation start” (until retirement) and “from the pension fund payout” (from retirement); more rows are possible, for example “from 2029” because the imputed rental value is abolished. If the row changes during a year, each row counts for its months.
+**Rows:** The deductions are time-dependent like the earned income; a row applies from its point in time until the next one. New plans have two rows with the proposal of the canton, “from the simulation start” (until retirement) and “from the pension fund payout” (from retirement); more rows are possible, for example “from 2029” because the imputed rental value is abolished. If a row starts during a year, its whole amount per year already counts in this tax year (spread over the months up to the next row, at most up to December); in the following years the amount per year counts again, up to the next row, in the year of the change for the months before it. Example: start January 2026, own value 50 000 from November 2026: deduction 50 000 in 2026, likewise in 2027 and later. If the deduction should count only in 2026, add a row from January 2027 with 0 or enter it as a one-off deduction (see below).
 
 Each row is either (the explanations are also in the ⓘ next to the title of the card):
 
