@@ -959,16 +959,21 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #309/AK9 | Texte in i18n (4 Sprachen); Hilfe Einstellungen und Datenschutz nachgeführt. | ☑ | **gilt** | `make ui-texts`, `make i18n-check`, `help.rs` | 27.11.2026 ok (Prüfläufe, Durchsicht) |
 | #309/AK10 | Release erzeugt Manifest und Signaturen für drei Plattformen; QA.md mit Prüfliste. | ☑ | **gilt** | `test_update_manifest.py`, `actionlint` | 28.11.2026 ok: Release v1.0.0-beta.3 mit `latest.json` (darwin-aarch64, linux-x86_64, windows-x86_64, je mit Signatur) und `.sig`-Dateien; Prüfliste QA.md «Updates» (das Update von der Vorversion gehört zu AK3/AK6) |
 
-### #337 Feldbreiten nach Inhalt, wenig Versatz in der Karte
+### #339 Tessin: Verheiratete zahlen ab rund 630'000 Franken mehr Kantonssteuer als Ledige
 
-[Issue #337](https://github.com/ingen63/VivaPlan/issues/337) · offen (`implemented`) · Umsetzung: 2b757d0 · AK3 teilweise (gemischte Feldarten in einer Spalte)
+[Issue #339](https://github.com/ingen63/VivaPlan/issues/339) · offen · nicht umgesetzt · Klärung per Entscheid zusammen mit #293
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #337/AK1 | Feste Breiten je Feldart, überall gleich. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 28.11.2026 ok (Test) |
-| #337/AK2 | Felder der Verläufe so breit wie ihre Feldart. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 28.11.2026 ok (Test) |
-| #337/AK3 | Spalten mit gemeinsamen Kanten, Felder einer Spalte gleich breit. | ☐ | **gilt** teilweise | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 28.11.2026 teilweise: Kanten ok, gemischte Feldarten einer Spalte ungleich breit |
-| #337/AK4 | Längster Wert und Bezeichnung passen in vier Sprachen. | ☑ | **gilt** | [ui-textfit.spec.js](../e2e/ui-textfit.spec.js) | 28.11.2026 ok (Test) |
-| #337/AK5 | Meldungen neben den Feldern lesbar, überdecken nichts. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK5 (#337) | 28.11.2026 ok (Test) |
-| #337/AK6 | Oberflächentest Breiten, Einkünfte schmaler, Kanten ≤ 1 px. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 28.11.2026 ok (Test) |
+| #339/AK1 | Geklärt, ob das Tessiner Recht das vorsieht (Quelle im Issue). | ☐ | **gilt** | – | 29.11.2026 offen: keine Quelle im Issue, Klärung mit #293 |
+| #339/AK2 | Kurve korrigiert und Ausnahme entfernt, oder Ausnahme nennt die Quelle. | ☐ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak6_…` | 29.11.2026 offen: Ausnahme `TI` über 600'000 weiterhin im Test, ohne Quelle |
 
+### #351 Tests der MCP-Texte unabhängig von der Systemsprache
+
+[Issue #351](https://github.com/ingen63/VivaPlan/issues/351) · offen (`implemented`) · Umsetzung: 4c66795 · AK3 braucht den geplanten Lauf oder einen Hand-Start
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #351/AK1 | Tests mit Texten einer Sprache legen die Sprache selbst fest. | ☑ | **gilt** | `mcp::edit::tests::issue_333_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_347_…`, `issue_349_…`, `issue_350_…` | 29.11.2026 ok (Code, Tests mit fremder Locale) |
+| #351/AK2 | `make test-quiet` grün mit `LANG=en_US.UTF-8` und `LANG=fr_CH.UTF-8`. | ☑ | **gilt** | `make test-quiet` | 29.11.2026 ok (Lauf der Umsetzung; erneut `vivaplan-cli` 137/137 mit `LC_ALL=en_US.UTF-8` und `LC_ALL=fr_CH.UTF-8`) |
+| #351/AK3 | Job `tests-os (macos-latest)` im geplanten Lauf grün. | ☐ | **gilt** | CI «Test quality» | 29.11.2026 offen: seit 4c66795 kein geplanter Lauf; Push-Läufe enthalten den macOS-Job nicht |

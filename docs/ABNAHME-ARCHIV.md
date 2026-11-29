@@ -2835,6 +2835,28 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #333/AK6 | App zeigt versteckten Wert und bietet Zurücksetzen; Variation nimmt den gespeicherten Wert. | ☑ | **gilt** | `hidden_fields::issue_333_ak6_…`; [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK6 (#333) | 28.11.2026 ok (Tests) |
 | #333/AK7 | Hilfe und Konzept beschreiben es. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht) |
 
+### #337 Feldbreiten nach Inhalt, wenig Versatz in der Karte
+
+[Issue #337](https://github.com/ingen63/VivaPlan/issues/337) · geschlossen · Umsetzung: 2b757d0 · AK3 per Entscheid ok
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #337/AK1 | Feste Breiten je Feldart, überall gleich. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 29.11.2026 ok (Test) |
+| #337/AK2 | Felder der Verläufe so breit wie ihre Feldart. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 29.11.2026 ok (Test) |
+| #337/AK3 | Spalten mit gemeinsamen Kanten, Felder einer Spalte gleich breit. | ☑ | **gilt** (per Entscheid: gleiche Art = gleiche Breite) | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 29.11.2026 ok (Test, Entscheid des Menschen: gemischte Feldarten einer Spalte dürfen ungleich breit sein) |
+| #337/AK4 | Längster Wert und Bezeichnung passen in vier Sprachen. | ☑ | **gilt** | [ui-textfit.spec.js](../e2e/ui-textfit.spec.js) | 28.11.2026 ok (Test) |
+| #337/AK5 | Meldungen neben den Feldern lesbar, überdecken nichts. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK5 (#337) | 29.11.2026 ok (Test) |
+| #337/AK6 | Oberflächentest Breiten, Einkünfte schmaler, Kanten ≤ 1 px. | ☑ | **gilt** | [ui-darstellung.spec.js](../e2e/ui-darstellung.spec.js) AK1 AK2 AK3 AK6 (#337) | 29.11.2026 ok (Test) |
+
+### #338 Wallis: Einkommenssteuer Verheirateter bei kleinem Einkommen um einen Rappen negativ
+
+[Issue #338](https://github.com/ingen63/VivaPlan/issues/338) · geschlossen · Umsetzung: 09ef765 · Fund aus #294/AK6
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #338/AK1 | Einkommenssteuer von Kanton und Gemeinde nach der Ermässigung nie negativ; Regressionstest Walliser Gemeinde. | ☑ | **gilt** | [tax_location.rs](../crates/engine/tests/tax_location.rs) `issue_338_ak1_…` | 29.11.2026 ok (Test, Code `Resolved::income_tax_on`) |
+| #338/AK2 | Test #294/AK6 läuft für das Wallis ohne Ausnahme. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak6_…` | 29.11.2026 ok (Test; einzige Ausnahme ist TI, #339) |
+
 ### #340 Negatives liquides Vermögen mit Wohneigentum ohne Notverkauf und ohne Warnung
 
 [Issue #340](https://github.com/ingen63/VivaPlan/issues/340) · geschlossen · Umsetzung: fc2ef88 · Fund aus #294/AK2
