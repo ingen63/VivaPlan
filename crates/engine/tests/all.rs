@@ -38,6 +38,7 @@ mod interest_environment;
 mod invariants;
 mod investment_yield;
 mod jst;
+mod labels;
 mod large_pillar3a;
 mod legacy_format;
 mod legacy_import;
