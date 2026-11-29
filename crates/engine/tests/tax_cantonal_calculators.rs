@@ -95,6 +95,13 @@ const SOURCES: &[Source] = &[
         retrieved: "30.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "LU",
+        name: "Steuerkalkulatoren Kanton Luzern (Einkommens- und Vermögenssteuern; Kapitalleistungen aus Vorsorge)",
+        url: "https://steuern.lu.ch/steuererklaerung/kalkulatoren/kalkulatoren_natuerliche_personen",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
@@ -179,6 +186,8 @@ struct LumpSum {
 // Grisons (Chur, BFS 3901): the calculator shows the cantonal tax (92 %) on income and on wealth, the municipal tax
 // (88 %) and the church tax (Reformed 14.5 %) of the simple cantonal tax on both together; the parts are split with
 // the simple tax (cantonal tax / 0.92). Without the tax of the fraction.
+// Lucerne (BFS 1061): simple tax × units (canton 1.45, municipality 1.45, Reformed church 0.25); the personal tax
+// (50) is not part of the income tax.
 // St. Gallen (BFS 3203): canton and municipality (and church) together, multiplier 243 % (Reformed 268 %).
 const CASES: &[Case] = &[
     Case {
@@ -511,6 +520,56 @@ const CASES: &[Case] = &[
         income: [5381.85, 5381.85 / 0.92 * 0.88, 5381.85 / 0.92 * 0.145],
         wealth: [212.80, 212.80 / 0.92 * 0.88, 212.80 / 0.92 * 0.145],
     },
+    Case {
+        canton: "LU",
+        bfs: 1061,
+        municipality: "Luzern",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [2158.50 * 1.45, 2158.50 * 1.45, 0.0],
+        wealth: [300.0 * 1.45, 300.0 * 1.45, 0.0],
+    },
+    Case {
+        canton: "LU",
+        bfs: 1061,
+        municipality: "Luzern",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [2863.0 * 1.45, 2863.0 * 1.45, 0.0],
+        wealth: [675.0 * 1.45, 675.0 * 1.45, 0.0],
+    },
+    Case {
+        canton: "LU",
+        bfs: 1061,
+        municipality: "Luzern",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [4658.50 * 1.45, 4658.50 * 1.45, 0.0],
+        wealth: [112.50 * 1.45, 112.50 * 1.45, 0.0],
+    },
+    Case {
+        canton: "LU",
+        bfs: 1061,
+        municipality: "Luzern",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [5876.50 * 1.45, 5876.50 * 1.45, 0.0],
+        wealth: [225.0 * 1.45, 225.0 * 1.45, 0.0],
+    },
+    Case {
+        canton: "LU",
+        bfs: 1061,
+        municipality: "Luzern",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [3158.50 * 1.45, 3158.50 * 1.45, 3158.50 * 0.25],
+        wealth: [150.0 * 1.45, 150.0 * 1.45, 150.0 * 0.25],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -612,6 +671,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         amount: 600_000.0,
         parts: [8280.00, 7920.00, 0.0, 12776.00],
     },
+    LumpSum {
+        canton: "LU",
+        bfs: 1061,
+        married: false,
+        amount: 300_000.0,
+        parts: [5568.00, 5568.00, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "LU",
+        bfs: 1061,
+        married: true,
+        amount: 600_000.0,
+        parts: [11658.00, 11658.00, 0.0, 12776.00],
+    },
 ];
 
 /// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
@@ -644,6 +717,8 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     ("SG", 75_000.0, 150_000.0),
     // StG GR Art. 63 Abs. 1 lit. a and c (indexed amounts 2026)
     ("GR", 69_000.0, 138_000.0),
+    // StG LU § 52 Abs. 1 lit. a and b
+    ("LU", 62_500.0, 125_000.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
