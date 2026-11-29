@@ -118,7 +118,10 @@ Der Editor führt durch zwölf Abschnitte:
   der Planungsdatei oder über die KI-Schnittstelle. Die Hilfe nennt die Grenze: Im parametrischen Modell sind die Jahre
   unabhängig, Regeln, die auf Erholung nach Einbrüchen setzen, lassen sich dort nicht sinnvoll prüfen.
   Das Erwerbseinkommen wird pro Jahr erfasst wie in der Steuererklärung («Einkünfte aus Erwerb netto / Jahr», Nettolohn
-  im Lohnausweis Ziffer 11); daneben steht der Betrag pro Monat. Gespeichert und gerechnet wird pro Monat (ein Zwölftel).
+  im Lohnausweis Ziffer 11); daneben steht der Betrag pro Monat. Gespeichert und gerechnet wird pro Monat: ein fester
+  Wert durch 12, eine Zeile der Stufen durch die Monate von ihrem Beginn bis zur nächsten Zeile, höchstens bis zum
+  Jahresende (die Zeile «ab Simulationsstart» zählt das ganze Startjahr); der Monatsbetrag bleibt bis zur nächsten Zeile, auch über
+  das Jahresende hinaus. Einfügen, Löschen oder Verschieben einer Zeile lässt die eingegebenen Beträge stehen (#342).
   Das Erwerbseinkommen jeder Person steigt mit der Teuerung (Beträge in heutigen Preisen; Ausnahme «nominal» unter
   «Experte», siehe [Teuerung](#teuerung)).
   Je Person gibt es den Schalter «Erwerbseinkommen endet mit dem Bezug der Pensionskasse» (#236; neue Planungen und

@@ -877,7 +877,7 @@ test.describe("Earned income per year as in the tax return (#232)", () => {
     await expect(own).toHaveValue("99'996");
     await expect(page.locator('[data-permonth="flows.income.value"]')).toHaveText("= 8'333 / Monat");
     // AK3: every row of the time series and the second person
-    await page.evaluate(() => { ACTIONS["partner-add"](); state.flows.income = { mode: "timed", rows: [{ from: "start", value: 10000 }, { from: "retire", value: 2000 }] };
+    await page.evaluate(() => { ACTIONS["partner-add"](); state.flows.income = { mode: "timed", rows: [{ from: "start", value: 10000 }, { from: "2040-01", value: 2000 }] }; // #342: from January (/ 12)
       state.partner.income = { mode: "const", value: 5000 }; goto("flows"); });
     await expect(field(page, "flows.income.rows.0.value")).toHaveValue("120'000");
     await expect(field(page, "flows.income.rows.1.value")).toHaveValue("24'000");
@@ -900,6 +900,91 @@ test.describe("Earned income per year as in the tax return (#232)", () => {
     await expect(warn.filter({ hasText: "Person 2: " })).toHaveCount(0);
     await page.evaluate(() => { state.partner.incomeEndsAtRetirement = false; goto("flows"); });
     await expect(warn.filter({ hasText: "Person 2: " })).toContainText("noch 90'000 pro Jahr");
+    await noErrors(page, errors);
+  });
+});
+
+test.describe("Income of a part of the year per month up to the next row (#342)", () => {
+  /** Sets the rows of an income (from, amount per month) and shows the section again. */
+  const rows = (page, path, list) => page.evaluate(([p, l]) => { setP(p, { mode: "timed", rows: l.map(([from, value]) => ({ from, value })) }); goto("flows"); }, [path, list]);
+  const enter = async (page, p, v) => { await field(page, p).fill(v); await field(page, p).blur(); };
+  const perMonth = (page, p) => page.locator(`[data-permonth="${p}"]`);
+  const stored = page => page.evaluate(() => state.flows.income.rows.map(r => Math.round(r.value)));
+
+  test("AK1–AK4, AK6: the amount covers the months up to the next row, at most up to the end of the year", async ({ page }) => {
+    const errors = await open(page, "flows");
+    // AK1: 01.2027 up to 06.2027 = 5 months
+    await rows(page, "flows.income", [["2027-01", 0], ["2027-06", 0]]);
+    await enter(page, "flows.income.rows.0.value", "50000");
+    await expect(field(page, "flows.income.rows.0.value")).toHaveValue("50'000");
+    await expect(perMonth(page, "flows.income.rows.0.value")).toHaveText("= 10'000 / Monat");
+    expect((await stored(page))[0]).toBe(10000);
+    // AK2: 06.2027 without a next row: 7 months, the amount per month stays in 2028
+    await rows(page, "flows.income", [["2027-06", 0]]);
+    await enter(page, "flows.income.rows.0.value", "70000");
+    await expect(perMonth(page, "flows.income.rows.0.value")).toHaveText("= 10'000 / Monat");
+    expect(await page.evaluate(() => [seriesAt(state.flows.income, ym2i("2027-12")), seriesAt(state.flows.income, ym2i("2028-01")), seriesAt(state.flows.income, ym2i("2035-07"))])).toEqual([10000, 10000, 10000]);
+    // AK3: 03.2027, next row 03.2028: up to the end of 2027 (10 months)
+    await rows(page, "flows.income", [["2027-03", 0], ["2028-03", 0]]);
+    await enter(page, "flows.income.rows.0.value", "100000");
+    expect((await stored(page))[0]).toBe(10000);
+    await expect(field(page, "flows.income.rows.0.value")).toHaveValue("100'000");
+    // AK4: from January without a next row in the same year: / 12; stored rows show amount per month × months
+    await rows(page, "flows.income", [["2027-01", 0], ["2028-03", 5000]]);
+    await enter(page, "flows.income.rows.0.value", "120000");
+    expect(await stored(page)).toEqual([10000, 5000]);
+    await expect(field(page, "flows.income.rows.1.value")).toHaveValue("50'000");
+    // AK6: a milestone counts with its month; the row «ab Start» stands for the whole start year; without rows / 12
+    const retire = await page.evaluate(() => msMonth("retire"));
+    await rows(page, "flows.income", [["start", 0], ["retire", 0]]);
+    await enter(page, "flows.income.rows.0.value", "120000");
+    await enter(page, "flows.income.rows.1.value", "60000");
+    expect(await stored(page)).toEqual([10000, Math.round(60000 / (12 - retire % 12))]);
+    await page.evaluate(() => { state.flows.income = { mode: "const", value: 0 }; goto("flows"); });
+    await enter(page, "flows.income.value", "60000");
+    expect(await page.evaluate(() => state.flows.income.value)).toBe(5000);
+    await noErrors(page, errors);
+  });
+
+  test("AK5: inserting, removing or moving a row keeps the amounts entered and calculates the amounts per month anew", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await rows(page, "flows.income", [["2027-01", 0], ["2027-06", 0]]);
+    await enter(page, "flows.income.rows.0.value", "50000");
+    await enter(page, "flows.income.rows.1.value", "70000");
+    expect(await stored(page)).toEqual([10000, 10000]);
+    // moving the date of the second row to 11.2027: 10 and 2 months, shown at once
+    await field(page, "flows.income.rows.1.from").fill("11.2027");
+    await expect(perMonth(page, "flows.income.rows.0.value")).toHaveText("= 5'000 / Monat");
+    await expect(perMonth(page, "flows.income.rows.1.value")).toHaveText("= 35'000 / Monat");
+    await field(page, "flows.income.rows.1.from").blur();
+    expect(await stored(page)).toEqual([5000, 35000]);
+    await expect(field(page, "flows.income.rows.0.value")).toHaveValue("50'000");
+    await expect(field(page, "flows.income.rows.1.value")).toHaveValue("70'000");
+    // removing the second row: the first covers the whole year
+    await page.locator('[data-action="row-del"][data-path="flows.income.rows"][data-i="1"]').click();
+    await expect(field(page, "flows.income.rows.0.value")).toHaveValue("50'000");
+    await expect(perMonth(page, "flows.income.rows.0.value")).toHaveText("= 4'167 / Monat");
+    // inserting a row and moving it into the year of the first row
+    await page.locator('[data-action="row-add"][data-path="flows.income.rows"]').click();
+    await expect(field(page, "flows.income.rows.1.from")).toHaveValue("01.2028");
+    await expect(field(page, "flows.income.rows.0.value")).toHaveValue("50'000");
+    await field(page, "flows.income.rows.1.from").fill("06.2027");
+    await field(page, "flows.income.rows.1.from").blur();
+    await expect(perMonth(page, "flows.income.rows.0.value")).toHaveText("= 10'000 / Monat");
+    // a milestone instead of the date: the select re-renders, the amount entered stays
+    await page.locator('select[data-path="flows.income.rows.1.from"]').selectOption("end");
+    await expect(field(page, "flows.income.rows.0.value")).toHaveValue("50'000");
+    await expect(perMonth(page, "flows.income.rows.0.value")).toHaveText("= 4'167 / Monat");
+    await noErrors(page, errors);
+  });
+
+  test("AK7: the second person calculates the same way, the plan stores the amount per month", async ({ page }) => {
+    const errors = await open(page, "flows");
+    await page.evaluate(() => ACTIONS["partner-add"]());
+    await rows(page, "partner.income", [["2027-06", 0]]);
+    await enter(page, "partner.income.rows.0.value", "70000");
+    await expect(perMonth(page, "partner.income.rows.0.value")).toHaveText("= 10'000 / Monat");
+    expect(await page.evaluate(() => state.partner.income.rows[0].value)).toBe(10000);
     await noErrors(page, errors);
   });
 });

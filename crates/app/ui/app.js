@@ -536,10 +536,33 @@ async function refreshSeriesInfo() {
 
 // ---------- Form building blocks ----------
 const UNIT = { chf: () => cur(), chfopt: () => cur(), chfyear: () => cur(), pct: () => "%", pctopt: () => "%", months: () => tr("unit.months"), years: () => tr("unit.years"), num: () => "" };
-// #232: `chfyear` is an amount per year in the field, stored per month (field value / 12).
-function showVal(type, v) {
+// #232: `chfyear` is an amount per year in the field, stored per month (field value / months, #342: `yearMonths`).
+/** #342: start month of a row of an income; the row «ab Start» stands for the whole start year (amount per year at the start). */
+const yearRowStart = r => r?.from === "start" ? Math.floor(startM() / 12) * 12 : refMonth(r?.from);
+/**
+ * #342: months the amount per year of a field covers: a row of a time series from its start up to the next row,
+ * at most up to the end of its year (the amount per month then stays until the next row); any other field 12.
+ */
+function yearMonths(path) {
+  const m = /^(.+\.rows)\.(\d+)\.value$/.exec(path || ""), rows = m ? getP(m[1]) : null;
+  const a = Array.isArray(rows) ? yearRowStart(rows[+m[2]]) : NaN;
+  if (!Number.isFinite(a)) return 12;
+  return Math.min(...rows.map(yearRowStart).filter(x => x > a), Math.floor(a / 12) * 12 + 12) - a;
+}
+/** #342: rows of a course per year (`chfyear`): the incomes of both persons. */
+const isYearRows = path => /^(flows|partner)\.income\.rows$/.test(path || "");
+/** #342/AK5: rows inserted, removed or moved keep their amounts per year, the amounts per month are calculated anew. */
+function keepYearly(rowsPath, change) {
+  if (!isYearRows(rowsPath)) return change();
+  const before = (getP(rowsPath) || []).map((r, i) => [r, r.value * yearMonths(`${rowsPath}.${i}.value`)]);
+  change();
+  const now = getP(rowsPath) || [];
+  for (const [r, y] of before) { const i = now.indexOf(r); if (i >= 0 && Number.isFinite(y)) r.value = y / yearMonths(`${rowsPath}.${i}.value`); }
+  document.querySelectorAll("[data-permonth]").forEach(x => { if (x.dataset.permonth.startsWith(rowsPath + ".")) x.textContent = perMonthText(getP(x.dataset.permonth)); });
+}
+function showVal(type, v, path) {
   if (type === "chf") return fmtInt(v ?? 0);
-  if (type === "chfyear") return fmtInt((v ?? 0) * 12);
+  if (type === "chfyear") return fmtInt((v ?? 0) * yearMonths(path));
   if (type === "chfopt") return v == null ? "" : fmtInt(v);
   if (type === "pct") return fmtPct(v ?? 0);
   if (type === "pctopt") return v == null ? "" : fmtPct(v); // #307: empty = suggested value
@@ -603,7 +626,7 @@ const FIELD_KIND = { chf: "amount", chfopt: "amount", chfyear: "amount", pct: "p
 function F(path, label, type = "chf", o = {}) {
   const v = getP(path), unit = o.unit ?? (UNIT[type] ? UNIT[type]() : "");
   const cls = ["chf", "chfopt", "chfyear", "pct", "pctopt", "num", "months", "years"].includes(type) ? "num" : "";
-  const input = `<div class="inp${FIELD_KIND[type] ? ` k-${FIELD_KIND[type]}` : ""}"><input class="${cls}" data-path="${path}" data-type="${type}"${o.int ? ' data-int="1"' : ""}${o.size ? ` size="${o.size}"` : ""} value="${esc(showVal(type, v))}" ${type === "month" ? `placeholder="${tr("input.datePlaceholder")}"` : ""}>${unit ? `<span class="unit">${unit}</span>` : ""}</div>${type === "chfyear" ? perMonth(path) : ""}`;
+  const input = `<div class="inp${FIELD_KIND[type] ? ` k-${FIELD_KIND[type]}` : ""}"><input class="${cls}" data-path="${path}" data-type="${type}"${o.int ? ' data-int="1"' : ""}${o.size ? ` size="${o.size}"` : ""} value="${esc(showVal(type, v, path))}" ${type === "month" ? `placeholder="${tr("input.datePlaceholder")}"` : ""}>${unit ? `<span class="unit">${unit}</span>` : ""}</div>${type === "chfyear" ? perMonth(path) : ""}`;
   if (o.bare) return input;
   return `<label class="field"><span>${label}${reqMark(path)}</span>${input}${o.hint ? `<span class="computed">${o.hint}</span>` : ""}</label>`;
 }
@@ -2935,7 +2958,7 @@ function readInput(el) {
   // #140: Amounts and integers do not take «1.234» as 1.234
   const v = ["chf", "chfopt", "chfyear"].includes(t) || el.dataset.int ? parseAmount(el.value) : parseNum(el.value);
   if (v === null) return null;
-  return t === "pct" || t === "pctopt" ? v / 100 : t === "chfyear" ? v / 12 : v;
+  return t === "pct" || t === "pctopt" ? v / 100 : t === "chfyear" ? v / yearMonths(el.dataset.path) : v;
 }
 /** #274: a row of the deductions from income changed by hand is no longer the one of the tax bill. */
 function dropTaxBill(path) {
@@ -2950,7 +2973,7 @@ function onEdit(el) {
   if (el.dataset.type === "carewhen") { setCareWhen(getP(path), el.value, +el.dataset.n); markDirty(); renderSection(); return; } // #271
   if (el.dataset.type === "ref") {
     const prev = getP(path);
-    setP(path, el.value === "__date" ? i2ym(Number.isFinite(refMonth(prev)) && refMonth(prev) !== Infinity ? refMonth(prev) : startM()) : el.value);
+    keepYearly(path.replace(/\.\d+\.from$/, ""), () => setP(path, el.value === "__date" ? i2ym(Number.isFinite(refMonth(prev)) && refMonth(prev) !== Infinity ? refMonth(prev) : startM()) : el.value));
     dropTaxBill(path); markDirty(); renderSection(); return;
   }
   const v = readInput(el);
@@ -2971,7 +2994,7 @@ function onEdit(el) {
   const payPid = kindPay ? state.pillar3a[+path.split(".")[1]].person : null, payAt = kindPay ? payoutMonth(kindPay, payPid) : NaN;
   const trOf = /^(pillar3a\.\d+)\.tranches\.enabled$/.exec(path); // #300: first switched on: defaults
   if (trOf && !getP(trOf[1]).tranches) getP(trOf[1]).tranches = tranchesDefault(getP(trOf[1]).person);
-  setP(path, v); dropTaxBill(path); markDirty();
+  keepYearly(path.replace(/\.\d+\.from$/, ""), () => setP(path, v)); dropTaxBill(path); markDirty();
   // #307/AK9: a period switched to SARON takes the margin of the settings as a suggestion
   if (/\.periods\.\d+\.type$/.test(path) && v === "saron") setP(path.replace(/\.type$/, ".margin"), affordability().saronMargin);
   if (el.dataset.type === "chfyear") { const pm = [...document.querySelectorAll("[data-permonth]")].find(x => x.dataset.permonth === path); if (pm) pm.textContent = perMonthText(v); }
@@ -3008,7 +3031,7 @@ document.addEventListener("focusout", e => {
   const el = e.target; if (!el.matches("input[data-path]")) return;
   releaseField(el);
   if (el.classList.contains("invalid")) return;
-  const t = el.dataset.type; if (["chf", "chfopt", "chfyear", "pct", "pctopt", "month"].includes(t)) el.value = showVal(t, getP(el.dataset.path));
+  const t = el.dataset.type; if (["chf", "chfopt", "chfyear", "pct", "pctopt", "month"].includes(t)) el.value = showVal(t, getP(el.dataset.path), el.dataset.path);
 });
 
 /**
@@ -3049,9 +3072,9 @@ const ACTIONS = {
     else { const m = pointMonth(last); pts.push({ at: i2ym((Number.isFinite(m) ? m : startM()) + 12), value: last.value }); }
     markDirty(); renderSection();
   },
-  "row-add": d => { const rows = getP(d.path), last = rows[rows.length - 1]; rows.push({ from: i2ym(Math.max(startM(), refMonth(last?.from ?? "start") === Infinity ? startM() : refMonth(last?.from ?? "start")) + 12), value: last?.value ?? 0 }); markDirty(); renderSection(); },
+  "row-add": d => { const rows = getP(d.path), last = rows[rows.length - 1]; keepYearly(d.path, () => rows.push({ from: i2ym(Math.max(startM(), refMonth(last?.from ?? "start") === Infinity ? startM() : refMonth(last?.from ?? "start")) + 12), value: last?.value ?? 0 })); markDirty(); renderSection(); },
   "row-del": d => {
-    getP(d.path).splice(+d.i, 1);
+    keepYearly(d.path, () => getP(d.path).splice(+d.i, 1));
     if (d.path === "taxes.deductions") { dedExtraShown.clear(); dedDetailsOpen.clear(); } // #241: indexes shift
     markDirty(); renderSection();
   },
