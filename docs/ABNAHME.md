@@ -955,6 +955,19 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #339/AK1 | Geklärt, ob das Tessiner Recht das vorsieht (Quelle im Issue). | ☐ | **gilt** | – | 29.11.2026 offen: keine Quelle im Issue, Klärung mit #293 |
 | #339/AK2 | Kurve korrigiert und Ausnahme entfernt, oder Ausnahme nennt die Quelle. | ☐ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak6_…` | 29.11.2026 offen: Ausnahme `TI` über 600'000 weiterhin im Test, ohne Quelle |
 
+### #353 Ausnahme debt_costs_more im Proptest auf «mehr Einkommen» begrenzen
+
+[Issue #353](https://github.com/ingen63/VivaPlan/issues/353) · offen (`implemented`) · Umsetzung: a7ab99f · Abhaken und Schliessen durch den Menschen
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #353/AK1 | Ausnahme nur in `check_income_spending` bei «mehr Einkommen»; «mehr Ausgaben» und «höhere Rendite» ohne sie. | ☐ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak3_…`, `issue_294_ak4_…` | 30.11.2026 ok (Code) |
+| #353/AK2 | Fall aus #352/AK3 mit festem Test grün. | ☐ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_352_ak3_…` | 30.11.2026 ok (Test) |
+| #353/AK3 | Je ein Beispiel für «mehr Ausgaben» und «höhere Rendite» mit Hypothek über der tieferen Rendite, ohne Ausnahme. | ☐ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_353_ak3_…` | 30.11.2026 ok (Test) |
+| #353/AK4 | Fehlschlag: Ursache im Issue, behoben oder als eigene Ausnahme dokumentiert. | ☐ | **gilt** | – | 30.11.2026 ok (kein Fehlschlag) |
+| #353/AK5 | Doku-Kommentar von `not_less` nennt die Annahme zum Schuldenabbau. | ☐ | **gilt** | – | 30.11.2026 ok (Code) |
+| #353/AK6 | `PROPTEST_CASES=10000` für `proptest_domain` grün. | ☐ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) | 30.11.2026 ok (Lauf, 9 Tests) |
+
 ### #351 Tests der MCP-Texte unabhängig von der Systemsprache
 
 [Issue #351](https://github.com/ingen63/VivaPlan/issues/351) · offen (`implemented`) · Umsetzung: 4c66795 · AK3 braucht den geplanten Lauf oder einen Hand-Start
