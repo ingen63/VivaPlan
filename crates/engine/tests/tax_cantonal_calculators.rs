@@ -116,6 +116,13 @@ const SOURCES: &[Source] = &[
         retrieved: "30.11.2026",
         year: 2026,
     },
+    Source {
+        canton: "VD",
+        name: "Calculette impôts Etat de Vaud («Calculer mes impôts»)",
+        url: "https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/calculer-mes-impots",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
 ];
 
 /// Cantons without a usable calculator of their own, with the reason (AK4). Filled while the cases are collected.
@@ -151,6 +158,20 @@ const GE_WEALTH_SUPPLEMENT: &[(Kind, f64)] = &[
     (Kind::EmployedSingle, 3.00),
     (Kind::EmployedMarriedTwoChildren, 18.65),
 ];
+
+/// Known deviation (AK6): Vaud reduces the cantonal income tax by 5 % in 2026 (law on the reduction of the cantonal
+/// income tax of natural persons, not on lump sums); the tax data do not hold it yet (issue draft in the report of
+/// #293). The test adds the reduction back to the reference.
+const VD_CANTON_INCOME_REDUCTION: f64 = 0.05;
+
+/// Known deviation (AK6): parts that VivaPlan does not model, with the reason: canton, household, income (true) or
+/// wealth, reason. These parts are not compared.
+const NOT_COMPARED: &[(&str, Kind, bool, &str)] = &[(
+    "VD",
+    Kind::EmployedMarriedTwoChildren,
+    true,
+    "family quotient: 0.5 per child (VivaPlan knows no children)",
+)];
 
 /// Cantons whose calculator offers lump sums only in a form that cannot be used here, with the reason (open, AK2).
 const LUMP_SUMS_OPEN: &[(&str, &str)] = &[(
@@ -720,6 +741,46 @@ const CASES: &[Case] = &[
         income: [17408.95, 6054.50, 0.0],
         wealth: [835.45, 250.20, 0.0],
     },
+    Case {
+        canton: "VD",
+        bfs: 5586,
+        municipality: "Lausanne",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [6380.35, 3401.40, 0.0],
+        wealth: [1205.45, 610.50, 0.0],
+    },
+    Case {
+        canton: "VD",
+        bfs: 5586,
+        municipality: "Lausanne",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [9024.95, 4811.25, 0.0],
+        wealth: [3717.00, 1882.45, 0.0],
+    },
+    Case {
+        canton: "VD",
+        bfs: 5586,
+        municipality: "Lausanne",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [14557.90, 7760.90, 0.0],
+        wealth: [247.30, 125.25, 0.0],
+    },
+    Case {
+        canton: "VD",
+        bfs: 5586,
+        municipality: "Lausanne",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [15358.05, 8187.45, 0.0],
+        wealth: [779.40, 394.75, 0.0],
+    },
 ];
 
 const LUMP_SUMS: &[LumpSum] = &[
@@ -849,6 +910,20 @@ const LUMP_SUMS: &[LumpSum] = &[
         amount: 600_000.0,
         parts: [30360.00, 0.0, 0.0, 12776.00],
     },
+    LumpSum {
+        canton: "VD",
+        bfs: 5586,
+        married: false,
+        amount: 300_000.0,
+        parts: [11264.00, 5704.65, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "VD",
+        bfs: 5586,
+        married: true,
+        amount: 600_000.0,
+        parts: [23157.60, 11728.20, 0.0, 12776.00],
+    },
 ];
 
 /// Place of residence with only one part of the tax: the other multipliers by hand set to 0 (`None` = from the data).
@@ -951,7 +1026,17 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
             .iter()
             .find(|r| r.0 == c.canton)
             .map_or(0.0, |r| r.1 * c.kind.children());
-        let want_income = [c.income[0] + child_reduction, c.income[1], c.income[2]];
+        let vd = if c.canton == "VD" {
+            1.0 - VD_CANTON_INCOME_REDUCTION
+        } else {
+            1.0
+        };
+        let want_income = [c.income[0] / vd + child_reduction, c.income[1], c.income[2]];
+        let skip = |income: bool| {
+            NOT_COMPARED
+                .iter()
+                .any(|n| n.0 == c.canton && n.1 == c.kind && n.2 == income)
+        };
         let supplement = if c.canton == "GE" {
             GE_WEALTH_SUPPLEMENT.iter().find(|g| g.0 == c.kind).map_or(0.0, |g| g.1)
         } else {
@@ -972,12 +1057,20 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
         if COMBINED.contains(&c.canton) {
             // the calculator shows canton, municipality and church together, in the first part
             let sum = |p: [f64; 3]| p[0] + p[1] + p[2];
-            check("income together", sum(i), sum(want_income));
-            check("wealth together", sum(w), sum(want_wealth));
+            if !skip(true) {
+                check("income together", sum(i), sum(want_income));
+            }
+            if !skip(false) {
+                check("wealth together", sum(w), sum(want_wealth));
+            }
         } else {
             for (k, name) in ["canton", "municipality", "church"].iter().enumerate() {
-                check(&format!("income {name}"), i[k], want_income[k]);
-                check(&format!("wealth {name}"), w[k], want_wealth[k]);
+                if !skip(true) {
+                    check(&format!("income {name}"), i[k], want_income[k]);
+                }
+                if !skip(false) {
+                    check(&format!("wealth {name}"), w[k], want_wealth[k]);
+                }
             }
         }
     }
@@ -1025,7 +1118,7 @@ fn issue_293_ak2_lump_sums_match_the_cantonal_calculators() {
 #[test]
 fn issue_293_ak2_every_canton_has_church_and_lump_sum_cases() {
     // Geneva: the church tax is voluntary and not part of the calculator
-    const NO_CHURCH_TAX: &[&str] = &["TI", "VS", "GE"];
+    const NO_CHURCH_TAX: &[&str] = &["TI", "VS", "GE", "VD"];
     for s in SOURCES {
         let has = |k: Kind| CASES.iter().any(|c| c.canton == s.canton && c.kind == k);
         if !NO_CHURCH_TAX.contains(&s.canton) {
