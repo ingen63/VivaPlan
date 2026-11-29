@@ -57,6 +57,9 @@ fn activate(dir: &Path) {
     engine::beta::activate(dir, &test_token("2099-12-31"), Some(&key), "2026-11-25").unwrap();
 }
 
+/// #351/AK1: Locale of the server processes, so the tests do not depend on `LC_ALL`, `LC_MESSAGES` and `LANG`.
+const GERMAN: &str = "de_CH.UTF-8";
+
 impl Server {
     /// A server whose data folders (that of the app and one given with `--data-dir`) are activated (#270).
     fn start(home: &Path, args: &[&str]) -> Server {
@@ -77,6 +80,8 @@ impl Server {
             .env("APPDATA", home.join("AppData").join("Roaming"))
             .env("USERPROFILE", home)
             .env_remove("XDG_DATA_HOME")
+            // #351/AK1: the texts are expected in German, whatever the locale of the computer.
+            .env("LC_ALL", GERMAN)
             .current_dir(root())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -1272,6 +1277,7 @@ fn start_stderr(home: &Path, dirs: &[&str]) -> String {
         .env("APPDATA", home.join("AppData").join("Roaming"))
         .env("USERPROFILE", home)
         .env_remove("XDG_DATA_HOME")
+        .env("LC_ALL", GERMAN)
         .stdin(Stdio::null())
         .output()
         .unwrap();

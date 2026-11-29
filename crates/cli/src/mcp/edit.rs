@@ -642,10 +642,13 @@ mod tests {
 
     fn session() -> Session {
         let lib = Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/data");
+        // #351/AK1: German as chosen in the settings, so the texts do not depend on the locale of the computer.
+        let mut settings = Map::new();
+        settings.insert("language".into(), json!("de"));
         Session::new(
             crate::AppData {
                 library: Some(lib),
-                settings: Map::new(),
+                settings,
             },
             false,
         )
