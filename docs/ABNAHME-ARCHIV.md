@@ -2999,6 +2999,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #349/AK6 | Tests über stdio: VPW mit Faktor 0.85, geplante Ausgaben, AK4 für beide Auswahlfelder. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_349_ak1_ak3_ak4_ak6_…` | 29.11.2026 ok (Test) |
 | #349/AK7 | Hilfe «Mit KI verbinden» und `docs/VivaPlan in Claude (MCP).md` nachgeführt. | ☑ | **gilt** | – | 29.11.2026 ok (Doku, vier Sprachen) |
 
+### #351 Tests der MCP-Texte unabhängig von der Systemsprache
+
+[Issue #351](https://github.com/ingen63/VivaPlan/issues/351) · geschlossen · Umsetzung: 4c66795
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #351/AK1 | Tests mit Texten einer Sprache legen die Sprache selbst fest. | ☑ | **gilt** | `mcp::edit::tests::issue_333_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_347_…`, `issue_349_…`, `issue_350_…` | 29.11.2026 ok (Code, Tests mit fremder Locale) |
+| #351/AK2 | `make test-quiet` grün mit `LANG=en_US.UTF-8` und `LANG=fr_CH.UTF-8`. | ☑ | **gilt** | `make test-quiet` | 29.11.2026 ok (Lauf der Umsetzung; erneut `vivaplan-cli` 137/137 mit `LC_ALL=en_US.UTF-8` und `LC_ALL=fr_CH.UTF-8`) |
+| #351/AK3 | Job `tests-os (macos-latest)` im geplanten Lauf grün. | ☑ | **gilt** | CI «Test quality» | 30.11.2026 ok: geplanter Lauf 46412946095 (10959c8), `tests-os (macos-latest)` grün |
+
 ### #352 Proptest: mehr Einkommen ergibt weniger Endvermögen (#294/AK3)
 
 [Issue #352](https://github.com/ingen63/VivaPlan/issues/352) · geschlossen · Umsetzung: 8156261 · Fund aus Test (geplanter Lauf «Test quality»)

@@ -930,12 +930,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #309/AK9 | Texte in i18n (4 Sprachen); Hilfe Einstellungen und Datenschutz nachgeführt. | ☑ | **gilt** | `make ui-texts`, `make i18n-check`, `help.rs` | 27.11.2026 ok (Prüfläufe, Durchsicht) |
 | #309/AK10 | Release erzeugt Manifest und Signaturen für drei Plattformen; QA.md mit Prüfliste. | ☑ | **gilt** | `test_update_manifest.py`, `actionlint` | 28.11.2026 ok: Release v1.0.0-beta.3 mit `latest.json` (darwin-aarch64, linux-x86_64, windows-x86_64, je mit Signatur) und `.sig`-Dateien; Prüfliste QA.md «Updates» (das Update von der Vorversion gehört zu AK3/AK6) |
 
-### #351 Tests der MCP-Texte unabhängig von der Systemsprache
-
-[Issue #351](https://github.com/ingen63/VivaPlan/issues/351) · offen (`implemented`) · Umsetzung: 4c66795 · AK3 braucht den geplanten Lauf oder einen Hand-Start
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #351/AK1 | Tests mit Texten einer Sprache legen die Sprache selbst fest. | ☑ | **gilt** | `mcp::edit::tests::issue_333_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_347_…`, `issue_349_…`, `issue_350_…` | 29.11.2026 ok (Code, Tests mit fremder Locale) |
-| #351/AK2 | `make test-quiet` grün mit `LANG=en_US.UTF-8` und `LANG=fr_CH.UTF-8`. | ☑ | **gilt** | `make test-quiet` | 29.11.2026 ok (Lauf der Umsetzung; erneut `vivaplan-cli` 137/137 mit `LC_ALL=en_US.UTF-8` und `LC_ALL=fr_CH.UTF-8`) |
-| #351/AK3 | Job `tests-os (macos-latest)` im geplanten Lauf grün. | ☐ | **gilt** | CI «Test quality» | 29.11.2026 offen: seit 4c66795 kein geplanter Lauf; Push-Läufe enthalten den macOS-Job nicht |
