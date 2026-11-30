@@ -201,7 +201,9 @@ wird zur Referenz addiert). Die Tests laufen ohne Netz; kein Werkzeug fragt eine
    im Rechner <Adresse> für das Steuerjahr <Jahr> und notiere Bund, Kanton, Gemeinde und Kirche je Einkommen und
    Vermögen.» Claude füllt die Felder aus und liest das Ergebnis ab; die Rohwerte gehen nach `local/issues/<Nr>/`.
    Zeigt ein Rechner nur die einfache Steuer (z. B. Zürich), werden die Teile mit dem Steuerfuss gerechnet, den der
-   Rechner anzeigt. Fehlt die Bundessteuer, liefert sie der Bundessteuerrechner desselben Kantons.
+   Rechner anzeigt. Fehlt die Bundessteuer, liefert sie der Bundessteuerrechner desselben Kantons. Die Rechner auf
+   `calc.etax.ch` (eingebettet bei Nidwalden und Schwyz) zeigen nur in Chrome ein Ergebnis, im eingebauten Browser
+   bleibt es bei 0.00; das voreingestellte Steuerjahr prüfen (Schwyz bot 2025 an).
 3. Werte, Abrufdatum und Steuerjahr in `CASES`, `LUMP_SUMS` und `SOURCES` eintragen, dann
    `cargo nextest run -p vivaplan-engine -E 'test(issue_293)'`.
 4. Weicht ein Fall über die Toleranz ab: zuerst im Rechner wiederholen (ein Ablesefehler würde als «Wahrheit»

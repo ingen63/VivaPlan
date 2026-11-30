@@ -103,6 +103,20 @@ const SOURCES: &[Source] = &[
         year: 2026,
     },
     Source {
+        canton: "NW",
+        name: "Steuerrechner Einkommen & Vermögen; Steuerrechner Kapitalleistungen aus Vorsorge (Steuerverwaltung Nidwalden)",
+        url: "https://www.steuern-nw.ch/services/steuerrechner-einkommen-vermoegen/",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
+    Source {
+        canton: "SZ",
+        name: "Steuerrechner Einkommen und Vermögen; Steuerkalkulator für Kapitalleistungen (Kantonale Steuerverwaltung Schwyz)",
+        url: "https://www.sz.ch/finanzdepartement/steuerverwaltung/privatpersonen/steuerrechnung/steuerkalkulator-natuerliche-personen.html",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
+    Source {
         canton: "TG",
         name: "Steuerkalkulatoren Kanton Thurgau (Einkommens- und Vermögenssteuern; Kapitalleistungen aus Vorsorge)",
         url: "https://steuerverwaltung.tg.ch/hilfsmittel/steuerkalkulatoren.html/2947",
@@ -286,6 +300,13 @@ struct LumpSum {
 // the simple tax (cantonal tax / 0.92). Without the tax of the fraction.
 // Lucerne (BFS 1061): simple tax × units (canton 1.45, municipality 1.45, Reformed church 0.25); the personal tax
 // (50) is not part of the income tax.
+// Nidwalden (Stans, BFS 1509): simple tax × units (canton 2.61, municipality 2.35, Reformed church 0.26) as shown by
+// the calculator; the personal tax (50) is not part of the income tax. The calculator (calc.etax.ch, embedded in
+// the site of the canton) shows results only in Chrome; in the built-in browser of the app it stays at 0.00.
+// Schwyz (BFS 1372): simple tax × units (canton 1.10, municipality 1.75, Reformed church 0.25) as shown by the
+// calculator (calc.etax.ch, embedded in sz.ch; results only in Chrome, tax year 2026 chosen instead of the preset
+// 2025). Lump sums: the revision 2026 of their taxation is before the Federal Supreme Court; until its decision the
+// canton taxes them with the former tariff, as does the calculator.
 // Thurgau (Frauenfeld, BFS 4566): simple tax × total multiplier of canton, municipality and school 253 % (Reformed
 // church included 269 %), compared together; the calculator uses the municipal multipliers of 2025 for 2026.
 // Geneva (BFS 6621): the calculator takes gross values; income entered as «autres revenus» without deductions and
@@ -679,6 +700,106 @@ const CASES: &[Case] = &[
         wealth: [150.0 * 1.45, 150.0 * 1.45, 150.0 * 0.25],
     },
     Case {
+        canton: "NW",
+        bfs: 1509,
+        municipality: "Stans",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [3207.95, 2888.40, 0.0],
+        wealth: [261.00, 235.00, 0.0],
+    },
+    Case {
+        canton: "NW",
+        bfs: 1509,
+        municipality: "Stans",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [4294.90, 3867.05, 0.0],
+        wealth: [587.25, 528.75, 0.0],
+    },
+    Case {
+        canton: "NW",
+        bfs: 1509,
+        municipality: "Stans",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [7197.85, 6480.85, 0.0],
+        wealth: [97.90, 88.15, 0.0],
+    },
+    Case {
+        canton: "NW",
+        bfs: 1509,
+        municipality: "Stans",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [8985.70, 8090.60, 0.0],
+        wealth: [195.75, 176.25, 0.0],
+    },
+    Case {
+        canton: "NW",
+        bfs: 1509,
+        municipality: "Stans",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [4773.95, 4298.40, 475.55],
+        wealth: [130.50, 117.50, 13.00],
+    },
+    Case {
+        canton: "SZ",
+        bfs: 1372,
+        municipality: "Schwyz",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [1866.00, 2969.40, 0.0],
+        wealth: [264.00, 420.00, 0.0],
+    },
+    Case {
+        canton: "SZ",
+        bfs: 1372,
+        municipality: "Schwyz",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [2597.00, 4131.50, 0.0],
+        wealth: [594.00, 945.00, 0.0],
+    },
+    Case {
+        canton: "SZ",
+        bfs: 1372,
+        municipality: "Schwyz",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [4007.00, 6374.90, 0.0],
+        wealth: [99.00, 158.00, 0.0],
+    },
+    Case {
+        canton: "SZ",
+        bfs: 1372,
+        municipality: "Schwyz",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [5082.00, 8084.30, 0.0],
+        wealth: [198.00, 315.00, 0.0],
+    },
+    Case {
+        canton: "SZ",
+        bfs: 1372,
+        municipality: "Schwyz",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [2720.00, 4327.40, 618.20],
+        wealth: [132.00, 210.00, 30.00],
+    },
+    Case {
         canton: "TG",
         bfs: 4566,
         municipality: "Frauenfeld",
@@ -1014,6 +1135,34 @@ const LUMP_SUMS: &[LumpSum] = &[
         parts: [11658.00, 11658.00, 0.0, 12776.00],
     },
     LumpSum {
+        canton: "NW",
+        bfs: 1509,
+        married: false,
+        amount: 300_000.0,
+        parts: [5380.50, 4844.55, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "NW",
+        bfs: 1509,
+        married: true,
+        amount: 600_000.0,
+        parts: [10761.40, 9689.40, 0.0, 12776.00],
+    },
+    LumpSum {
+        canton: "SZ",
+        bfs: 1372,
+        married: false,
+        amount: 300_000.0,
+        parts: [4372.50, 6956.25, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "SZ",
+        bfs: 1372,
+        married: true,
+        amount: 600_000.0,
+        parts: [9048.60, 14395.50, 0.0, 12776.00],
+    },
+    LumpSum {
         canton: "TG",
         bfs: 4566,
         married: false,
@@ -1103,6 +1252,10 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     ("GR", 69_000.0, 138_000.0),
     // StG LU § 52 Abs. 1 lit. a and b
     ("LU", 62_500.0, 125_000.0),
+    // StG NW Art. 53 Abs. 1 Ziff. 1 and 2
+    ("NW", 35_000.0, 70_000.0),
+    // StG SZ § 47 Abs. 1 lit. a and b
+    ("SZ", 125_000.0, 250_000.0),
     // StG TG § 53 Abs. 1 Ziff. 1 and 2
     ("TG", 100_000.0, 200_000.0),
     // LIPP GE Art. 58 Abs. 1, RCEPF Art. 16 Abs. 1 (indexed 2026)
