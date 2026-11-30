@@ -2603,6 +2603,22 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #292/AK2 | Referenzfälle aus den kantonalen Steuerrechnern. | ☑ | **gilt** (nach Kommentar: ESTV-Fälle als zweite Prüfung, dazu Rechner ZH, ZG, AG, GR, VS und Tarifblätter LU, SO, BL, VD, JU, GE) | `issue_287_ak6_…`, `issue_288_ak4_…`, `issue_289_ak4_…`, `issue_290_ak4_…`, `issue_291_ak4_…`, `issue_296_ak4_…` | 27.11.2026 ok (Tests) |
 | #292/AK3 | `source`, README mit Ablauf für ein neues Steuerjahr, BESCHREIBUNG, ENTWICKLUNG und Hilfe nachgeführt. | ☑ | **gilt** | kein Test (Durchsicht) | 27.11.2026 ok (Durchsicht; Hinweis: README «Alle anderen Kantone treffen die 364 Rechnungen auf 1 % genau» gilt für GR seit #290 nicht mehr) |
 
+### #294 Fachliche Invarianten und Vergleichstests auf Zufallsplänen
+
+[Issue #294](https://github.com/ingen63/VivaPlan/issues/294) · geschlossen · Umsetzung: e365f19, 09ef765 (#338), 75788aa (#339) · Funde #338, #340, #352, #353 (behoben), #339 (geltendes Recht)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #294/AK1 | Generator typischer Haushalte, verkleinerter Plan im Protokoll. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak2_…` | 29.11.2026 ok (Test; Kinder per Entscheid gestrichen) |
+| #294/AK2 | Grenzen je Monat: Steuer, AHV-Satz, PK-Rente, Reserve. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak2_…` | 29.11.2026 ok (Test; Ausnahme nach #340 entfernt) |
+| #294/AK3 | Mehr Einkommen / Ausgaben: Endvermögen nicht kleiner / grösser. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak3_…` | 29.11.2026 ok (Test) |
+| #294/AK4 | Höhere Renditen: Endvermögen nicht kleiner. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak4_…` | 29.11.2026 ok (Test) |
+| #294/AK5 | Inflation 0: real = nominal. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak5_…` | 29.11.2026 ok (Test) |
+| #294/AK6 | Steuer jeder Gemeinde steigend, Verheiratete vs. Ledige. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak6_…` | 30.11.2026 ok (Test; geänderter Vergleich per Entscheid, Ausnahme Tessin mit Quelle nach #339) |
+| #294/AK7 | Unter 30 s, nachts mehr Fälle. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) | 29.11.2026 ok (rund 3 s) |
+| #294/AK8 | Funde als Issue mit Regressionstest. | ☑ | **gilt** | [tax_location.rs](../crates/engine/tests/tax_location.rs) `issue_338_ak1_…`, `issue_340_ak2_…`, [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_352_ak3_…`, `issue_353_ak3_…` | 30.11.2026 ok (Tests; #339 als geltendes Recht im Test begründet) |
+| #294/AK9 | `docs/TESTS.md` beschreibt die Invarianten. | ☑ | **gilt** | – | 29.11.2026 ok (Doku) |
+
 ### #296 Steuerdaten Wallis aus Erlassen, mit Indexierung von Kanton und Gemeinden
 
 [Issue #296](https://github.com/ingen63/VivaPlan/issues/296) · geschlossen · Umsetzung: 87e56e9 · Teil von #286, aus #291 herausgelöst
@@ -2869,6 +2885,15 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #338/AK1 | Einkommenssteuer von Kanton und Gemeinde nach der Ermässigung nie negativ; Regressionstest Walliser Gemeinde. | ☑ | **gilt** | [tax_location.rs](../crates/engine/tests/tax_location.rs) `issue_338_ak1_…` | 29.11.2026 ok (Test, Code `Resolved::income_tax_on`) |
 | #338/AK2 | Test #294/AK6 läuft für das Wallis ohne Ausnahme. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak6_…` | 29.11.2026 ok (Test; einzige Ausnahme ist TI, #339) |
+
+### #339 Tessin: Verheiratete zahlen ab rund 630'000 Franken mehr Kantonssteuer als Ledige
+
+[Issue #339](https://github.com/ingen63/VivaPlan/issues/339) · geschlossen · Umsetzung: 75788aa · Quelle: amtlicher Tessiner Steuerrechner (#293)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #339/AK1 | Geklärt, ob das Tessiner Recht das vorsieht (Quelle im Issue). | ☑ | **gilt** (ja, geltendes Recht) | [tax_cantonal_calculators.rs](../crates/engine/tests/tax_cantonal_calculators.rs) `issue_293_ticino_high_incomes_as_the_calculator` | 30.11.2026 ok (Kommentar 29.11.2026 mit Rechner des Kantons, Test) |
+| #339/AK2 | Kurve korrigiert und Ausnahme entfernt, oder Ausnahme nennt die Quelle. | ☑ | **gilt** (Fall «ja») | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak6_…` | 30.11.2026 ok (Code, Test; Ausnahme nennt die Quelle, Steuerdatei unverändert) |
 
 ### #340 Negatives liquides Vermögen mit Wohneigentum ohne Notverkauf und ohne Warnung
 
