@@ -117,6 +117,20 @@ const SOURCES: &[Source] = &[
         year: 2026,
     },
     Source {
+        canton: "BS",
+        name: "Steuerrechner Kanton Basel-Stadt (Steuerberechnung für natürliche Personen, detaillierte Steuerberechnung)",
+        url: "https://www.bs.ch/apps/steuerrechner",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
+    Source {
+        canton: "AI",
+        name: "Steuerkalkulator für natürliche Personen; Steuerkalkulator Kapitalabfindung (Steuerverwaltung Appenzell I.Rh.)",
+        url: "https://taxcalc.ai.ch/np/EingabeNP.php",
+        retrieved: "30.11.2026",
+        year: 2026,
+    },
+    Source {
         canton: "TG",
         name: "Steuerkalkulatoren Kanton Thurgau (Einkommens- und Vermögenssteuern; Kapitalleistungen aus Vorsorge)",
         url: "https://steuerverwaltung.tg.ch/hilfsmittel/steuerkalkulatoren.html/2947",
@@ -176,6 +190,28 @@ const WITHOUT_CALCULATOR: &[(&str, &str)] = &[
      impôts sur le revenu et/ou la fortune», PDF 2019, 30.11.2026). «check-english: allow»",
     ),
     (
+        "AR",
+        "The page of the canton for the calculation links to the calculator of the ESTV for income, wealth and lump \
+     sums (ar.ch, «Steuerberechnungen/Steuerfüsse», 30.11.2026); the ESTV calculator is not used (#283/AK2). \
+     «check-english: allow»",
+    ),
+    (
+        "GL",
+        "The «Steuerkalkulator» of the canton refers private persons to the calculator of the ESTV (gl.ch, \
+     30.11.2026); the ESTV calculator is not used (#283/AK2). «check-english: allow»",
+    ),
+    (
+        "OW",
+        "The page «Steuerrechner» of the canton links to the calculator of the ESTV for income, wealth and lump sums \
+     (ow.ch, 30.11.2026); the ESTV calculator is not used (#283/AK2). «check-english: allow»",
+    ),
+    (
+        "UR",
+        "The page of the canton on the tax calculation links only to the calculator of the ESTV (ur.ch, \
+     «Natürliche Personen – Steuerberechnung», 30.11.2026); the ESTV calculator is not used (#283/AK2). \
+     «check-english: allow»",
+    ),
+    (
         "SH",
         "The «eSteuerrechner» of the canton links to the calculator of the ESTV for private persons and lump sums \
      (sh.ch, 30.11.2026); the ESTV calculator is not used (#283/AK2). «check-english: allow»",
@@ -221,10 +257,15 @@ const LUMP_SUMS_OPEN: &[(&str, &str)] = &[(
 const FEDERAL_TAXABLE: &[(&str, Kind, f64)] = &[
     ("GE", Kind::RetiredMarried, 87_200.0),
     ("GE", Kind::EmployedMarriedTwoChildren, 160_996.0),
+    ("BS", Kind::RetiredSingle, 78_176.0),
+    ("BS", Kind::RetiredMarried, 125_226.0),
+    ("BS", Kind::EmployedSingle, 128_176.0),
+    ("BS", Kind::EmployedMarriedTwoChildren, 188_226.0),
+    ("BS", Kind::ChurchSingle, 98_176.0),
 ];
 
 /// Cantons whose calculator shows canton, municipality and church only together: the test compares the sum (AK3).
-const COMBINED: &[&str] = &["SG", "TG"];
+const COMBINED: &[&str] = &["SG", "TG", "BS"];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Kind {
@@ -307,6 +348,15 @@ struct LumpSum {
 // calculator (calc.etax.ch, embedded in sz.ch; results only in Chrome, tax year 2026 chosen instead of the preset
 // 2025). Lump sums: the revision 2026 of their taxation is before the Federal Supreme Court; until its decision the
 // canton taxes them with the former tariff, as does the calculator.
+// Basel-Stadt (Basel, BFS 2701): the calculator takes gross values and applies the deductions itself; the households
+// are entered as other income and other assets raised by the deductions of the canton (insurance and social
+// deductions, children; wealth allowances), so that the taxable amounts of the canton are those of the households. It
+// shows the cantonal tax of the city (canton and municipality in one) in whole francs, compared together; the federal
+// tax on its own taxable income (flat rates for travel and professional costs). Church tax: 8 % of the income tax.
+// Appenzell I.Rh. (Appenzell, BFS 3101): the calculator takes the taxable amounts and shows the simple tax; the
+// parts are simple tax × multiplier (canton 96 %, district Appenzell 16 % and school community Appenzell 40 % together
+// as municipality, Reformed church Appenzell 10 %). It has no field for children; its federal tax is without the
+// reduction per child (the case holds it with the reduction, as the other calculators show it).
 // Thurgau (Frauenfeld, BFS 4566): simple tax × total multiplier of canton, municipality and school 253 % (Reformed
 // church included 269 %), compared together; the calculator uses the municipal multipliers of 2025 for 2026.
 // Geneva (BFS 6621): the calculator takes gross values; income entered as «autres revenus» without deductions and
@@ -800,6 +850,106 @@ const CASES: &[Case] = &[
         wealth: [132.00, 210.00, 30.00],
     },
     Case {
+        canton: "BS",
+        bfs: 2701,
+        municipality: "Basel",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 1265.0,
+        income: [12_600.0, 0.0, 0.0],
+        wealth: [2100.0, 0.0, 0.0],
+    },
+    Case {
+        canton: "BS",
+        bfs: 2701,
+        municipality: "Basel",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 3287.0,
+        income: [18_900.0, 0.0, 0.0],
+        wealth: [5050.0, 0.0, 0.0],
+    },
+    Case {
+        canton: "BS",
+        bfs: 2701,
+        municipality: "Basel",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 4961.0,
+        income: [23_100.0, 0.0, 0.0],
+        wealth: [675.0, 0.0, 0.0],
+    },
+    Case {
+        canton: "BS",
+        bfs: 2701,
+        municipality: "Basel",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 9820.0,
+        income: [31_500.0, 0.0, 0.0],
+        wealth: [1350.0, 0.0, 0.0],
+    },
+    Case {
+        canton: "BS",
+        bfs: 2701,
+        municipality: "Basel",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 2559.0,
+        income: [16_800.0, 0.0, 1344.0],
+        wealth: [900.0, 0.0, 0.0],
+    },
+    Case {
+        canton: "AI",
+        bfs: 3101,
+        municipality: "Appenzell",
+        kind: Kind::RetiredSingle,
+        church: Church::None,
+        federal: 671.40,
+        income: [3770.0 * 0.96, 3770.0 * 0.56, 3770.0 * 0.0],
+        wealth: [600.0 * 0.96, 600.0 * 0.56, 600.0 * 0.0],
+    },
+    Case {
+        canton: "AI",
+        bfs: 3101,
+        municipality: "Appenzell",
+        kind: Kind::RetiredMarried,
+        church: Church::None,
+        federal: 1365.00,
+        income: [4990.0 * 0.96, 4990.0 * 0.56, 4990.0 * 0.0],
+        wealth: [1350.0 * 0.96, 1350.0 * 0.56, 1350.0 * 0.0],
+    },
+    Case {
+        canton: "AI",
+        bfs: 3101,
+        municipality: "Appenzell",
+        kind: Kind::EmployedSingle,
+        church: Church::None,
+        federal: 3368.55,
+        income: [8200.0 * 0.96, 8200.0 * 0.56, 8200.0 * 0.0],
+        wealth: [225.0 * 0.96, 225.0 * 0.56, 225.0 * 0.0],
+    },
+    Case {
+        canton: "AI",
+        bfs: 3101,
+        municipality: "Appenzell",
+        kind: Kind::EmployedMarriedTwoChildren,
+        church: Church::None,
+        federal: 4882.00,
+        income: [10_100.0 * 0.96, 10_100.0 * 0.56, 10_100.0 * 0.0],
+        wealth: [450.0 * 0.96, 450.0 * 0.56, 450.0 * 0.0],
+    },
+    Case {
+        canton: "AI",
+        bfs: 3101,
+        municipality: "Appenzell",
+        kind: Kind::ChurchSingle,
+        church: Church::Reformed,
+        federal: 1378.20,
+        income: [5500.0 * 0.96, 5500.0 * 0.56, 5500.0 * 0.10],
+        wealth: [300.0 * 0.96, 300.0 * 0.56, 300.0 * 0.10],
+    },
+    Case {
         canton: "TG",
         bfs: 4566,
         municipality: "Frauenfeld",
@@ -1163,6 +1313,34 @@ const LUMP_SUMS: &[LumpSum] = &[
         parts: [9048.60, 14395.50, 0.0, 12776.00],
     },
     LumpSum {
+        canton: "BS",
+        bfs: 2701,
+        married: false,
+        amount: 300_000.0,
+        parts: [20_750.0, 0.0, 0.0, 5221.0],
+    },
+    LumpSum {
+        canton: "BS",
+        bfs: 2701,
+        married: true,
+        amount: 600_000.0,
+        parts: [44_750.0, 0.0, 0.0, 12_776.0],
+    },
+    LumpSum {
+        canton: "AI",
+        bfs: 3101,
+        married: false,
+        amount: 300_000.0,
+        parts: [5760.00, 3360.00, 0.0, 5220.65],
+    },
+    LumpSum {
+        canton: "AI",
+        bfs: 3101,
+        married: true,
+        amount: 600_000.0,
+        parts: [11_520.00, 6720.00, 0.0, 12_776.00],
+    },
+    LumpSum {
         canton: "TG",
         bfs: 4566,
         married: false,
@@ -1261,6 +1439,10 @@ const WEALTH_DEDUCTIONS: &[(&str, f64, f64)] = &[
     // LIPP GE Art. 58 Abs. 1, RCEPF Art. 16 Abs. 1 (indexed 2026)
     ("GE", 87_872.0, 175_743.0),
     ("JU", 28_500.0, 57_000.0),
+    // StG BS § 49 Abs. 1 lit. a and b
+    ("BS", 75_000.0, 150_000.0),
+    // StG AI Art. 45 Abs. 1 lit. a: 50 000 per taxable person
+    ("AI", 50_000.0, 100_000.0),
 ];
 
 /// Wealth before deductions for the taxable wealth of a case.
@@ -1442,7 +1624,7 @@ fn issue_293_ak2_every_canton_has_church_and_lump_sum_cases() {
 }
 
 /// #293/AK1, AK4: Every canton with cases has the four households and a source with calculator, address, date and
-/// tax year; no case without source; no canton twice. Progress: the cantons still missing are listed in the issue.
+/// tax year; no case without source; no canton twice; every canton has cases or is listed without calculator.
 #[test]
 fn issue_293_ak1_ak4_every_case_has_a_source_and_four_households() {
     let data = taxdata::builtin();
@@ -1476,6 +1658,16 @@ fn issue_293_ak1_ak4_every_case_has_a_source_and_four_households() {
     }
     for (canton, reason) in WITHOUT_CALCULATOR {
         assert!(!seen.contains(canton) && !reason.is_empty(), "{canton}");
+    }
+    // every canton has cases from its calculator or is listed without one, with the reason
+    for canton in [
+        "ZH", "BE", "LU", "UR", "SZ", "OW", "NW", "GL", "ZG", "FR", "SO", "BS", "BL", "SH", "AR", "AI", "SG", "GR",
+        "AG", "TG", "TI", "VD", "VS", "NE", "GE", "JU",
+    ] {
+        assert!(
+            seen.contains(canton) || WITHOUT_CALCULATOR.iter().any(|w| w.0 == canton),
+            "{canton}: neither cases nor a reason"
+        );
     }
 }
 
