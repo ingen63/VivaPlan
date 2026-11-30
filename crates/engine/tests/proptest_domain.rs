@@ -84,8 +84,10 @@ fn issue_294_ak6_tariffs_of_every_municipality_rise() {
         // partly (divisor below 2) or have a tariff of their own (example ZH: 17'000 married 127.51, 2 × 8'500 single
         // 121.86). That is the law, not an error of the engine; see the comment in #294.
         for &x in &incomes {
-            // #339: in Ticino the curve of married couples lies above that of singles from about 630'000; exception
-            // until the tax data file is checked
+            // #339: in Ticino married couples pay more than singles from about 630'000; that is the law (LT Art. 35):
+            // the official calculator of the canton (https://www4.ti.ch/index.php?id=124428, «Calcolatori d'imposta
+            // persone fisiche», tax year 2026, Lugano, retrieved 29.11.2026) computes the same. Regression test:
+            // tax_cantonal_calculators::issue_293_ticino_high_incomes_as_the_calculator
             if canton == "TI" && x > 600_000.0 {
                 continue;
             }
