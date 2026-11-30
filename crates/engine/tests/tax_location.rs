@@ -1292,3 +1292,52 @@ fn issue_338_ak1_valais_married_tax_not_negative() {
         assert!(r.income_tax_on(x, x, 1.0) >= 0.0, "Steuer bei {x}");
     }
 }
+
+/// #357: Uri, Altdorf (BFS 1201), Reformed (115 %): church tax of a single person on the own simple tax of the
+/// churches (StG UR Art. 42, 57, 45: 1 % of the income, 0.3 per mille of the wealth, 0.5 % of lump sums), not on the
+/// cantonal one (7.1 %, 1.0 per mille, 1.9 %).
+fn uri_church(f: impl Fn(&taxdata::Resolved) -> f64) -> f64 {
+    let data = taxdata::builtin();
+    let r = |church| {
+        let loc = TaxLocation {
+            canton: "UR".into(),
+            municipality: Some(1201),
+            church,
+            multipliers: Some(ManualMultipliers {
+                canton: Some(0.0),
+                municipal: Some(0.0),
+                church: None,
+            }),
+        };
+        f(&data.resolve(&loc, false).unwrap())
+    };
+    r(Church::Reformed) - r(Church::None)
+}
+
+/// #357/AK1: the tax data holds the church tariff of Uri as a share of the cantonal one; other cantons have none.
+#[test]
+fn issue_357_ak1_church_base_of_uri() {
+    let data = taxdata::builtin();
+    let b = data.canton("UR").unwrap().church_base;
+    assert!((b.income - 1.0 / 7.1).abs() < 1e-6 && (b.wealth - 0.3).abs() < 1e-9);
+    assert!((b.capital - 0.5 / 1.9).abs() < 1e-6);
+    let zh = data.canton("ZH").unwrap().church_base;
+    assert_eq!((zh.income, zh.wealth, zh.capital), (1.0, 1.0, 1.0));
+}
+
+/// #357/AK2: Altdorf, single, Reformed, taxable income 80 000: church tax 80 000 × 1 % × 115 % = 920 (±1 %); wealth
+/// 200 000 taxable: 200 000 × 0.3 ‰ × 115 % = 69; lump sum 300 000: 300 000 × 0.5 % × 115 % = 1 725.
+#[test]
+fn issue_357_ak2_uri_church_tax_on_its_own_simple_tax() {
+    // the wealth curve holds the social deduction (StG UR Art. 56: 105 800 for single persons)
+    for (what, mine, want) in [
+        ("income", uri_church(|r| r.income_tax_on(80_000.0, 0.0, 1.0)), 920.0),
+        ("wealth", uri_church(|r| r.wealth_tax(200_000.0 + 105_800.0, 1.0)), 69.0),
+        ("lump sum", uri_church(|r| tax::tax(&r.capital, 300_000.0, 1.0)), 1725.0),
+    ] {
+        assert!(
+            (mine / want - 1.0).abs() <= 0.01,
+            "{what}: {mine:.2} instead of {want:.2}"
+        );
+    }
+}

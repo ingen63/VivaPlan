@@ -228,7 +228,12 @@ liefert sie `build.py` für die Steuerdatei; zur Gegenprüfung vergleicht es sie
   Einkommen und Vermögen (LREE, RSJU 471.1, Art. 17 Abs. 1 lit. a), nicht der einfachen Steuer; mit
   `church_of_canton` in `kantone.json` wird der Kirchensteuerfuss Satz × Kantonssteuerfuss (8,1 % × 2,85 = 23,085 %).
   Übrige Kantone: Kirchensteuer in Prozent oder als Vielfaches der einfachen Steuer (Abklärung #355, AK3); Ausnahmen
-  BL (#314) und UR (eigene einfache Kirchensteuer, StG UR Art. 42, 45 und 57).
+  BL (#314) und UR.
+- **UR Kirchensteuer** (#357): Die Landeskirchen haben eine eigene einfache Steuer (StG UR Art. 42 Abs. 1 lit. c,
+  Art. 57 Abs. 1 lit. c, Art. 45 Abs. 2 lit. c: 1 % des Einkommens, 0,3 Promille des Vermögens, 0,5 % der
+  Kapitalleistung). Sie steht als Hoheit `KIRCHE` in `UR_tarife.csv`; `build.py` schreibt `churchBase` (Satz Kirche /
+  Satz Kanton je Steuerart, nur bei Flat Tax), und der Rechenkern wendet den Kirchensteuerfuss auf diesen Anteil an.
+  Die Kopfsteuer der Kirchen (Art. 59 Abs. 2, 30 Franken) ist wie alle Kopf- und Personalsteuern nicht gerechnet.
 - **Ausnahmen:** `quellen/2026/ausnahmen.json` hält Werte einzelner Gemeinden fest, die nach der Kantonsquelle
   beschlossen wurden (z. B. Dornach 92 % per Regierungsratsbeschluss), je mit Quelle (`--ausnahmen`).
 - **FR:** offene Daten des Amts für Statistik (`18_03_coefficients`, CSV mit «;», mit BFS-Nummern); genommen wird das

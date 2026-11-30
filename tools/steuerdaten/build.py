@@ -126,6 +126,26 @@ TAX_REDUCTION = "Reduktion_EK"
 WEALTH_SUPPLEMENT = "VERMOEGENSZUSCHLAG"
 WEALTH_KINDS = {"VERMOEGENSSTEUER": "wealth", WEALTH_SUPPLEMENT: "wealth supplement"}
 
+# #357: own simple tax of the churches (Uri, StG UR Art. 42, 45, 57: 1 % of the income, 0.3 per mille of the wealth,
+# 0.5 % of lump sums, where the canton levies 7.1 %, 1.0 per mille, 1.9 %): rows of the authority `KIRCHE` in
+# `<canton>_tarife.csv`. Written as `churchBase`, the church tariff as a share of the cantonal one per kind of tax; the
+# church multiplier applies to that share of the cantonal simple tax. Both tariffs must be flat taxes.
+CHURCH = "KIRCHE"
+CHURCH_KINDS = {"income": "EINKOMMENSSTEUER", "wealth": "VERMOEGENSSTEUER", "capital": "VORSORGESTEUER"}
+
+
+def church_base(tariffs, cid):
+    """#357: {income, wealth, capital} church tariff / cantonal tariff, or None without church tariffs."""
+    if not any((cid, CHURCH, kind) in tariffs for kind in CHURCH_KINDS.values()):
+        return None
+    out = {}
+    for name, kind in CHURCH_KINDS.items():
+        church, canton = pick(tariffs.get((cid, CHURCH, kind)), False), pick(tariffs.get((cid, "KANTON", kind)), False)
+        if church is None or canton is None or church.kind != "FLATTAX" or canton.kind != "FLATTAX":
+            raise ValueError(f"canton {cid}: church base {kind} needs flat taxes of canton and church")
+        out[name] = round(church.rows[0][1] / canton.rows[0][1], 6)
+    return out
+
 GAIN_SOURCE = "Steuergesetze der Kantone (Stand 2025/2026), Artikel je Kanton im Bericht (#287–#291, #296)"
 SOURCE = ("Steuergesetze und Verordnungen von Bund und Kantonen (#292, #296); Steuerfüsse: Veröffentlichungen der "
           "Kantone, Gemeinden: Amtliches Gemeindeverzeichnis des BFS (#285)")
@@ -690,6 +710,11 @@ def build(tariff_rows, deduction_rows, year, munis, capital_rules=None, gain_rul
             # #297: married couples only (the model has no single parents); #356: `everyone` for every household
             c["incomeRebate"] = rebate
             report.append(f"{cid} income rebate: {rebate}")
+        base = church_base(tariffs, cid)
+        if base:
+            # #357: the church tax of the canton has its own simple tax (Uri)
+            c["churchBase"] = base
+            report.append(f"{cid} church base: {base}")
         if capital_rules is not None:
             if cid not in capital_rules:
                 raise ValueError(f"canton {cid}: capital rule missing")

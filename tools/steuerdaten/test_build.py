@@ -179,6 +179,30 @@ def write_sources(directory, tariffs, deductions, skip=()):
                 w.writerows(items)
 
 
+class ChurchBase(unittest.TestCase):
+    """#357: own simple tax of the churches (Uri) as a share of the cantonal flat tax."""
+
+    def tariffs(self, church_kind="FLATTAX"):
+        rows = []
+        for kind, canton, church in (("EINKOMMENSSTEUER", 7.1, 1), ("VERMOEGENSSTEUER", 0.1, 0.03),
+                                     ("VORSORGESTEUER", 1.9, 0.5)):
+            rows.append(row("UR", "KANTON", kind, "FLATTAX", 0, "ALLE", 0, 0, canton))
+            rows.append(row("UR", "KIRCHE", kind, church_kind, 0, "ALLE", 0, 0, church))
+        return build.load_tariffs(rows)
+
+    def test_issue_357_ak1_church_base_from_the_flat_taxes(self):
+        self.assertEqual(build.church_base(self.tariffs(), "UR"),
+                         {"income": round(1 / 7.1, 6), "wealth": 0.3, "capital": round(0.5 / 1.9, 6)})
+
+    def test_issue_357_ak1_no_church_rows_no_base(self):
+        rows = [row("ZH", "KANTON", "EINKOMMENSSTEUER", "FLATTAX", 0, "ALLE", 0, 0, 5)]
+        self.assertIsNone(build.church_base(build.load_tariffs(rows), "ZH"))
+
+    def test_issue_357_ak1_only_flat_taxes(self):
+        with self.assertRaises(ValueError):
+            build.church_base(self.tariffs("ZUERICH"), "UR")
+
+
 class Build(unittest.TestCase):
     def test_income_curve_is_the_tariff_and_deductions_are_rules(self):
         """#63: The income curves are the tariff on the taxable income; the deductions are rules beside it."""

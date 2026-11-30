@@ -18,8 +18,8 @@ ESTV-Steuerrechners enthält. Keine Rechtsberatung; die rechtliche Würdigung bl
 - **Beweis durch Neubau:** `python3 -I tools/steuerdaten/nachweis.py --ordner local/steuerquellen/2026/steuerfuesse`
   prüft jede Quelldatei gegen ihre SHA-256, prüft, dass keine Quelle von der ESTV stammt und jede Tarif- und
   Abzugszeile ihre Rechtsquelle nennt, baut die Steuerdatei aus diesen Dateien neu und vergleicht sie byte-genau mit der
-  Datei im Repository. Ergebnis am 30.11.2026 (nach #354): alle Prüfungen PASS, SHA-256 der Steuerdatei
-  `313df5afe5bca436b5cbe0ce0d9e992802795083529becce918fe4dd52a7627a`. Der Export des ESTV-Steuerrechners wird dafür nicht gebraucht.
+  Datei im Repository. Ergebnis am 30.11.2026 (nach #357): alle Prüfungen PASS, SHA-256 der Steuerdatei
+  `7052de51280c904a4280d725bb5a221237a16cdd803a4eca5d6d896b0a4ed40e`. Der Export des ESTV-Steuerrechners wird dafür nicht gebraucht.
 - Der ESTV-Export dient nur noch **lokal als Gegenprüfung** (`steuerfuesse.py`); er liegt nicht im Repository und
   fliesst in keinen Wert ein.
 

@@ -15,6 +15,9 @@
 //!
 //! #297: Valais reduces the income tax of married couples by a share of the tax (after the multiplier), at least and
 //! at most an indexed amount, separately for canton and municipality (`incomeRebate`); the church tax is not reduced.
+//!
+//! #357: In Uri the churches have their own simple tax; `churchBase` holds it as a share of the cantonal simple tax
+//! (income, wealth, lump sums), and the church multiplier applies to that share.
 //! #356: Vaud reduces the cantonal simple income tax of everyone by 5 % in 2026 (same rule with `everyone`), not the
 //! municipal tax, the wealth tax or lump sums.
 //!
@@ -234,6 +237,9 @@ pub struct Canton {
     /// #297: Reduction of the income tax of married couples (Valais), for canton and municipality.
     #[serde(default)]
     pub income_rebate: IncomeRebate,
+    /// #357: Own simple tax of the churches as a share of the cantonal one (Uri); the church multiplier applies to it.
+    #[serde(default)]
+    pub church_base: ChurchBase,
     /// #64: Rate of the simple tax on lump sums from pension savings (multiplier 100 %), on the whole lump sum.
     pub capital: Curves,
     /// #64: Own capital curve of the municipal tax (otherwise the cantonal one applies).
@@ -282,6 +288,26 @@ impl TaxRebate {
             v = v.min(self.max * index);
         }
         v.min(tax)
+    }
+}
+
+/// #357: Simple tax of the churches as a share of the cantonal simple tax, per kind of tax (missing: 1, the church
+/// multiplier applies to the cantonal simple tax).
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(default)]
+pub struct ChurchBase {
+    pub income: f64,
+    pub wealth: f64,
+    pub capital: f64,
+}
+
+impl Default for ChurchBase {
+    fn default() -> Self {
+        ChurchBase {
+            income: 1.0,
+            wealth: 1.0,
+            capital: 1.0,
+        }
     }
 }
 
@@ -410,17 +436,21 @@ impl TaxData {
                 })
             })
             .collect();
+        let base = canton.church_base;
         Ok(Resolved {
-            cantonal: combine(&[(kt, ek[0] + church(ek, loc.church)), (&gem, ek[1])]),
+            cantonal: combine(&[(kt, ek[0] + church(ek, loc.church) * base.income), (&gem, ek[1])]),
             rebates,
             federal: self.federal.get(married).to_vec(),
             wealth: combine(&[
-                (canton.wealth.get(married), vm[0] + vm[1] + church(vm, loc.church)),
+                (
+                    canton.wealth.get(married),
+                    vm[0] + vm[1] + church(vm, loc.church) * base.wealth,
+                ),
                 // #354: no multiplier applies to the supplement
                 (canton.wealth_supplement.as_ref().map_or(&[], |c| c.get(married)), 1.0),
             ]),
             capital: combine(&[
-                (ck, ek[0] + church(ek, loc.church)),
+                (ck, ek[0] + church(ek, loc.church) * base.capital),
                 (&cg, ek[1]),
                 (self.federal_capital.get(married), 1.0),
             ]),
