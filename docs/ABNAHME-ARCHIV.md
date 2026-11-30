@@ -3095,6 +3095,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #353/AK6 | `PROPTEST_CASES=10000` für `proptest_domain` grün. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) | 30.11.2026 ok (Lauf, 9 Tests) |
 
 
+### #355 Jura: Kirchensteuer auf der Kantonssteuer statt auf der einfachen Steuer rechnen
+
+[Issue #355](https://github.com/ingen63/VivaPlan/issues/355) · geschlossen · Umsetzung: 8bae83f
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #355/AK1 | Kirchensteuer im Jura nach der Kantonssteuer, Erlass und Stand in der Quelle. | ☑ | **gilt** (LREE RSJU 471.1 Art. 17 Abs. 1 lit. a, ab 1.1.2026; Kirchensteuerfuss = Satz × 2.85, auch Vermögen und Kapital) | `tax_cantonal_calculators.rs` `issue_355_ak1_ak2_…`, `tools/steuerdaten/test_steuerfuesse.py` `test_issue_355_ak1_…` | 30.11.2026 ok (Tests, `nachweis.py`) |
+| #355/AK2 | Fall Delémont reformiert trifft die Calculette auf ±1 %; `JU_CHURCH_ON_CANTONAL_TAX` entfällt. | ☑ | **gilt** | `issue_355_ak1_ak2_…`, `issue_293_ak1_ak3_…` ohne Korrektur | 30.11.2026 ok (Test) |
+| #355/AK3 | Andere Kantone mit Kirchensteuer auf der Kantonssteuer geprüft. | ☑ | **gilt** (BS, TI, NE nicht betroffen; BE, OW, AR, GL, FR, SO, SH wie VivaPlan; Uri weicht anders ab → #357; BL aus #314 bekannt) | – | 30.11.2026 ok (Erlasse, Kommentar im Issue) |
+
 ### #356 Waadt: Reduktion der kantonalen Einkommenssteuer um 5 % (2026) fehlt
 
 [Issue #356](https://github.com/ingen63/VivaPlan/issues/356) · geschlossen · Umsetzung: f162f90 · Fund aus Test (#293)
