@@ -2,6 +2,30 @@
 
 English translation of `CHANGELOG.md` (German, authoritative) from version 1.0.0-beta.1 on.
 
+## Version 1.0.0-beta.4
+
+Fourth pre-release of 1.0. The Windows installer `.msi` carries the version number 1.0.0.4; installers are built for macOS, Windows and Linux. The README links the packages directly.
+
+### May change results
+
+- **Taxes by place of residence (#354, #355, #356, #357, #338):** Geneva levies the supplementary wealth tax, Jura the church tax as a percentage of the cantonal tax, Vaud the reduction of the cantonal income tax by 5 % (2026), and Uri the church tax on the own simple tax of the national churches. In Valais the income tax of married couples with a small income is no longer negative.
+- **Pillar 3a (#341):** Payout and contributions follow the reference age instead of the AHV payout: ordinary payout at the earliest five years before, with earned income deferral up to five years after.
+- **Limits of the cost of living (#334):** They refer to the spending including housing.
+- **Income and deductions in part of a year (#342, #344):** An entry in the middle of the year applies to the months until the next entry; a deduction from a month on counts pro rata in the tax year.
+
+### New, changed, fixed
+
+- **Negative liquid wealth (#340):** With home ownership and without an emergency sale the preview warns, the key figure shows the lowest value, the event is marked.
+- **Spending in the editor (#335):** Note per month with the estimated taxes.
+- **More room for the inputs (#336, #337):** The preview can be folded, the fields are as wide as their content.
+- **Lists with a date (#343)** are sorted by date.
+- **AI connection (#333, #345, #346, #347, #349, #350):** In a result the AI only changes fields the app shows and names changes, results and settings with the labels of the app; in the AI package only saving asks for confirmation, and it also starts with the plan folder «Documents».
+
+### Tests and development
+
+- Reference cases from the official tax calculators for all 26 cantons (#293); Ticino tariff for married couples confirmed (#339); the cases from the ESTV tax calculator are only a cross-check now (#283).
+- Domain invariants and comparison tests on random plans (#294, #352, #353); tests of the AI texts independent of the system language (#351).
+
 ## Version 1.0.0-beta.3
 
 Third pre-release of 1.0. It combines the unpublished pre-releases 1.0.0-beta.4 to 1.0.0-beta.6 and contains all changes since. The Windows installer `.msi` carries the version number 1.0.0.3; installers are built for macOS, Windows and Linux. From this version on, the app can look for new versions itself if you agree.

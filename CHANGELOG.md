@@ -1,5 +1,29 @@
 # Changelog
 
+## Version 1.0.0-beta.4
+
+Vierte Vorabversion von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.4; Installationspakete gibt es für macOS, Windows und Linux. Das README verlinkt die Pakete direkt.
+
+### Kann Ergebnisse ändern
+
+- **Steuern nach Wohnort (#354, #355, #356, #357, #338):** Genf rechnet die Zusatzsteuer auf dem Vermögen, der Jura die Kirchensteuer in Prozent der Kantonssteuer, die Waadt die Reduktion der kantonalen Einkommenssteuer um 5 % (2026) und Uri die Kirchensteuer mit der eigenen einfachen Steuer der Landeskirchen. Im Wallis wird die Einkommenssteuer Verheirateter bei kleinem Einkommen nicht mehr negativ.
+- **Säule 3a (#341):** Bezug und Einzahlungen richten sich nach dem Referenzalter statt nach dem AHV-Bezug: ordentlicher Bezug frühestens fünf Jahre davor, mit Erwerbseinkommen Aufschub bis fünf Jahre danach.
+- **Grenzen der Lebenshaltung (#334):** Sie beziehen sich auf die Ausgaben einschliesslich Wohnen.
+- **Einkünfte und Abzüge im Teiljahr (#342, #344):** Ein Eintrag mitten im Jahr gilt für die Monate bis zum nächsten Eintrag; ein Abzug ab einem Monat zählt anteilig im Steuerjahr.
+
+### Neu, geändert, behoben
+
+- **Negatives liquides Vermögen (#340):** Mit Wohneigentum und ohne Notverkauf warnt die Vorschau, die Kennzahl zeigt den tiefsten Wert, das Ereignis ist markiert.
+- **Ausgaben im Editor (#335):** Hinweis pro Monat mit den geschätzten Steuern.
+- **Mehr Platz für die Eingaben (#336, #337):** Die Vorschau lässt sich einklappen, die Felder sind so breit wie ihr Inhalt.
+- **Listen mit Datum (#343)** sind nach Datum sortiert.
+- **KI-Anbindung (#333, #345, #346, #347, #349, #350):** Die KI ändert im Ergebnis nur Felder, die die App zeigt, und nennt Änderungen, Ergebnisse und Einstellungen mit den Bezeichnungen der App; im KI-Paket verlangt nur das Speichern eine Rückfrage, und es startet auch mit dem Planordner «Dokumente».
+
+### Tests und Entwicklung
+
+- Referenzfälle aus den amtlichen Steuerrechnern für alle 26 Kantone (#293); Tessiner Tarif für Verheiratete bestätigt (#339); die Fälle aus dem ESTV-Steuerrechner sind nur noch Gegenprobe (#283).
+- Fachliche Invarianten und Vergleichstests auf Zufallsplänen (#294, #352, #353); Tests der KI-Texte unabhängig von der Systemsprache (#351).
+
 ## Version 1.0.0-beta.3
 
 Dritte Vorabversion von 1.0. Sie fasst die nicht veröffentlichten Vorabversionen 1.0.0-beta.4 bis 1.0.0-beta.6 zusammen und enthält alle Änderungen seither. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.3; Installationspakete gibt es für macOS, Windows und Linux. Ab dieser Version sucht die App auf Wunsch selbst nach neuen Versionen.

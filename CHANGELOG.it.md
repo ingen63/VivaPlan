@@ -2,6 +2,30 @@
 
 Traduzione italiana di `CHANGELOG.md` (tedesco, versione di riferimento) a partire dalla versione 1.0.0-beta.1.
 
+## Versione 1.0.0-beta.4
+
+Quarta versione preliminare di 1.0. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.4; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux. Il README collega direttamente i pacchetti.
+
+### Può modificare i risultati
+
+- **Imposte secondo il domicilio (#354, #355, #356, #357, #338):** Ginevra preleva l'imposta supplementare sulla sostanza, il Giura l'imposta ecclesiastica in percentuale dell'imposta cantonale, Vaud la riduzione del 5 % dell'imposta cantonale sul reddito (2026) e Uri l'imposta ecclesiastica sull'imposta semplice propria delle Chiese nazionali. In Vallese l'imposta sul reddito dei coniugi con un reddito modesto non è più negativa.
+- **Pilastro 3a (#341):** Prelievo e versamenti seguono l'età di riferimento invece della riscossione dell'AVS: prelievo ordinario al più presto cinque anni prima, con attività lucrativa differimento fino a cinque anni dopo.
+- **Limiti del costo della vita (#334):** Si riferiscono alle spese, alloggio compreso.
+- **Redditi e deduzioni in una parte dell'anno (#342, #344):** Una voce a metà anno vale per i mesi fino alla voce successiva; una deduzione a partire da un mese conta pro rata nell'anno fiscale.
+
+### Novità, modifiche, correzioni
+
+- **Sostanza liquida negativa (#340):** Con abitazione di proprietà e senza vendita d'emergenza l'anteprima avvisa, l'indicatore mostra il valore più basso, l'evento è segnalato.
+- **Spese nell'editor (#335):** Indicazione mensile con le imposte stimate.
+- **Più spazio per le immissioni (#336, #337):** L'anteprima si può comprimere, i campi sono larghi quanto il loro contenuto.
+- **Elenchi con data (#343)** ordinati per data.
+- **Collegamento a un'IA (#333, #345, #346, #347, #349, #350):** In un risultato l'IA modifica solo i campi che l'app mostra e nomina modifiche, risultati e impostazioni con le denominazioni dell'app; nel pacchetto IA solo il salvataggio chiede conferma, e si avvia anche con la cartella delle pianificazioni «Documenti».
+
+### Test e sviluppo
+
+- Casi di riferimento dai calcolatori fiscali ufficiali per tutti i 26 cantoni (#293); tariffa ticinese dei coniugi confermata (#339); i casi del calcolatore fiscale dell'AFC servono ormai solo da controprova (#283).
+- Invarianti di dominio e test comparativi su pianificazioni casuali (#294, #352, #353); test dei testi dell'IA indipendenti dalla lingua del sistema (#351).
+
 ## Versione 1.0.0-beta.3
 
 Terza versione preliminare di 1.0. Riunisce le versioni preliminari non pubblicate da 1.0.0-beta.4 a 1.0.0-beta.6 e contiene tutte le modifiche successive. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.3; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux. A partire da questa versione l'app può cercare da sola nuove versioni, se lo consentite.

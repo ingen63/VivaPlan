@@ -2,6 +2,30 @@
 
 Traduction française de `CHANGELOG.md` (allemand, version de référence) à partir de la version 1.0.0-beta.1.
 
+## Version 1.0.0-beta.4
+
+Quatrième préversion de 1.0. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.4; les paquets d'installation sont disponibles pour macOS, Windows et Linux. Le README renvoie directement aux paquets.
+
+### Peut modifier les résultats
+
+- **Impôts selon le domicile (#354, #355, #356, #357, #338):** Genève prélève l'impôt supplémentaire sur la fortune, le Jura l'impôt ecclésiastique en pour-cent de l'impôt cantonal, Vaud la réduction de 5 % de l'impôt cantonal sur le revenu (2026) et Uri l'impôt ecclésiastique sur l'impôt simple propre des Églises nationales. En Valais, l'impôt sur le revenu des couples mariés à petit revenu n'est plus négatif.
+- **Pilier 3a (#341):** Le retrait et les versements suivent l'âge de référence au lieu du versement de l'AVS: retrait ordinaire au plus tôt cinq ans avant, ajournement jusqu'à cinq ans après en cas d'activité lucrative.
+- **Limites du coût de la vie (#334):** Elles se rapportent aux dépenses, logement compris.
+- **Revenus et déductions sur une partie de l'année (#342, #344):** Une entrée en cours d'année vaut pour les mois jusqu'à l'entrée suivante; une déduction à partir d'un mois compte au prorata dans l'année fiscale.
+
+### Nouveautés, modifications, corrections
+
+- **Fortune liquide négative (#340):** Avec un logement en propriété et sans vente forcée, l'aperçu avertit, l'indicateur montre la valeur la plus basse, l'événement est signalé.
+- **Dépenses dans l'éditeur (#335):** Indication par mois avec les impôts estimés.
+- **Plus de place pour les saisies (#336, #337):** L'aperçu peut être replié, les champs ont la largeur de leur contenu.
+- **Listes avec date (#343)** triées par date.
+- **Connexion à une IA (#333, #345, #346, #347, #349, #350):** Dans un résultat, l'IA ne modifie que les champs affichés par l'app et nomme modifications, résultats et réglages avec les libellés de l'app; dans le paquet IA, seul l'enregistrement demande une confirmation, et il démarre aussi avec le dossier de planifications «Documents».
+
+### Tests et développement
+
+- Cas de référence tirés des calculateurs fiscaux officiels pour les 26 cantons (#293); barème tessinois des couples mariés confirmé (#339); les cas du calculateur fiscal de l'AFC ne servent plus que de contre-vérification (#283).
+- Invariants métier et tests comparatifs sur des planifications aléatoires (#294, #352, #353); tests des textes de l'IA indépendants de la langue du système (#351).
+
 ## Version 1.0.0-beta.3
 
 Troisième préversion de 1.0. Elle regroupe les préversions non publiées 1.0.0-beta.4 à 1.0.0-beta.6 et contient toutes les modifications depuis. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.3; les paquets d'installation sont disponibles pour macOS, Windows et Linux. À partir de cette version, l'application peut chercher elle-même les nouvelles versions si vous l'acceptez.
