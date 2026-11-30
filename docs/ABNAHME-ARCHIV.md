@@ -3124,3 +3124,14 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #356/AK1 | Steuerdatei bildet die Reduktion 2026 nach Erlass ab (Artikel und Stand), nur kantonale Einkommenssteuer, nicht Kapitalleistungen. | ☑ | **gilt** (LRIPP Art. 4 Abs. 2, BLV 642.12) | [tax_cantonal_calculators.rs](../crates/engine/tests/tax_cantonal_calculators.rs) `issue_356_ak1_ak2_…`, `issue_356_vaud_lump_sums_…`; `test_build.test_issue_356_ak1_…` | 30.11.2026 ok (Tests, `nachweis.py` PASS, `vergleich.py`) |
 | #356/AK2 | Fälle treffen die Calculette auf ±1 %; `VD_CANTON_INCOME_REDUCTION` entfällt. | ☑ | **gilt** | [tax_cantonal_calculators.rs](../crates/engine/tests/tax_cantonal_calculators.rs) `issue_356_ak1_ak2_…`, `issue_293_ak1_ak3_…` | 30.11.2026 ok (Test, Code) |
 | #356/AK3 | Hilfe und `tools/steuerdaten/README.md` nennen die Regel. | ☑ | **gilt** | – | 30.11.2026 ok (Durchsicht de, en, fr, it) |
+
+### #357 Uri: Kirchensteuer mit der einfachen Steuer der Landeskirchen rechnen
+
+[Issue #357](https://github.com/ingen63/VivaPlan/issues/357) · geschlossen · Umsetzung: 7fc7dc6
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #357/AK1 | Kirchensteuer Uri mit der einfachen Steuer der Landeskirchen × Kirchensteuerfuss; Erlass und Stand in der Quelle. | ☑ | **gilt** (StG UR Art. 42, 45, 57; `churchBase`) | [tax_location.rs](../crates/engine/tests/tax_location.rs) `issue_357_ak1_…`, `tools/steuerdaten/test_build.py` `test_issue_357_ak1_…` | 30.11.2026 ok (Tests, `nachweis.py`) |
+| #357/AK2 | Fall Altdorf 920 Fr. ±1 %; je ein Test für Vermögen und Kapitalleistung. | ☑ | **gilt** (Erwartung aus dem Gesetz, kein Rechner des Kantons) | `issue_357_ak2_…` | 30.11.2026 ok (Test) |
+| #357/AK3 | Hilfe und Beschreibung nennen die Regel; Kopfsteuer der Kirchen erwähnt. | ☑ | **gilt** (nicht gerechnet, ausdrücklich genannt) | – | 30.11.2026 ok (Durchsicht) |
+
