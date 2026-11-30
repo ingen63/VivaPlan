@@ -102,6 +102,24 @@ test("#267/AK1, #267/AK3, #267/AK4: the four README have the same structure and 
   }
 });
 
+test("README: the package table links the files of one release, the same in all four README", () => {
+  // Direct downloads (no issue, decision of the user 30.11.2026): one version per README, the file names carry it,
+  // all six packages; the version is raised with the release (docs/ENTWICKLUNG.md, release step 5).
+  const pattern = /https:\/\/github\.com\/ingen63\/VivaPlan\/releases\/download\/v([^/]+)\/VivaPlan_([^_]+)_([^)\s]+)/g;
+  const suffixes = ["aarch64.dmg", "x64_de-DE.msi", "x64-setup.exe", "amd64.deb", "amd64.AppImage", "aarch64.mcpb"];
+  const versions = new Set();
+  for (const f of READMES) {
+    const links = [...fs.readFileSync(f, "utf8").matchAll(pattern)];
+    assert.deepEqual(links.map(m => m[3]).sort(), [...suffixes].sort(), rel(f));
+    for (const m of links) {
+      assert.equal(m[1], m[2], `${rel(f)}: tag and file name name the same version`);
+      versions.add(m[1]);
+    }
+  }
+  assert.equal(versions.size, 1, `one version in all README: ${[...versions]}`);
+  assert.match([...versions][0], /^\d+\.\d+\.\d+(-beta\.\d+)?$/);
+});
+
 test("#93/AK1, #93/AK3: all places name the same program version, the changelog starts with it", () => {
   const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
   const toml = f => read(f).match(/^version\s*=\s*"([^"]+)"/m)?.[1];

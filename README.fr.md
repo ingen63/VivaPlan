@@ -140,14 +140,15 @@ document.
 
 ## Installation
 
-Les paquets de chaque version se trouvent sur la [page des versions](https://github.com/ingen63/VivaPlan/releases):
+Les liens téléchargent directement les paquets de la version 1.0.0-beta.4; toutes les versions se trouvent sur la
+[page des versions](https://github.com/ingen63/VivaPlan/releases):
 
 | Système | Paquet |
 |---|---|
-| macOS (puce Apple) | `.dmg` |
-| Windows | `.msi` ou `-setup.exe` |
-| Linux | `.deb` ou `.AppImage` (`.rpm` uniquement pour les versions sans «beta») |
-| Claude Desktop sous macOS | `.mcpb`, le paquet en un clic pour la connexion à une IA |
+| macOS (puce Apple) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_aarch64.dmg) |
+| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_x64_de-DE.msi) ou [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_x64-setup.exe) |
+| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_amd64.deb) ou [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_amd64.AppImage) (`.rpm` uniquement pour les versions sans «beta») |
+| Claude Desktop sous macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_aarch64.mcpb), le paquet en un clic pour la connexion à une IA |
 
 Les paquets ne sont pas signés. Au premier démarrage, le système d’exploitation affiche donc un avertissement:
 
