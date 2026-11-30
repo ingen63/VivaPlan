@@ -1086,6 +1086,7 @@ fn issue_297_ak2_valais_reduction_for_married_couples_only() {
         rate: 0.35,
         min: 0.0,
         max: 0.0,
+        everyone: false,
         source: String::new(),
     };
     assert_eq!(open.amount(100_000.0, 1.0), 35_000.0, "max 0: no maximum");

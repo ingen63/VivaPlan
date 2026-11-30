@@ -26,7 +26,12 @@ Python, keine weiteren Pakete.
   `rate` davon, mindestens `min`, höchstens `max` und nie unter null (LF VS Art. 32 Abs. 3 lit. a und Art. 178 Abs. 3
   lit. a: 35 %, 2026 indexiert 680 bis 4 900 Franken). Quelle: Zeilen `Ermaessigung_EK` (Format
   `PERCENT,MINIMUM,MAXIMUM`, Hoheit `KANTON` und `GEMEINDE`) in `VS_abzuege.csv`. Alleinerziehende fehlen, weil das
-  Modell keine Kinder kennt;
+  Modell keine Kinder kennt. Mit `everyone: true` gilt die Ermässigung für alle Haushalte (Waadt, #356: die kantonale
+  Einfachsteuer auf dem Einkommen sinkt 2026 um 5 %, LRIPP Art. 4 Abs. 2, BLV 642.12; nicht auf die Gemeindesteuer,
+  Art. 2 Abs. 2, und nicht auf Kapitalleistungen, LI Art. 49). Quelle: Zeile `Reduktion_EK` (gleiches Format, nur
+  Hoheit `KANTON`) in `VD_abzuege.csv`; der Satz steht im Gesetz je Steuerjahr (2025 4 %, 2026 5 %) und ist für jedes
+  neue Jahr nachzuführen. Eine Hoheit hat höchstens eine der beiden Zeilen. Ermässigungen wirken nur auf die
+  Einkommenssteuer, nie auf Vermögen und Kapitalleistungen;
 - `wealth`: je Kanton die Kurve `[Vermögen, Satz]`, der Satz auf das Vermögen **vor** den Sozialabzügen (eingerechnet);
 - `municipalities`: je Gemeinde BFS-Nummer, Name, Kanton und die Steuerfüsse als Anteile (0.95 = 95 %) für Kanton,
   Gemeinde, reformierte, römisch-katholische und christkatholische Kirche, je für Einkommen und Vermögen;
@@ -169,7 +174,8 @@ Jede gemeldete Abweichung wird im Teil-Issue erklärt (Erfassungsfehler oder ech
    die Datei des Vorjahres und, wenn vorhanden, den ESTV-Export prüfen (nur lokal). Wallis: Index des Kantons und
    der Gemeinden für das neue Jahr nachführen (`VS_tarife.csv`, `VS_gemeindeindex.csv`), ebenso Mindest- und
    Höchstbetrag der Ermässigung für Verheiratete (`Ermaessigung_EK` in `VS_abzuege.csv`, «Adaptation des déductions
-   forfaitaires»).
+   forfaitaires»). Waadt: Satz der Reduktion für das neue Jahr nach LRIPP Art. 4 (`Reduktion_EK` in
+   `VD_abzuege.csv`, #356).
    Die undokumentierte Schnittstelle des Rechners nicht verwenden.
 4. **Erzeugen:**
    ```bash

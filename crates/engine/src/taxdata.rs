@@ -14,6 +14,8 @@
 //!
 //! #297: Valais reduces the income tax of married couples by a share of the tax (after the multiplier), at least and
 //! at most an indexed amount, separately for canton and municipality (`incomeRebate`); the church tax is not reduced.
+//! #356: Vaud reduces the cantonal simple income tax of everyone by 5 % in 2026 (same rule with `everyone`), not the
+//! municipal tax, the wealth tax or lump sums.
 //!
 //! #64: Lump sums from pension savings = capital curve of the canton × (multiplier canton + church) plus capital curve
 //! of the municipality × multiplier municipality plus federal capital curve (one fifth of the federal tariff, without
@@ -256,6 +258,9 @@ pub struct TaxRebate {
     pub rate: f64,
     pub min: f64,
     pub max: f64,
+    /// #356: The reduction applies to every household (Vaud); otherwise to married couples only (Valais).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub everyone: bool,
     /// Article of the law and publication of the indexed amounts.
     #[serde(default)]
     pub source: String,
@@ -275,7 +280,8 @@ impl TaxRebate {
     }
 }
 
-/// #297: Reductions of the income tax of married couples, per authority (missing: none).
+/// #297: Reductions of the income tax (married couples, or everyone with `everyone`, #356), per authority (missing:
+/// none).
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct IncomeRebate {
@@ -386,23 +392,19 @@ impl TaxData {
         let gem = stretch(canton.municipal_income.as_ref().map_or(kt, |c| c.get(married)), factor);
         let ck = canton.capital.get(married);
         let cg = stretch(canton.capital_municipal.as_ref().map_or(ck, |c| c.get(married)), factor);
-        // #297: reductions for married couples on the tax of canton and municipality (after the multiplier)
-        let mut rebates = Vec::new();
-        if married {
-            let r = &canton.income_rebate;
-            if let Some(c) = &r.canton {
-                rebates.push(Rebate {
-                    table: combine(&[(kt, ek[0])]),
-                    rule: c.clone(),
-                });
-            }
-            if let Some(m) = &r.municipal {
-                rebates.push(Rebate {
-                    table: combine(&[(&gem, ek[1])]),
-                    rule: m.clone(),
-                });
-            }
-        }
+        // #297: reductions on the tax of canton and municipality (after the multiplier), for married couples or
+        // (#356) everyone
+        let r = &canton.income_rebate;
+        let rebates = [(&r.canton, kt, ek[0]), (&r.municipal, gem.as_slice(), ek[1])]
+            .into_iter()
+            .filter_map(|(rule, curve, multiplier)| {
+                let rule = rule.as_ref().filter(|x| married || x.everyone)?;
+                Some(Rebate {
+                    table: combine(&[(curve, multiplier)]),
+                    rule: rule.clone(),
+                })
+            })
+            .collect();
         Ok(Resolved {
             cantonal: combine(&[(kt, ek[0] + church(ek, loc.church)), (&gem, ek[1])]),
             rebates,
@@ -451,7 +453,8 @@ pub struct Resolved {
     pub capital: Table,
     pub canton_deductions: Applied,
     pub federal_deductions: Applied,
-    /// #297: Reductions of the income tax (married couples in Valais), each on its part of the cantonal tax.
+    /// #297: Reductions of the income tax (married couples in Valais, everyone in Vaud #356), each on its part of the
+    /// cantonal tax.
     pub rebates: Vec<Rebate>,
 }
 

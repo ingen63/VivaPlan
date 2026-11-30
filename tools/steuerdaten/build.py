@@ -116,6 +116,9 @@ SECOND_EARNER_TOTAL = {"BE"}
 # row of the deduction table of the canton (`KANTON`) and of the municipality (`GEMEINDE`), format
 # PERCENT,MINIMUM,MAXIMUM.
 TAX_REBATE = "Ermaessigung_EK"
+# #356: reduction of the cantonal income tax for every household (Vaud 2026: 5 %, LRIPP Art. 4 Abs. 2), same format;
+# marked `everyone` in the tax data file.
+TAX_REDUCTION = "Reduktion_EK"
 
 GAIN_SOURCE = "Steuergesetze der Kantone (Stand 2025/2026), Artikel je Kanton im Bericht (#287–#291, #296)"
 SOURCE = ("Steuergesetze und Verordnungen von Bund und Kantonen (#292, #296); Steuerfüsse: Veröffentlichungen der "
@@ -463,15 +466,27 @@ def second_earner_rule(row, label):
     return {**rule, "reference": "total" if label in SECOND_EARNER_TOTAL else "lower"}
 
 
-def tax_rebate(row):
+def tax_rebate(row, everyone=False):
     """#297: Reduction of the tax as `{rate, min, max, source}`: the tax (after the tax multiplier) is reduced by
-    `rate` of it, at least `min` and at most `max` (0 = no maximum), never below zero. None without such a row."""
+    `rate` of it, at least `min` and at most `max` (0 = no maximum), never below zero. None without such a row.
+    #356: `everyone` marks a reduction for every household (otherwise married couples only)."""
     if row is None:
         return None
     if set(row["Format"].split(",")) != {"PERCENT", "MINIMUM", "MAXIMUM"}:
         raise ValueError(f"{row['Kanton']} {row['Hoheit']}: tax rebate needs the format PERCENT,MINIMUM,MAXIMUM")
-    return {"rate": float(row["Prozent"]) / 100, "min": float(row["Minimum"]), "max": float(row["Maximum"]),
-            "source": row.get("Quelle", "")}
+    rule = {"rate": float(row["Prozent"]) / 100, "min": float(row["Minimum"]), "max": float(row["Maximum"])}
+    if everyone:
+        rule["everyone"] = True
+    return {**rule, "source": row.get("Quelle", "")}
+
+
+def income_rebate(table, cid, hoheit):
+    """#297, #356: Reduction of the income tax of an authority from its deduction table: `Ermaessigung_EK` (married
+    couples) or `Reduktion_EK` (everyone), not both. None without such a row."""
+    married, everyone = table.get(TAX_REBATE), table.get(TAX_REDUCTION)
+    if married and everyone:
+        raise ValueError(f"{cid} {hoheit}: only one of {TAX_REBATE} and {TAX_REDUCTION}")
+    return tax_rebate(married) or tax_rebate(everyone, everyone=True)
 
 
 def total_deduction(table, spec, base):
@@ -656,13 +671,13 @@ def build(tariff_rows, deduction_rows, year, munis, capital_rules=None, gain_rul
         if not c["income"] or not c["wealth"]:
             raise ValueError(f"canton {cid}: tariff missing")
         c["deductions"] = deductions(deds.get((cid, "KANTON", "EINKOMMENSSTEUER"), {}), cid, report)
-        rebate = {target: tax_rebate(deds.get((cid, hoheit, "EINKOMMENSSTEUER"), {}).get(TAX_REBATE))
+        rebate = {target: income_rebate(deds.get((cid, hoheit, "EINKOMMENSSTEUER"), {}), cid, hoheit)
                   for target, hoheit in (("canton", "KANTON"), ("municipal", "GEMEINDE"))}
         rebate = {k: v for k, v in rebate.items() if v}
         if rebate:
-            # #297: married couples only (the model has no single parents)
+            # #297: married couples only (the model has no single parents); #356: `everyone` for every household
             c["incomeRebate"] = rebate
-            report.append(f"{cid} income rebate married: {rebate}")
+            report.append(f"{cid} income rebate: {rebate}")
         if capital_rules is not None:
             if cid not in capital_rules:
                 raise ValueError(f"canton {cid}: capital rule missing")

@@ -813,7 +813,26 @@ class Sources(unittest.TestCase):
                                "steuern-2026.json"), encoding="utf-8") as f:
             cantons = {c["id"]: c for c in json.load(f)["cantons"]}
         self.assertEqual(cantons["VS"]["incomeRebate"]["canton"], canton)
-        self.assertEqual([k for k, c in cantons.items() if "incomeRebate" in c], ["VS"])
+        self.assertEqual(sorted(k for k, c in cantons.items() if "incomeRebate" in c), ["VD", "VS"])
+        self.assertNotIn("everyone", cantons["VS"]["incomeRebate"]["canton"])
+
+    def test_issue_356_ak1_vaud_reduction_for_everyone_from_the_source_file(self):
+        """#356/AK1: Vaud reduces the cantonal income tax by 5 % in 2026 for every household (LRIPP Art. 4 Abs. 2), only
+        the canton (not the municipality); a canton may not have both kinds of reduction."""
+        _, deductions_, _ = build.read_sources(self.REPO)
+        rows = [r for r in deductions_ if r["Kanton"] == "VD" and r["ID"] == build.TAX_REDUCTION]
+        self.assertEqual([r["Hoheit"] for r in rows], ["KANTON"])
+        rule = build.income_rebate({build.TAX_REDUCTION: rows[0]}, "VD", "KANTON")
+        self.assertEqual((rule["rate"], rule["min"], rule["max"], rule["everyone"]), (0.05, 0.0, 0.0, True))
+        self.assertTrue(rule["source"].startswith("LRIPP Art. 4 Abs. 2"))
+        self.assertIn("2026", rule["source"])
+        self.assertIsNone(build.income_rebate({}, "VD", "GEMEINDE"))
+        with self.assertRaisesRegex(ValueError, "only one of"):
+            build.income_rebate({build.TAX_REDUCTION: rows[0], build.TAX_REBATE: rows[0]}, "VD", "KANTON")
+        with open(os.path.join(os.path.dirname(build.SOURCES), "..", "..", "crates", "engine", "data",
+                               "steuern-2026.json"), encoding="utf-8") as f:
+            cantons = {c["id"]: c for c in json.load(f)["cantons"]}
+        self.assertEqual(cantons["VD"]["incomeRebate"], {"canton": rule})
 
 
 if __name__ == "__main__":

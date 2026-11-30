@@ -228,11 +228,6 @@ const GE_WEALTH_SUPPLEMENT: &[(Kind, f64)] = &[
     (Kind::EmployedMarriedTwoChildren, 18.65),
 ];
 
-/// Known deviation (AK6): Vaud reduces the cantonal income tax by 5 % in 2026 (law on the reduction of the cantonal
-/// income tax of natural persons, not on lump sums); the tax data do not hold it yet (issue draft in the report of
-/// #293). The test adds the reduction back to the reference.
-const VD_CANTON_INCOME_REDUCTION: f64 = 0.05;
-
 /// Known deviation (AK6): the church tax of Jura is a percentage of the cantonal tax (simple tax × 2.85), the tax data
 /// apply it to the simple tax (issue draft in the report of #293). The test divides the reference by this factor.
 const JU_CHURCH_ON_CANTONAL_TAX: f64 = 2.85;
@@ -1507,17 +1502,12 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
             .iter()
             .find(|r| r.0 == c.canton)
             .map_or(0.0, |r| r.1 * c.kind.children());
-        let vd = if c.canton == "VD" {
-            1.0 - VD_CANTON_INCOME_REDUCTION
-        } else {
-            1.0
-        };
         let ju = if c.canton == "JU" {
             JU_CHURCH_ON_CANTONAL_TAX
         } else {
             1.0
         };
-        let want_income = [c.income[0] / vd + child_reduction, c.income[1], c.income[2] / ju];
+        let want_income = [c.income[0] + child_reduction, c.income[1], c.income[2] / ju];
         let skip = |income: bool| {
             NOT_COMPARED
                 .iter()
@@ -1564,6 +1554,78 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
     // Regression: measured at most 3.8 % (29.11.2026: Valais, single, wealth 400 000, and Ticino, single, income
     // 60 000, 2.0 %: the tariffs between two grid points of the curve); the others below 2.5 %
     assert!(worst < 0.04, "largest deviation {worst} ({worst_at})");
+}
+
+/// #356/AK1, AK2: Vaud reduces the cantonal income tax by 5 % in 2026 for every household (LRIPP Art. 4 Abs. 2), not
+/// the municipal tax (Art. 2 Abs. 2), the wealth tax or lump sums (LI Art. 49): the cases of the Calculette match
+/// within ±1 % without any correction of the reference.
+#[test]
+fn issue_356_ak1_ak2_vaud_reduction_matches_the_calculette() {
+    let data = taxdata::builtin();
+    let vd = data.canton("VD").unwrap();
+    let rule = vd.income_rebate.canton.as_ref().unwrap();
+    assert_eq!((rule.rate, rule.min, rule.max, rule.everyone), (0.05, 0.0, 0.0, true));
+    assert!(rule.source.contains("LRIPP Art. 4 Abs. 2"), "{}", rule.source);
+    assert!(vd.income_rebate.municipal.is_none(), "not on the municipal tax");
+    let kinds = [Kind::RetiredSingle, Kind::RetiredMarried, Kind::EmployedSingle];
+    for c in CASES.iter().filter(|c| c.canton == "VD" && kinds.contains(&c.kind)) {
+        let (i, w, _) = parts(data, c);
+        for (name, mine, want) in [
+            ("income canton", i[0], c.income[0]),
+            ("income municipality", i[1], c.income[1]),
+            ("wealth canton", w[0], c.wealth[0]),
+            ("wealth municipality", w[1], c.wealth[1]),
+        ] {
+            assert!(
+                (mine / want - 1.0).abs() <= 0.01,
+                "{:?} {name}: {mine:.2} instead of {want:.2}",
+                c.kind
+            );
+        }
+        // the reduction is 5 % of the cantonal tax, for single persons as well as married couples
+        let r = data
+            .resolve(
+                &part("VD", 5586, Church::None, [None, Some(0.0), Some(0.0)]),
+                c.kind.married(),
+            )
+            .unwrap();
+        let (income, _) = c.kind.amounts();
+        let full = tax::tax(&r.cantonal, income, 1.0);
+        assert!(
+            (full * 0.95 - i[0]).abs() <= 0.01,
+            "{:?}: {full} × 0.95 ≠ {}",
+            c.kind,
+            i[0]
+        );
+    }
+}
+
+/// #356: Regression: the reduction of Vaud leaves lump sums from pension savings unchanged (LI Art. 49 is excluded):
+/// the tax on a lump sum (capital curve, as in the simulation) matches the Calculette within ±1 %.
+#[test]
+fn issue_356_vaud_lump_sums_without_reduction() {
+    let data = taxdata::builtin();
+    for l in LUMP_SUMS.iter().filter(|l| l.canton == "VD") {
+        let r = data
+            .resolve(
+                &TaxLocation {
+                    canton: "VD".into(),
+                    municipality: Some(l.bfs),
+                    church: Church::None,
+                    multipliers: None,
+                },
+                l.married,
+            )
+            .unwrap();
+        assert_eq!(r.rebates.len(), 1, "the income tax has the reduction");
+        let mine = tax::tax(&r.capital, l.amount, 1.0);
+        let want: f64 = l.parts.iter().sum();
+        assert!(
+            (mine / want - 1.0).abs() <= 0.01,
+            "married={}: {mine:.2} instead of {want:.2}",
+            l.married
+        );
+    }
 }
 
 /// #293/AK2, AK3: Lump sums from pension savings, single and married, match the calculator of the canton within ±5 %

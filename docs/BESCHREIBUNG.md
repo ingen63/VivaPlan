@@ -147,7 +147,7 @@ Der Editor führt durch zwölf Abschnitte:
 - **Entnahmestrategie:** sechs Strategien (siehe unten).
 - **Optimierung:** sucht die beste Strategie für das eigene Szenario (siehe unten).
 - **Steuern:** Modus «Wohnort» (#63): Einkommens- und Vermögenssteuer aus Kanton, Gemeinde (alle Gemeinden des
-  Steuerjahres, Auswahl mit Suche) und Kirchensteuer (Konfession) nach den Steuergesetzen von Bund und Kantonen (#286, Wallis mit indexierten Tarifen von Kanton und Gemeinden #296 und der Ermässigung für Verheiratete #297; Steuerfüsse aus den
+  Steuerjahres, Auswahl mit Suche) und Kirchensteuer (Konfession) nach den Steuergesetzen von Bund und Kantonen (#286, Wallis mit indexierten Tarifen von Kanton und Gemeinden #296 und der Ermässigung für Verheiratete #297, Waadt mit der Reduktion der kantonalen Einkommenssteuer um 5 % 2026 für alle Haushalte #356; Steuerfüsse aus den
   Veröffentlichungen der Kantone, Gemeinden nach dem Amtlichen Gemeindeverzeichnis des BFS, #285; ohne Kirchensteuer in
   GE und NE, wo die Kirchenabgabe freiwillig ist, in BL (Kirchensteuer in Prozent des Einkommens, #314), für die römisch- und christkatholische
   Kirche BS und die Walliser Gemeinden mit Kultussteuer; Kantonssteuer GE mit der Ermässigung von 12 %; je

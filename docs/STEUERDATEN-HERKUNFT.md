@@ -9,7 +9,7 @@ ESTV-Steuerrechners enthält. Keine Rechtsberatung; die rechtliche Würdigung bl
 
 - Die Steuerdatei besteht aus drei Teilen, alle mit belegter amtlicher Herkunft:
   1. **Tarife, Abzüge und Regeln** (Bund und 26 Kantone): aus Gesetzen, Verordnungen und amtlichen Tarifblättern;
-     1033 Zeilen nennen je den Erlass mit Artikel und Stand, die 26 Regeln für Kapitalleistungen und die
+     1034 Zeilen nennen je den Erlass mit Artikel und Stand, die 26 Regeln für Kapitalleistungen und die
      26 Regeln der Grundstückgewinnsteuer den Gesetzesartikel.
   2. **Steuerfüsse** von Kanton, Gemeinden und Kirchen (2110 Gemeinden): aus den Veröffentlichungen der 26 Kantone
      (amtliche Listen, Erlasse, offene Daten), wenige Einzelwerte aus Beschlüssen von Gemeinde oder Kanton.
@@ -18,8 +18,8 @@ ESTV-Steuerrechners enthält. Keine Rechtsberatung; die rechtliche Würdigung bl
 - **Beweis durch Neubau:** `python3 -I tools/steuerdaten/nachweis.py --ordner local/steuerquellen/2026/steuerfuesse`
   prüft jede Quelldatei gegen ihre SHA-256, prüft, dass keine Quelle von der ESTV stammt und jede Tarif- und
   Abzugszeile ihre Rechtsquelle nennt, baut die Steuerdatei aus diesen Dateien neu und vergleicht sie byte-genau mit der
-  Datei im Repository. Ergebnis am 28.11.2026: alle Prüfungen PASS, SHA-256 der Steuerdatei
-  `deb7c0727c7c23666c4a125cb8c8c755d747dd8099d9757c4eac7100ff008d69`. Der Export des ESTV-Steuerrechners wird dafür nicht gebraucht.
+  Datei im Repository. Ergebnis am 30.11.2026 (nach #356): alle Prüfungen PASS, SHA-256 der Steuerdatei
+  `2586be2fc169cea015d990a9f8f574e806c46df209463f21b2c772d59f03dc4b`. Der Export des ESTV-Steuerrechners wird dafür nicht gebraucht.
 - Der ESTV-Export dient nur noch **lokal als Gegenprüfung** (`steuerfuesse.py`); er liegt nicht im Repository und
   fliesst in keinen Wert ein.
 
