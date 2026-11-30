@@ -901,18 +901,6 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #270/AK11 | Tests verwenden einen eigenen Testschlüssel. Der echte private Schlüssel kommt weder im Code noch in Tests oder im Repository vor. | ☑ | **gilt** (`TEST_SEED`; Debug-Build mit `VIVAPLAN_BETA_TEST_KEY`; `keygen` schreibt nicht ins Repository; `.gitignore`) | `beta::tests::issue_270_ak11_…` (2), Werkzeug `issue_270_ak1_…` | 25.11.2026 ok (Tests, Durchsicht) |
 | #270/AK12 | Hilfe, README (Installation) und `docs/BESCHREIBUNG.md` beschreiben Aktivierung und Einlösefrist. Neue Texte stehen als Schlüssel in `de.json`. | ☑ | **gilt** | Hilfe `@beta` und `@ref-mcp` in 4 Sprachen, 4 README, `make ui-texts`, `make i18n-check`, App `help`-Tests | 25.11.2026 ok (Durchsicht, Prüfläufe) |
 
-### #283 Herkunft und Weitergabe der ESTV-Steuerdaten klären
-
-[Issue #283](https://github.com/ingen63/VivaPlan/issues/283) · offen · Umsetzung über #286, #285; README 7517a86
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #283/AK1 | README hält den Stand der ESTV-Antwort fest: keine API, keine Datenlieferung, Weiterverwendung offen, Datum der Antwort. | ☐ | teilweise (Datum nur «November 2026») | – | 28.11.2026 offen: genaues Datum der Antwort fehlt (Durchsicht) |
-| #283/AK2 | Kein Werkzeug fragt den Steuerrechner automatisch ab. | ☑ | **gilt** | Suche in `tools/`, `nachweis.py` | 28.11.2026 ok (Code, Prüflauf) |
-| #283/AK3 | Entscheid im Issue festgehalten. | ☑ | **gilt** (Variante b) | – | 28.11.2026 ok (Kommentar) |
-| #283/AK4 | Ohne Steuerdatei bleibt «Eigene Tabellen» nutzbar. | ☑ | **gilt** | `tax_location::issue_285_ak3_…` | 28.11.2026 ok (Test) |
-| #283/AK5 | Solange AK3 offen: keine öffentliche Weitergabe von ESTV-Daten. | ☑ | **gilt** nach Entscheid des Menschen (beta.3 geschlossene Beta mit 5 Testern und Token, #270) | `git show v1.0.0-beta.3:…/steuern-2026.json` | 28.11.2026 ok (Entscheid; Pakete und Git-Historie öffentlich, offen gelegt) |
-
 ### #309 Automatische Updates mit Zustimmung beim ersten Start
 
 [Issue #309](https://github.com/ingen63/VivaPlan/issues/309) · offen (`implemented`) · Umsetzung: 12a1d03 · AK3, AK6, AK10 brauchen ein echtes Release mit Signaturschlüssel

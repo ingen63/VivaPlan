@@ -4,6 +4,11 @@
 //! income, age 60, no children, no denomination; with married couples the second person has no income). The cases
 //! are made up. Compared are federal, cantonal and municipal tax; poll taxes are not part of the income tax.
 //! Reference values for working persons are still missing (#63/AK6, open part).
+//!
+//! #293: These ESTV cases stay as an additional cross-check. The tax data does not come from the ESTV (sources: the
+//! laws of the cantons, #286), and the main external reference are the official calculators of the cantons
+//! (`tax_cantonal_calculators.rs`). For the cantons without a calculator of their own (BE, SO, BL, SH, FR, OW, UR, GL,
+//! AR) these cases are the only comparison with a calculation outside VivaPlan.
 
 use engine::model::{Church, ManualMultipliers, Plan, TaxLocation, TaxMode};
 use engine::sim::{MonthRecord, SimResult, Simulator};

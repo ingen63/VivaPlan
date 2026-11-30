@@ -193,6 +193,12 @@ Adresse, Abrufdatum und Steuerjahr; Kantone ohne eigenen Rechner stehen mit Begr
 Bekannte Abweichungen stehen mit Begründung im Test (VivaPlan kennt keine Kinder: die Bundessteuer-Ermässigung je Kind
 wird zur Referenz addiert). Die Tests laufen ohne Netz; kein Werkzeug fragt einen Rechner ab.
 
+Stand 2026: 17 Kantone mit eigenem Rechner, 9 ohne (BE, SO, BL, SH, FR, OW, UR, GL, AR; sie verlinken den Rechner der
+ESTV). Die älteren Fälle aus dem ESTV-Steuerrechner in `tax_location.rs` (#63) und `tax_capital_location.rs` (#64)
+bleiben als zusätzliche Gegenprobe (Entscheid in #293): Die Steuerdaten stammen nicht von der ESTV, sondern aus den
+Erlassen (#286). Für die 9 Kantone ohne eigenen Rechner sind diese Fälle der einzige Vergleich mit einer Rechnung
+ausserhalb von VivaPlan.
+
 **Nachführen für ein neues Steuerjahr** (einmal je Jahr, nach dem neuen Steuerdatensatz, `tools/steuerdaten/README.md`):
 
 1. Die Nutzungsbedingungen der Rechner kurz prüfen. Jeden Fall einzeln von Hand eingeben wie ein Mensch, keine

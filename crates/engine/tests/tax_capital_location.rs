@@ -3,6 +3,11 @@
 //! Reference values: tax calculator of the ESTV, tax year 2026, «Kapitalauszahlung aus Vorsorge», age 65, no
 //! children, no denomination (with married couples also the second person). The cases are made up. Compared is the
 //! sum of federal, cantonal and municipal tax.
+//!
+//! #293: These ESTV cases stay as an additional cross-check. The tax data does not come from the ESTV (sources: the
+//! laws of the cantons, #286), and the main external reference are the official calculators of the cantons
+//! (`tax_cantonal_calculators.rs`). For the cantons without a calculator of their own (BE, SO, BL, SH, FR, OW, UR, GL,
+//! AR) these cases are the only comparison with a calculation outside VivaPlan.
 
 use engine::model::{Church, Plan, TaxLocation};
 use engine::sim::{SimResult, Simulator};

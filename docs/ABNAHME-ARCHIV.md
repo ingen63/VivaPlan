@@ -2507,6 +2507,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #282/AK1 | Hilfe (4 Sprachen), Oberflächentexte (`i18n`) und `docs/BESCHREIBUNG.md` beschreiben die AHV-Rente als erwartete Rente mit 65 (nominal, ohne Teuerung bis zum Anspruch); keine Stelle nennt sie «in heutigen Preisen». | ☑ | **gilt** (Feldhinweis, Hilfe «AHV» in 4 Sprachen, BESCHREIBUNG) | `#282/AK1` in `e2e/unit/docs.test.js`, `make i18n-check`, `make ui-texts`, e2e `ui-sprache`, `ui-textfit` | 26.11.2026 ok (Tests, Durchsicht) |
 | #282/AK2 | Der Rechenkern bleibt unverändert; Golden-Dateien unverändert. | ☑ | **gilt** | `git diff` ohne `crates/engine`, `make test-quiet` (`golden::*`) | 26.11.2026 ok (Tests) |
 
+### #283 Herkunft und Weitergabe der ESTV-Steuerdaten klären
+
+[Issue #283](https://github.com/ingen63/VivaPlan/issues/283) · geschlossen · Umsetzung über #286, #285; README 7517a86
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #283/AK1 | README hält den Stand der ESTV-Antwort fest: keine API, keine Datenlieferung, Weiterverwendung offen, Datum der Antwort. | ☑ | **überholt** (Entscheid 30.11.2026: Antwort der ESTV nicht mehr relevant, Daten aus Erlassen #286) | – | 30.11.2026 ok (Entscheid des Menschen) |
+| #283/AK2 | Kein Werkzeug fragt den Steuerrechner automatisch ab. | ☑ | **gilt** | Suche in `tools/`, `nachweis.py` | 28.11.2026 ok (Code, Prüflauf) |
+| #283/AK3 | Entscheid im Issue festgehalten. | ☑ | **gilt** (Variante b) | – | 28.11.2026 ok (Kommentar) |
+| #283/AK4 | Ohne Steuerdatei bleibt «Eigene Tabellen» nutzbar. | ☑ | **gilt** | `tax_location::issue_285_ak3_…` | 28.11.2026 ok (Test) |
+| #283/AK5 | Solange AK3 offen: keine öffentliche Weitergabe von ESTV-Daten. | ☑ | **gilt** nach Entscheid des Menschen (beta.3 geschlossene Beta mit 5 Testern und Token, #270) | `git show v1.0.0-beta.3:…/steuern-2026.json` | 28.11.2026 ok (Entscheid; Pakete und Git-Historie öffentlich, offen gelegt) |
+
 ### #284 AHV nach Mischindex alle zwei Jahre, auch vor dem Bezug
 
 [Issue #284](https://github.com/ingen63/VivaPlan/issues/284) · geschlossen · Umsetzung: a5f7662 · Entscheide: Feld `returns.realWageGrowth` unter «Simulation» › «Experte»; der Test zu #282/AK1 prüft neu «in heutigen Werten, nach dem Mischindex»; 3a-Höchstbetrag nach Mischindex als Nebenbaustelle vorgeschlagen
@@ -2534,6 +2546,15 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #285/AK4 | Bestehende Planungen öffnen ohne Verlust und rechnen nach dem gewählten Weg. | ☑ | **gilt** | `tax_location::issue_285_ak4_…` | 28.11.2026 ok (Test) |
 | #285/AK5 | BFS-Nummern und Namen aus dem Gemeindeverzeichnis des BFS. | ☑ | **gilt** (2110 Gemeinden, Stand 1.1.2026) | `nachweis.py` (Hash `gemeinden.csv`) | 28.11.2026 ok (Prüflauf) |
 | #285/AK6 | Hilfe und `BESCHREIBUNG.md` erklären Herkunft und Eingabe. | ☑ | **gilt** | – | 28.11.2026 ok (Durchsicht de) |
+
+### #286 Steuerdaten unabhängig vom ESTV-Steuerrechner: Tarife, Abzüge und Regeln aus Erlassen
+
+[Issue #286](https://github.com/ingen63/VivaPlan/issues/286) · geschlossen · Sammel-Issue, Umsetzung in #287–#292, #285, Referenzfälle #293
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #286/AK1–AK7, AK9 | Tarife, Abzüge, Kapital- und Grundstückgewinnregeln aus Erlassen mit Quelle; `build.py` ohne ESTV-Export; Abgleich; Doku. | ☑ | **gilt** | `tools/steuerdaten/` (`nachweis.py`, `vergleich.py`), `tax_location.rs` | 28.11.2026 ok (Prüfläufe, Durchsicht) |
+| #286/AK8 | Referenzfälle aus den kantonalen Steuerrechnern statt aus dem ESTV-Steuerrechner, ±5 %. | ☑ | **gilt** nach Entscheid des Menschen: kantonale Rechner sind der Massstab, ESTV-Fälle bleiben nur als Gegenprobe | [tax_cantonal_calculators.rs](../crates/engine/tests/tax_cantonal_calculators.rs) `issue_293_…` | 30.11.2026 ok (Test, Entscheid) |
 
 ### #287 Pilot Bund und Zürich: Steuerdaten aus Erlassen
 
@@ -2602,6 +2623,21 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #292/AK1 | Alle 26 Kantone und der Bund aus Quelldateien; `build.py` liest die ESTV-Tabellen nur noch für die Steuerfüsse. | ☑ | **gilt** (seit #296 auch das Wallis, `ESTV_ONLY` leer) | `test_build.py` `issue_292_ak1_…` | 27.11.2026 ok (Test; Neuaufbau: alle «laws (source files)», byteweise gleich) |
 | #292/AK2 | Referenzfälle aus den kantonalen Steuerrechnern. | ☑ | **gilt** (nach Kommentar: ESTV-Fälle als zweite Prüfung, dazu Rechner ZH, ZG, AG, GR, VS und Tarifblätter LU, SO, BL, VD, JU, GE) | `issue_287_ak6_…`, `issue_288_ak4_…`, `issue_289_ak4_…`, `issue_290_ak4_…`, `issue_291_ak4_…`, `issue_296_ak4_…` | 27.11.2026 ok (Tests) |
 | #292/AK3 | `source`, README mit Ablauf für ein neues Steuerjahr, BESCHREIBUNG, ENTWICKLUNG und Hilfe nachgeführt. | ☑ | **gilt** | kein Test (Durchsicht) | 27.11.2026 ok (Durchsicht; Hinweis: README «Alle anderen Kantone treffen die 364 Rechnungen auf 1 % genau» gilt für GR seit #290 nicht mehr) |
+
+### #293 Steuer-Referenzfälle aus den kantonalen Steuerrechnern
+
+[Issue #293](https://github.com/ingen63/VivaPlan/issues/293) · geschlossen · Umsetzung: dab9c84 … 8c7172b, 1c2323f, d428ab9
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #293/AK1 | Je Kanton mindestens vier Haushalte mit Gemeinde, Steuerjahr, Konfession, Eingaben; erfundene Daten. | ☑ | **gilt** (17 Kantone; Kinder als bekannte Abweichung, Entscheid des Menschen) | [tax_cantonal_calculators.rs](../crates/engine/tests/tax_cantonal_calculators.rs) `issue_293_ak1_…` | 30.11.2026 ok (Test) |
+| #293/AK2 | Je Kanton ein Fall mit Kirchensteuer und Kapitalbezug ledig und verheiratet. | ☑ | **gilt** (GE-Kapital nur als Excel, `LUMP_SUMS_OPEN`; Entscheid) | `issue_293_ak2_…` (2 Tests) | 30.11.2026 ok (Test) |
+| #293/AK3 | Bund, Kanton, Gemeinde getrennt (Kapitalbezug: Summe), ±5 %. | ☑ | **gilt** (SG, TG, BS zusammen; grösste Abweichung 3.8 %) | `issue_293_ak1_ak3_…` | 30.11.2026 ok (Test) |
+| #293/AK4 | Quelle je Referenzwert; Kantone ohne Rechner mit Begründung. | ☑ | **gilt** (9 ohne eigenen Rechner in `WITHOUT_CALCULATOR`; alle 26 Kantone geprüft) | `issue_293_ak1_ak4_…` | 30.11.2026 ok (Test) |
+| #293/AK5 | Fünf zufällige Fälle von Hand nachgeprüft. | ☑ | **entfällt** nach Entscheid des Menschen | – | 30.11.2026 ok (Entscheid) |
+| #293/AK6 | Abweichungen über der Toleranz behoben, eigenes Issue oder begründet markiert. | ☑ | **gilt** (#354, #355, #356; #339 geklärt) | `issue_293_ak1_ak3_…` (`GE_WEALTH_SUPPLEMENT`, `VD_CANTON_INCOME_REDUCTION`, `JU_CHURCH_ON_CANTONAL_TAX`) | 30.11.2026 ok (Test) |
+| #293/AK7 | Tests ohne Netz; kein Werkzeug fragt einen Rechner ab. | ☑ | **gilt** | `tools/check-network-free.sh` | 30.11.2026 ok (Durchsicht) |
+| #293/AK8 | TESTS.md und `tools/steuerdaten/README.md` beschreiben das Nachführen, auch mit Claude in Chrome. | ☑ | **gilt** | – | 30.11.2026 ok (Durchsicht) |
 
 ### #294 Fachliche Invarianten und Vergleichstests auf Zufallsplänen
 
