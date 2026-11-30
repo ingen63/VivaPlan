@@ -228,10 +228,6 @@ const GE_WEALTH_SUPPLEMENT: &[(Kind, f64)] = &[
     (Kind::EmployedMarriedTwoChildren, 18.65),
 ];
 
-/// Known deviation (AK6): the church tax of Jura is a percentage of the cantonal tax (simple tax × 2.85), the tax data
-/// apply it to the simple tax (issue draft in the report of #293). The test divides the reference by this factor.
-const JU_CHURCH_ON_CANTONAL_TAX: f64 = 2.85;
-
 /// Known deviation (AK6): parts that VivaPlan does not model, with the reason: canton, household, income (true) or
 /// wealth, reason. These parts are not compared.
 const NOT_COMPARED: &[(&str, Kind, bool, &str)] = &[(
@@ -1502,12 +1498,7 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
             .iter()
             .find(|r| r.0 == c.canton)
             .map_or(0.0, |r| r.1 * c.kind.children());
-        let ju = if c.canton == "JU" {
-            JU_CHURCH_ON_CANTONAL_TAX
-        } else {
-            1.0
-        };
-        let want_income = [c.income[0] + child_reduction, c.income[1], c.income[2] / ju];
+        let want_income = [c.income[0] + child_reduction, c.income[1], c.income[2]];
         let skip = |income: bool| {
             NOT_COMPARED
                 .iter()
@@ -1518,7 +1509,7 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
         } else {
             0.0
         };
-        let want_wealth = [c.wealth[0] - supplement, c.wealth[1], c.wealth[2] / ju];
+        let want_wealth = [c.wealth[0] - supplement, c.wealth[1], c.wealth[2]];
         let mut check = |name: &str, mine: f64, want: f64| {
             let d = deviation(mine, want);
             if d > worst {
@@ -1598,6 +1589,51 @@ fn issue_356_ak1_ak2_vaud_reduction_matches_the_calculette() {
             i[0]
         );
     }
+}
+
+/// #355/AK1, AK2: In Jura the church tax is a percentage of the cantonal tax on income and wealth (LREE RSJU 471.1
+/// Art. 17 Abs. 1 lit. a): the Reformed case of the Calculette (Delémont, 8.1 %, total 697.00) matches within ±1 %
+/// without any correction of the reference; the church multiplier of the tax data is 8.1 % × 2.85.
+#[test]
+fn issue_355_ak1_ak2_jura_church_tax_on_the_cantonal_tax() {
+    let data = taxdata::builtin();
+    let delemont = data.municipality(6711).unwrap();
+    for m in [&delemont.3, &delemont.4] {
+        assert!(
+            (m[2] - 0.081 * m[0]).abs() < 1e-9,
+            "Reformed: {} ≠ 8.1 % × {}",
+            m[2],
+            m[0]
+        );
+    }
+    let c = CASES
+        .iter()
+        .find(|c| c.canton == "JU" && c.church == Church::Reformed)
+        .unwrap();
+    let (i, w, _) = parts(data, c);
+    for (name, mine, want) in [
+        ("income church", i[2], c.income[2]),
+        ("wealth church", w[2], c.wealth[2]),
+        ("church total", i[2] + w[2], 697.00),
+    ] {
+        assert!(
+            (mine / want - 1.0).abs() <= 0.01,
+            "{name}: {mine:.2} instead of {want:.2}"
+        );
+    }
+    // lump sums: the church tax is 8.1 % of the cantonal tax on the lump sum as well (an income tax, lit. a)
+    let r = |church| {
+        data.resolve(&part("JU", 6711, church, [None, Some(0.0), None]), false)
+            .unwrap()
+    };
+    let (with, without) = (r(Church::Reformed), r(Church::None));
+    let federal = tax::tax(&data.federal_capital.single, 300_000.0, 1.0);
+    let cantonal = tax::tax(&without.capital, 300_000.0, 1.0) - federal;
+    let church = tax::tax(&with.capital, 300_000.0, 1.0) - federal - cantonal;
+    assert!(
+        (church - 0.081 * cantonal).abs() <= 0.01,
+        "{church:.2} ≠ 8.1 % × {cantonal:.2}"
+    );
 }
 
 /// #356: Regression: the reduction of Vaud leaves lump sums from pension savings unchanged (LI Art. 49 is excluded):

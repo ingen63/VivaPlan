@@ -218,6 +218,11 @@ liefert sie `build.py` für die Steuerdatei; zur Gegenprüfung vergleicht es sie
   (`--vd-canton`, 2026: 155 %). Fraktionen von Gemeinden mit eigenem Satz werden wie im ESTV-Export weggelassen.
 - **FR Kirchensteuer:** PDF der Steuerverwaltung «Coefficients d'impôt des paroisses réformées/catholiques» 2026
   (`--fr-ref`, `--fr-kath`); bei mehreren Pfarreien einer Gemeinde gilt die erste.
+- **JU Kirchensteuer** (#355): Die Sätze der Kirchen (z. B. reformiert 8,1 %) sind Prozente der Kantonssteuer auf
+  Einkommen und Vermögen (LREE, RSJU 471.1, Art. 17 Abs. 1 lit. a), nicht der einfachen Steuer; mit
+  `church_of_canton` in `kantone.json` wird der Kirchensteuerfuss Satz × Kantonssteuerfuss (8,1 % × 2,85 = 23,085 %).
+  Übrige Kantone: Kirchensteuer in Prozent oder als Vielfaches der einfachen Steuer (Abklärung #355, AK3); Ausnahmen
+  BL (#314) und UR (eigene einfache Kirchensteuer, StG UR Art. 42, 45 und 57).
 - **Ausnahmen:** `quellen/2026/ausnahmen.json` hält Werte einzelner Gemeinden fest, die nach der Kantonsquelle
   beschlossen wurden (z. B. Dornach 92 % per Regierungsratsbeschluss), je mit Quelle (`--ausnahmen`).
 - **FR:** offene Daten des Amts für Statistik (`18_03_coefficients`, CSV mit «;», mit BFS-Nummern); genommen wird das

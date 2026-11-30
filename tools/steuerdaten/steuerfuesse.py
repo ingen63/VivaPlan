@@ -312,7 +312,9 @@ def read_table(path, spec):
     - `total`: the municipal group is the total of canton and municipality and the church groups are totals with the
       church, so the shares are differences;
     - `start`/`end` cut the text; `csv`/`delimiter` for CSV; `blocks` for a table set column by column (UR);
-    - `skip`: names to leave out; `base_name`: sections in parentheses belong to the municipality; `aliases`."""
+    - `skip`: names to leave out; `base_name`: sections in parentheses belong to the municipality; `aliases`;
+    - `church_of_canton`: the church rates are percentages of the cantonal tax, so the church shares are the rates
+      times the cantonal multiplier (JU, LREE Art. 17 Abs. 1)."""
     if path.lower().endswith(".pdf"):
         text = "\n".join(flat(line) for line in pdf_lines(path))
     elif path.lower().endswith((".html", ".htm")):
@@ -358,6 +360,8 @@ def read_table(path, spec):
             values[1:] = [None if v is None else round(v - base, 6) for v in values[1:]]
         for g, v in spec.get("fixed", {}).items():
             values[GROUPS.index(g)] = v
+        if spec.get("church_of_canton"):  # church rates in percent of the cantonal tax (JU), not of the simple tax
+            values[1:] = [None if v is None else round(v * canton, 6) for v in values[1:]]
         if name and name not in out:
             out[name] = [canton] + values
         elif name:  # a further row of the same municipality (SG: churches only in the row of the first Kirchgemeinde)

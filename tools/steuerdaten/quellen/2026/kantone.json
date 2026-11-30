@@ -205,8 +205,10 @@
     "fixed": {
       "christ": 0.0
     },
+    "church_of_canton": true,
     "notes": [
-      "sections of a municipality (in parentheses): the first row taken"
+      "sections of a municipality (in parentheses): the first row taken",
+      "church rates in percent of the cantonal tax (LREE RSJU 471.1 Art. 17 Abs. 1): share = rate × 2.85"
     ]
   },
   "LU": {

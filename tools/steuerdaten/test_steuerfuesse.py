@@ -211,6 +211,17 @@ class ReadTable(unittest.TestCase):
                                                               "Talheim": [1.0, 1.1, 0.25, 0.2, None]})
         os.unlink(path)
 
+    # #355/AK1: church rates in percent of the cantonal tax (JU) become shares of the simple tax: rate × canton.
+    def test_issue_355_ak1_church_of_canton(self):
+        path = write("111 Seeberg 1.90 1.50 6.40 8.10 8.01\n", ".txt")
+        spec = {"canton": 2.85, "scale": 0.01, "scales": {"municipal": 1.0}, "fixed": {"christ": 0.0},
+                "row": r"^\d{3} (?P<name>[^\d\n]+?) (?P<municipal>\d\.\d\d) \d\.\d\d (?P<catholic>[\d.]+) "
+                       r"(?P<reformed>[\d.]+) "}
+        self.assertEqual(steuerfuesse.read_table(path, spec), {"Seeberg": [2.85, 1.9, 0.081, 0.064, 0.0]})
+        self.assertEqual(steuerfuesse.read_table(path, dict(spec, church_of_canton=True)),
+                         {"Seeberg": [2.85, 1.9, 0.230850, 0.1824, 0.0]})
+        os.unlink(path)
+
     # #285/AK1 (b3): a name broken at the hyphen over two lines is one name.
     def test_issue_285_ak1_broken_name(self):
         path = write("Seeberg-\nTalheim 100 110\n", ".txt")
