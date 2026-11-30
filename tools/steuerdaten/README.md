@@ -33,6 +33,11 @@ Python, keine weiteren Pakete.
   neue Jahr nachzuführen. Eine Hoheit hat höchstens eine der beiden Zeilen. Ermässigungen wirken nur auf die
   Einkommenssteuer, nie auf Vermögen und Kapitalleistungen;
 - `wealth`: je Kanton die Kurve `[Vermögen, Satz]`, der Satz auf das Vermögen **vor** den Sozialabzügen (eingerechnet);
+- `wealthSupplement` (nur Genf, #354): die Zusatzsteuer auf dem Vermögen («impôt supplémentaire», LIPP GE Art. 59
+  Abs. 2, Stufen 2026 nach RCEPF Art. 18 Abs. 2) als Kurve wie `wealth` (Satz auf dem Vermögen vor denselben
+  Sozialabzügen). Auf sie wirkt kein Steuerfuss («aucun centime additionnel»): Der Rechenkern zählt sie mit Faktor 1
+  zur Vermögenssteuer, unabhängig von den Steuerfüssen von Kanton, Gemeinde und Kirche, auch bei Eingabe von Hand.
+  Quelle: Zeilen der Steuerart `VERMOEGENSZUSCHLAG` (Hoheit `KANTON`) in `GE_tarife.csv`;
 - `municipalities`: je Gemeinde BFS-Nummer, Name, Kanton und die Steuerfüsse als Anteile (0.95 = 95 %) für Kanton,
   Gemeinde, reformierte, römisch-katholische und christkatholische Kirche, je für Einkommen und Vermögen;
 - `capital` (je Kanton, #64): Kurve `[Bezug, Satz]` der einfachen Steuer auf Kapitalbezüge aus Vorsorge (Steuerfuss
@@ -175,7 +180,8 @@ Jede gemeldete Abweichung wird im Teil-Issue erklärt (Erfassungsfehler oder ech
    der Gemeinden für das neue Jahr nachführen (`VS_tarife.csv`, `VS_gemeindeindex.csv`), ebenso Mindest- und
    Höchstbetrag der Ermässigung für Verheiratete (`Ermaessigung_EK` in `VS_abzuege.csv`, «Adaptation des déductions
    forfaitaires»). Waadt: Satz der Reduktion für das neue Jahr nach LRIPP Art. 4 (`Reduktion_EK` in
-   `VD_abzuege.csv`, #356).
+   `VD_abzuege.csv`, #356). Genf: Stufen der Zusatzsteuer auf dem Vermögen nach der Verordnung zur kalten Progression
+   (RCEPF, Barème von LIPP Art. 59 Abs. 2; `VERMOEGENSZUSCHLAG` in `GE_tarife.csv`, #354).
    Die undokumentierte Schnittstelle des Rechners nicht verwenden.
 4. **Erzeugen:**
    ```bash

@@ -834,6 +834,44 @@ class Sources(unittest.TestCase):
             cantons = {c["id"]: c for c in json.load(f)["cantons"]}
         self.assertEqual(cantons["VD"]["incomeRebate"], {"canton": rule})
 
+    def test_issue_354_ak1_geneva_wealth_supplement_from_the_source_file(self):
+        """#354/AK1: Geneva levies a supplementary wealth tax by its own tariff (LIPP GE Art. 59 Abs. 2, brackets 2026 by
+        RCEPF Art. 18 Abs. 2) on the wealth after the same social deductions; the tax data file holds it as the curve
+        `wealthSupplement` of Geneva only."""
+        tariffs, _, _ = build.read_sources(self.REPO)
+        rows = [r for r in tariffs if r["Steuerart"] == build.WEALTH_SUPPLEMENT]
+        self.assertEqual({r["Kanton"] for r in rows}, {"GE"})
+        for r in rows:
+            self.assertIn("LIPP GE Art. 59 Abs. 2", r["Quelle"])
+            self.assertIn("Art. 18 Abs. 2", r["Quelle"])
+            self.assertIn("1.1.2026", r["Quelle"])
+        t = build.pick(build.load_tariffs(tariffs)[("GE", "KANTON", build.WEALTH_SUPPLEMENT)], False)
+        # «Impôt total» of the law at the end of the brackets: 11.35, 25.25, 2 462.35
+        self.assertAlmostEqual(t.tax(237_443, False), 11.35, delta=0.02)
+        self.assertAlmostEqual(t.tax(356_165, False), 25.25, delta=0.05)
+        self.assertAlmostEqual(t.tax(3_561_646, False), 2_462.35, delta=0.05)
+        self.assertEqual(t.tax(118_722, False), 0)
+        with open(os.path.join(os.path.dirname(build.SOURCES), "..", "..", "crates", "engine", "data",
+                               "steuern-2026.json"), encoding="utf-8") as f:
+            cantons = {c["id"]: c for c in json.load(f)["cantons"]}
+        self.assertEqual([k for k, c in cantons.items() if "wealthSupplement" in c], ["GE"])
+        # social deduction (single 87 872) included: 150 000 before deductions -> 62 128 taxable, no supplement
+        curve = dict(map(tuple, cantons["GE"]["wealthSupplement"]["single"]))
+        self.assertEqual(curve[150_000], 0.0)
+        self.assertGreater(curve[300_000], 0.0)
+
+    def test_issue_354_supplement_takes_the_wealth_deductions(self):
+        """#354: an invented supplement tariff becomes the curve `wealthSupplement`, before the social deductions of
+        the wealth tax; cantons without it have no such curve."""
+        tariffs, deductions = minimal_inputs()
+        tariffs.append(row("ZH", "KANTON", build.WEALTH_SUPPLEMENT, "FLATTAX", 0, "ALLE", 0, 0, 0.1))
+        data, report = build.build(tariffs, deductions, 2030, [])
+        cantons = {c["id"]: c for c in data["cantons"]}
+        self.assertEqual([k for k, c in cantons.items() if "wealthSupplement" in c], ["ZH"])
+        # 200 000 minus 100 000 deduction at 0.1 % = 100 on 200 000
+        self.assertAlmostEqual(dict(map(tuple, cantons["ZH"]["wealthSupplement"]["single"]))[200_000], 0.0005)
+        self.assertIn("ZH wealth supplement single: FLATTAX, deductions ['SozLedigOhneKinder_VM']", report)
+
 
 if __name__ == "__main__":
     unittest.main()

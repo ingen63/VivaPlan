@@ -218,16 +218,6 @@ const WITHOUT_CALCULATOR: &[(&str, &str)] = &[
     ),
 ];
 
-/// Known deviation (AK6): Geneva levies a supplementary tax on wealth («impôt supplémentaire», LIPP GE) that the tax
-/// data do not hold yet (issue draft in the report of #293). Amounts shown by the calculator, subtracted from the
-/// cantonal wealth tax of the reference. «check-english: allow»
-const GE_WEALTH_SUPPLEMENT: &[(Kind, f64)] = &[
-    (Kind::RetiredSingle, 36.45),
-    (Kind::RetiredMarried, 204.85),
-    (Kind::EmployedSingle, 3.00),
-    (Kind::EmployedMarriedTwoChildren, 18.65),
-];
-
 /// Known deviation (AK6): parts that VivaPlan does not model, with the reason: canton, household, income (true) or
 /// wealth, reason. These parts are not compared.
 const NOT_COMPARED: &[(&str, Kind, bool, &str)] = &[(
@@ -1446,10 +1436,21 @@ fn gross_wealth(c: &Case) -> f64 {
     taxable + d
 }
 
-/// Canton, municipality and church alone: `(income tax, wealth tax)` each, and the federal tax.
+/// #354: Supplementary wealth tax of the canton (Geneva) on the wealth before deductions, without multipliers.
+fn wealth_supplement(data: &TaxData, c: &Case, wealth: f64) -> f64 {
+    let canton = data.canton(c.canton).unwrap();
+    canton
+        .wealth_supplement
+        .as_ref()
+        .map_or(0.0, |s| tax::tax(s.get(c.kind.married()), wealth, 1.0))
+}
+
+/// Canton, municipality and church alone: `(income tax, wealth tax)` each, and the federal tax. The supplementary
+/// wealth tax (#354) belongs to the canton; no multiplier applies to it, so it is taken out of the other two parts.
 fn parts(data: &TaxData, c: &Case) -> ([f64; 3], [f64; 3], f64) {
     let (income, _) = c.kind.amounts();
     let wealth = gross_wealth(c);
+    let supplement = wealth_supplement(data, c, wealth);
     let only = [
         [None, Some(0.0), Some(0.0)],
         [Some(0.0), None, Some(0.0)],
@@ -1463,7 +1464,7 @@ fn parts(data: &TaxData, c: &Case) -> ([f64; 3], [f64; 3], f64) {
             .resolve(&part(c.canton, c.bfs, c.church, *m), c.kind.married())
             .unwrap();
         i[k] = r.income_tax_on(income, 0.0, 1.0);
-        w[k] = r.wealth_tax(wealth, 1.0);
+        w[k] = r.wealth_tax(wealth, 1.0) - if k > 0 { supplement } else { 0.0 };
         let federal_income = FEDERAL_TAXABLE
             .iter()
             .find(|f| f.0 == c.canton && f.1 == c.kind)
@@ -1504,12 +1505,7 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
                 .iter()
                 .any(|n| n.0 == c.canton && n.1 == c.kind && n.2 == income)
         };
-        let supplement = if c.canton == "GE" {
-            GE_WEALTH_SUPPLEMENT.iter().find(|g| g.0 == c.kind).map_or(0.0, |g| g.1)
-        } else {
-            0.0
-        };
-        let want_wealth = [c.wealth[0] - supplement, c.wealth[1], c.wealth[2]];
+        let want_wealth = c.wealth;
         let mut check = |name: &str, mine: f64, want: f64| {
             let d = deviation(mine, want);
             if d > worst {
@@ -1545,6 +1541,61 @@ fn issue_293_ak1_ak3_cases_match_the_cantonal_calculators() {
     // Regression: measured at most 3.8 % (29.11.2026: Valais, single, wealth 400 000, and Ticino, single, income
     // 60 000, 2.0 %: the tariffs between two grid points of the curve); the others below 2.5 %
     assert!(worst < 0.04, "largest deviation {worst} ({worst_at})");
+}
+
+/// #354/AK1, AK2: Geneva levies a supplementary wealth tax by its own tariff without any tax multiplier (LIPP GE
+/// Art. 59 Abs. 2, brackets indexed by RCEPF Art. 18 Abs. 2): the supplement matches the amounts shown by the
+/// calculator, and the cantonal wealth tax of the four cases matches within ±1 % without any correction of the
+/// reference. «check-english: allow»
+#[test]
+fn issue_354_ak1_ak2_geneva_wealth_supplement_matches_the_calculator() {
+    let data = taxdata::builtin();
+    assert!(data.canton("GE").unwrap().wealth_supplement.is_some());
+    let others: Vec<_> = data
+        .cantons
+        .iter()
+        .filter(|c| c.id != "GE" && c.wealth_supplement.is_some())
+        .map(|c| c.id.clone())
+        .collect();
+    assert!(others.is_empty(), "supplement only in Geneva: {others:?}");
+    // supplement shown by the calculator
+    let shown = [
+        (Kind::RetiredSingle, 36.45),
+        (Kind::RetiredMarried, 204.85),
+        (Kind::EmployedSingle, 3.00),
+        (Kind::EmployedMarriedTwoChildren, 18.65),
+    ];
+    for (kind, want) in shown {
+        let c = CASES.iter().find(|c| c.canton == "GE" && c.kind == kind).unwrap();
+        let wealth = gross_wealth(c);
+        let supplement = wealth_supplement(data, c, wealth);
+        assert!(
+            (supplement - want).abs() <= 0.01 * want + 1.0,
+            "{kind:?} supplement: {supplement:.2} instead of {want:.2}"
+        );
+        let (_, w, _) = parts(data, c);
+        for (name, mine, want) in [
+            ("wealth canton", w[0], c.wealth[0]),
+            ("wealth municipality", w[1], c.wealth[1]),
+        ] {
+            assert!(
+                (mine / want - 1.0).abs() <= 0.01,
+                "{kind:?} {name}: {mine:.2} instead of {want:.2}"
+            );
+        }
+        // no multiplier applies to the supplement: with all multipliers 0 it is all that is left
+        let r = data
+            .resolve(
+                &part("GE", 6621, Church::None, [Some(0.0), Some(0.0), Some(0.0)]),
+                kind.married(),
+            )
+            .unwrap();
+        assert!(
+            (r.wealth_tax(wealth, 1.0) - supplement).abs() <= 0.01,
+            "{kind:?}: {} ≠ {supplement}",
+            r.wealth_tax(wealth, 1.0)
+        );
+    }
 }
 
 /// #356/AK1, AK2: Vaud reduces the cantonal income tax by 5 % in 2026 for every household (LRIPP Art. 4 Abs. 2), not

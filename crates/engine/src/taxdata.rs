@@ -10,7 +10,8 @@
 //! curve(taxable income canton) × multiplier municipality plus federal curve(taxable income federal).
 //!
 //! The municipal curve is the cantonal one, except in Schwyz and Valais. Wealth tax = wealth curve × (multiplier
-//! canton + municipality + church), without federal tax.
+//! canton + municipality + church), without federal tax. #354: Geneva adds a supplementary wealth tax with its own
+//! curve (`wealthSupplement`, LIPP GE Art. 59 Abs. 2) that no tax multiplier applies to.
 //!
 //! #297: Valais reduces the income tax of married couples by a share of the tax (after the multiplier), at least and
 //! at most an indexed amount, separately for canton and municipality (`incomeRebate`); the church tax is not reduced.
@@ -218,6 +219,10 @@ pub struct Canton {
     pub income: Curves,
     /// Rate on the wealth before the social deductions (included).
     pub wealth: Curves,
+    /// #354: Supplementary wealth tax (Geneva), rate on the wealth before the social deductions, levied without tax
+    /// multipliers of canton, municipality or church.
+    #[serde(default)]
+    pub wealth_supplement: Option<Curves>,
     /// Own tariff of the municipal income tax (Schwyz, Valais; otherwise the cantonal one applies).
     #[serde(default)]
     pub municipal_income: Option<Curves>,
@@ -409,7 +414,11 @@ impl TaxData {
             cantonal: combine(&[(kt, ek[0] + church(ek, loc.church)), (&gem, ek[1])]),
             rebates,
             federal: self.federal.get(married).to_vec(),
-            wealth: combine(&[(canton.wealth.get(married), vm[0] + vm[1] + church(vm, loc.church))]),
+            wealth: combine(&[
+                (canton.wealth.get(married), vm[0] + vm[1] + church(vm, loc.church)),
+                // #354: no multiplier applies to the supplement
+                (canton.wealth_supplement.as_ref().map_or(&[], |c| c.get(married)), 1.0),
+            ]),
             capital: combine(&[
                 (ck, ek[0] + church(ek, loc.church)),
                 (&cg, ek[1]),
@@ -447,7 +456,7 @@ pub struct Resolved {
     pub cantonal: Table,
     /// Direct federal tax on the federal taxable income.
     pub federal: Table,
-    /// Wealth tax (canton, municipality, church) on the wealth before deductions.
+    /// Wealth tax (canton, municipality, church, supplement #354) on the wealth before deductions.
     pub wealth: Table,
     /// #64: Tax on lump sums from pension savings (canton, municipality, church, federal) on the whole lump sum.
     pub capital: Table,

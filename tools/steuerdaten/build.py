@@ -120,6 +120,12 @@ TAX_REBATE = "Ermaessigung_EK"
 # marked `everyone` in the tax data file.
 TAX_REDUCTION = "Reduktion_EK"
 
+# #354: supplementary wealth tax (Geneva, LIPP GE Art. 59 Abs. 2): own tariff (`Steuerart` VERMOEGENSZUSCHLAG, authority
+# `KANTON`) on the same taxable wealth, levied without tax multipliers of canton, municipality or church; written as the
+# curve `wealthSupplement` (rate on the wealth before the social deductions, like `wealth`).
+WEALTH_SUPPLEMENT = "VERMOEGENSZUSCHLAG"
+WEALTH_KINDS = {"VERMOEGENSSTEUER": "wealth", WEALTH_SUPPLEMENT: "wealth supplement"}
+
 GAIN_SOURCE = "Steuergesetze der Kantone (Stand 2025/2026), Artikel je Kanton im Bericht (#287–#291, #296)"
 SOURCE = ("Steuergesetze und Verordnungen von Bund und Kantonen (#292, #296); Steuerfüsse: Veröffentlichungen der "
           "Kantone, Gemeinden: Amtliches Gemeindeverzeichnis des BFS (#285)")
@@ -639,15 +645,17 @@ def build(tariff_rows, deduction_rows, year, munis, capital_rules=None, gain_rul
             res[status] = tariff_curve(t, married, INCOME_GRID)
         return res
 
-    def wealth(canton):
+    def wealth(canton, kind="VERMOEGENSSTEUER"):
         res = {}
+        # #354: the supplement takes the social deductions of the wealth tax
         table = deds.get((canton, "KANTON", "VERMOEGENSSTEUER"), {})
         for status, married in (("single", False), ("married", True)):
-            t = pick(tariffs.get((canton, "KANTON", "VERMOEGENSSTEUER")), married)
+            t = pick(tariffs.get((canton, "KANTON", kind)), married)
             if t is None:
                 return None
             spec = WEALTH_DEDUCTIONS[status]
-            report.append(f"{canton} wealth {status}: {t.kind}, deductions {[r['id'] for r in deduction_rules(table, spec)]}")
+            report.append(f"{canton} {WEALTH_KINDS[kind]} {status}: {t.kind}, deductions "
+                          f"{[r['id'] for r in deduction_rules(table, spec)]}")
             res[status] = wealth_curve(t, married, table, spec, WEALTH_GRID)
         return res
 
@@ -656,6 +664,10 @@ def build(tariff_rows, deduction_rows, year, munis, capital_rules=None, gain_rul
     cantons = []
     for cid in sorted(NAMES):
         c = {"id": cid, "name": NAMES[cid], "income": income(cid, "KANTON"), "wealth": wealth(cid)}
+        supplement = wealth(cid, WEALTH_SUPPLEMENT)
+        if supplement:
+            # #354: Geneva, supplementary wealth tax without tax multipliers (LIPP GE Art. 59 Abs. 2)
+            c["wealthSupplement"] = supplement
         muni = income(cid, "GEMEINDE")
         if muni:
             c["municipalIncome"] = muni

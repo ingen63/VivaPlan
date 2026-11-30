@@ -12,7 +12,7 @@ import argparse
 import json
 import sys
 
-CURVES = ("income", "municipalIncome", "wealth", "capital", "capitalMunicipal")
+CURVES = ("income", "municipalIncome", "wealth", "wealthSupplement", "capital", "capitalMunicipal")
 RULES = ("deductions", "propertyGain", "capitalRule", "propertyGainRule", "gainMultiplier")
 FEDERAL_CURVES = ("federal", "federalCapital")
 ABS_TOL = 0.0001

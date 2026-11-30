@@ -62,6 +62,12 @@ class Compare(unittest.TestCase):
         self.assertTrue(any(line.startswith("ZH capitalRule") for line in lines))
         self.assertEqual(vergleich.compare(sample(), new, only={"BE"}), ["BE income single 100000: point only in old"])
 
+    def test_issue_354_wealth_supplement_is_compared(self):
+        """#354: a new or changed supplementary wealth curve (Geneva) is reported like the other curves."""
+        new = sample()
+        new["cantons"][0]["wealthSupplement"] = copy.deepcopy(new["cantons"][0]["wealth"])
+        self.assertEqual(vergleich.compare(sample(), new), ["ZH wealthSupplement: new, missing in old"])
+
     def test_issue_287_ak5_main_exit_code(self):
         with tempfile.TemporaryDirectory() as d:
             a, b = os.path.join(d, "a.json"), os.path.join(d, "b.json")
