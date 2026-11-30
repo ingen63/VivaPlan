@@ -3095,6 +3095,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #353/AK6 | `PROPTEST_CASES=10000` für `proptest_domain` grün. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) | 30.11.2026 ok (Lauf, 9 Tests) |
 
 
+### #354 Genf: Zuschlag auf der Vermögenssteuer fehlt
+
+[Issue #354](https://github.com/ingen63/VivaPlan/issues/354) · geschlossen · Umsetzung: f187463
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #354/AK1 | Zuschlag auf der Genfer Vermögenssteuer nach Gesetz, Artikel und Stand in der Quelle. | ☑ | **gilt** (LIPP GE Art. 59 Abs. 2, RCEPF Art. 18 Abs. 2; `wealthSupplement` nur GE, ohne Steuerfüsse) | `tax_cantonal_calculators.rs` `issue_354_ak1_ak2_…`, `tools/steuerdaten` `test_issue_354_ak1_…` | 30.11.2026 ok (Tests, `nachweis.py`, `vergleich.py`) |
+| #354/AK2 | Vier Fälle treffen den Rechner auf ±1 %; `GE_WEALTH_SUPPLEMENT` entfällt. | ☑ | **gilt** | `issue_354_ak1_ak2_…`, `issue_293_ak1_ak3_…` ohne Korrektur | 30.11.2026 ok (Test) |
+| #354/AK3 | Hilfe und `tools/steuerdaten/README.md` nennen die Regel. | ☑ | **gilt** (auch BESCHREIBUNG, STEUERDATEN-HERKUNFT) | – | 30.11.2026 ok (Durchsicht) |
+
 ### #355 Jura: Kirchensteuer auf der Kantonssteuer statt auf der einfachen Steuer rechnen
 
 [Issue #355](https://github.com/ingen63/VivaPlan/issues/355) · geschlossen · Umsetzung: 8bae83f
