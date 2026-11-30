@@ -3094,3 +3094,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #353/AK5 | Doku-Kommentar von `not_less` nennt die Annahme zum Schuldenabbau. | ☑ | **gilt** | – | 30.11.2026 ok (Code) |
 | #353/AK6 | `PROPTEST_CASES=10000` für `proptest_domain` grün. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) | 30.11.2026 ok (Lauf, 9 Tests) |
 
+
+### #356 Waadt: Reduktion der kantonalen Einkommenssteuer um 5 % (2026) fehlt
+
+[Issue #356](https://github.com/ingen63/VivaPlan/issues/356) · geschlossen · Umsetzung: f162f90 · Fund aus Test (#293)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #356/AK1 | Steuerdatei bildet die Reduktion 2026 nach Erlass ab (Artikel und Stand), nur kantonale Einkommenssteuer, nicht Kapitalleistungen. | ☑ | **gilt** (LRIPP Art. 4 Abs. 2, BLV 642.12) | [tax_cantonal_calculators.rs](../crates/engine/tests/tax_cantonal_calculators.rs) `issue_356_ak1_ak2_…`, `issue_356_vaud_lump_sums_…`; `test_build.test_issue_356_ak1_…` | 30.11.2026 ok (Tests, `nachweis.py` PASS, `vergleich.py`) |
+| #356/AK2 | Fälle treffen die Calculette auf ±1 %; `VD_CANTON_INCOME_REDUCTION` entfällt. | ☑ | **gilt** | [tax_cantonal_calculators.rs](../crates/engine/tests/tax_cantonal_calculators.rs) `issue_356_ak1_ak2_…`, `issue_293_ak1_ak3_…` | 30.11.2026 ok (Test, Code) |
+| #356/AK3 | Hilfe und `tools/steuerdaten/README.md` nennen die Regel. | ☑ | **gilt** | – | 30.11.2026 ok (Durchsicht de, en, fr, it) |
