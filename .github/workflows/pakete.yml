@@ -139,6 +139,14 @@ jobs:
               7z l target/release/bundle/nsis/*.exe | grep -i 'vivaplan\.exe'
               target/release/vivaplan.exe --version ;;
           esac | tee -a "$GITHUB_STEP_SUMMARY"
+      # Tauri nimmt für das Laufwerk der DMG immer das App-Symbol; VivaPlan zeigt die App-Kachel auf einem Laufwerk
+      # (crates/app/icons/dmg-volume.svg). Vor der Prüfung der Signatur, damit diese die fertige DMG prüft.
+      - name: Laufwerkssymbol der DMG
+        if: matrix.name == 'macos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for dmg in target/release/bundle/dmg/*.dmg; do tools/dmg-volume-icon.sh "$dmg"; done
       # #358/AK2: Ohne Signatur des ganzen Bundles meldet macOS eine aus dem Netz geladene App als «beschädigt». Geprüft
       # wird das .app im .dmg und im Update-Paket .app.tar.gz (falls erzeugt).
       - name: Signatur des macOS-Bundles
@@ -151,6 +159,7 @@ jobs:
           hdiutil attach -readonly -nobrowse -mountpoint "$mnt" target/release/bundle/dmg/*.dmg >/dev/null
           trap 'hdiutil detach "$mnt" >/dev/null' EXIT
           check "$mnt/VivaPlan.app"
+          cmp "$mnt/.VolumeIcon.icns" crates/app/icons/dmg-volume.icns
           for tgz in target/release/bundle/macos/*.app.tar.gz; do
             [ -e "$tgz" ] || continue
             dir=$(mktemp -d)

@@ -53,6 +53,18 @@ class IconTest(unittest.TestCase):
         self.assertEqual((APP / "ui" / "favicon.svg").read_bytes(), (ICONS / "icon-small.svg").read_bytes())
         self.assertIn('<link rel="icon" type="image/svg+xml" href="favicon.svg">', (APP / "ui" / "index.html").read_text())
 
+    def test_dmg_volume_icon_shows_the_app_tile_on_a_drive(self):
+        svg = (ICONS / "dmg-volume.svg").read_text()
+        for color in COLORS:
+            self.assertIn(color, svg, f"dmg-volume.svg: color {color}")
+        for banned in ("<text", "<image"):
+            self.assertNotIn(banned, svg)
+        self.assertEqual((ICONS / "dmg-volume.icns").read_bytes()[:4], b"icns")
+        self.assertIn("icons/dmg-volume.svg", (ROOT / "tools" / "make-icons.sh").read_text())
+        workflow = (ROOT / ".github" / "workflows" / "pakete.yml").read_text()
+        self.assertIn("tools/dmg-volume-icon.sh", workflow)
+        self.assertIn("crates/app/icons/dmg-volume.icns", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -276,6 +276,13 @@ Vorschau `docs/bilder/icon-vorschau.png` (16/32/128/512 px auf hellem und dunkle
 Das Ergebnis ist reproduzierbar: zweimal erzeugt, gleiche Dateien. `tools/test_icons.py` (in `make test-quiet`) prüft
 Farben, Grössen der Rasterdateien, die Einträge von `icon.ico` und das Favicon.
 
+**Laufwerkssymbol der DMG:** Tauri nimmt für das Laufwerk der macOS-DMG immer das App-Symbol und lässt sich darin nicht
+einstellen. VivaPlan zeigt stattdessen die App-Kachel auf einem silbernen Laufwerk: Quelle
+`crates/app/icons/dmg-volume.svg`, daraus erzeugt `make icons` die Datei `dmg-volume.icns`. Der Workflow `pakete.yml`
+setzt sie nach `npx tauri build` mit `tools/dmg-volume-icon.sh <datei.dmg>` in die fertige DMG (beschreibbare Kopie,
+`.VolumeIcon.icns` ersetzen, wieder komprimieren; App und Fensteranordnung bleiben) und prüft sie im Schritt «Signatur
+des macOS-Bundles». Lokal geht dasselbe von Hand nach `npx tauri build`.
+
 Unter macOS baut der Git-Hook `tools/git-hooks/post-commit` nach jedem Commit, der Rechenkern,
 Oberfläche oder Cargo-Dateien ändert, die App im Hintergrund und ersetzt `/Applications/VivaPlan.app`
 (Skript `tools/build-install.sh`, Protokoll in `target/build-install.log`). Reine Test- und Dokumentationscommits

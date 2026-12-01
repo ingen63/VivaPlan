@@ -2,7 +2,8 @@
 # #185: generates all app icons from the two SVG sources in crates/app/icons/:
 #   icon.svg        full icon (dotted path), used from 48 px upwards
 #   icon-small.svg  simplified icon (no path, larger sun), used for 16, 24 and 32 px
-# Output: 32x32.png, 64x64.png, 128x128.png, 128x128@2x.png, icon.png (512), icon.ico, icon.icns,
+#   dmg-volume.svg  volume icon of the macOS disk image (app tile on a drive), see tools/dmg-volume-icon.sh
+# Output: 32x32.png, 64x64.png, 128x128.png, 128x128@2x.png, icon.png (512), icon.ico, icon.icns, dmg-volume.icns,
 # and the favicon of the user interface (crates/app/ui/favicon.svg, a copy of icon-small.svg).
 # Tools: `npx tauri icon` (renders the SVG, @tauri-apps/cli in crates/app), python3 (ICO), iconutil (macOS, ICNS).
 # Option --preview: also writes docs/bilder/icon-vorschau.png (16/32/128/512 px on light and dark; needs ImageMagick).
@@ -22,6 +23,7 @@ render() { # render <svg> <dir> <sizes...>
 }
 render icons/icon-small.svg "$tmp/small" 16 24 32
 render icons/icon.svg "$tmp/big" 48 64 128 256 512 1024
+render icons/dmg-volume.svg "$tmp/vol" 16 32 64 128 256 512 1024
 small() { echo "$tmp/small/${1}x${1}.png"; }
 big() { echo "$tmp/big/${1}x${1}.png"; }
 
@@ -53,6 +55,14 @@ cp "$(big 128)" "$set_dir/icon_128x128.png";  cp "$(big 256)" "$set_dir/icon_128
 cp "$(big 256)" "$set_dir/icon_256x256.png";  cp "$(big 512)" "$set_dir/icon_256x256@2x.png"
 cp "$(big 512)" "$set_dir/icon_512x512.png";  cp "$(big 1024)" "$set_dir/icon_512x512@2x.png"
 iconutil -c icns "$set_dir" -o "$icons/icon.icns"
+
+# Volume icon of the disk image (one source for all sizes)
+vol_dir="$tmp/dmg-volume.iconset"; mkdir "$vol_dir"
+for s in 16 32 128 256 512; do
+  cp "$tmp/vol/${s}x${s}.png" "$vol_dir/icon_${s}x${s}.png"
+  cp "$tmp/vol/$((s * 2))x$((s * 2)).png" "$vol_dir/icon_${s}x${s}@2x.png"
+done
+iconutil -c icns "$vol_dir" -o "$icons/dmg-volume.icns"
 
 if [ "${1:-}" = "--preview" ]; then
   row() { # row <background> <file>: native sizes 16/32/128/512 plus 16 and 32 px magnified
