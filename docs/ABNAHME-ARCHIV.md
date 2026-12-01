@@ -3154,3 +3154,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #361/AK1 | Die erste Anpassung rechnet die Teuerung ab dem Monat des Starts; Test mit Pensionierung im Oktober. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_361_ak1_…` (Guardrails, Endowment) | 01.12.2026 ok (Test) |
 | #361/AK2 | Bei Pensionierung im Januar oder beim Start der Simulation ändert sich nichts. | ☑ | **gilt** (Golden unverändert) | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_361_ak2_…` | 01.12.2026 ok (Test, Prüflauf) |
+
+### #362 Ausgabenfaktor: Simulation und Übernahme in den Plan rechnen verschieden
+
+[Issue #362](https://github.com/ingen63/VivaPlan/issues/362) · geschlossen · Umsetzung: 282da37
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #362/AK1 | Plan mit Faktor und übersetzter Plan liefern für alle Strategien dieselben Records; Test. | ☑ | **gilt** (Golden unverändert) | [hidden_fields.rs](../crates/engine/tests/hidden_fields.rs) `issue_362_ak1_…` | 01.12.2026 ok (Test) |
+| #362/AK2 | Hilfe (60-referenz.md) beschreibt die Übersetzung passend. | ☑ | **gilt** | [60-referenz.md](../crates/app/ui/hilfe/de/60-referenz.md) (de, en, fr, it) | 01.12.2026 ok (Durchsicht) |
