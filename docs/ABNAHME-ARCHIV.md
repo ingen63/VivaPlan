@@ -3251,3 +3251,11 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #373/AK1 | Amortisation und Rückzahlung verwenden dasselbe Konto (Index beim Kompilieren geklemmt); Test. | ☑ | **gilt** | [pillar3a.rs](../crates/engine/tests/pillar3a.rs) `issue_373_ak1_…` | 01.12.2026 ok (Test) |
+
+### #374 Kauf mit Datum (max. Belehnung) hängt von der Reihenfolge der Liegenschaften ab
+
+[Issue #374](https://github.com/ingen63/VivaPlan/issues/374) · geschlossen · Umsetzung: 7dc5441
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #374/AK1 | Verkäufe eines Monats werden vor den Käufen desselben Monats gebucht (oder die Validierung meldet den Fall); Test mit beiden Reihenfolgen. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_374_ak1_…` | 01.12.2026 ok (Test) |
