@@ -903,16 +903,16 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 ### #309 Automatische Updates mit Zustimmung beim ersten Start
 
-[Issue #309](https://github.com/ingen63/VivaPlan/issues/309) · offen (`implemented`) · Umsetzung: 12a1d03 · AK3, AK6, AK10 brauchen ein echtes Release mit Signaturschlüssel
+[Issue #309](https://github.com/ingen63/VivaPlan/issues/309) · offen (`implemented`) · Umsetzung: 12a1d03 · AK6 braucht ein Test-Release mit ungültiger Signatur
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #309/AK1 | Frage beim ersten Start nach der Beta-Aktivierung mit «Ja»/«Nein», nennt die übertragenen Daten, nur einmal. | ☑ | **gilt** | [ui-update.spec.js](../e2e/ui-update.spec.js) AK1 (#309) | 27.11.2026 ok (Test; in der echten App von Hand offen) |
 | #309/AK2 | Wahl im Reiter «Allgemein» änderbar; bestehende Installationen einmal gefragt. | ☑ | **gilt** (fehlender Schlüssel `updateCheck` = nicht gefragt) | [ui-update.spec.js](../e2e/ui-update.spec.js) AK2, AK4 (#309) | 27.11.2026 ok (Test) |
-| #309/AK3 | Mit «Ja» Suche bei jedem Start, Version und Änderungen mit «Jetzt installieren»/«Später», Neustart nach Installation. | ☐ | **gilt** im Ablauf | `update.rs` `issue_309_ak3_…`; [ui-update.spec.js](../e2e/ui-update.spec.js) AK3 (#309) | 27.11.2026 teilweise: Ablauf mit Ersatz-Suche geprüft, echter Endpunkt und Neustart offen (QA.md «Updates») |
+| #309/AK3 | Mit «Ja» Suche bei jedem Start, Version und Änderungen mit «Jetzt installieren»/«Später», Neustart nach Installation. | ☑ | **gilt** im Ablauf | `update.rs` `issue_309_ak3_…`; [ui-update.spec.js](../e2e/ui-update.spec.js) AK3 (#309) | 01.12.2026 ok: echtes Update beta.3 → beta.4 unter macOS (Mensch); Ablauf und «Später» per Test; Windows/Linux nicht von Hand |
 | #309/AK4 | Ohne Zustimmung nie Netzwerk; Test belegt es. | ☑ | **gilt** | `update.rs` `issue_309_ak4_…`, `main.rs` `issue_309_ak4_commands_…`, `csp.rs` `issue_309_ak4_…`, `test_check_network_free.py` | 27.11.2026 ok (Tests) |
 | #309/AK5 | Ohne Internet oder bei Serverfehler normaler Start ohne Meldung, Fehler im Protokoll. | ☑ | **gilt** | `update.rs` `issue_309_ak5_…` | 27.11.2026 ok (Test; WLAN aus von Hand offen) |
-| #309/AK6 | Updates signiert; ungültige Signatur wird nicht installiert, Hinweis nennt Grund. | ☐ | **gilt** im Code | `update.rs` `issue_309_ak6_…` | 27.11.2026 teilweise: Zuordnung des Fehlers geprüft, Installation mit falscher Signatur offen |
+| #309/AK6 | Updates signiert; ungültige Signatur wird nicht installiert, Hinweis nennt Grund. | ☐ | **gilt** im Code | `update.rs` `issue_309_ak6_…` | 01.12.2026 teilweise: gültige Signatur beim echten Update ok; Abweisung einer ungültigen Signatur nur im Code geprüft (QA.md «Updates», Schritt 6 offen) |
 | #309/AK7 | Rechenkern, Kommandozeile, `vivaplan mcp` ohne Netzwerk. | ☑ | **gilt** | `make network-free`, `test_check_network_free.py` `test_309_ak7_…` | 27.11.2026 ok (Prüflauf) |
 | #309/AK8 | Netzwerkregel in BESCHREIBUNG, README, CLAUDE.md, Hilfe Datenschutz nennt die Ausnahme. | ☑ | **gilt** | – | 27.11.2026 ok (Durchsicht) |
 | #309/AK9 | Texte in i18n (4 Sprachen); Hilfe Einstellungen und Datenschutz nachgeführt. | ☑ | **gilt** | `make ui-texts`, `make i18n-check`, `help.rs` | 27.11.2026 ok (Prüfläufe, Durchsicht) |
