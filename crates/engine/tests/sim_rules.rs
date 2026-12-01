@@ -802,6 +802,35 @@ fn issue_371_ak1_validation_reports_mortgage_without_tranche() {
     assert!(errors(&v).is_empty(), "{:?}", errors(&v));
 }
 
+/// #374/AK1: A purchase with a fixed date and «80 % des Kaufpreises» sees the proceeds of a sale in the same month,
+/// whichever property comes first in the list. Without the proceeds of 900'000 the wealth of 436'500 is not enough
+/// for the equity of 792'000 (price 1'200'000, mortgage 408'000 by affordability).
+#[test]
+fn issue_374_ak1_sale_before_purchase_in_the_same_month_in_both_orders() {
+    let tranche = json!({"name": "A", "amount": 0, "periods": [{"type": "fixed", "term": 10, "rate": 0.02}]});
+    let buy = planned(
+        1_200_000.0,
+        "2030-01",
+        json!({"amountMode": "maxLoan", "tranches": [tranche]}),
+    );
+    let sell = owned("alt", "2030-01", json!({}));
+    let outcome = |props: Value| {
+        let mut v = estate(props);
+        v["wealth"]["cash"] = json!(0);
+        let r = run(&v);
+        r.property_events
+            .iter()
+            .find(|e| e.price.is_some())
+            .map(|e| (e.month, e.mortgage, e.equity))
+    };
+    let bought = outcome(json!([buy.clone(), sell.clone()]));
+    let bought_swapped = outcome(json!([sell, buy.clone()]));
+    assert!(bought.is_some_and(|(m, ..)| m == ym(2030, 1)), "{bought:?}");
+    assert_eq!(bought, bought_swapped);
+    // Counter-check: without the sale the wealth is not enough and the purchase is dropped.
+    assert_eq!(outcome(json!([buy])), None);
+}
+
 #[test]
 fn purchase_prices_follow_inflation() {
     let mortgage = json!({"amountMode": "maxLoan", "tranches": [{"name": "A", "amount": 1, "periods": [{"type": "fixed", "term": 10, "rate": 0.02}]}]});

@@ -3001,6 +3001,12 @@ impl<'a> Run<'a> {
     }
 
     /// Housing costs of this month (including amortization) and smoothed ongoing costs for the reserve.
+    /// Is property `i` bought with a fixed purchase date in month `m`?
+    fn buys_in(&self, i: usize, m: YearMonth) -> bool {
+        let p = &self.s.props[i];
+        p.status == PropertyStatus::Planned && !self.props[i].active && !self.props[i].done && p.buy == Some(m)
+    }
+
     fn properties(&mut self, k: usize, m: YearMonth) -> (f64, f64) {
         let s = self.s;
         let saron = self.path.saron[k];
@@ -3013,7 +3019,14 @@ impl<'a> Run<'a> {
             }
         }
         self.after_sales(m);
-        for i in 0..self.props.len() {
+        // #374: first all properties without a purchase in this month (their sales are booked), then the purchases,
+        // so that a purchase sees the proceeds of a sale in the same month regardless of the order of the properties.
+        let n = self.props.len();
+        for idx in 0..2 * n {
+            let i = idx % n;
+            if self.buys_in(i, m) != (idx >= n) {
+                continue;
+            }
             let p = &s.props[i];
             match p.status {
                 PropertyStatus::Planned
