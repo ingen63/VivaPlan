@@ -294,6 +294,19 @@ Jede Plattform einzeln (macOS, Windows, Linux AppImage). Vorher die Einstellungs
    von Hand darüber installieren: beim ersten Start einmal die Frage, danach nie mehr.
 8. Ergebnis mit Datum, Plattform und Versionen im Issue festhalten; die Einstellungsdatei zurücklegen.
 
+## Prüfung von Hand: Installation unter macOS (#358)
+
+Auf einem Mac mit Apple-Chip, mit einem `.dmg` aus dem Workflow `pakete.yml` (Release oder Artefakt).
+
+1. Das `.dmg` mit dem Browser (Safari) herunterladen, damit es die Quarantäne-Markierung trägt
+   (`xattr -l …dmg` zeigt `com.apple.quarantine`). Eine bestehende `/Applications/VivaPlan.app` vorher löschen.
+2. Das `.dmg` öffnen, die App nach «Programme» ziehen, öffnen: Es erscheint **nicht** «beschädigt», sondern die
+   Meldung, dass Apple die App nicht prüfen konnte.
+3. «Fertig», dann *Systemeinstellungen → Datenschutz & Sicherheit* → «Dennoch öffnen» und bestätigen: Die App startet.
+4. `codesign --verify --deep --strict /Applications/VivaPlan.app` meldet keinen Fehler; `codesign -dv` zeigt
+   `Sealed Resources` und kein `Info.plist=not bound`.
+5. Ergebnis mit Datum, macOS-Version und App-Version im Issue festhalten.
+
 ## Offene Punkte
 
 1. ~~**Cashflow-Invariante mit Immobilien, Pensionskasse und 3a**~~ – erledigt mit #133: Der Monatsdatensatz führt intern

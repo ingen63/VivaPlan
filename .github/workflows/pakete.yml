@@ -139,6 +139,24 @@ jobs:
               7z l target/release/bundle/nsis/*.exe | grep -i 'vivaplan\.exe'
               target/release/vivaplan.exe --version ;;
           esac | tee -a "$GITHUB_STEP_SUMMARY"
+      # #358/AK2: Ohne Signatur des ganzen Bundles meldet macOS eine aus dem Netz geladene App als «beschädigt». Geprüft
+      # wird das .app im .dmg und im Update-Paket .app.tar.gz (falls erzeugt).
+      - name: Signatur des macOS-Bundles
+        if: matrix.name == 'macos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          check() { codesign --verify --deep --strict --verbose=2 "$1"; codesign -dv "$1" 2>&1 | grep -E 'Sealed Resources|Info.plist'; }
+          mnt=$(mktemp -d)
+          hdiutil attach -readonly -nobrowse -mountpoint "$mnt" target/release/bundle/dmg/*.dmg >/dev/null
+          trap 'hdiutil detach "$mnt" >/dev/null' EXIT
+          check "$mnt/VivaPlan.app"
+          for tgz in target/release/bundle/macos/*.app.tar.gz; do
+            [ -e "$tgz" ] || continue
+            dir=$(mktemp -d)
+            tar -xzf "$tgz" -C "$dir"
+            check "$dir/VivaPlan.app"
+          done
       # #213/AK1: Ein-Klick-Paket für Claude Desktop (.mcpb, nur macOS) mit der Kommandozeile aus dem .app; die Prüfung
       # packt es aus, prüft das Manifest und startet `vivaplan mcp` wie Claude Desktop.
       - name: Ein-Klick-Paket für Claude Desktop

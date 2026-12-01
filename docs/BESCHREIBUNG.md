@@ -657,8 +657,10 @@ geprüft im November 2026); der Absatz «Inkognito-Chats» unter «KI-Programme 
 
 Pakete für **Windows** (.msi, .exe), **Linux** (.deb, .AppImage; .rpm nur ohne Vorabversion) und **macOS** (.dmg) baut
 ein GitHub-Workflow beim Setzen eines Versions-Tags und legt sie als Release-Entwurf ab (#203). Von Hand gestartet baut er
-nur die gewählten Plattformen, auf Wunsch für ein bestehendes Tag. Die Pakete sind nicht signiert, Windows und macOS
-zeigen deshalb beim ersten Start eine Warnung.
+nur die gewählten Plattformen, auf Wunsch für ein bestehendes Tag. Die Pakete sind nicht mit einem Zertifikat signiert, Windows und macOS
+zeigen deshalb beim ersten Start eine Warnung. Unter macOS ist das ganze Bundle ad hoc signiert (#358): Ohne diese
+Signatur meldet macOS eine aus dem Netz geladene App als «beschädigt» und bietet kein «Dennoch öffnen» an; der Workflow
+prüft die Signatur des `.app` im `.dmg` und im Update-Paket.
 
 **Beta-Token (#270):** Während der geschlossenen Beta lassen sich die Desktop-App und die KI-Anbindung (`vivaplan mcp`)
 erst nach einer einmaligen Aktivierung mit einem persönlichen, signierten Beta-Token benutzen (eine Zeile

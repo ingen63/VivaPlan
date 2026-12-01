@@ -72,6 +72,9 @@
         "version": "1.0.0.4"
       }
     },
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "linux": {
       "deb": {
         "section": "finance"

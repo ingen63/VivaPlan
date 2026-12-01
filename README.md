@@ -152,7 +152,9 @@ Die Links laden die Pakete der Version 1.0.0-beta.4 direkt herunter; alle Versio
 Die Pakete sind nicht signiert. Beim ersten Start warnt das Betriebssystem deshalb:
 
 - **macOS:** Die App in den Ordner «Programme» ziehen und öffnen. Erscheint die Meldung, dass sie nicht geöffnet werden
-  kann, unter *Systemeinstellungen → Datenschutz & Sicherheit* auf «Dennoch öffnen» klicken.
+  kann, auf «Fertig» und dann unter *Systemeinstellungen → Datenschutz & Sicherheit* auf «Dennoch öffnen» klicken. Meldet
+  macOS, die App sei beschädigt (Pakete aus GitHub bis 1.0.0-beta.4, vor dem Ersatz der beta.4-DMG am 01.12.2026), im
+  Terminal `xattr -dr com.apple.quarantine /Applications/VivaPlan.app` ausführen und die App erneut öffnen.
 - **Windows:** Im blauen Fenster «Der Computer wurde durch Windows geschützt» auf «Weitere Informationen» und dann
   «Trotzdem ausführen» klicken.
 - **Linux:** Die AppImage-Datei ausführbar machen (`chmod +x VivaPlan*.AppImage`) oder das .deb-Paket installieren.
