@@ -3314,3 +3314,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #380/AK2 | Der Testname nennt beide Kriterien, oder AK2 hat einen eigenen Test. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_230_ak1_ak2_extra_hand_value` | 01.12.2026 ok (Test) |
 | #380/AK3 | Der Kommentar in Z. 4536 rechnet richtig. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_266_ak2_counted_income_example` | 01.12.2026 ok (Code, nachgerechnet) |
 | #380/AK4 | `make english` und `make test-quiet` sind grün. | ☑ | **gilt** | `make english`, `make test-quiet` | 01.12.2026 ok (1555 Tests) |
+
+### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
+
+[Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · offen (Label `implemented`) · Umsetzung: 218e6b4, Test 9615242
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #370/AK1 | Entscheid festgehalten: Zählt die Amortisation bei den Grenzen als Wohnkosten? | ☐ | **gilt** (nein) | Issue-Kommentar | 01.12.2026 ok (Durchsicht) |
+| #370/AK2 | Bei «nein»: Die Grenzen ziehen die Wohnkosten ohne Amortisation ab, in `execute` und `plan_basis` gleich; Test. | ☐ | **gilt** | [living_bounds.rs](../crates/engine/tests/living_bounds.rs) `issue_370_ak2_…`, [buckets_need.rs](../crates/engine/tests/buckets_need.rs) `issue_370_ak2_…` | 01.12.2026 ok (Test, Mutanten) |
