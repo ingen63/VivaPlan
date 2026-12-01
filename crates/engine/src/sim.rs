@@ -4313,8 +4313,11 @@ impl<'a> Run<'a> {
             let p3a_in = self.pillar3a(m);
             self.month_p3a_in = p3a_in;
             if leftover {
-                // Surplus of the reservation after the purchase: into bucket 3
-                let rest = std::mem::take(&mut self.reserved);
+                // Surplus of the reservation after the purchase: into bucket 3. #372: proceeds reserved in this month
+                // for a purchase in the following month stay reserved.
+                let keep = self.reserved.min(self.reserved_cash);
+                let rest = self.reserved - keep;
+                self.reserved = keep;
                 self.mark_inflow_from(4, rest, msg!(why_reservation_surplus));
             }
             // Order within the month: inflows, purchases/sales (above), then the strategy; once per month, also in January.

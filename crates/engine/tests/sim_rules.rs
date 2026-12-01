@@ -1340,6 +1340,42 @@ fn reservation_used_up_completely_leaves_nothing_for_pot_three() {
     assert!(!r.bucket_refills.iter().any(|x| x.moves.iter().any(|m| m.from == 4)));
 }
 
+#[test]
+fn issue_372_ak1_leftover_keeps_a_new_reservation_of_the_same_month() {
+    // #372/AK1: A sold 03.2033, B bought «nach Verkauf von A» (04.2033), C sold 04.2033, D bought 05.2033. In April only
+    // the rest of A's reservation goes to bucket 3; C's proceeds stay reserved and pay D's equity in May.
+    let mut v = base();
+    buckets(&mut v, 1.0, 1.0, -1.0);
+    v["taxes"]["propertyGain"] = json!({"brackets": [[0, 0]]});
+    let mut b = planned(300_000.0, "afterSale:a", json!(null));
+    b["id"] = json!("b");
+    b["name"] = json!("b");
+    let mut d = planned(300_000.0, "2033-05", json!(null));
+    d["id"] = json!("d");
+    d["name"] = json!("d");
+    v["realestate"]["properties"] = json!([owned("a", "2033-03", json!({})), b, owned("c", "2033-04", json!({})), d]);
+    let r = run(&v);
+    let sales: Vec<_> = r.property_events.iter().filter(|e| e.proceeds.is_some()).collect();
+    assert_eq!(sales.len(), 2);
+    assert!(sales.iter().all(|e| e.note.as_deref() == Some(RESERVED)));
+    assert_eq!(r.property_events.iter().filter(|e| e.price.is_some()).count(), 2);
+    let surplus = |m: YearMonth| -> Vec<(u8, u8, f64)> {
+        r.bucket_refills
+            .iter()
+            .filter(|x| x.month == m)
+            .flat_map(|x| x.moves.iter().filter(|y| y.from == 4).map(|y| (y.from, y.to, y.amount)))
+            .collect()
+    };
+    assert_eq!(surplus(ym(2033, 4)), vec![(4, 3, 600_000.0)]);
+    assert_eq!(surplus(ym(2033, 5)), vec![(4, 3, 600_000.0)]);
+    // D is paid from the reservation, not from the buckets (no one-off payment beyond the spending)
+    close(
+        rec(&r, 2033, 5).liquid,
+        rec(&r, 2033, 2).liquid + 2.0 * 900_000.0 - 2.0 * 300_000.0 - 3.0 * 1000.0,
+        "Cash",
+    );
+}
+
 /// «3-Topf» without a cash bucket: bucket 1 covers the expenses every month only after the look-ahead C.
 fn lean_buckets() -> Value {
     let mut v = base();
