@@ -112,37 +112,44 @@ fn issue_334_ak6_describe_names_spending_including_housing() {
     }
 }
 
-/// #370: Own home instead of the rent: fix costs 1'100, mortgage at 0 %, amortization `amort` per quarter, direct
-/// (paid at quarter end). Housing share 1'100 (without amortization, #264).
-fn home(amort: f64) -> Value {
+/// #370: Own home instead of the rent: fix costs 1'100, mortgage at 0 %, amortization `amort` per quarter in `mode`
+/// (paid at quarter end; indirect into the pillar 3a of a younger person). Housing share 1'100 (without amortization,
+/// #264).
+fn home(amort: f64, mode: &str) -> Value {
     let mut v = base(0.0, 100_000.0);
     v["realestate"]["properties"] = json!([ { "name": "Haus", "status": "owned", "price": 800_000, "worth": 800_000,
         "sell": "never", "fixCosts": 1100,
         "mortgage": { "tranches": [ { "amount": 400_000, "start": "2034-07", "periods": [
-            { "type": "fixed", "term": 10, "rate": 0.0, "amort": amort, "amortMode": "direct" } ] } ] } } ]);
+            { "type": "fixed", "term": 10, "rate": 0.0, "amort": amort, "amortMode": mode } ] } ] } } ]);
+    if mode == "indirect" {
+        v["household"]["persons"][0]["birth"] = json!("1971-07");
+        v["pillar3a"] = json!([{ "person": "A", "balance": 0, "rate": 0, "contribution": 0 }]);
+    }
     v
 }
 
 /// #370/AK2: The floor counts the housing costs without amortization: 7'200 including housing 1'100, floor 95 %,
 /// amortization 2'500 per quarter → living plus housing without amortization 6'840 in every month of the quarter
-/// (17'220 living per quarter, not 14'720); the amortization is paid in addition at quarter end.
+/// (17'220 living per quarter, not 14'720); the amortization is paid in addition at quarter end, direct or indirect.
 #[test]
 fn issue_370_ak2_floor_counts_housing_without_amortization() {
-    let with = run(&home(2500.0));
-    let without = run(&home(0.0));
-    for m in 1..=3 {
-        let (a, b) = (rec(&with, 2035, m), rec(&without, 2035, m));
-        assert!(a.at_floor && b.at_floor, "Monat {m} auf Untergrenze");
-        let amort = if m == 3 { 2500.0 } else { 0.0 };
+    for mode in ["direct", "indirect"] {
+        let with = run(&home(2500.0, mode));
+        let without = run(&home(0.0, mode));
+        for m in 1..=3 {
+            let (a, b) = (rec(&with, 2035, m), rec(&without, 2035, m));
+            assert!(a.at_floor && b.at_floor, "{mode}: Monat {m} auf Untergrenze");
+            let amort = if m == 3 { 2500.0 } else { 0.0 };
+            close(
+                a.spending,
+                b.spending + amort,
+                &format!("{mode}: Ausgaben {m}.2035 mit Amortisation"),
+            );
+        }
         close(
-            a.spending,
-            b.spending + amort,
-            &format!("Ausgaben {m}.2035 mit Amortisation"),
+            rec(&without, 2035, 3).spending,
+            6840.0,
+            &format!("{mode}: Ausgaben ohne Amortisation an der Untergrenze"),
         );
     }
-    close(
-        rec(&without, 2035, 3).spending,
-        6840.0,
-        "Ausgaben ohne Amortisation an der Untergrenze",
-    );
 }
