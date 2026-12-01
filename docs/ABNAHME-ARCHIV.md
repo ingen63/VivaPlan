@@ -3267,3 +3267,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #375/AK1 | Pfade werden nur wiederverwendet, wenn auch die kompilierten fixen Kurven gleich sind; Test. | ☑ | **gilt** | [experiment.rs](../crates/engine/tests/experiment.rs) `issue_375_ak1_…` | 01.12.2026 ok (Test) |
+
+### #376 Bänder-Lauf behält die 3a-Monatssalden jedes Pfads
+
+[Issue #376](https://github.com/ingen63/VivaPlan/issues/376) · geschlossen · Umsetzung: 44c9e91
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #376/AK1 | `summary_only` leert auch `pillar3a`; Test wie `issue_249_summary_only_drops_wealth_tax`. | ☑ | **gilt** | [batch.rs](../crates/engine/src/batch.rs) `issue_376_ak1_…` | 01.12.2026 ok (Test) |
+| #376/AK2 | Der Speichertest #139/AK4 läuft auch mit einer 30-Jahre-Planung für ein Paar. | ☑ | **gilt** | [qa_matrix.rs](../crates/engine/tests/qa_matrix.rs) `issue_376_ak2_…` (nächtlich, Release) | 01.12.2026 ok (Test im Release-Profil, Spitze 551 MB) |
