@@ -705,3 +705,64 @@ fn issue_183_ak3_pillar3a_counts_towards_withdrawal_for_fixed_rate_and_guardrail
         );
     }
 }
+
+/// #373/AK1: Two persons without `partner` have only one pillar 3a account. A tranche naming the second person
+/// amortizes indirectly into that one account, and its payout «Hypothek zurückzahlen» repays the same tranche.
+/// Applies to an owned property and to a purchase (index clamped when compiling).
+#[test]
+fn issue_373_ak1_amortization_and_repayment_use_the_same_account() {
+    let indirect = json!([{ "type": "fixed", "term": 20, "rate": 0, "amort": 750, "amortMode": "indirect" }]);
+    let mut v = couple();
+    v.as_object_mut().unwrap().remove("partner");
+    v["pillar3a"] = json!([{ "person": "A", "balance": 10_000, "rate": 0, "use": "repay" }]);
+
+    let mut owned = house(indirect.clone(), "2040-01");
+    owned["mortgage"]["tranches"][0]["pillar3a"] = json!("B");
+    v["realestate"] = json!({ "properties": [owned] });
+    let r = run(&v);
+    // 10'000 + 20 quarters × 750 = 25'000 at the AHV payout of A (2045-01) to the mortgage of 400'000.
+    close(rec(&r, 2044, 12).pillar3a, 25_000.0, "Amortisation im einzigen Konto");
+    close(
+        rec(&r, 2045, 1).property_equity,
+        425_000.0,
+        "Rückzahlung an die Tranche",
+    );
+    assert!(
+        payouts(&r).iter().any(|x| x.1.contains("to mortgage 25000 CHF")),
+        "{:?}",
+        payouts(&r)
+    );
+
+    let mut bought = house(indirect, "2041-01");
+    bought["status"] = json!("planned");
+    bought["buy"] = json!("afterSale"); // computed during the simulation (January 2041, after the sale of «Alt»)
+    bought["mortgage"]["tranches"][0]["pillar3a"] = json!("B");
+    let old = json!({ "name": "Alt", "status": "owned", "price": 300_000, "worth": 300_000, "sell": "2040-12", "fixCosts": 0 });
+    v["flows"]["income"] = json!(50_000); // affordable purchase; ends at retirement, so the 3a of A ends 2045-01
+    v["flows"]["incomeEndsAtRetirement"] = json!(true);
+    v["realestate"] = json!({ "properties": [old, bought],
+        "affordability": { "sustainability": 1, "imputedRate": 0.01, "fixCosts": 0, "wealthContribution": 0, "maxLoanToValue": 1 } });
+    let r = run(&v);
+    assert!(
+        r.events
+            .iter()
+            .any(|e| e.kind == EventKind::Purchase && e.month == ym(2041, 1)),
+        "Kauf im Januar 2041"
+    );
+    // 10'000 + 16 quarters × 750 = 22'000; the equity grows by exactly this repayment.
+    close(
+        rec(&r, 2044, 12).pillar3a,
+        22_000.0,
+        "Amortisation im einzigen Konto (Kauf)",
+    );
+    close(
+        rec(&r, 2045, 1).property_equity - rec(&r, 2044, 12).property_equity,
+        22_000.0,
+        "Rückzahlung an die Tranche (Kauf)",
+    );
+    assert!(
+        payouts(&r).iter().any(|x| x.1.contains("to mortgage 22000 CHF")),
+        "{:?}",
+        payouts(&r)
+    );
+}

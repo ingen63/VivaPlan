@@ -818,7 +818,7 @@ struct CTranche {
     amount: f64,
     periods: Vec<SPeriod>,
     repay_at: Option<YearMonth>,
-    /// Person (index) whose pillar 3a receives the indirect amortization (#52).
+    /// Person (index) whose pillar 3a receives the indirect amortization (#52), clamped to the existing accounts (#373).
     account: usize,
 }
 
@@ -1321,7 +1321,7 @@ impl Simulator {
             || !one_off_wealth.is_empty()
             || tax_values
             || !care.is_empty();
-        let props = plan
+        let mut props = plan
             .realestate
             .properties
             .iter()
@@ -1329,7 +1329,7 @@ impl Simulator {
             .map(|(p, pi)| compile_property(p, pi, plan, &r, end))
             .collect::<Result<Vec<_>>>()?;
         // Pillar 3a: one account per person (empty if not given), so indirect amortization always has a target.
-        let accounts = persons
+        let accounts: Vec<CAccount> = persons
             .iter()
             .take(people.len())
             .enumerate()
@@ -1404,6 +1404,11 @@ impl Simulator {
                 }
             })
             .collect();
+        // #373: Indirect amortization and the pillar 3a payout use the same account: clamp the index to the existing ones.
+        let last = accounts.len().saturating_sub(1);
+        for t in props.iter_mut().flat_map(|p| p.tranches.iter_mut()) {
+            t.account = t.account.min(last);
+        }
         Ok(Simulator {
             currency: plan.project.currency.clone(),
             start,
@@ -2953,7 +2958,7 @@ impl<'a> Run<'a> {
                     .as_deref()
                     .and_then(|id| s.person_ids.iter().position(|p| p == id))
                     .unwrap_or(0)
-                    .min(1);
+                    .min(s.accounts.len().saturating_sub(1)); // #373
                 c
             })
             .collect();
