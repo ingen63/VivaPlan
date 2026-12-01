@@ -97,7 +97,8 @@ pub enum Quantity {
     Age,
     /// Spending that is actually paid: after depletion only what the income covers.
     Consumption,
-    /// Planned living costs plus housing costs and care home costs (#271).
+    /// Planned living costs plus housing costs, care home costs (#271) and the pillar 3a contribution, on the same
+    /// basis as `consumption` (#378).
     PlannedConsumption,
     /// 1 from the month in which wealth is depleted, otherwise 0.
     Depleted,
@@ -174,7 +175,7 @@ impl Quantity {
             // After depletion only what income covers counts (as the optimization has always counted).
             Quantity::Consumption if depleted => r.spending.min(r.income).max(0.0),
             Quantity::Consumption => r.spending,
-            Quantity::PlannedConsumption => r.planned_spending + r.housing + r.care,
+            Quantity::PlannedConsumption => r.planned_spending + r.housing + r.care + r.pillar3a_in,
             Quantity::Depleted => flag(depleted),
             Quantity::AtFloor => flag(r.at_floor),
             Quantity::EmergencySales => s.emergency_sales as f64,
@@ -922,6 +923,28 @@ mod tests {
 
     /// Made-up plan without taxes, inflation and returns: person born 1966-11, start 2026-11 (age 60), retirement
     /// 2031-11 (65), end 2061-11 (95), spending 1000 per month, wealth as cash only.
+    /// #378/AK1: Consumption and planned consumption count the pillar 3a contribution alike, so spending as planned
+    /// gives the ratio 1 also in the months with a contribution (early retirement, contribution until the AHV payout).
+    #[test]
+    fn issue_378_ak1_planned_consumption_counts_pillar3a_contribution() {
+        let mut v = serde_json::to_value(calm(1_000_000.0)).unwrap();
+        v["pillar3a"] = json!([{"person": "A", "contribution": 7258}]);
+        let plan: Plan = serde_json::from_value(v).unwrap();
+        let sim = Simulator::new(&plan).unwrap();
+        let path = crate::market::fixed_path(&sim.fixed, sim.start, sim.months());
+        let res = sim.run(&path, true);
+        let s = &res.summary;
+        let with_3a: Vec<_> = res.records.iter().filter(|r| r.pillar3a_in > 0.0).collect();
+        assert!(!with_3a.is_empty());
+        for r in &res.records {
+            let (c, p) = (Quantity::Consumption.of(r, s), Quantity::PlannedConsumption.of(r, s));
+            assert!((c - p).abs() < 1e-6, "{}: {c} vs {p}", r.month);
+        }
+        assert!(with_3a
+            .iter()
+            .all(|r| Quantity::PlannedConsumption.of(r, s) > r.planned_spending + r.housing));
+    }
+
     fn calm(cash: f64) -> Plan {
         let mut v: Value = serde_json::from_str(include_str!("../assets/new.vplan")).unwrap();
         v["limits"] = json!({"pkMax": 130, "ahvMax": 130});
@@ -1301,7 +1324,10 @@ mod tests {
             assert_eq!(enum_name(&q), name.as_str().unwrap());
         }
         assert_eq!(Quantity::Total.of(r, &s), r.total);
-        assert_eq!(Quantity::PlannedConsumption.of(r, &s), r.planned_spending + r.housing);
+        assert_eq!(
+            Quantity::PlannedConsumption.of(r, &s),
+            r.planned_spending + r.housing + r.pillar3a_in
+        );
         // #271: the care home costs count like the housing costs
         let c = MonthRecord {
             planned_spending: 4000.0,

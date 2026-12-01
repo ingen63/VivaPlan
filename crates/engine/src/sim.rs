@@ -165,7 +165,7 @@ pub struct MonthRecord {
     pub pillar3a_in: f64,
     /// Income including pensions.
     pub income: f64,
-    /// Living costs including housing costs.
+    /// Spending: living costs, housing costs, care home costs and the pillar 3a contribution (#378).
     pub spending: f64,
     pub taxes: f64,
     /// Breakdown of the month's taxes: income, wealth, lump sum (PK, 3a), property gain.

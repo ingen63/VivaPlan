@@ -70,7 +70,8 @@ pub struct Metrics {
     pub draw_rate: f64,
     /// Share of paths with at least one unplanned property sale (emergency sale).
     pub emergency_share: f64,
-    /// Median of the planned spending per year from retirement (including housing costs, prices of the start month).
+    /// Median of the planned spending per year from retirement (including housing costs, care home costs and the
+    /// pillar 3a contribution like the consumption, #378; prices of the start month).
     pub planned: f64,
     /// #197: Nominal end wealth at the percentiles [`END_PERCENTS`], chosen as in `run` (`batch::summarize`).
     pub end_total: [f64; 5],
