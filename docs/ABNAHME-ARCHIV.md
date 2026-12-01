@@ -3163,3 +3163,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #362/AK1 | Plan mit Faktor und übersetzter Plan liefern für alle Strategien dieselben Records; Test. | ☑ | **gilt** (Golden unverändert) | [hidden_fields.rs](../crates/engine/tests/hidden_fields.rs) `issue_362_ak1_…` | 01.12.2026 ok (Test) |
 | #362/AK2 | Hilfe (60-referenz.md) beschreibt die Übersetzung passend. | ☑ | **gilt** | [60-referenz.md](../crates/app/ui/hilfe/de/60-referenz.md) (de, en, fr, it) | 01.12.2026 ok (Durchsicht) |
+
+### #363 Optimierung schneidet Verläufe mit Meilenstein-Zeilen falsch
+
+[Issue #363](https://github.com/ingen63/VivaPlan/issues/363) · geschlossen · Umsetzung: 4ea51fa
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #363/AK1 | Meilenstein-Zeilen werden aufgelöst und wie Datumszeilen nach «Monat < Pensionierung» gefiltert; Test mit «ahv» nach dem Schnitt. | ☑ | **gilt** (Golden unverändert) | [optimize.rs](../crates/engine/src/optimize.rs) `issue_363_ak1_ak3_…` | 01.12.2026 ok (Test) |
+| #363/AK2 | Test mit `retire2` als letzter Pensionierung: Die Zeile «retire» davor bleibt. | ☑ | **gilt** | [optimize.rs](../crates/engine/src/optimize.rs) `issue_363_ak2_ak3_…` | 01.12.2026 ok (Test) |
+| #363/AK3 | Gilt für Aktienanteil und Reserve. | ☑ | **gilt** | [optimize.rs](../crates/engine/src/optimize.rs) `issue_363_ak1_ak3_…`, `issue_363_ak2_ak3_…` | 01.12.2026 ok (Test) |
