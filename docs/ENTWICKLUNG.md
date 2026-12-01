@@ -791,7 +791,8 @@ Reihenfolge pro Monat:
    `x − a`; beim Faktorverlauf Basis `b − a` und Faktoren `(b·f − a) / (b − a)`), sodass das Ergebnis gleich bleibt;
    die 0 vor der ersten Zeile eines Stufenverlaufs bleibt. Ohne `spendingIncludesHousing` setzt es nur die Marke.
    **13. AHV-Rente (#190):** ab 2026 im Dezember zusätzlich zur AHV des Monats; Höhe 1/12 der von Januar bis Dezember
-   ausbezahlten AHV des Haushalts (nach dem Plafond für Ehepaare, keine zweite Deckelung), je Monat auf Rappen, die Summe
+   ausbezahlten AHV des Haushalts (nach dem Plafond für Ehepaare, keine zweite Deckelung), je Monat auf Rappen (Rente erst
+   auf ganze Rappen, dann ganzzahlig durch 12, halbe Rappen aufgerundet, #379), die Summe
    kaufmännisch auf ganze Franken gerundet (KS 13. AR Rz 4001–4005). Monate des Startjahrs vor dem Simulationsstart zählen
    mit den dann fälligen Renten; Monate vor 2026 zählen nicht. Ohne AHV im Dezember (auch: Simulation endet vorher)
    keine 13. Rente. Sie zählt zum AHV-Einkommen der Jahreswerte und zum steuerbaren Einkommen; kein Schalter. Tragbarkeit und
@@ -1110,7 +1111,7 @@ ein (`BUILTIN`).
   `WealthTaxYear { year, liquid, properties: [PropertyTax { index, name, worth, taxValue, hasTaxValue,
   defaultTaxValue, mortgage }], ongoing, oneOff, taxable }` ab (`liquid` = bar + Obligationen + Aktien; `taxValue`
   ohne Steuerwert = Vorgabe (`defaultTaxValue`, #273, zählt als `hasTaxValue`) oder Marktwert;
-  `taxable` = derselbe Wert wie für die Vermögenssteuer). Es steht in `SimResult.wealth_tax` (`serde(skip)`, nicht in
+  `taxable` = derselbe Wert wie für die Vermögenssteuer, nie negativ, auch ohne Abzüge vom Vermögen (#379)). Es steht in `SimResult.wealth_tax` (`serde(skip)`, nicht in
   den gespeicherten Ergebnissen und Golden-Dateien) und geht wie `pillar3a` über `PreviewOut.wealthTax` an die
   Oberfläche (Hinweis und Details der Karte «Abzüge vom Vermögen»).
 - **Säule 3a in Tranchen (#300):** `pillar3a[j].tranches = { enabled, fromAge, count }` (fehlt: aus, nicht

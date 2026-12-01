@@ -270,6 +270,29 @@ fn issue_249_ak2_composition_matches_taxable_wealth() {
     close(y.taxable, 850_000.0, "taxable wealth with the market value");
 }
 
+/// #379/AK2: Without deductions from wealth the taxable wealth of the preview is never negative: cash 80'000, tax
+/// value 300'000, mortgage 400'000 gives −20'000, shown as 0 (no wealth tax).
+#[test]
+fn issue_379_ak2_preview_taxable_wealth_never_negative() {
+    let mut v = plan(house(json!({ "taxValue": { "kind": "amount", "value": 300_000 } })));
+    v["wealth"]["cash"] = json!(80_000);
+    let out = engine::api::preview(&v, std::path::Path::new("."), None);
+    assert!(out.error.is_none(), "{:?}", out.error);
+    let y = out.wealth_tax.iter().find(|y| y.year == 2030).expect("tax year 2030");
+    close(
+        y.liquid + y.properties[0].tax_value - y.properties[0].mortgage,
+        -20_000.0,
+        "rows below zero",
+    );
+    close(y.taxable, 0.0, "taxable wealth clamped to 0");
+    assert!(out.wealth_tax.iter().all(|y| y.taxable >= 0.0), "never negative");
+    close(
+        rec(out.result.as_ref().expect("result"), 2030, 12).assessed_wealth,
+        0.0,
+        "no wealth tax",
+    );
+}
+
 /// #249/AK4, AK5: Without properties the composition has no property rows; the saved results (run) do not carry it,
 /// so the golden files stay the same.
 #[test]

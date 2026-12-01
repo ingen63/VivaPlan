@@ -1606,10 +1606,10 @@ impl Simulator {
 
     /// #231: Taxable wealth on 31 December of the year of month `m`: `wealth` minus the row of the deductions from
     /// wealth of December (prices of the start × `index`) and the one-off deductions of the year (nominal), never
-    /// negative. Without deductions from wealth exactly `wealth` and no basis (as before #231).
+    /// negative. Without deductions from wealth `wealth` (never negative, #379) and no basis (as before #231).
     fn taxable_wealth(&self, m: YearMonth, wealth: f64, index: f64, one_off_index: f64) -> (f64, Option<WealthBasis>) {
         if self.wealth_deductions.is_empty() && self.one_off_wealth.is_empty() {
-            return (wealth, None);
+            return (wealth.max(0.0), None);
         }
         let december = YearMonth::new(m.year(), 12).0;
         let ongoing = match self.wealth_deductions.partition_point(|d| d.0 <= december) {
@@ -2021,9 +2021,12 @@ pub const AHV13_FROM_YEAR: i32 = 2026;
 pub const LARGE_PILLAR3A_SHARE: f64 = 0.2;
 
 /// #190: Share of the 13th AHV pension of one month in centimes: one twelfth of the monthly pension, rounded to the
-/// centime (half away from zero).
+/// centime (half away from zero). #379: the pension is first rounded to whole centimes and then divided in integers,
+/// so cases of half a centime round up (1'536.54 / 12 = 128.045 → 128.05).
 fn ahv13_share_centimes(monthly: f64) -> f64 {
-    (monthly / 12.0 * 100.0).round()
+    let centimes = (monthly * 100.0).round() as i64;
+    let share = (centimes.abs() + 6) / 12;
+    (centimes.signum() * share) as f64
 }
 
 struct Run<'a> {
@@ -4927,6 +4930,29 @@ mod issue_371_tests {
 #[cfg(test)]
 mod tests_deductions {
     use super::*;
+
+    /// #379/AK1: The 13th pension first rounds to whole centimes and then divides in integers, half away from zero:
+    /// 1'024.86 / 12 = 85.405 → 8'541 Rp. (before 8'540), 1'536.54 / 12 = 128.045 → 12'805 Rp., i.e. 1'537 Fr. a year
+    /// (before 1'536).
+    #[test]
+    fn issue_379_ak1_ahv13_share_rounds_half_centimes_up() {
+        assert_eq!(ahv13_share_centimes(1024.86), 8541.0);
+        assert_eq!(ahv13_share_centimes(1536.54), 12805.0);
+        assert_eq!((12.0 * ahv13_share_centimes(1536.54) / 100.0).round(), 1537.0);
+        assert_eq!(ahv13_share_centimes(2450.0), 20417.0);
+        assert_eq!(ahv13_share_centimes(1200.0), 10000.0);
+        assert_eq!(ahv13_share_centimes(0.0), 0.0);
+        assert_eq!(ahv13_share_centimes(-1536.54), -12805.0);
+    }
+
+    /// #379/AK2: Without deductions from wealth the taxable wealth is never negative either.
+    #[test]
+    fn issue_379_ak2_taxable_wealth_without_deductions_never_negative() {
+        let s = simulator(plan(true));
+        let m = YearMonth::new(2030, 6);
+        assert_eq!(s.taxable_wealth(m, -20_000.0, 1.0, 1.0), (0.0, None));
+        assert_eq!(s.taxable_wealth(m, 50_000.0, 1.0, 1.0), (50_000.0, None));
+    }
 
     fn simulator(v: serde_json::Value) -> Simulator {
         Simulator::new(&serde_json::from_value(v).unwrap()).unwrap()
