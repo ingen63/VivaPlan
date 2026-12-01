@@ -36,5 +36,5 @@ Jede Änderung hat ein GitHub-Issue (nur als `#27` nennen). Gibt es keines, zuer
 - Berechnung in `crates/engine/`, Darstellung in `crates/app/ui/`.
 - Grenzen (#316): Funktionen für neuen Code höchstens 60 Zeilen und Komplexität 15 (clippy erzwingt vorerst 100/25, `clippy.toml`), Dateien rund 500 Zeilen Code. Unit-Tests in eigener Datei: `#[cfg(test)] mod tests;`, Inhalt in `<modul>/tests.rs` (Prüfung `make test-blocks`). Details `docs/ENTWICKLUNG.md`.
 - Keine neue Abhängigkeit (Crate, npm-Paket) ohne Rückfrage.
-- Wenig Kontext: Dateien über rund 500 Zeilen (`sim.rs`, `app.js`, `optimize.rs`, `validate.rs`, `docs/ABNAHME.md`) nur gezielt lesen (Suche, Zeilenbereich). Golden-Dateien nie ganz lesen. Breite Suchen über viele Dateien an den Agenten `Explore` geben.
+- Wenig Kontext: Dateien über rund 500 Zeilen (`sim.rs`, `app.js`, `optimize.rs`, `docs/ABNAHME.md`) nur gezielt lesen (Suche, Zeilenbereich). Golden-Dateien nie ganz lesen. Breite Suchen über viele Dateien an den Agenten `Explore` geben.
 - Stopp-Regel: Übersetzungs- oder Testfehler nach drei Versuchen nicht behoben → Ursache nennen und nachfragen.

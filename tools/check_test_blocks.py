@@ -52,7 +52,6 @@ EXCEPTIONS = {
     "crates/engine/src/report.rs": 320,
     "crates/engine/src/sim.rs": 319,
     "crates/engine/src/upgrade.rs": 320,
-    "crates/engine/src/validate.rs": 317,
 }
 CFG_TEST = re.compile(r"\s*#\[cfg\(test\)\]\s*$")
 ATTRIBUTE = re.compile(r"\s*#\[")

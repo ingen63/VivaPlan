@@ -1123,7 +1123,7 @@ ein (`BUILTIN`).
   nach Zins und Einzahlung Tranche = Guthaben / (count − n), die letzte ist das ganze Guthaben; Auszahlung über
   `pay_out_3a` mit der Verwendung des Kontos (`use`), Kapitalbezugssteuer wie jede 3a-Auszahlung, Ereignistext
   `payout_tranche` («Tranche n von count»). Tranchen vor dem Simulationsstart sind vorbei, die verbleibenden teilen durch
-  ihre eigene Restzahl. Prüfung (`validate.rs`): `fromAge` 60–65 und `count` 1–6 (Fehler am Feld), erste Tranche nicht
+  ihre eigene Restzahl. Prüfung (`validate/pillar3a.rs`): `fromAge` 60–65 und `count` 1–6 (Fehler am Feld), erste Tranche nicht
   vor AHV-Bezug − 60 Monate (`pillar3a_payout_too_early`), letzte nicht nach dem AHV-Bezug
   (`pillar3a_tranches_after_ahv` mit Alter und Monat, am Feld `count`); die Zeilen des gesperrten Auszahlungsplans
   werden nicht geprüft (ausser Vorbezügen, #301). Oberfläche: Schalter in der Karte Säule 3a, beim Einschalten Vorschlag ab
@@ -1133,7 +1133,7 @@ ein (`BUILTIN`).
   `PayoutUse::allows_early` = `home` oder `repay` (BVV 3 Art. 3 Abs. 3). Simulation: `home` wie `wealth` (ins freie
   Vermögen über `pay_out_3a`, Kapitalbezugssteuer wie jede 3a-Auszahlung, Einzahlungen laufen weiter). Mit Tranchen
   bleiben im `CAccount.payouts` die Zeilen mit `allows_early` vor AHV-Bezug − 60 Monate (Vorbezüge), alle anderen
-  fallen weg. Prüfung (`validate.rs`): Eine Zeile vor AHV-Bezug − 60 Monate ist nur ohne `allows_early` ein Fehler
+  fallen weg. Prüfung (`validate/pillar3a.rs`): Eine Zeile vor AHV-Bezug − 60 Monate ist nur ohne `allows_early` ein Fehler
   (`pillar3a_payout_too_early`). Vorbezug = `allows_early` und vor dieser Grenze; ein Vorbezug oder jede Zeile mit `home`
   braucht im Auszahlungsmonat eine Immobilie im Besitz bzw. gekauft bis und mit diesem Monat, nicht verkauft bis und
   mit diesem Monat (`owns_home_in`; ein Kauf «nach Verkauf» gilt als erfüllt), sonst `pillar3a_early_without_home` am
@@ -1149,7 +1149,7 @@ ein (`BUILTIN`).
   eigenen Tabellen. Alle anderen Personen: `limits.pillar3aMax` × Index wie bisher.
   `limits.pillar3aMaxLarge` Standard 36 288 (BSV, FAQ «Welche Beiträge kann ich in die Säule 3a einzahlen?», Stand
   2025/26; Fachmitteilung admin.ch vom 5.10.2026 «Höchstabzüge Säule 3a im Steuerjahr 2027»: bis Ende 2026 36 288).
-  Einzahlungsgrenze der Planung (`validate.rs`, dieselbe Regel): Einzahlung 0 bis `pillar3a_max_of` (grosse oder
+  Einzahlungsgrenze der Planung (`validate/pillar3a.rs`, dieselbe Regel): Einzahlung 0 bis `pillar3a_max_of` (grosse oder
   kleine Säule 3a, Fehler am Feld); Einzahlung + indirekte Amortisation über diesem Betrag: Warnung
   `pillar3a_over_max`; sonst ohne Pensionskasse Warnung `pillar3a_over_income` für den ersten Monat vom Start bis vor
   dem AHV-Bezug, in dem 20 % × 12 × Monatseinkommen darunter liegt. Ohne das Feld rechnen bestehende
@@ -1385,7 +1385,7 @@ Kommentarzeilen, `cognitive_complexity` die Verschachtelung von Verzweigungen un
   und `make clippy` sowie der Job `clippy` machen jede Warnung zum Fehler. Neuer Code kann die Grenzen also nicht
   unbemerkt überschreiten. Nach #320 sinken die Grenzen auf 60 Zeilen und Komplexität 15.
 - **Bestehende Ausnahmen** tragen `#[allow(clippy::too_many_lines, …, reason = "split up in #319")]` mit dem Teil-Issue,
-  das sie abbaut: `validate.rs` → #317, `sim.rs` → #319, alle übrigen → #320. `legacy.rs::import` (Lesen alter Formate,
+  das sie abbaut: `sim.rs` → #319, alle übrigen → #320 (`validate.rs` ist seit #317 das Modul `validate/`). `legacy.rs::import` (Lesen alter Formate,
   eingefroren) bleibt eine begründete Ausnahme. Eine neue Ausnahme braucht eine Begründung im Issue.
 - **Unit-Tests in eigener Datei:** Ein Modul bindet seine Unit-Tests mit `#[cfg(test)] mod tests;` ein, der Inhalt
   steht in `<modul>/tests.rs` (bei `foo.rs` also `foo/tests.rs`). Die Tests sehen weiter die privaten Funktionen

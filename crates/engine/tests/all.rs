@@ -92,6 +92,7 @@ mod tax_parity;
 mod tax_simple;
 mod taxable_income;
 mod upgrade_api;
+mod validate_characterization;
 mod validate_extra;
 mod wealth_deductions;
 

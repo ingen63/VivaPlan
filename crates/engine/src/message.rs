@@ -500,7 +500,7 @@ codes! {
     term_cash => "Cash",
     term_stocks => "Stocks",
     term_bonds => "Bonds",
-    // Validation (validate.rs)
+    // Validation (validate/)
     labeled => "{what}: {problem}",
     guardrails_initial_rate => "The initial rate must be between 0 % and 100 %.",
     guardrails_bands => "The guardrails must be greater than or equal to 0 (lower less than 100 %).",

@@ -1,7 +1,7 @@
 # Pflichteingaben für eine Simulation (#14)
 
 Grundlage sind `crates/engine/src/model.rs` (Felder ohne Standardwert: fehlen sie, lässt sich die Planung nicht laden) und
-`crates/engine/src/validate.rs` (Fehler, die den Lauf verhindern). Warnungen sind nicht aufgeführt und blockieren nicht.
+`crates/engine/src/validate/` (Fehler, die den Lauf verhindern). Warnungen sind nicht aufgeführt und blockieren nicht.
 Jede Zeile hat einen Test in `crates/engine/tests/mandatory_inputs.rs` (Test = Name der Testfunktion), der den Fehler
 auslöst und die Meldung prüft.
 
