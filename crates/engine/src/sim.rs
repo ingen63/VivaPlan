@@ -1535,14 +1535,14 @@ impl Simulator {
 
     /// #334: Reference of floor and ceiling in month `m` and the housing costs counted against it: with spending
     /// including housing the planned spending including the housing share (as entered, with inflation) and the actual
-    /// housing costs `dwelling`, otherwise the planned living costs and 0.
-    fn bound_base(&self, m: YearMonth, infl: f64, dwelling: f64) -> (f64, f64) {
+    /// housing costs `housing_paid`, otherwise the planned living costs and 0.
+    fn bound_base(&self, m: YearMonth, infl: f64, housing_paid: f64) -> (f64, f64) {
         let planned = self.living_at(m, infl);
         if !self.spending_includes_housing {
             return (planned, 0.0);
         }
         let share = self.housing_share * if self.spending_indexed { infl } else { 1.0 };
-        (planned + share, dwelling)
+        (planned + share, housing_paid)
     }
 
     /// #271/#306: Care home costs of the household in month `m` as they are paid (price index `infl`).
@@ -2345,7 +2345,7 @@ impl<'a> Run<'a> {
     }
 
     /// #229: Tax value of the owned properties (market value × ratio of the tax value).
-    fn tax_worth(&self) -> f64 {
+    fn property_tax_value(&self) -> f64 {
         (0..self.props.len())
             .filter(|&i| self.props[i].active)
             .map(|i| self.worth(i) * self.s.props[i].tax_ratio)
@@ -4018,15 +4018,15 @@ impl<'a> Run<'a> {
     /// Living costs of one month by the spending rule: withdrawal / 12 + savings + income and pensions − `costs`
     /// (housing, care, pillar 3a), limited by floor and ceiling. #334: With spending including housing, the limits are
     /// shares of the planned spending including the housing share, and they apply to living plus the actual housing
-    /// costs `dwelling` of the month; otherwise shares of the planned living costs.
-    fn rule_living(&self, d: &Dynamic, m: YearMonth, income: f64, costs: f64, dwelling: f64) -> f64 {
-        self.rule_living_bound(d, m, income, costs, dwelling).0
+    /// costs `housing_paid` of the month; otherwise shares of the planned living costs.
+    fn rule_living(&self, d: &Dynamic, m: YearMonth, income: f64, costs: f64, housing_paid: f64) -> f64 {
+        self.rule_living_bound(d, m, income, costs, housing_paid).0
     }
 
     /// As [`Self::rule_living`]; also tells whether the floor sets the living costs (#205).
-    fn rule_living_bound(&self, d: &Dynamic, m: YearMonth, income: f64, costs: f64, dwelling: f64) -> (f64, bool) {
+    fn rule_living_bound(&self, d: &Dynamic, m: YearMonth, income: f64, costs: f64, housing_paid: f64) -> (f64, bool) {
         let s = self.s;
-        let (base, housing) = s.bound_base(m, self.infl_idx, dwelling);
+        let (base, housing) = s.bound_base(m, self.infl_idx, housing_paid);
         let mut l = (self.budget / 12.0 + s.savings.at(m) + income - costs).max(0.0);
         if let Some(c) = d.ceiling {
             l = l.min((c * base - housing).max(0.0));
@@ -4450,7 +4450,7 @@ impl<'a> Run<'a> {
                 assessed_taxable = basis.taxable_canton;
                 if s.tax_basis && self.record {
                     if s.tax_values {
-                        basis.property_tax_value = Some(self.tax_worth());
+                        basis.property_tax_value = Some(self.property_tax_value());
                     }
                     basis.wealth = wealth_basis;
                     tax_basis = Some(basis);
@@ -4704,7 +4704,8 @@ mod issue_266_tests {
         // M solves 0.05 M = (60'000 + 0.03 (2'000'000 + M)) / 3: income at M is 120'000 + 0.03 M.
         let income = 60_000.0 + 0.03 * (2_000_000.0 + m);
         assert!(close(0.05 * m, income / 3.0), "{m}");
-        // Only the wealth part: 0.05 M = 40'000 / 3 + 0.01 M ⇒ M = 333'333.33 more than with the pension alone.
+        // Pension alone: 0.05 M = 60'000 / 3 ⇒ M = 400'000. With the wealth part: 0.15 M = 120'000 + 0.03 M ⇒
+        // M = 1'000'000, that is 600'000 more than with the pension alone.
         let pension_only = purchase_max_mortgage(1.0 / 3.0, 0.05, 60_000.0, 0.0, 0.0, 2_000_000.0, 0.0);
         assert!(close(pension_only, 400_000.0));
         assert!(close(m, 1_000_000.0), "{m}");
@@ -5017,8 +5018,9 @@ mod tests_deductions {
 
     /// #230/AK1: Hand value: a deduction of 20'000 plus «zusätzlich» 3'000 per year gives 23'000 (income 100'000,
     /// taxable 77'000); the extra is averaged over the months of the year and grows with the price index.
+    /// #230/AK2: A one-off deduction comes on top, nominal.
     #[test]
-    fn issue_230_ak1_extra_hand_value() {
+    fn issue_230_ak1_ak2_extra_hand_value() {
         let s = simulator(plan(false));
         let acc = YearDeductions {
             months: 12,
