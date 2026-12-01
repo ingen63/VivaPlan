@@ -3,6 +3,8 @@
 //! the German texts below. Both are recognized when a file is read, so that the user interface translates them by the
 //! code (`engine.<code>` in the text tables); any other text becomes `plain_text` and is shown as it is.
 
+use std::collections::HashMap;
+
 use crate::message::{Arg, Code, Message, Params};
 
 /// Codes of the texts that can appear in the comment lines of a bundled series, with the German text of older files
@@ -86,17 +88,27 @@ const NESTED: [&str; 2] = ["source", "other"];
 
 /// The text as a message: a text of a bundled series (English or German) with its code, otherwise `plain_text`.
 pub fn recognize(text: &str) -> Message {
-    known(text).unwrap_or_else(|| msg!(plain_text, text = text))
+    known(text, &mut Cache::new()).unwrap_or_else(|| msg!(plain_text, text = text))
 }
 
-fn known(text: &str) -> Option<Message> {
-    STORED_DE.iter().find_map(|&(code, de)| {
+/// Results of [`known`] for the parts of one text. Every separator («; », « (as of ») of a nested source is a
+/// possible end of it, and each candidate is recognized recursively: without the cache the time grows exponentially
+/// with the number of separators (a comment line of 600 bytes took minutes, found by fuzzing `parse_csv`).
+type Cache<'a> = HashMap<&'a str, Option<Message>>;
+
+fn known<'a>(text: &'a str, cache: &mut Cache<'a>) -> Option<Message> {
+    if let Some(found) = cache.get(text) {
+        return found.clone();
+    }
+    let found = STORED_DE.iter().find_map(|&(code, de)| {
         [code.template(), de].into_iter().find_map(|t| {
             let mut params = vec![];
             let plain = code != Code::series_source_list;
-            matches(&parts(t), text, plain, &mut params).then(|| Message::new(code, params))
+            matches(&parts(t), text, plain, &mut params, cache).then(|| Message::new(code, params))
         })
-    })
+    });
+    cache.insert(text, found.clone());
+    found
 }
 
 enum Part<'a> {
@@ -132,10 +144,12 @@ fn static_name(name: &str) -> &'static str {
 /// Whether `text` matches the parts; the values of the placeholders go to `params`. A placeholder takes the longest
 /// possible text: a nested source must be a known text (or, with `plain`, any text), any other value must not contain
 /// «;» (separator of sources).
-fn matches(parts: &[Part<'_>], text: &str, plain: bool, params: &mut Params) -> bool {
+fn matches<'a>(parts: &[Part<'_>], text: &'a str, plain: bool, params: &mut Params, cache: &mut Cache<'a>) -> bool {
     match parts.split_first() {
         None => text.is_empty(),
-        Some((Part::Text(t), rest)) => text.strip_prefix(t).is_some_and(|r| matches(rest, r, plain, params)),
+        Some((Part::Text(t), rest)) => text
+            .strip_prefix(t)
+            .is_some_and(|r| matches(rest, r, plain, params, cache)),
         Some((Part::Param(name), rest)) => {
             let ends: Vec<usize> = match rest.first() {
                 None => vec![text.len()],
@@ -145,7 +159,7 @@ fn matches(parts: &[Part<'_>], text: &str, plain: bool, params: &mut Params) -> 
             for end in ends.into_iter().filter(|&e| e > 0) {
                 let value = &text[..end];
                 let arg = if NESTED.contains(name) {
-                    match known(value) {
+                    match known(value, cache) {
                         Some(m) => Arg::Msg(Box::new(m)),
                         None if plain => Arg::Msg(Box::new(msg!(plain_text, text = value))),
                         None => continue,
@@ -159,7 +173,7 @@ fn matches(parts: &[Part<'_>], text: &str, plain: bool, params: &mut Params) -> 
                     }
                 };
                 params.push((*name, arg));
-                if matches(rest, &text[end..], plain, params) {
+                if matches(rest, &text[end..], plain, params, cache) {
                     return true;
                 }
                 params.pop();
@@ -228,5 +242,32 @@ mod tests {
         assert_eq!(own.code(), "series_source_snb");
         assert_eq!(own.text(), "Eigene Quelle; SNB (data.snb.ch): x");
         assert_eq!(recognize("Eigene Quelle; noch eine").code(), "plain_text");
+    }
+
+    /// Fuzzing `parse_csv` (Test quality, 01.12.2026): one comment line of 585 bytes with 12 «;» and 8 «(» took over
+    /// 40 s, eight times «x (Stand y); » 26 s; the time grew exponentially with the separators. With the cache every
+    /// part of the text is recognized once.
+    #[test]
+    fn many_separators_are_recognized_quickly() {
+        let start = std::time::Instant::now();
+        let stand = "x (Stand y); ".repeat(40);
+        assert_eq!(recognize(&stand).code(), "plain_text");
+        let list = (0..40).map(|i| format!("Quelle {i}")).collect::<Vec<_>>().join("; ");
+        assert_eq!(recognize(&list).code(), "plain_text");
+        let fuzz = "ierklaeeung\0   ;                          ( ;                 hinwei N\u{2}  !       N\u{2}  !     ;   License: CC BY-NC-\\A 4.0 (non-commercial, share alike  ).S (     til    ;  ( ;    ;  ".repeat(4);
+        assert_eq!(recognize(&fuzz).code(), "plain_text");
+        assert!(start.elapsed().as_secs() < 2, "{:?}", start.elapsed());
+    }
+
+    /// The cache does not change the result: a long list of known sources is still recognized as a whole.
+    #[test]
+    fn long_list_of_known_sources_is_still_recognized() {
+        let jst = msg!(series_source_jst);
+        let mut m = msg!(series_source_snb, source = jst.clone(), cubes = "rendoblim");
+        for _ in 0..12 {
+            m = msg!(series_source_list, source = jst.clone(), other = m);
+        }
+        let back = recognize(m.text());
+        assert_eq!((back.code() != "plain_text", back.text()), (true, m.text()));
     }
 }
