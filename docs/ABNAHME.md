@@ -882,3 +882,19 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
 
+
+### #383 KI-Paket startet immer den Rechenkern der installierten App
+
+[Issue #383](https://github.com/ingen63/VivaPlan/issues/383) · offen (`implemented`) · Umsetzung: 04cc9c9
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #383/AK1 | Starter statt `server/vivaplan`, Suche Feld → /Applications → ~/Applications, startet `vivaplan mcp`, kein Netz. | ☑ | **gilt** (245 KB statt 3.6 MB) | `crates/mcpb` `issue_383_ak1_…`, `test_mcpb.py` `test_issue_383_ak1_…`, `check-network-free.sh` | 02.12.2026 ok (Tests) |
+| #383/AK2 | Nach App-Update neue Version ohne Neuinstallation; Version der App bei der Anmeldung. | ☐ | **gilt** | `tools/mcpb.py check` (`serverInfo.version`), [QA.md](QA.md) «KI-Paket mit Starter (#383)» | offen: nur von Hand nach App-Update |
+| #383/AK3 | `--mcpb-api`, Bereich der App, Meldungen Paket/App veraltet, Anmelden geht weiter. | ☑ | **gilt** (Texte englisch) | `mcp::contract::tests::issue_383_ak3_…`, `tests/mcpb.rs` `issue_383_ak3_…` | 02.12.2026 ok (Tests) |
+| #383/AK4 | Ohne App: Anmeldung, jeder Aufruf mit Hinweis und Adresse, kein Download. | ☑ | **gilt** | `crates/mcpb` `issue_383_ak4_…` | 02.12.2026 ok (Tests) |
+| #383/AK5 | Feld «Ordner der VivaPlan-App», Vorrang, Meldung bei falschem Ordner. | ☑ | **gilt** | `crates/mcpb` `issue_383_ak5_…`, `test_issue_383_ak5_…` | 02.12.2026 ok (Tests) |
+| #383/AK6 | Nummer und Version im Datenordner, ohne Nummer nichts. | ☑ | **gilt** (`mcpb.json`) | `issue_383_ak6_…` (Unit, stdio), `check_record` | 02.12.2026 ok (Tests) |
+| #383/AK7 | `tools/mcpb.py check` gegen App: fünf Fälle, bisherige Prüfungen, Lauf bricht ab. | ☐ | **gilt** | `test_mcpb.py` `test_issue_383_ak7_…`, `pakete.yml` | teilweise: lokal ok, Lauf in CI offen |
+| #383/AK8 | Hilfe, README, BESCHREIBUNG, Release Notes. | ☐ | **gilt** | Durchsicht 4 Sprachen, `help.rs` `issue_173_ak3_…` | teilweise: Release Notes offen |
+| #383/AK9 | Regel in ENTWICKLUNG.md, Test gegen festgehaltene Argumentliste. | ☑ | **gilt** (Präzisierung im Kommentar) | `test_issue_383_ak9_…`, `tests/mcpb.rs` `issue_383_ak9_…` | 02.12.2026 ok (Tests) |
