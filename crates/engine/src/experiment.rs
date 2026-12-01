@@ -888,6 +888,8 @@ struct Stage<'a> {
     key: Option<batch::PathKey>,
     start: crate::time::YearMonth,
     months: usize,
+    /// Compiled fixed curves of the base (they may depend on milestones and ages).
+    fixed: crate::market::FixedCurves,
     n: usize,
     seed_offset: u64,
 }
@@ -916,7 +918,9 @@ impl Context<'_> {
         let mine = batch::path_source(&read(optimize::with_paths(v, stage.n, stage.seed_offset))?, &sim, data)?;
         let reuse = match (mine.key(), &stage.key) {
             (Some(a), Some(b)) => a == *b,
-            (None, None) => same_inputs && sim.start == stage.start && sim.months() == stage.months,
+            (None, None) => {
+                same_inputs && sim.start == stage.start && sim.months() == stage.months && sim.fixed == stage.fixed
+            }
             _ => false,
         };
         let paths = if reuse { &stage.paths } else { &mine };
@@ -1288,6 +1292,7 @@ pub fn evaluate_as(
         seed_offset: 0,
         start: sim.start,
         months: sim.months(),
+        fixed: sim.fixed.clone(),
         data: data.as_ref(),
         paths: batch::prepare(fit, &mut budget),
     };
@@ -1373,6 +1378,7 @@ pub fn evaluate_as(
             seed_offset: optimize::CHECK_SEED_OFFSET,
             start: sim.start,
             months: sim.months(),
+            fixed: sim.fixed.clone(),
             data: data.as_ref(),
             paths: batch::prepare(check_src, &mut budget),
         };

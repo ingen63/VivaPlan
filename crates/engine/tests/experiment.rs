@@ -733,3 +733,31 @@ fn issue_216_ak10_example_with_30_variants() {
     .unwrap();
     assert!(text.len() < 20_000, "{}", text.len());
 }
+
+/// #375/AK1: Fixed returns that depend on a milestone: a variant with another retirement date computes on its own
+/// path (rate change at its own retirement), not on the path of the base.
+#[test]
+fn issue_375_ak1_fixed_paths_reused_only_with_equal_curves() {
+    let mut p = plan(1);
+    p["returns"] = json!({ "source": "fixed", "fixed": {
+        "stocks": { "mode": "timed", "rows": [ { "from": "start", "value": 0.05 }, { "from": "retire", "value": 0.03 } ] },
+        "bonds": 0.01, "inflation": 0.01 } });
+    let r = done(
+        &p,
+        &json!({
+            "vary": [ { "path": "milestones.1.date", "values": ["2036-01", "2040-01", "2044-01"] } ],
+            "metrics": [ end50() ],
+            "confirm": true
+        }),
+    );
+    assert_eq!(r.listed.len(), 3);
+    let mut seen = vec![];
+    for x in &r.listed {
+        let date = setting(x, "milestones.1.date").expect("date").as_str().expect("text");
+        let own = measured(&p, &[&format!("milestones.1.date=\"{date}\"")], &[end50()])[0].expect("end50");
+        assert_eq!(figure(&x.search, "end50").to_bits(), own.to_bits(), "retire {date}");
+        seen.push(own.to_bits());
+    }
+    seen.dedup();
+    assert_eq!(seen.len(), 3, "the retirement date changes the result");
+}
