@@ -4270,6 +4270,8 @@ impl<'a> Run<'a> {
                 paid_wealth += std::mem::take(&mut self.pending_wealth);
             }
             if december {
+                // #360: liquid wealth of 31 December, after this month's returns
+                let wealth = self.cash + self.stocks + self.bonds;
                 // #229: the wealth tax uses the tax value of the properties instead of the market value
                 let taxable_wealth = wealth + self.tax_equity();
                 let idx = self.tax_index();

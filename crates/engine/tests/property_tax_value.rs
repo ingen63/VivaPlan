@@ -396,3 +396,54 @@ fn issue_273_ak5_composition_names_the_default() {
         assert!(!out.wealth_tax[0].properties[0].default_tax_value);
     }
 }
+
+/// #360: Plan without properties: cash 100'000, stocks 1'000'000 (stock share 1 without reserve: the cash is invested
+/// at the start), no returns except in December 2030 (`december`).
+fn issue_360_run(december: f64) -> SimResult {
+    let v = PlanBuilder::new("Dezember-Rendite")
+        .set(
+            "taxes",
+            json!({ "multiplier": 1.0, "income": [], "wealth": [[0, 0.01], [10_000_000, 0.01]], "capital": [],
+                "propertyGain": { "brackets": [[0, 0.2]], "reduction": 0.0 } }),
+        )
+        .set(
+            "wealth",
+            json!({ "stocks": 1_000_000, "bonds": 0, "cash": 100_000, "stockShare": 1, "reserveMonths": 0 }),
+        )
+        .build();
+    let plan: Plan = serde_json::from_value(v).expect("plan readable");
+    let s = Simulator::new(&plan).expect("plan valid");
+    let mut path = engine::market::fixed_path(&s.fixed, s.start, s.months());
+    let k = (0..s.months())
+        .find(|&k| s.start.plus(k as i32) == YearMonth::new(2030, 12))
+        .expect("December 2030 in range");
+    path.stocks[k] = december;
+    s.run(&path, true)
+}
+
+/// #360/AK1: The taxable wealth contains the liquid wealth after the returns of December (31 December): with +3 % in
+/// December 1'100'000 × 1.03 = 1'133'000, wealth tax 1 % = 11'330 (hand value); with −3 % 1'067'000 and 10'670.
+/// Before the fix the basis was 1'100'000 (before the December return).
+#[test]
+fn issue_360_ak1_taxable_wealth_after_december_return() {
+    for (december, liquid) in [(0.03, 1_133_000.0), (-0.03, 1_067_000.0)] {
+        let r = issue_360_run(december);
+        let dec = rec(&r, 2030, 12);
+        close(
+            dec.assessed_wealth,
+            liquid * 0.01,
+            "wealth tax on the wealth of 31 December",
+        );
+    }
+}
+
+/// #360/AK2: The composition of the wealth tax (preview #249) shows the same liquid wealth after the December return.
+#[test]
+fn issue_360_ak2_preview_shows_wealth_after_december_return() {
+    for (december, liquid) in [(0.03, 1_133_000.0), (-0.03, 1_067_000.0)] {
+        let r = issue_360_run(december);
+        let y = r.wealth_tax.iter().find(|y| y.year == 2030).expect("tax year 2030");
+        close(y.liquid, liquid, "liquid wealth of 31 December");
+        close(y.taxable, liquid, "taxable wealth");
+    }
+}
