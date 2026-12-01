@@ -3217,3 +3217,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #368/AK1 | Die Lücke beim Start rechnet wie die Monatsrechnung (Heimkosten, Renten aus `pensions_at`); Test. | ☑ | **gilt** (Golden geändert: #368) | [state_curves.rs](../crates/engine/tests/state_curves.rs) `issue_368_ak1_…` | 01.12.2026 ok (Test) |
+
+### #369 Vor der ersten Hypothekarperiode gilt der Zins der letzten
+
+[Issue #369](https://github.com/ingen63/VivaPlan/issues/369) · geschlossen · Umsetzung: 2dd2787
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #369/AK1 | Vor der ersten Periode gilt eine dokumentierte Regel (Zins der ersten Periode oder kein Zins), an allen drei Stellen gleich; Test. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_369_ak1_…` | 01.12.2026 ok (Test) |
+| #369/AK2 | Die Hilfe beschreibt die Regel. | ☑ | **gilt** | – | 01.12.2026 ok (Hilfe 10-editor.md) |
