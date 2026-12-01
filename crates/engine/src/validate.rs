@@ -1390,6 +1390,10 @@ fn check(plan: &Plan, v: &mut Issues) {
         if max_loan && p.status != PropertyStatus::Planned {
             v.warn("realestate", msg!(mortgage_max_loan_not_planned, name = n));
         }
+        // #371: «80 % des Kaufpreises» needs a tranche that carries the debt.
+        if max_loan && p.status == PropertyStatus::Planned && mg.tranches.is_empty() {
+            v.err("realestate", msg!(mortgage_no_tranche, name = n));
+        }
         // With «80 % des Kaufpreises» the amounts are only shares and are not compared with the price.
         if !max_loan && p.status == PropertyStatus::Planned {
             if total > p.price {

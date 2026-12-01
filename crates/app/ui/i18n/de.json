@@ -741,6 +741,7 @@
   "engine.series_point_person_unknown": "Stützpunkt: unbekannte Person «{person}»",
   "engine.linear_end_before_start": "Das Ende ({end:ym}) der Geraden liegt vor ihrem Anfang ({start:ym})",
   "engine.curve_points_empty": "Eine Kennlinie braucht mindestens einen Stützpunkt",
+  "engine.mortgage_no_tranche": "{name}: Hypothek ohne Tranche – bitte mindestens eine Tranche erfassen.",
   "engine.tranche_no_period": "{name}: keine Hypothekarperiode erfasst.",
   "engine.tranche_period_start_missing": "{name}: Beginn der laufenden Hypothekarperiode fehlt",
   "engine.tranche_pillar3a_person_missing": "{name}: Die Person «{id}» für die Säule 3a gibt es nicht.",

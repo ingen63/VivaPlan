@@ -751,6 +751,7 @@
   "engine.series_point_person_unknown": "Support point: unknown person “{person}”",
   "engine.linear_end_before_start": "The end ({end:ym}) of the straight line is before its start ({start:ym})",
   "engine.curve_points_empty": "A characteristic curve needs at least one support point",
+  "engine.mortgage_no_tranche": "{name}: mortgage without tranche – enter at least one tranche.",
   "engine.tranche_no_period": "{name}: no mortgage period entered.",
   "engine.tranche_period_start_missing": "{name}: start of the current mortgage period missing",
   "engine.tranche_pillar3a_person_missing": "{name}: the person “{id}” for pillar 3a does not exist.",

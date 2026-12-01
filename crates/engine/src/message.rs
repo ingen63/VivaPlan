@@ -629,6 +629,7 @@ codes! {
     mortgage_max_loan_not_planned => "{name}: “80 % of the purchase price” only applies to planned purchases; the amounts entered are used.",
     mortgage_above_price => "{name}: the mortgage is higher than the purchase price.",
     mortgage_above_80 => "{name}: loan-to-value above 80 % – banks usually require 20 % equity.",
+    mortgage_no_tranche => "{name}: mortgage without tranche – enter at least one tranche.",
     tranche_no_period => "{name}: no mortgage period entered.",
     tranche_start_missing => "{name}: start of the current period missing.",
     tranche_start_after_start => "{name}: the start is after the simulation start.",

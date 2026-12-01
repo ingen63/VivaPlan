@@ -771,6 +771,37 @@ fn purchase_with_highest_loan_is_limited_by_affordability() {
     assert_eq!(rec(&r, 2030, 1).mortgage, 472_000.0);
 }
 
+/// #371/AK1: The validation reports a planned purchase with «80 % des Kaufpreises» and no tranche as an error.
+#[test]
+fn issue_371_ak1_validation_reports_mortgage_without_tranche() {
+    let errors = |v: &Value| -> Vec<String> {
+        engine::api::validate(v)
+            .into_iter()
+            .filter(|i| i.severity == engine::validate::Severity::Error)
+            .map(|i| i.message.to_string())
+            .collect()
+    };
+    let tranche = json!({"name": "A", "amount": 0, "periods": [{"type": "fixed", "term": 10, "rate": 0.02}]});
+    let v = estate(json!([planned(
+        300_000.0,
+        "2030-01",
+        json!({"amountMode": "maxLoan", "tranches": []})
+    )]));
+    assert_eq!(
+        errors(&v),
+        vec!["Neu: mortgage without tranche – enter at least one tranche.".to_string()]
+    );
+    let v = estate(json!([planned(
+        300_000.0,
+        "2030-01",
+        json!({"amountMode": "maxLoan", "tranches": [tranche]})
+    )]));
+    assert!(errors(&v).is_empty(), "{:?}", errors(&v));
+    // «wie erfasst» without a tranche books no mortgage anyway (sum 0) and stays valid.
+    let v = estate(json!([planned(300_000.0, "2030-01", json!({"tranches": []}))]));
+    assert!(errors(&v).is_empty(), "{:?}", errors(&v));
+}
+
 #[test]
 fn purchase_prices_follow_inflation() {
     let mortgage = json!({"amountMode": "maxLoan", "tranches": [{"name": "A", "amount": 1, "periods": [{"type": "fixed", "term": 10, "rate": 0.02}]}]});

@@ -1913,6 +1913,20 @@
     "text": "Person 2: loan-to-value above 80 % – banks usually require 20 % equity."
   },
   {
+    "code": "mortgage_no_tranche",
+    "params": {
+      "name": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{name}: mortgage without tranche – enter at least one tranche.",
+    "text": "Person 2: mortgage without tranche – enter at least one tranche."
+  },
+  {
     "code": "tranche_no_period",
     "params": {
       "name": {

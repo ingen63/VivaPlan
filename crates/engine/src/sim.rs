@@ -2899,7 +2899,14 @@ impl<'a> Run<'a> {
             a.max_loan_to_value
         };
         let ltv = price * max_ltv;
-        let cap = if p.max_loan { ltv } else { entered.min(ltv) };
+        // #371: without a tranche there is nothing to carry the debt, so no mortgage is booked.
+        let cap = if p.tranche_defs.is_empty() {
+            0.0
+        } else if p.max_loan {
+            ltv
+        } else {
+            entered.min(ltv)
+        };
         let max = purchase_max_mortgage(
             a.sustainability,
             a.imputed_rate,
@@ -4841,6 +4848,58 @@ mod tests_ledger {
         let minus = 8.0 + 16.0 + 64.0 + 4096.0 + 8192.0;
         assert_eq!(l.sum(), plus - minus);
         assert_eq!(Ledger::default().sum(), 0.0);
+    }
+}
+
+#[cfg(test)]
+mod issue_371_tests {
+    use super::*;
+
+    /// Purchase in 2030-01 with «80 % des Kaufpreises», price 300'000, one tranche, 1'000'000 in cash.
+    fn simulator() -> Simulator {
+        let v = serde_json::json!({
+            "project": { "name": "Kauf" },
+            "household": { "persons": [ { "id": "A", "name": "A", "birth": "1980-01" } ] },
+            "milestones": [
+                { "id": "start", "kind": "date", "date": "2029-12" },
+                { "id": "end", "kind": "date", "date": "2030-12" }
+            ],
+            "pension": { "pk": { "capital": 0, "at": "start", "lumpsum": 0, "conversion": 0 }, "ahv": { "monthly": 0, "at": "start" } },
+            "flows": { "income": 10000, "spending": 0 },
+            "wealth": { "stocks": 0, "bonds": 0, "cash": 1_000_000, "stockShare": 0, "reserveMonths": 0 },
+            "returns": { "source": "fixed", "fixed": { "stocks": 0, "bonds": 0, "inflation": 0 } },
+            "taxes": { "multiplier": 1.0, "income": [[0, 0]], "wealth": [], "capital": [], "propertyGain": { "brackets": [[0, 0]] } },
+            "realestate": {
+                "emergencyMonths": 0,
+                "affordability": { "sustainability": 1, "imputedRate": 0.05, "fixCosts": 0, "wealthContribution": 0, "maxLoanToValue": 0.8 },
+                "properties": [ { "id": "neu", "name": "Neu", "status": "planned", "price": 300_000, "buy": "2030-01",
+                    "fixCosts": 0, "inflation": false, "mortgage": { "amountMode": "maxLoan", "tranches": [
+                        { "name": "A", "amount": 0, "periods": [ { "type": "fixed", "term": 10, "rate": 0.02 } ] } ] } } ]
+            }
+        });
+        Simulator::new(&serde_json::from_value(v).unwrap()).unwrap()
+    }
+
+    fn purchase(s: &Simulator) -> (Option<f64>, Option<f64>) {
+        let r = s.run(&crate::market::fixed_path(&s.fixed, s.start, s.months()), true);
+        let e = r.property_events.iter().find(|e| e.price.is_some()).expect("purchase");
+        (e.mortgage, e.equity)
+    }
+
+    /// #371/AK2: Without a tranche `try_buy` books no mortgage: the whole price is paid from wealth (before, a
+    /// mortgage of 80 % was booked that no tranche carried: no debt, no interest, wealth too high). The validation
+    /// rejects such a plan (AK1), so the tranches are removed after it.
+    #[test]
+    fn issue_371_ak2_try_buy_without_tranche_books_no_mortgage() {
+        let mut s = simulator();
+        // With the tranche: a mortgage (limited by affordability), the rest as equity.
+        let (mortgage, equity) = purchase(&s);
+        assert!(
+            mortgage.unwrap() > 0.0 && mortgage.unwrap() + equity.unwrap() == 300_000.0,
+            "{mortgage:?}"
+        );
+        s.props[0].tranche_defs.clear();
+        assert_eq!(purchase(&s), (Some(0.0), Some(300_000.0)));
     }
 }
 

@@ -751,6 +751,7 @@
   "engine.series_point_person_unknown": "Punto d’appoggio: persona sconosciuta «{person}»",
   "engine.linear_end_before_start": "La fine ({end:ym}) della retta precede il suo inizio ({start:ym})",
   "engine.curve_points_empty": "Una curva caratteristica richiede almeno un punto d’appoggio",
+  "engine.mortgage_no_tranche": "{name}: ipoteca senza tranche – registrare almeno una tranche.",
   "engine.tranche_no_period": "{name}: nessun periodo ipotecario registrato.",
   "engine.tranche_period_start_missing": "{name}: manca l’inizio del periodo ipotecario in corso",
   "engine.tranche_pillar3a_person_missing": "{name}: la persona «{id}» per il pilastro 3a non esiste.",
