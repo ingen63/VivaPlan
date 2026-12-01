@@ -3173,3 +3173,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #363/AK1 | Meilenstein-Zeilen werden aufgelöst und wie Datumszeilen nach «Monat < Pensionierung» gefiltert; Test mit «ahv» nach dem Schnitt. | ☑ | **gilt** (Golden unverändert) | [optimize.rs](../crates/engine/src/optimize.rs) `issue_363_ak1_ak3_…` | 01.12.2026 ok (Test) |
 | #363/AK2 | Test mit `retire2` als letzter Pensionierung: Die Zeile «retire» davor bleibt. | ☑ | **gilt** | [optimize.rs](../crates/engine/src/optimize.rs) `issue_363_ak2_ak3_…` | 01.12.2026 ok (Test) |
 | #363/AK3 | Gilt für Aktienanteil und Reserve. | ☑ | **gilt** | [optimize.rs](../crates/engine/src/optimize.rs) `issue_363_ak1_ak3_…`, `issue_363_ak2_ak3_…` | 01.12.2026 ok (Test) |
+
+### #364 3-Topf: Netto-Bedarf weicht von der Veranlagung ab
+
+[Issue #364](https://github.com/ingen63/VivaPlan/issues/364) · geschlossen · Umsetzung: 7291fc2
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #364/AK1 | Im Dezember ab 2026 bekommt die Regel-Lebenshaltung in `plan_basis` die 13. Rente wie in `execute`; Test: Netto-Bedarf = Entnahme + Steuer (ohne Grenzen, ohne Wohnkosten). | ☑ | **gilt** (Golden unverändert) | [buckets_need.rs](../crates/engine/tests/buckets_need.rs) `issue_364_ak1_…` | 01.12.2026 ok (Test) |
+| #364/AK2 | `plan_basis` zählt die indirekte Amortisation zum 3a-Abzug wie die Veranlagung; Test. | ☑ | **gilt** | [buckets_need.rs](../crates/engine/tests/buckets_need.rs) `issue_364_ak2_…` | 01.12.2026 ok (Test) |
