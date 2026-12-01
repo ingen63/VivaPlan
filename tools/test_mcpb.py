@@ -1,7 +1,8 @@
 """#213: one-click package for Claude Desktop (tools/mcpb.py). Run: python3 -m unittest tools/test_mcpb.py
 
-Builds the package from the command line of the debug build (built here if missing) and checks it like the package
-build in pakete.yml does: manifest, unpacking, start of `vivaplan mcp`, tool list.
+Builds the package with the starter and the command line of the debug build (built here if missing) and checks it like
+the package build in pakete.yml does: manifest, unpacking, start of the starter and through it of `vivaplan mcp`
+(#383: the folder target/debug stands for the app), tool list.
 """
 import json
 import os
@@ -18,14 +19,16 @@ import mcpb  # noqa: E402
 
 BINARY = mcpb.ROOT / "target" / "debug" / "vivaplan"
 TOOL = mcpb.ROOT / "target" / "debug" / "beta-token"
+STARTER = mcpb.ROOT / "target" / "debug" / "vivaplan-mcpb"
+APP = BINARY.parent  # #383: a folder with vivaplan stands for the app
 # #270/AK11: the debug build checks the beta tokens against the test key of the engine (engine::beta::TEST_SEED)
 os.environ["VIVAPLAN_BETA_TEST_KEY"] = "1"
 TEST_SEED = b"vivaplan-beta-test-key-NOT-REAL!"
 
 
 def cli() -> Path:
-    if not (BINARY.exists() and TOOL.exists()):
-        subprocess.run(["cargo", "build", "-q", "-p", "vivaplan-cli"], cwd=mcpb.ROOT, check=True)
+    if not (BINARY.exists() and TOOL.exists() and STARTER.exists()):
+        subprocess.run(["cargo", "build", "-q", "-p", "vivaplan-cli", "-p", "vivaplan-mcpb"], cwd=mcpb.ROOT, check=True)
     return BINARY
 
 
@@ -44,7 +47,8 @@ class McpbTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.package = mcpb.build(cli(), Path(cls.tmp.name))
+        cli()
+        cls.package = mcpb.build(STARTER, BINARY, Path(cls.tmp.name))
         with zipfile.ZipFile(cls.package) as z:
             cls.names = set(z.namelist())
             cls.manifest = json.loads(z.read("manifest.json"))
@@ -59,19 +63,85 @@ class McpbTest(unittest.TestCase):
         self.assertRegex(self.package.name, r"^VivaPlan_\d+\.\d+\.\d+.*_(aarch64|x86_64)\.mcpb$")
         self.assertEqual(mcpb.check_manifest(self.manifest, self.names), [])
         notes = []
-        self.assertEqual(mcpb.check(self.package, notes=notes), [])
+        self.assertEqual(mcpb.check(self.package, APP, notes=notes), [])
         self.assertTrue(any("needs an activation" in n for n in notes), notes)
         # #270: with a beta token the plan checks run as well
         notes = []
-        self.assertEqual(mcpb.check(self.package, test_token(), notes), [])
+        self.assertEqual(mcpb.check(self.package, APP, test_token(), notes), [])
         self.assertEqual(notes, [])
         m = self.manifest
         self.assertEqual(m["version"], mcpb.app_version())
-        self.assertEqual(m["server"]["mcp_config"]["command"], "${__dirname}/server/vivaplan")
-        self.assertEqual(m["server"]["mcp_config"]["args"][0], "mcp")
+        self.assertEqual(m["server"]["mcp_config"]["command"], "${__dirname}/server/vivaplan-mcpb")
+        self.assertEqual(m["server"]["mcp_config"]["args"][:2], ["--app-dir=${user_config.app_folder}", "mcp"])
         self.assertEqual(m["compatibility"]["platforms"], ["darwin"])
         self.assertTrue(stat.S_ISREG(self.entry_mode) and self.entry_mode & 0o111, oct(self.entry_mode))
-        self.assertEqual(self.names, {"manifest.json", "icon.png", "server/vivaplan"})
+        self.assertEqual(self.names, {"manifest.json", "icon.png", "server/vivaplan-mcpb"})
+
+    def test_issue_383_ak1_package_holds_the_starter_not_the_engine(self):
+        # #383/AK1: the package holds the starter instead of vivaplan, far smaller than the command line
+        with zipfile.ZipFile(self.package) as z:
+            self.assertEqual(z.read(mcpb.ENTRY), STARTER.read_bytes())
+        self.assertLess(STARTER.stat().st_size, BINARY.stat().st_size / 3)
+        self.assertIn("needs the app", self.manifest["long_description"])
+
+    def test_issue_383_ak7_check_needs_an_app(self):
+        # #383/AK7: without an app (bundle or folder with vivaplan) the check cannot run
+        with tempfile.TemporaryDirectory() as tmp:
+            errors = mcpb.check(self.package, Path(tmp))
+        self.assertTrue(errors and "no VivaPlan app" in errors[0], errors)
+        self.assertEqual(mcpb.app_program(APP), BINARY)
+
+    def test_issue_383_ak7_check_reports_wrong_refusals(self):
+        # #383/AK7: the check reports a server that does not refuse as expected (here: the app itself without starter)
+        command = lambda **kw: [str(BINARY), "mcp", "--mcpb-api=1", "--read-only=false"]  # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp:
+            errors = mcpb.check_refusals(command, Path(tmp))
+        self.assertEqual(len(errors), 2, errors)  # missing app and wrong folder; the contract numbers are refused
+        self.assertTrue(any(e.startswith("app missing (AK4)") for e in errors), errors)
+        self.assertTrue(any(e.startswith("wrong folder (AK5)") for e in errors), errors)
+
+    def test_issue_383_ak6_check_reads_the_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            self.assertIn("not recorded", mcpb.check_record(data, "1.0.0")[0])
+            (data / "mcpb.json").write_text(json.dumps({"mcpbApi": mcpb.MCPB_API, "version": "1.0.0"}))
+            self.assertEqual(mcpb.check_record(data, "1.0.0"), [])
+            self.assertIn("wrongly", mcpb.check_record(data, "2.0.0")[0])
+
+    def test_issue_383_ak9_contract_of_the_package_is_recorded(self):
+        # #383/AK9: arguments and fields of the package are those of tools/mcpb-contract/<mcpb_api>.json; a change
+        # without a new number is reported (and stops the build)
+        self.assertEqual(mcpb.check_contract(), [])
+        c = mcpb.contract()
+        self.assertEqual(c["mcpb_api"], mcpb.MCPB_API)
+        self.assertIn(f"--mcpb-api={mcpb.MCPB_API}", c["args"])
+        saved = (mcpb.ARGS, mcpb.USER_CONFIG, mcpb.MCPB_API)
+        try:
+            mcpb.ARGS = [*saved[0], "--new"]
+            self.assertIn("contract changed", mcpb.check_contract()[0])
+            mcpb.ARGS = saved[0]
+            mcpb.USER_CONFIG = {**saved[1], "read_only": {**saved[1]["read_only"], "type": "string"}}
+            self.assertIn("user_config", mcpb.check_contract()[0])
+            with self.assertRaisesRegex(SystemExit, "raise mcpb_api"):
+                mcpb.build(STARTER, BINARY, Path(self.tmp.name))
+            mcpb.USER_CONFIG = saved[1]
+            mcpb.MCPB_API = 999
+            self.assertIn("missing; raise mcpb_api", mcpb.check_contract()[0])
+        finally:
+            mcpb.ARGS, mcpb.USER_CONFIG, mcpb.MCPB_API = saved
+
+    def test_issue_383_ak5_manifest_asks_for_the_app_folder(self):
+        # #383/AK5: optional folder without default, passed to the starter as --app-dir=…
+        app = self.manifest["user_config"]["app_folder"]
+        self.assertEqual((app["type"], app["required"]), ("directory", False))
+        self.assertNotIn("default", app)
+        self.assertEqual(app["title"], "VivaPlan app folder")
+        config = self.manifest["user_config"]
+        for c in ({k: v for k, v in config.items() if k != "app_folder"},
+                  {**config, "app_folder": {**app, "required": True}},
+                  {**config, "app_folder": {**app, "default": "/Applications"}}):
+            errors = mcpb.check_manifest({**self.manifest, "user_config": c}, self.names)
+            self.assertTrue(any("user_config.app_folder" in e for e in errors), errors)
 
     def test_issue_213_ak1_tool_list_matches_the_server(self):
         # the tool list of the manifest is the server's (crates/cli/tests/mcp-tools.json), each with a short text
@@ -103,7 +173,7 @@ class McpbTest(unittest.TestCase):
             bad = Path(tmp) / "bad.mcpb"
             with zipfile.ZipFile(bad, "w") as z:
                 z.writestr("readme.txt", "x")
-            self.assertEqual(mcpb.check(bad), ["manifest.json missing at the root of the package"])
+            self.assertEqual(mcpb.check(bad, APP), ["manifest.json missing at the root of the package"])
             # entry point without execute permission and not a program: both are reported
             with zipfile.ZipFile(bad, "w") as z:
                 z.writestr("manifest.json", json.dumps(self.manifest))
@@ -112,7 +182,7 @@ class McpbTest(unittest.TestCase):
                 info.create_system = 3
                 info.external_attr = (stat.S_IFREG | 0o644) << 16
                 z.writestr(info, b"not a program")
-            errors = mcpb.check(bad)
+            errors = mcpb.check(bad, APP)
             self.assertTrue(any("not executable" in e for e in errors), errors)
             self.assertTrue(any("server does not start" in e for e in errors), errors)
 
@@ -122,8 +192,10 @@ class McpbTest(unittest.TestCase):
         step = flow[flow.index("name: Ein-Klick-Paket für Claude Desktop"):]
         step = step[: step.index("- name:", 1)]
         self.assertIn("if: matrix.name == 'macos'", step)
-        self.assertIn("tools/mcpb.py build --binary target/release/bundle/macos/VivaPlan.app/Contents/MacOS/vivaplan", step)
-        self.assertIn('tools/mcpb.py check "$mcpb"', step)
+        self.assertIn("cargo build --release -p vivaplan-mcpb", step)
+        self.assertIn("tools/mcpb.py build --starter target/release/vivaplan-mcpb", step)
+        self.assertIn("--binary target/release/bundle/macos/VivaPlan.app/Contents/MacOS/vivaplan", step)
+        self.assertIn('tools/mcpb.py check "$mcpb" --app target/release/bundle/macos/VivaPlan.app', step)
         self.assertIn("target/release/bundle/mcpb/*.mcpb", flow[flow.index("upload-artifact"):])
 
     def test_issue_263_ak1_ak5_manifest_asks_for_plan_folder_and_read_only(self):
@@ -135,11 +207,15 @@ class McpbTest(unittest.TestCase):
         self.assertEqual(config["read_only"]["type"], "boolean")
         self.assertIs(config["read_only"]["default"], False)
         args = self.manifest["server"]["mcp_config"]["args"]
-        self.assertEqual(args, ["mcp", "--allow-dir", "${user_config.plan_folder}", "--read-only=${user_config.read_only}",
-                                "--beta-token=${user_config.beta_token}"])
-        self.assertEqual(mcpb.with_config(args, {"plan_folder": Path("/a b"), "read_only": True, "beta_token": "VP1.x"}),
-                         ["mcp", "--allow-dir", "/a b", "--read-only=true", "--beta-token=VP1.x"])
-        self.assertEqual(mcpb.with_config(args, {"plan_folder": "/a", "read_only": False})[-2], "--read-only=false")
+        version = self.manifest["version"]
+        self.assertEqual(args, ["--app-dir=${user_config.app_folder}", "mcp", "--allow-dir", "${user_config.plan_folder}",
+                                "--read-only=${user_config.read_only}", "--beta-token=${user_config.beta_token}",
+                                "--mcpb-api=1", f"--mcpb-version={version}"])
+        self.assertEqual(mcpb.with_config(args, {"plan_folder": Path("/a b"), "read_only": True, "beta_token": "VP1.x",
+                                                 "app_folder": ""}),
+                         ["--app-dir=", "mcp", "--allow-dir", "/a b", "--read-only=true", "--beta-token=VP1.x",
+                          "--mcpb-api=1", f"--mcpb-version={version}"])
+        self.assertEqual(mcpb.with_config(args, {"plan_folder": "/a", "read_only": False})[4], "--read-only=false")
         self.assertIn("plan folder", self.manifest["long_description"])
 
     def test_issue_346_ak5_read_only_switch_says_what_it_does(self):

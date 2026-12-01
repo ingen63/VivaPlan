@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/engine", "crates/cli", "crates/app"]
+members = ["crates/engine", "crates/cli", "crates/app", "crates/mcpb"]
 
 [workspace.package]
 version = "1.0.0-beta.4"

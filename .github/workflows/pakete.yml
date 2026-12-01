@@ -170,16 +170,19 @@ jobs:
             tar -xzf "$tgz" -C "$dir"
             check "$dir/VivaPlan.app"
           done
-      # #213/AK1: Ein-Klick-Paket für Claude Desktop (.mcpb, nur macOS) mit der Kommandozeile aus dem .app; die Prüfung
-      # packt es aus, prüft das Manifest und startet `vivaplan mcp` wie Claude Desktop.
+      # #213/AK1: Ein-Klick-Paket für Claude Desktop (.mcpb, nur macOS). #383: Es enthält nur den Starter
+      # `vivaplan-mcpb`, der die `vivaplan` der installierten App startet; die Werkzeugliste kommt aus der Kommandozeile
+      # im .app. Die Prüfung packt es aus, prüft Manifest und Vertrag und startet es wie Claude Desktop gegen das .app:
+      # App gefunden, App fehlt, falscher Ordner, Paket zu alt, App zu alt; ein Fehler bricht den Lauf ab.
       - name: Ein-Klick-Paket für Claude Desktop
         if: matrix.name == 'macos'
         shell: bash
         run: |
           set -euo pipefail
-          mcpb=$(python3 tools/mcpb.py build --binary target/release/bundle/macos/VivaPlan.app/Contents/MacOS/vivaplan \
-            --out target/release/bundle/mcpb)
-          python3 tools/mcpb.py check "$mcpb" | tee -a "$GITHUB_STEP_SUMMARY"
+          cargo build --release -p vivaplan-mcpb
+          mcpb=$(python3 tools/mcpb.py build --starter target/release/vivaplan-mcpb \
+            --binary target/release/bundle/macos/VivaPlan.app/Contents/MacOS/vivaplan --out target/release/bundle/mcpb)
+          python3 tools/mcpb.py check "$mcpb" --app target/release/bundle/macos/VivaPlan.app | tee -a "$GITHUB_STEP_SUMMARY"
       # #141: Rauchtest vor dem Release-Entwurf: Die gebaute App öffnet Fenster und Webansicht, rechnet die
       # Beispielplanung und beendet sich (Code 0 = in Ordnung). Unter Linux in einer virtuellen Anzeige (xvfb);
       # unter Windows hat die App keine Konsole, die Meldung steht deshalb in VIVAPLAN_SMOKE_OUT.

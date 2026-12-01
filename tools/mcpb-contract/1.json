@@ -1,0 +1,20 @@
+{
+  "mcpb_api": 1,
+  "comment": "#383: what the one-click package (.mcpb) with this contract number sends. starter_args are taken by the starter, args go to `vivaplan mcp` ({version} = version of the package). Never change this file; a new contract gets a new file (docs/ENTWICKLUNG.md).",
+  "starter_args": ["--app-dir=${user_config.app_folder}"],
+  "args": [
+    "mcp",
+    "--allow-dir",
+    "${user_config.plan_folder}",
+    "--read-only=${user_config.read_only}",
+    "--beta-token=${user_config.beta_token}",
+    "--mcpb-api=1",
+    "--mcpb-version={version}"
+  ],
+  "user_config": {
+    "plan_folder": "directory",
+    "read_only": "boolean",
+    "beta_token": "string",
+    "app_folder": "directory"
+  }
+}

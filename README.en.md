@@ -149,6 +149,11 @@ The packages are not signed. The operating system therefore warns on the first s
 Claude Desktop also warns when installing the `.mcpb` that the extension gets access to everything on the computer.
 Claude Desktop shows this for every extension; VivaPlan itself enforces the limit to the plan folder.
 
+**AI package for Claude Desktop:** the `.mcpb` needs the installed app and starts its program `vivaplan` (looked for in
+“Applications” and “~/Applications”; if the app is elsewhere, enter the folder in the field “VivaPlan app folder” when
+installing). After an update of the app, restarting Claude Desktop is enough. If you have the package of 1.0.0-beta.4
+or earlier, install the new package once.
+
 **Beta token (closed beta):** At the first start the app asks for your personal beta token, one line starting with
 `VP1.beta.`. The activation then lasts on this computer, also after updates. The date in the token is a redemption
 deadline: it can only be entered until then; an activated installation keeps running afterwards. If the app is

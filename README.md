@@ -162,6 +162,11 @@ Die Pakete sind nicht signiert. Beim ersten Start warnt das Betriebssystem desha
 Auch Claude Desktop warnt beim Installieren des `.mcpb`, die Erweiterung erhalte Zugriff auf alles auf dem Computer. Das
 zeigt Claude Desktop bei jeder Erweiterung; die Begrenzung auf den Planordner setzt VivaPlan selbst durch.
 
+**KI-Paket für Claude Desktop:** Das `.mcpb` braucht die installierte App und startet deren Programm `vivaplan` (gesucht
+unter «Programme» und «~/Programme»; liegt die App anderswo, beim Installieren im Feld «VivaPlan app folder» den Ordner
+angeben). Nach einem Update der App genügt ein Neustart von Claude Desktop. Wer das Paket von 1.0.0-beta.4 oder früher
+hat, installiert das neue Paket einmal.
+
 **Beta-Token (geschlossene Beta):** Beim ersten Start fragt die App nach Ihrem persönlichen Beta-Token, einer Zeile,
 die mit `VP1.beta.` beginnt. Die Aktivierung gilt danach dauerhaft für diesen Rechner, auch nach Updates. Das Datum im
 Token ist eine Einlösefrist: Nur bis dann lässt es sich eingeben, eine aktivierte Installation läuft auch danach weiter.

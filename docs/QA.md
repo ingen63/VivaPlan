@@ -325,6 +325,23 @@ bestehende Erweiterung nicht ersetzt. Vorher `python3 tools/mcpb.py check <Paket
 6. Nach einem App-Update und dem Neustart von Claude rechnet die neue Version, ohne das Paket neu zu installieren.
 7. Versuchspaket entfernen, bisherige Erweiterung wieder aktivieren; Ergebnis mit Datum und Versionen im Issue festhalten.
 
+## Prüfung von Hand: KI-Paket mit Starter (#383)
+
+Auf einem Mac mit Claude Desktop und der App der Version mit dem Starter (oder neuer) in `/Applications`. Paket:
+`VivaPlan_<Version>_aarch64.mcpb` aus dem Lauf «Installationspakete» (dort mit `tools/mcpb.py check --app` geprüft).
+
+1. Bestehende Erweiterung «VivaPlan» entfernen, das neue Paket installieren (Planordner mit einer erfundenen Planung,
+   Feld «VivaPlan app folder» leer). Beim ersten Start keine Warnung von Gatekeeper.
+2. «Welche Version von VivaPlan rechnet?»: die KI nennt die Version der App; das Protokoll der Erweiterung
+   (`~/Library/Logs/Claude/mcp-server-VivaPlan.log`) zeigt `vivaplan-mcpb: starting /Applications/VivaPlan.app/…`.
+3. Planung öffnen und als Kopie speichern; «Nur lesen» verhindert das Speichern (wie #382).
+4. App vorübergehend umbenennen (`VivaPlan-alt.app`), Claude neu starten: Die KI meldet «VivaPlan app not found …» mit
+   beiden Wegen. Im Feld «VivaPlan app folder» `/Applications/VivaPlan-alt.app` angeben, Claude neu starten: rechnet
+   wieder. Einen leeren Ordner angeben: «No VivaPlan app in the given folder: …». Danach zurückbenennen, Feld leeren.
+5. AK2: Nach dem nächsten App-Update (ohne das Paket neu zu installieren) Claude neu starten: die KI nennt die neue
+   Version. `~/Library/Application Support/ch.vivaplan-app.desktop/mcpb.json` nennt `mcpbApi` und die Version des Pakets.
+6. Ergebnis mit Datum und Versionen im Issue festhalten.
+
 ## Offene Punkte
 
 1. ~~**Cashflow-Invariante mit Immobilien, Pensionskasse und 3a**~~ – erledigt mit #133: Der Monatsdatensatz führt intern

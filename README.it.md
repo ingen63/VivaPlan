@@ -157,6 +157,11 @@ I pacchetti non sono firmati. Al primo avvio il sistema operativo mostra quindi 
 Anche Claude Desktop avvisa durante l’installazione del `.mcpb` che l’estensione ottiene accesso a tutto il computer.
 Claude Desktop lo mostra per ogni estensione; il limite alla cartella delle pianificazioni lo impone VivaPlan stesso.
 
+**Pacchetto IA per Claude Desktop:** il `.mcpb` richiede l’app installata e avvia il suo programma `vivaplan` (cercato
+in «Applicazioni» e «~/Applicazioni»; se l’app si trova altrove, indicare la cartella nel campo «VivaPlan app folder»
+durante l’installazione). Dopo un aggiornamento dell’app basta riavviare Claude Desktop. Chi ha il pacchetto della
+versione 1.0.0-beta.4 o precedente installa una volta il nuovo pacchetto.
+
 **Token beta (beta chiusa):** al primo avvio l’app chiede il token beta personale, una riga che inizia con
 `VP1.beta.`. L’attivazione vale poi in modo permanente per questo computer, anche dopo gli aggiornamenti. La data nel
 token è un termine di riscatto: solo fino ad allora può essere inserito; un’installazione attivata continua a

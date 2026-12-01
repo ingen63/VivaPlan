@@ -4888,6 +4888,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "vivaplan-mcpb"
+version = "1.0.0-beta.4"
+dependencies = [
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "vswhom"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

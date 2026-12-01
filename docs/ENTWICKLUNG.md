@@ -12,6 +12,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/engine/data/` | Datenbibliothek: ausgelieferte Zeitreihen (`Shiller CHF.csv`, `Shiller USD.csv`, `Welt (JST).csv`), die Steuerdatei `steuern-<Jahr>.json` (#63) sowie in `crates/engine/data/quellen/` SNB-Auszüge und die JST-Tabelle mit Auszug (die Shiller-Originaldatei wird nicht mitgeliefert, siehe `QUELLEN.md`) |
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver) |
+| `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
 | `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern |
 | `crates/app/ui/` | Oberfläche: Editor, Live-Vorschau, Ergebnisansicht (HTML/JS ohne externe Bibliotheken), Hilfe in `hilfe/` |
 | `e2e/` | Oberflächentests (Playwright) |
@@ -242,13 +243,15 @@ eine vorhandene Datei, schickt `mod.rs` statt der Antwort eine Anfrage `elicitat
 die Antwort des Programms (`accept` mit `replace: true`) löst `edit::write` aus (Regel 4 erneut, `.bak`, dann
 `api::write_plan` über eine Zwischendatei), danach geht die Antwort auf den ursprünglichen Aufruf hinaus.
 
-**Ein-Klick-Paket und «Mit KI verbinden» (#213):** `tools/mcpb.py build --binary <vivaplan> --out <ordner>` schreibt
-`VivaPlan_<Version>_<Architektur>.mcpb`, ein ZIP mit `manifest.json` (MCPB, `manifest_version` 0.2, `server.type`
-`binary`, `mcp_config` `${__dirname}/server/vivaplan mcp --allow-dir ${user_config.plan_folder}
---read-only=${user_config.read_only}`, `user_config` Planordner und «nur lesen», `compatibility.platforms` `darwin`), dem Programm unter
-`server/vivaplan` (Unix-Rechte 755 im ZIP) und `icon.png`. Die Werkzeugliste des Manifests fragt das Skript beim
-Server selbst ab (`tools/list`, erster Satz der Beschreibung). `tools/mcpb.py check <paket>` prüft das Manifest, packt
-aus und startet den Server wie Claude Desktop; `pakete.yml` baut und prüft das Paket unter macOS, Tests in
+**Ein-Klick-Paket und «Mit KI verbinden» (#213):** `tools/mcpb.py build --starter <vivaplan-mcpb> --binary <vivaplan>
+--out <ordner>` schreibt `VivaPlan_<Version>_<Architektur>.mcpb`, ein ZIP mit `manifest.json` (MCPB, `manifest_version`
+0.2, `server.type` `binary`, `mcp_config` `${__dirname}/server/vivaplan-mcpb --app-dir=${user_config.app_folder} mcp
+--allow-dir ${user_config.plan_folder} --read-only=${user_config.read_only} --beta-token=${user_config.beta_token}
+--mcpb-api=<n> --mcpb-version=<Version>`, `user_config` Planordner, «nur lesen», Beta-Token und Ordner der App,
+`compatibility.platforms` `darwin`), dem Starter unter `server/vivaplan-mcpb` (Unix-Rechte 755 im ZIP) und `icon.png`.
+Die Werkzeugliste des Manifests fragt das Skript beim Server `--binary` ab (`tools/list`, erster Satz der
+Beschreibung). `tools/mcpb.py check <paket> --app <VivaPlan.app oder Ordner mit vivaplan>` prüft das Manifest, packt
+aus und startet den Starter wie Claude Desktop gegen diese App; `pakete.yml` baut und prüft das Paket unter macOS, Tests in
 `tools/test_mcpb.py` (in `make test-quiet`). Nur Python-Standardbibliothek. Der Dialog (`showConnectAi` in `app.js`)
 nimmt den Pfad des Programms aus `app_info.cliPath` (`cli_next_to`: das Programm neben `current_exe`, nicht bei
 AppImage und App Translocation), sonst den Standardpfad des Systems; kopiert wird mit `navigator.clipboard`.
@@ -261,6 +264,36 @@ Paket übergibt den Schalter «nur lesen» als `--read-only=true|false`, weil da
 speichert und öffnet dort eine Planung, erwartet die Ablehnung einer Planung ausserhalb und mit «nur lesen» kein
 `plan_save`. Der Dialog nimmt den Planordner aus `app_info.planDir` (`plan_dir`) und wählt ihn mit
 `pick_plan_folder`.
+
+**Starter des KI-Pakets (#383):** `crates/mcpb` (Programm `vivaplan-mcpb`) hängt nur von `serde_json` ab, nicht vom
+Rechenkern, und steht in `tools/check-network-free.sh`. Er nimmt `--app-dir=<ordner>` heraus (leer oder nicht ersetzter
+Platzhalter = nicht angegeben), sucht `vivaplan` im angegebenen Ordner (ohne Rückfall auf die Suche), sonst unter
+`/Applications/VivaPlan.app` und `~/Applications/VivaPlan.app`, und ersetzt sich mit `exec` durch diese `vivaplan`
+mit den übrigen Argumenten. Ohne App antwortet er selbst nach MCP (`serve.rs`: `initialize`, `ping`, `tools/list` mit
+den Werkzeugen aus `manifest.json` neben `server/`, jeder `tools/call` mit dem Hinweis). Die Umgebungsvariable
+`VIVAPLAN_MCPB_SEARCH` ersetzt die Suchorte (`:`-getrennt, leer = keine); sie dient nur den Prüfungen, damit eine
+installierte App nicht gefunden wird. `tools/mcpb.py check` prüft damit: App gefunden (Planordner, «Nur lesen»,
+Beta-Aktivierung, `serverInfo.version` = Version der App, `mcpb.json` im Datenordner), App fehlt, falscher Ordner,
+Paket zu alt (`--mcpb-api=0`) und App zu alt (`--mcpb-api=9999`). Windows und Linux: #321.
+
+**Vertrag zwischen KI-Paket und App (#383):** Vertrag ist alles, was das Paket an `vivaplan mcp` schickt: die
+Argumente (`--allow-dir`, `--read-only=…`, `--beta-token=…`, `--mcpb-api=…`, `--mcpb-version=…`, dazu `--app-dir=…` für
+den Starter) und die Felder bei der Installation (`user_config`) mit Typ und Form der Werte (z. B. `true`/`false`). Die
+Werkzeugliste gehört nicht dazu, die KI fragt sie bei jedem Start ab. Zwei Nummern:
+
+- `mcpb_api` des Pakets (`MCPB_API` in `tools/mcpb.py`, `MCPB_API` in `crates/cli/src/mcp/contract.rs`) steigt, sobald
+  das Paket etwas Neues schickt (neues Feld, neues Argument, neue Bedeutung). Dann eine neue Datei
+  `tools/mcpb-contract/<n>.json` anlegen (die alten bleiben unverändert) und `vivaplan mcp` das Neue annehmen lassen.
+- Die kleinste angenommene Nummer der App (`MCPB_API_MIN` in `contract.rs`) steigt nur, wenn die App etwas nicht mehr
+  annimmt, das ältere Pakete schicken. Regelfall ist, das alte Argument weiter anzunehmen.
+
+Zwei Tests halten das fest: `tools/test_mcpb.py` (`check_contract`, auch in `tools/mcpb.py build`) vergleicht
+`STARTER_ARGS`, `ARGS` und die Typen von `USER_CONFIG` mit `tools/mcpb-contract/<MCPB_API>.json` und meldet sonst
+«contract changed: raise mcpb_api and create a new file». `crates/cli/tests/mcpb.rs` übergibt die Argumente jeder
+festgehaltenen Nummer an `vivaplan mcp` und prüft, dass ab der kleinsten angenommenen alle fehlerfrei gelesen werden und
+dasselbe bewirken (Planordner gilt, «Nur lesen» verhindert `plan_save`, Token aktiviert, `mcpb.json` geschrieben);
+darunter muss die Antwort «outdated» lauten. Wird ein Argument umbenannt oder entfernt, schlägt er fehl. Ob ein Bruch in
+Kauf genommen wird, entscheidet der Mensch; er ist im Commit sichtbar (neue Vertragsdatei oder angehobene Nummer).
 
 **App-Icon (#185):** Quellen sind `crates/app/icons/icon.svg` (Variante «Gipfelweg – Abendrot», ab 48 px) und die
 vereinfachte Fassung `crates/app/icons/icon-small.svg` (ohne Weg, grössere Sonne; 16, 24 und 32 px). Nach einer Änderung

@@ -161,6 +161,11 @@ Les paquets ne sont pas signés. Au premier démarrage, le système d’exploita
 Claude Desktop avertit aussi lors de l’installation du `.mcpb` que l’extension obtient l’accès à tout l’ordinateur.
 Claude Desktop l’affiche pour chaque extension; VivaPlan applique lui-même la limite au dossier des planifications.
 
+**Paquet IA pour Claude Desktop:** le `.mcpb` a besoin de l’application installée et démarre son programme `vivaplan`
+(cherché dans « Applications » et « ~/Applications » ; si l’application se trouve ailleurs, indiquez le dossier dans le
+champ « VivaPlan app folder » lors de l’installation). Après une mise à jour de l’application, il suffit de redémarrer
+Claude Desktop. Si vous avez le paquet de la version 1.0.0-beta.4 ou antérieure, installez une fois le nouveau paquet.
+
 **Jeton bêta (bêta fermée):** au premier démarrage, l’app demande votre jeton bêta personnel, une ligne commençant par
 `VP1.beta.`. L’activation vaut ensuite durablement pour cet ordinateur, même après les mises à jour. La date du jeton
 est un délai d’utilisation: il ne peut être saisi que jusque-là; une installation activée continue ensuite de

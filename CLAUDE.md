@@ -1,6 +1,6 @@
 # Arbeitsanleitung für Claude Code
 
-Lokale Desktop-App (Tauri 2/Rust) für die Schweizer Pensionsplanung. Workspace: `crates/engine` (Rechenkern), `crates/cli` (`vivaplan`), `crates/app` (Desktop-App, Oberfläche in `crates/app/ui/`: HTML/CSS/JS ohne Bibliotheken und ohne Build-Schritt); `fuzz/` ist ein eigener Workspace. Technik, Ordner und Rechenregeln: `docs/ENTWICKLUNG.md`; Überblick `docs/BESCHREIBUNG.md`; Tests `docs/TESTS.md`, `docs/QA.md`.
+Lokale Desktop-App (Tauri 2/Rust) für die Schweizer Pensionsplanung. Workspace: `crates/engine` (Rechenkern), `crates/cli` (`vivaplan`), `crates/app` (Desktop-App, Oberfläche in `crates/app/ui/`: HTML/CSS/JS ohne Bibliotheken und ohne Build-Schritt), `crates/mcpb` (Starter des KI-Pakets, #383); `fuzz/` ist ein eigener Workspace. Technik, Ordner und Rechenregeln: `docs/ENTWICKLUNG.md`; Überblick `docs/BESCHREIBUNG.md`; Tests `docs/TESTS.md`, `docs/QA.md`.
 
 ## Sprache
 

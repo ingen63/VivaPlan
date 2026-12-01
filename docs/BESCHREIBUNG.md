@@ -638,7 +638,20 @@ in die Zwischenablage. Jede Zeile enthält den Planordner als `--allow-dir` (#26
 zuletzt geöffneten Planung, sonst der Dokumente-Ordner, änderbar über «Ordner wählen …»; der Schalter «Nur lesen»
 (Standard aus) ergänzt `--read-only`. Die App richtet nichts selbst ein und greift nicht aufs Netz zu. Für Claude Desktop unter macOS
 enthält jede Version das Ein-Klick-Paket `VivaPlan_<Version>_aarch64.mcpb` (MCP Bundle mit `manifest.json`, dem
-Programm `vivaplan` und dem Symbol); ein Doppelklick installiert VivaPlan als Erweiterung. Beim Installieren fragt
+Starter `vivaplan-mcpb` und dem Symbol); ein Doppelklick installiert VivaPlan als Erweiterung. Das Paket enthält keinen
+Rechenkern (#383): Der Starter sucht die App im Feld «VivaPlan app folder» (freiwillig, ohne Vorgabe; das Bundle, der
+Ordner mit `VivaPlan.app` oder ein Ordner mit `vivaplan`), sonst unter `/Applications/VivaPlan.app` und
+`~/Applications/VivaPlan.app`, und ersetzt sich durch deren `vivaplan mcp` mit den Argumenten des Pakets. Die KI rechnet
+so immer mit der Version der App (`serverInfo.version`); nach einem App-Update genügt ein Neustart von Claude Desktop.
+Wer das Paket von 1.0.0-beta.4 oder früher hat, installiert das neue Paket einmal. Findet der Starter keine App, meldet
+er sich selbst als Server an und beantwortet jeden Werkzeugaufruf mit dem Hinweis, die App zu installieren (Adresse der
+Release-Seite) oder ihren Ordner anzugeben; liegt im angegebenen Ordner keine App, nennt er den Ordner. Er lädt nichts
+herunter. Zwischen Paket und App gilt die Vertragsnummer `mcpb_api` (`--mcpb-api=<n>`, dazu `--mcpb-version=<v>`):
+`vivaplan mcp` nimmt jede Nummer zwischen seiner kleinsten angenommenen und seiner eigenen an; ist die des Pakets
+kleiner, beantwortet es jeden Werkzeugaufruf mit «VivaPlan extension for Claude Desktop outdated …» (aktuelles Paket
+über *Hilfe → Mit KI verbinden …*), ist sie grösser, mit «VivaPlan app outdated …»; Anmelden und Werkzeugliste gehen
+weiter. Nummer und Version des Pakets schreibt `vivaplan mcp` beim Start in den Datenordner der App (`mcpb.json`, für
+den Hinweis in der App, #384); ohne Nummer schreibt es nichts. Beim Installieren fragt
 Claude Desktop nach dem Planordner (`user_config` vom Typ Ordner, Pflicht, ohne Vorgabe: der Ordner wird bei der Installation gewählt, weil Claude Desktop einen Platzhalter wie `${DOCUMENTS}` wörtlich speichert, #345) und dem Schalter
 «Nur lesen» (Read only, Standard aus); das Paket übergibt sie als `--allow-dir <ordner>` und `--read-only=true|false`.
 Rückfragen (#346): Ausser `plan_save` sind alle Werkzeuge als «nur lesend» markiert (`readOnlyHint`), auch `plan_set`,

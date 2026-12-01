@@ -10,6 +10,7 @@
 //! (`elicitation/create`, rule 2 of section 7) and writes only when the answer accepts.
 
 mod compute;
+mod contract;
 mod edit;
 mod privacy;
 mod session;
@@ -66,7 +67,7 @@ const METHOD_NOT_FOUND: i64 = -32601;
 const INVALID_PARAMS: i64 = -32602;
 
 const OPTIONS: &str = "vivaplan mcp [--data-dir <folder>] [--library <folder>] [--names] [--read-only[=true|false]] \
-     [--allow-dir <folder>]… [--beta-token=<token>]";
+     [--allow-dir <folder>]… [--beta-token=<token>] [--mcpb-api=<n> [--mcpb-version=<v>]]";
 
 /// `vivaplan mcp`: answers the messages of the standard input on the standard output until the input ends.
 pub(crate) fn cmd_mcp(args: &[String]) -> crate::R {
@@ -75,10 +76,11 @@ pub(crate) fn cmd_mcp(args: &[String]) -> crate::R {
         match args[i].as_str() {
             "--data-dir" | "--library" | "--allow-dir" if i + 1 < args.len() => i += 2,
             "--names" => i += 1,
-            other if read_only_flag(other).is_some() || other.starts_with("--beta-token=") => i += 1,
+            other if read_only_flag(other).is_some() || is_package_flag(other) => i += 1,
             other => return Err(format!("Unknown option {other}; {OPTIONS}").into()),
         }
     }
+    let package = contract::package(args)?;
     let data = crate::app_data(args)?;
     let mut session = Session::new(data, args.iter().any(|a| a == "--names"));
     session.read_only = args.iter().any(|a| read_only_flag(a) == Some(true));
@@ -95,7 +97,7 @@ pub(crate) fn cmd_mcp(args: &[String]) -> crate::R {
             }
         }
     }
-    session.locked = beta_lock(args);
+    session.locked = package_lock(args, package.as_ref()).or_else(|| beta_lock(args));
     if let Some(text) = &session.locked {
         eprintln!("{text}");
     }
@@ -112,6 +114,26 @@ pub(crate) fn cmd_mcp(args: &[String]) -> crate::R {
             server.out.send(&answer);
         }
     }
+}
+
+/// #270, #383: the arguments of the one-click package that carry their value after `=`.
+fn is_package_flag(arg: &str) -> bool {
+    ["--beta-token=", "--mcpb-api=", "--mcpb-version="]
+        .iter()
+        .any(|p| arg.starts_with(p))
+}
+
+/// #383/AK3, AK6: records the package in the data folder of the app; `Some(text)` for every tool call if this server
+/// does not accept its contract number. Checked before the activation: an outdated package is named first.
+fn package_lock(args: &[String], package: Option<&contract::Package>) -> Option<String> {
+    let package = package?;
+    let dir = crate::opt(args, &["--data-dir"])
+        .map(PathBuf::from)
+        .or_else(engine::appdata::default_dir);
+    if let Err(e) = contract::record(dir.as_deref(), package) {
+        eprintln!("Contract of the package not recorded: {e}");
+    }
+    contract::refusal(package.api).map(String::from)
 }
 
 /// #263/AK5: `--read-only`, or `--read-only=true|false` as the one-click package passes its switch (the package

@@ -2,7 +2,8 @@
 # #157: checks that no network library is among the app's dependencies (promise «keine Netzwerkzugriffe»).
 # #309: the only exception is the search for updates of the desktop app (only with consent): in vivaplan-app the
 # plugin tauri-plugin-updater may be a direct dependency, and the network libraries below it are allowed. The engine
-# and the command line (with `vivaplan mcp`) stay without any network library, the updater included.
+# and the command line (with `vivaplan mcp`) stay without any network library, the updater included; #383: so does
+# the starter of the package for Claude Desktop (vivaplan-mcpb).
 #
 # Usage:  tools/check-network-free.sh                    cargo tree for the three packages and all desktop targets
 #         tools/check-network-free.sh `--liste` FILE      checks a given list in cargo tree format (test mode, strict)
@@ -24,7 +25,7 @@ BLOCKLIST=(
   tungstenite tokio-tungstenite async-tungstenite
   tauri-plugin-http tauri-plugin-updater tauri-plugin-websocket tauri-plugin-upload
 )
-PACKAGES=(vivaplan-app vivaplan-engine vivaplan-cli)
+PACKAGES=(vivaplan-app vivaplan-engine vivaplan-cli vivaplan-mcpb)
 TARGETS=(
   x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
   x86_64-pc-windows-msvc aarch64-pc-windows-msvc
