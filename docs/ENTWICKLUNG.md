@@ -436,6 +436,8 @@ $B import-snb devkum.csv rendoblim.csv           # SNB-Daten aktualisieren, CHF-
 make test                                        # alle Tests (nextest, Grund in docs/TESTS.md)
 make ui-unit                                     # Hilfsfunktionen der Oberfläche (node --test)
 make clippy                                      # clippy ohne Warnungen (läuft bei jedem Push)
+make test-blocks                                 # eingebettete Testblöcke über 100 Zeilen (#316)
+make reference-run                               # Referenzrechnung: Laufzeit und Speicher (#316)
 make english                                     # Code intern englisch: deutsche Kommentare und Testnamen (#165)
 tools/ui-smoke.sh                                # Oberflächentest
 cargo llvm-cov --workspace --exclude vivaplan-app --summary-only   # Testabdeckung
@@ -1372,6 +1374,36 @@ Deutschen (`COMPLETE`: Sprachen mit allen Dateien) und dass die in der Hilfe zit
 in “…”, Französisch und Italienisch: in «…») in der Texttabelle der Sprache stehen; andere Zitate (Beispiele, Eingaben) stehen in ‘…’
 bzw. ‹…›.
 
+## Grenzen für Funktionen und Dateien (#316)
+
+Ziel für neuen Code: **Funktionen höchstens 60 Zeilen und Komplexität 15**, Dateien höchstens rund 500 Zeilen Code
+(ohne Tests). Gemessen wird mit clippy: `too_many_lines` zählt die Zeilen einer Funktion ohne Leer- und
+Kommentarzeilen, `cognitive_complexity` die Verschachtelung von Verzweigungen und Schleifen.
+
+- **Grenzen in clippy:** `clippy.toml` setzt bis zum Abschluss des Refactorings (#315) `too-many-lines-threshold = 100`
+  und `cognitive-complexity-threshold = 25`; beide Lints sind in `[workspace.lints.clippy]` (`Cargo.toml`) Warnungen,
+  und `make clippy` sowie der Job `clippy` machen jede Warnung zum Fehler. Neuer Code kann die Grenzen also nicht
+  unbemerkt überschreiten. Nach #320 sinken die Grenzen auf 60 Zeilen und Komplexität 15.
+- **Bestehende Ausnahmen** tragen `#[allow(clippy::too_many_lines, …, reason = "split up in #319")]` mit dem Teil-Issue,
+  das sie abbaut: `validate.rs` → #317, `sim.rs` → #319, alle übrigen → #320. `legacy.rs::import` (Lesen alter Formate,
+  eingefroren) bleibt eine begründete Ausnahme. Eine neue Ausnahme braucht eine Begründung im Issue.
+- **Unit-Tests in eigener Datei:** Ein Modul bindet seine Unit-Tests mit `#[cfg(test)] mod tests;` ein, der Inhalt
+  steht in `<modul>/tests.rs` (bei `foo.rs` also `foo/tests.rs`). Die Tests sehen weiter die privaten Funktionen
+  (`use super::*;`) und werden nur für `cargo test` übersetzt; die Quelldatei bleibt kurz. Kurze eingebettete Blöcke
+  (bis 100 Zeilen) sind erlaubt. `make test-blocks` (`tools/check_test_blocks.py`, auch in `make test-quiet` und im
+  Job `clippy`) meldet jeden eingebetteten Testblock über 100 Zeilen in `crates/*/src`; die bestehenden Fälle stehen in
+  `EXCEPTIONS` mit dem Teil-Issue, das sie verschiebt. Eine Ausnahme, die nicht mehr nötig ist, meldet die Prüfung
+  ebenfalls, damit die Liste nur schrumpft.
+- **Vorgehen beim Umbau** (#317–#320): zuerst die Baseline (Kommentar in #315) und, wo Tests fehlen,
+  Charakterisierungstests; dann in kleinen Commits umbauen, jeder einzeln grün (`make test-quiet`, e2e, Golden
+  bitgleich, kein `Golden:`-Vermerk). Kein neues Verhalten, keine neue Abhängigkeit; gefundene Fehler werden eigene
+  Issues. Mit dem Abbau einer Überschreitung fällt ihr `#[allow]` bzw. ihr Eintrag in `EXCEPTIONS` weg. Laufzeit und
+  Speicher prüft die Referenzrechnung (`make reference-run`, `docs/TESTS.md`): höchstens 5 % schlechter als die Baseline.
+- **Messen:** Die Funktionen über dem Ziel zeigt
+  `cargo clippy --workspace --all-targets -- -W clippy::too_many_lines -W clippy::cognitive_complexity` mit den
+  Werten 60 und 15 in einer vorübergehenden `clippy.toml` (die `#[allow]` der Ausnahmen gelten dabei weiter, für eine
+  volle Liste vorübergehend entfernen); die Zeilen je Paket nach Code und Tests getrennt `python3 tools/check_test_blocks.py --lines`.
+
 ## Test quality
 
 Die Testqualität wird auf mehreren Ebenen gemessen (Details und Schichten: `docs/TESTS.md`):
@@ -1379,7 +1411,7 @@ Die Testqualität wird auf mehreren Ebenen gemessen (Details und Schichten: `doc
 | Ebene | Werkzeug | Lokal | Report |
 |---|---|---|---|
 | Ausführung | cargo-nextest (Profil `ci`, Wiederholungen, flaky = Fehler) | `make test` | `junit.xml` |
-| Statische Prüfung | clippy mit `-D warnings` (Workspace und `fuzz/`, Job `clippy`) | `make clippy` | Log des Laufs |
+| Statische Prüfung | clippy mit `-D warnings` (Workspace und `fuzz/`, Job `clippy`), Grenzen für lange und komplexe Funktionen (`clippy.toml`, #316) und für eingebettete Testblöcke (`tools/check_test_blocks.py`) | `make clippy`, `make test-blocks` | Log des Laufs |
 | Sprache im Code | `tools/check-english.sh` (Job `english` und `make test-quiet`, Übergangsliste leer seit #168) | `make english` | Datei:Zeile im Log |
 | Abdeckung | cargo-llvm-cov (Gate: Zeilen ≥ 80 % je Paket, `tools/coverage-min`) | `make coverage` | HTML, LCOV, Cobertura |
 | Wirksamkeit | cargo-mutants (PR: geänderte Zeilen gegenüber dem Basis-Zweig; wöchentlich, #202: geänderte Zeilen des Rechenkerns seit dem letzten erfolgreichen wöchentlichen Lauf; voll: lokal oder manuell in Actions) | `make mutants`, `make mutants-diff` | `local/mutants.out/` (`missed.txt`) |
@@ -1387,7 +1419,7 @@ Die Testqualität wird auf mehreren Ebenen gemessen (Details und Schichten: `doc
 
 Miri und loom sind nicht eingerichtet: der Code enthält kein `unsafe` und nur einfache Atomic-Flags (`progress.rs`).
 
-Workflows: `.github/workflows/test-quality.yml` (Push auf `main`, Pull Requests, nächtlich und von Hand) und `mutation-full.yml` (nur manuell gestartet; ein voller Lauf dauert viele Stunden und passt nicht ins Free-Kontingent privater Repos).
+Workflows: `.github/workflows/test-quality.yml` (Push auf `main`, Pull Requests, nächtlich und von Hand) und `mutation-full.yml` (nur manuell gestartet; ein voller Lauf dauert viele Stunden und passt nicht ins Free-Kontingent privater Repos). `codeql.yml` ist das Code Scanning von GitHub (CodeQL für Rust, JavaScript, Python und die Workflows, ohne Build; Push auf `main` ausser reiner Doku, wöchentlich und von Hand); die Funde stehen unter «Security → Code scanning». Ein eigener Workflow statt des «Default Setup», weil dieses auch das Swift-Hilfsskript auf einem macOS-Runner analysieren würde.
 Reports liegen als Actions-Artefakte und in der Job-Summary. Geplante Läufe werden **übersprungen**, wenn es seit dem
 letzten erfolgreichen Lauf keinen neuen Commit gibt. Lokal ohne CI: `make quality` (`FORCE=1 make quality` erzwingt
 einen Lauf; Reports unter `local/test-quality/reports/`). Nötig: `cargo install cargo-nextest cargo-llvm-cov cargo-mutants`.

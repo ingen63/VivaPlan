@@ -1,0 +1,44 @@
+# Code Scanning mit CodeQL: Rust, JavaScript (Oberfläche, e2e, Werkzeuge), Python (Werkzeuge) und die Workflows selbst.
+# Ergebnisse unter «Security → Code scanning» auf GitHub. Eigener Workflow statt «Default Setup», weil dieses auch Swift
+# analysieren würde (nur das Hilfsskript tools/steuerdaten/pdf2txt.swift, bräuchte einen macOS-Runner) und sich Rust
+# dort nicht gezielt wählen lässt. Alle Sprachen ohne Build (build-mode none).
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  schedule:
+    - cron: "41 3 * * 1"          # wöchentlich, Montag 03:41 UTC (neue Abfragen auch ohne Push)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript, python, rust]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
