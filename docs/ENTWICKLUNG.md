@@ -449,9 +449,10 @@ Kommandozeile) hat Vorrang und wird beim Öffnen in der App zur Strategie.
 `returns.source` steuert die Läufe: `fixed` (ein Lauf), `historical` (ab `startDate`), `rolling`
 (jeder historische Startzeitpunkt, der den ganzen Zeitraum abdeckt), `bootstrap` und `parametric` (Monte Carlo).
 Alle Läufe werden parallel auf allen Kernen gerechnet; Monte-Carlo-Pfade entstehen erst im Lauf (wenig Speicher).
-Die Bandbreiten halten aber je Pfad und Monat das Vermögen (nominal und real, `f32`); zusammen mit den Ergebnissen je Lauf
-sind das rund 23 Bytes je Pfad und Monat. Die Prüfung begrenzt deshalb Pfade × Monate auf 50 Mio.
-(`validate::MAX_PATH_MONTHS`, #139; an der Grenze rund 1,3 GB bei der schwersten Testplanung).
+Die Bandbreiten halten aber je Pfad und Monat das Vermögen (nominal und real, `f32`); die Ergebnisse je Lauf behalten nur
+die Zusammenfassung, keine Monatswerte (auch keine 3a-Salden, #376). Die Prüfung begrenzt deshalb Pfade × Monate auf
+50 Mio. (`validate::MAX_PATH_MONTHS`, #139). An der Grenze braucht die schwerste Testplanung (Ehepaar, vier Liegenschaften,
+100 Jahre) rund 430 MB, ein Paar über 30 Jahre mit 138'888 Pfaden rund 550 MB (gemessen 1.12.2026, #376).
 
 **Pfade für mehrere Varianten (#215):** Variationen und Optimierung rechnen viele Varianten auf denselben Pfaden; das
 Erzeugen eines parametrischen Pfades kostet mehr als eine Simulation. Deshalb entstehen die Monte-Carlo-Pfade dort nur

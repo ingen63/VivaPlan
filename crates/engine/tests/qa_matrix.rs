@@ -1818,7 +1818,7 @@ fn holding_period_fields_roundtrip_and_old_files_still_load() {
 
 /// #139/AK4: Peak memory of a computation exactly at the limit (50 million path-months): heaviest test plan (married couple,
 /// four properties with two tranches each, 100 years) with 41'666 paths. Measured via the allocator of the tests
-/// (`engine::test_alloc`); it stays below the limit of the test processes of 1.5 GB (measured 18.11.2026: 1'337 MB).
+/// (`engine::test_alloc`); it stays below the limit of the test processes of 1.5 GB (measured 1.12.2026 after #376: 427 MB).
 /// About 8 s in the release profile, over a minute in the test profile: runs nightly in the job `release-golden`.
 #[test]
 #[ignore = "im Testprofil zu langsam; läuft nächtlich im Release-Profil im Job release-golden (#139)"]
@@ -1827,6 +1827,33 @@ fn issue_139_ak4_peak_memory_at_the_limit_stays_below_the_test_limit() {
     let months: u64 = 100 * 12;
     let paths = (engine::validate::MAX_PATH_MONTHS / months) as usize;
     let v = stress_plan(paths);
+    assert!(
+        api::validate(&v).iter().all(|i| !i.message.contains("Too many paths")),
+        "an der Grenze erlaubt"
+    );
+    Limited::reset_peak();
+    let out = api::run(&v, Path::new("/"), Some(&library()));
+    let peak = Limited::peak();
+    println!("SPEICHER {paths} Pfade × {months} Monate: Spitze {} MB", peak >> 20);
+    assert!(out.error.is_none(), "{:?}", out.error);
+    assert!(peak < LIMIT, "Spitze {} MB", peak >> 20);
+}
+
+/// #376/AK2: The same measurement as #139/AK4 with a short plan for a couple (both 35, 30 years) and the 138'888 paths
+/// allowed for it: a run of many must not keep the monthly pillar 3a balances of every path (about 8 KB per path).
+#[test]
+#[ignore = "im Testprofil zu langsam; läuft nächtlich im Release-Profil im Job release-golden (#376)"]
+fn issue_376_ak2_peak_memory_couple_30_years_stays_below_the_test_limit() {
+    use engine::test_alloc::{Limited, LIMIT};
+    let months: u64 = 30 * 12;
+    let paths = (engine::validate::MAX_PATH_MONTHS / months) as usize;
+    let mut v = stress_plan(paths);
+    v["household"]["persons"][0]["birth"] = json!("1995-01");
+    v["household"]["persons"][1]["birth"] = json!("1995-01");
+    v["milestones"][2]["date"] = json!("2059-12");
+    let preview = api::preview(&v, Path::new("/"), Some(&library()));
+    let full = preview.pillar3a.iter().filter(|a| a.balances.len() == months as usize);
+    assert_eq!(full.count(), 2, "beide 3a-Konten über die ganze Planung");
     assert!(
         api::validate(&v).iter().all(|i| !i.message.contains("Too many paths")),
         "an der Grenze erlaubt"

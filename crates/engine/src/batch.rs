@@ -317,6 +317,8 @@ fn summary_only(mut r: SimResult) -> SimResult {
     r.renewals = vec![];
     // #249: the taxable wealth per tax year is only for the preview; kept per path it exceeds the memory limit (#139).
     r.wealth_tax = vec![];
+    // #376: the same for the monthly pillar 3a balances (about 8 KB per path for a couple over 30 years).
+    r.pillar3a = vec![];
     r
 }
 
@@ -721,6 +723,17 @@ mod tests {
             taxable: 1.0,
         }];
         assert!(summary_only(r).wealth_tax.is_empty());
+    }
+
+    // #376/AK1: nor the monthly pillar 3a balances and payouts per account (preview only).
+    #[test]
+    fn issue_376_ak1_summary_only_drops_pillar3a() {
+        let mut r = result(|_| {});
+        r.pillar3a = vec![crate::sim::Pillar3aView {
+            balances: vec![1.0; 360],
+            ..Default::default()
+        }];
+        assert!(summary_only(r).pillar3a.is_empty());
     }
 
     // #40: Number of paths between 1 and 1'000'000 (limits included); `is_empty` follows the length.

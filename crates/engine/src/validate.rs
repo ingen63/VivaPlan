@@ -20,10 +20,10 @@ use crate::time::{TimeRef, YearMonth};
 /// Highest allowed age at the end of the simulation.
 const MAX_AGE: i32 = 120;
 
-/// #139: Monte Carlo computes at most this many path-months (paths × months of the plan). Measured (18.11.2026): about
-/// 23 bytes per path and month (bands nominal and real as `f32`, plus sort columns and results per run); at
-/// the limit the heaviest test plan (married couple, four properties, 100 years) needs about 1.3 GB. Above it the
-/// app crashed at 1'000'000 paths for lack of memory.
+/// #139: Monte Carlo computes at most this many path-months (paths × months of the plan): the bands keep the wealth per
+/// path and month (nominal and real as `f32`). Measured at the limit (1.12.2026, #376): heaviest test plan (married
+/// couple, four properties, 100 years) about 430 MB, couple over 30 years about 550 MB. Above it the app crashed at
+/// 1'000'000 paths for lack of memory.
 pub const MAX_PATH_MONTHS: u64 = 50_000_000;
 
 /// Longest allowed person name.
