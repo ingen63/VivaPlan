@@ -154,6 +154,69 @@ fn issue_198_ak1_the_13th_pension_counts_in_the_need_from_2026() {
     close(r26.target1, 2.0 * NEED, "Ziel Topf 1 2026");
 }
 
+/// #364/AK1: With the guardrails the living costs in the net need contain the 13th AHV pension in December as in the
+/// simulation: without limits and housing costs the net need is the guardrails withdrawal plus the income tax.
+#[test]
+fn issue_364_ak1_net_need_with_guardrails_is_withdrawal_plus_tax() {
+    let mut v = base();
+    v["realestate"]["properties"] = json!([]);
+    v["withdrawal"]["buckets"]["spending"] = json!("guardrails");
+    v["withdrawal"]["guardrails"] = json!({ "initialRate": 0.04, "upper": 0.9, "lower": 0.9, "adjust": 0.1 });
+    let res = run(v);
+    for y in [2030, 2031, 2035] {
+        let (r, trigger) = if y == 2030 {
+            (find(&res, "A", y, 1), "A")
+        } else {
+            (january(&res, y), "Januar")
+        };
+        let jan = res.records.iter().find(|x| x.month == YearMonth::new(y, 1)).unwrap();
+        assert_eq!(r.basis.living_source, "Guardrails");
+        assert!(
+            r.basis.ahv > 12.0 * 2_500.0 && r.basis.income_tax > 0.0,
+            "{trigger} {y}"
+        );
+        assert!(jan.withdrawal > 0.0);
+        close(
+            r.need,
+            12.0 * jan.withdrawal + r.basis.income_tax,
+            &format!("Netto-Bedarf {trigger} {y} = Entnahme + Einkommenssteuer"),
+        );
+    }
+}
+
+/// #364/AK2: The indirect amortization counts as a pillar 3a contribution in the income tax of the net need, as in the
+/// assessment: 4 × 1'500 = 6'000 less taxable income than with direct amortization.
+#[test]
+fn issue_364_ak2_indirect_amortization_reduces_the_tax_of_the_need() {
+    let with = |mode: &str| {
+        let mut v = base();
+        v["household"]["persons"][0]["birth"] = json!("1970-01"); // retired at 60, pillar 3a until 65
+        v["pillar3a"] = json!([{ "person": "A", "balance": 0, "rate": 0, "contribution": 0 }]);
+        v["taxes"]["deductPillar3a"] = json!(true);
+        v["realestate"]["properties"] = json!([ { "name": "Haus", "status": "owned", "price": 500_000, "worth": 800_000,
+            "sell": "never", "fixCosts": 0, "mortgage": { "tranches": [ { "name": "T", "amount": 300_000, "start": "2025-01",
+            "periods": [ { "type": "fixed", "term": 30, "rate": 0.0, "amort": 1_500, "amortMode": mode } ] } ] } } ]);
+        run(v)
+    };
+    let (indirect, direct) = (with("indirect"), with("direct"));
+    let (ri, rd) = (january(&indirect, 2031), january(&direct, 2031));
+    assert!(rd.basis.income_tax > 0.0);
+    // the tax is rounded to 5 centimes
+    let saved = 6_000.0 * 4_000.0 / 84_000.0;
+    let less_tax = rd.basis.income_tax - ri.basis.income_tax;
+    assert!(
+        (less_tax - saved).abs() < 0.05,
+        "Einkommenssteuer: {less_tax} statt {saved}"
+    );
+    close(rd.need - ri.need, less_tax, "Netto-Bedarf");
+    // from the end of the pillar 3a (age 65, 2035-01) the amortization is direct: no deduction any more
+    close(
+        january(&direct, 2035).basis.income_tax,
+        january(&indirect, 2035).basis.income_tax,
+        "nach dem Ende der Säule 3a",
+    );
+}
+
 #[test]
 fn ten_years_above_the_threshold_reach_the_targets_every_year() {
     let res = run(base());

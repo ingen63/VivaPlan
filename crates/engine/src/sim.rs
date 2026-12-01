@@ -3347,12 +3347,24 @@ impl<'a> Run<'a> {
         let mut n = 0u32;
         // #6: If a spending rule (guardrails) steers spending, the living costs come from it.
         let rule = s.dynamic.filter(|_| self.budget_on);
+        // #364: shares of the 13th AHV pension of the months counted so far; paid in December as in `execute`
+        let mut ahv13 = 0.0;
         for i in 0..(13 - m.month() as i32) {
             let mm = m.plus(i);
             if mm > last {
                 break;
             }
             let (a, p) = self.pensions_at(mm);
+            let thirteenth = if mm.year() >= AHV13_FROM_YEAR {
+                ahv13 += a / 12.0;
+                if mm.is_december() {
+                    std::mem::take(&mut ahv13)
+                } else {
+                    0.0
+                }
+            } else {
+                0.0
+            };
             let care_mm = s.care_cost(mm, self.infl_idx);
             care += care_mm;
             ded.care += care_mm;
@@ -3360,7 +3372,7 @@ impl<'a> Run<'a> {
                 Some(d) => self.rule_living(
                     d,
                     mm,
-                    a + p + s.earned(mm, self.infl_idx),
+                    a + thirteenth + p + s.earned(mm, self.infl_idx),
                     self.month_running + care_mm + s.pillar3a_contribution(mm, self.infl_idx, self.infl_idx_jan),
                     self.month_running,
                 ),
@@ -3384,6 +3396,7 @@ impl<'a> Run<'a> {
             for (i, y) in ded.pillar3a.iter_mut().enumerate().take(s.people.len()) {
                 *y += s.pillar3a_contribution_of(i, mm, self.infl_idx, self.infl_idx_jan);
             }
+            self.add_indirect_amortization(&mut ded, mm);
             n += 1;
         }
         let f = if n > 0 { 12.0 / f64::from(n) } else { 0.0 };
@@ -3424,6 +3437,34 @@ impl<'a> Run<'a> {
             pillar3a: p3a * f,
             investment_yield,
             months: n,
+        }
+    }
+
+    /// #364: Indirect amortization of month `mm` as a pillar 3a contribution (a third of the quarterly amount), on the
+    /// current balances and under the same condition as the assessment in `properties` (#131, #50, #341).
+    fn add_indirect_amortization(&self, ded: &mut YearDeductions, mm: YearMonth) {
+        let s = self.s;
+        if s.accounts.is_empty() {
+            return;
+        }
+        for (j, p) in s.props.iter().enumerate() {
+            if !self.props[j].active {
+                continue;
+            }
+            let tranches = self.props[j].sched.as_deref().unwrap_or(&p.tranches);
+            for (t, tr) in tranches.iter().enumerate() {
+                let b = self.props[j].balances.get(t).copied().unwrap_or(0.0);
+                let Some(x) = tr.periods.iter().find(|x| x.start <= mm && mm < x.end) else {
+                    continue;
+                };
+                let a = tr.account.min(s.accounts.len() - 1);
+                let after_ahv = s.accounts[a].end.is_some_and(|h| mm >= h);
+                if x.amort_q > 0.0 && b > 0.0 && !x.direct && !after_ahv {
+                    if let Some(y) = ded.pillar3a.get_mut(a) {
+                        *y += x.amort_q / 3.0;
+                    }
+                }
+            }
         }
     }
 

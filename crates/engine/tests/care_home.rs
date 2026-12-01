@@ -640,15 +640,12 @@ fn issue_271_net_need_mid_year_with_inflation_taxes_and_guardrails() {
     // income about 3'000 × 13 + 2'000 × 12 = 63'000 < care home costs: no income tax
     assert!(b.ahv + b.pk > 60_000.0, "{} {}", b.ahv, b.pk);
     close(b.income_tax, 0.0, "estimated income tax");
-    // the spending rule: living costs of the month after the care home costs, the same in every month of the year
+    // the spending rule: living costs of the month after the care home costs, the same in every month of the year;
+    // #364: plus the 13th AHV pension in December (6 shares of July to December, extrapolated × 2 = one monthly pension)
     let living = jul.spending - jul.housing - jul.care - jul.pillar3a_in;
     assert!(living > 0.0);
-    assert!(
-        (b.living - 12.0 * living).abs() < 1e-3,
-        "{} vs {}",
-        b.living,
-        12.0 * living
-    );
+    let expected = 12.0 * living + jul.ahv;
+    assert!((b.living - expected).abs() < 1e-3, "{} vs {}", b.living, expected);
 }
 
 /// #271: the care home costs count in the uncovered spending of the month: «Standard» keeps 3 months of it as cash.

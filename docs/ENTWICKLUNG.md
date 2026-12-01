@@ -858,7 +858,10 @@ Reihenfolge pro Monat:
    hochgerechnet, auch die Einkommenssteuer); einmalige Ausgaben, Käufe, Amortisationen und Sondersteuern zählen nicht.
    Bedarf ≤ 0 → Ziele 0. **AHV mit 13. Rente (#198):** ab 2026 AHV-Summe der geplanten Monate (hochgerechnet) × 13/12,
    im vollen Jahr also 13 Monatsrenten, vor 2026 12; Basis ist die plafonierte AHV des Haushalts ohne zweite Deckelung.
-   Die Einkommenssteuer im Netto-Bedarf rechnet mit diesem Jahreseinkommen inklusive 13. Rente.
+   Die Einkommenssteuer im Netto-Bedarf rechnet mit diesem Jahreseinkommen inklusive 13. Rente und mit denselben
+   Abzügen wie die Veranlagung, beim 3a-Abzug also auch mit der indirekten Amortisation (#364). Mit Guardrails bekommt
+   die Lebenshaltung im Dezember die 13. Rente wie in der Simulation (#364): ohne Grenze und ohne Wohnkosten ist der
+   Netto-Bedarf dann die Guardrails-Entnahme plus Einkommenssteuer.
    Der Netto-Bedarf wird im Januar und bei **jedem** Auslöser A neu bestimmt, also auch bei einem PK-Kapitalbezug mitten im
    Jahr (Monate ab dem Bezug, hochgerechnet), und gilt bis zum nächsten Januar oder Auslöser A (#99, abweichend von der
    früheren Spezifikation, die nur beim Start und Neustart neu hochrechnete).
