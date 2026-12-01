@@ -348,3 +348,28 @@ fn issue_218_ak4_plans_without_curve_are_unchanged() {
         assert!(close(a.stocks, b.stocks) && close(a.bonds, b.bonds), "{:?}", a.month);
     }
 }
+
+// #368/AK1: the uncovered spending at the start counts pensions and care home costs as in the month: spending 6500,
+// AHV 4500, liquid 600'000 → withdrawal rate 12 × 2000 / 600'000 = 4 % → stock share 0.6 for the whole start year.
+#[test]
+fn issue_368_ak1_start_gap_counts_pensions_and_care_home() {
+    let points = json!([[0.02, 0.8], [0.06, 0.4]]);
+    let plan = |care: Option<f64>| {
+        with_curve("withdrawalRate", points.clone(), "yearly", |v| {
+            v["flows"]["spending"] = json!(6500);
+            v["pension"]["ahv"]["monthly"] = json!(4500);
+            v["wealth"]["stocks"] = json!(300_000);
+            v["wealth"]["bonds"] = json!(300_000);
+            if let Some(c) = care {
+                v["household"]["persons"][0]["careHome"] = json!({ "at": "2030-01", "monthly": c });
+            }
+        })
+    };
+    let r = run(&plan(None));
+    for ym in ["2030-01", "2030-06", "2030-12"] {
+        assert!(close(share(&r, ym), 0.6), "{ym}: {}", share(&r, ym));
+    }
+    // Care home costs of 1000 from the start: 12 × 3000 / 600'000 = 6 % → 0.4.
+    let r = run(&plan(Some(1000.0)));
+    assert!(close(share(&r, "2030-01"), 0.4), "{}", share(&r, "2030-01"));
+}

@@ -4114,7 +4114,13 @@ impl<'a> Run<'a> {
             // #54: Before retirement no withdrawal strategy applies; the holdings at the simulation start are
             // taken over unchanged. If someone is already retired, the strategy splits as before.
             if s.people.iter().any(|p| p.pk_at.is_some_and(|a| a <= m)) {
-                let gap = (s.planned_living(m) + running - s.earned(m, self.infl_idx)).max(0.0);
+                // #368: uncovered spending as in the month: care home costs in, pensions (AHV, PK) out
+                let (ahv, pk) = self.pensions_at(m);
+                let gap = (s.planned_living(m) + running + s.care_cost(m, self.infl_idx)
+                    - s.earned(m, self.infl_idx)
+                    - ahv
+                    - pk)
+                    .max(0.0);
                 let share = self.stock_share(m, 0, gap);
                 self.rebalance(gap * s.reserve.at(m), share);
             }

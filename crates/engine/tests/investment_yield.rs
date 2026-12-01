@@ -272,5 +272,11 @@ fn issue_149_ak7_net_need_of_the_buckets() {
         "tax on income and yield",
     );
     close(b.basis.receipts(), a.basis.receipts(), "the yield is no receipt");
-    close(b.need - a.need, 0.1 * y, "need rises by the tax on the yield");
+    // the tax is rounded to centimes
+    let rise = b.need - a.need;
+    assert!(
+        (rise - 0.1 * y).abs() <= 0.01,
+        "need rises by the tax on the yield: {rise} instead of {}",
+        0.1 * y
+    );
 }
