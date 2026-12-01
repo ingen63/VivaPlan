@@ -3235,3 +3235,11 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #371/AK1 | Die Validierung meldet «Hypothek ohne Tranche» als Fehler; Test. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_371_ak1_…` | 01.12.2026 ok (Test) |
 | #371/AK2 | `try_buy` bucht ohne Tranche keine Hypothek; Test. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_371_ak2_…` | 01.12.2026 ok (Test) |
+
+### #372 Rest der Reservierung nimmt eine neue Reservierung desselben Monats mit
+
+[Issue #372](https://github.com/ingen63/VivaPlan/issues/372) · geschlossen · Umsetzung: 0ad4a2e
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #372/AK1 | Nur der Rest der alten Reservierung wird frei, die neue bleibt reserviert; Test mit dieser Kette. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_372_ak1_…` | 01.12.2026 ok (Test) |
