@@ -203,6 +203,7 @@ fn years_of(ds: &DataSet) -> (i32, i32) {
 }
 
 /// The series for the strategy and its parts with their own years; the series covers the common years.
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub fn dataset_with_parts(s: &Investment, lib: Option<&Path>) -> Result<(DataSet, Vec<SeriesPart>)> {
     if s.stocks == StockIndex::WorldCustom {
         if let Some(e) = weight_issue(&s.weights) {

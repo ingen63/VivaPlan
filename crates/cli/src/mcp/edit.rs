@@ -481,6 +481,7 @@ pub(crate) fn save(s: &mut Session, args: &Value, can_ask: bool) -> Save {
 }
 
 /// What to write; with a question (`message`) if an existing file is to be replaced.
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 fn prepare_save(s: &Session, args: &Value, can_ask: bool) -> Result<Pending, String> {
     let open = s.plan(arg(args, "plan").unwrap_or_default())?;
     let overwrite = args.get("overwrite").and_then(Value::as_bool).unwrap_or(false);

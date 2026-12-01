@@ -1,4 +1,4 @@
-.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free english ui-texts golden-numbers i18n-table i18n-check icons changelog
+.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run
 test:        ; cargo nextest run --workspace
 # #160: dieselben Tests, aber nur Fehlschläge, langsame Tests und die Zusammenfassung (für Claude Code: wenig Kontext)
 QUIET = --status-level fail --final-status-level slow --hide-progress-bar --cargo-quiet
@@ -7,7 +7,12 @@ QUIET = --status-level fail --final-status-level slow --hide-progress-bar --carg
 # #180: Prüfung der Übersetzungen gegen das Deutsche (Längenhinweise nur in make i18n-check)
 # #188: Release Notes in vier Sprachen gegen CHANGELOG.md, samt Tests des Skripts
 # #63: Tests des Werkzeugs für die Steuerdatei (tools/steuerdaten)
-test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten
+# #316: keine eingebetteten Testblöcke über 100 Zeilen in crates/*/src (Ausnahmen in tools/check_test_blocks.py)
+test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_check_test_blocks.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py
+# #316/AK5: Unit-Tests in <modul>/tests.rs statt eingebettet; meldet Testblöcke über 100 Zeilen, samt Tests des Skripts
+test-blocks: ; python3 -m unittest discover -s tools -p 'test_check_test_blocks.py' && python3 tools/check_test_blocks.py
+# #316/AK2: Referenzrechnung (Beispielplanung, Bootstrap, Seed 42, 50'000 Läufe): Median über 5 Läufe, Spitzenspeicher
+reference-run:; python3 tools/reference_run.py
 # #87: reine Hilfsfunktionen der Oberfläche (crates/app/ui/util.js), ohne Browser
 # #147: runs.test.js braucht fake-indexeddb (e2e/node_modules)
 ui-unit:     ; [ -d e2e/node_modules/fake-indexeddb ] || (cd e2e && npm ci); node --test e2e/unit/*.test.js

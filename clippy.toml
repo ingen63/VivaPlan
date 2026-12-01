@@ -1,0 +1,5 @@
+# #316: limits for long and complex functions (lints too_many_lines and cognitive_complexity, enabled as warnings
+# in [workspace.lints.clippy] of Cargo.toml). Target for new code: 60 lines and complexity 15; these thresholds stop
+# new code from growing past the baseline until the refactoring (#317–#320) lowers them (docs/ENTWICKLUNG.md).
+too-many-lines-threshold = 100
+cognitive-complexity-threshold = 25

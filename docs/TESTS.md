@@ -227,11 +227,22 @@ make ui-unit                                     # Hilfsfunktionen der Oberfläc
 make clippy                                      # clippy, Warnungen sind Fehler (wie im Workflow, #88)
 make network-free                                # keine Netzwerk-Bibliothek in den Abhängigkeiten (#157)
 make english                                     # deutsche Kommentare und Testnamen (#165)
+make test-blocks                                 # eingebettete Testblöcke über 100 Zeilen (#316)
+make reference-run                               # Referenzrechnung: Laufzeit und Spitzenspeicher (#316)
 tools/ui-smoke.sh                                # Oberfläche (Rauchtest)
 (cd e2e && npm install && npx playwright test)   # Oberfläche (Bedienung, 176 Tests)
 make coverage                                    # Abdeckung (cargo llvm-cov mit nextest)
 python3 tools/slow_tests.py                      # Tests über der Laufzeitgrenze (nach dem Profil ci, #226)
 ```
+
+**Referenzrechnung (#316).** Massstab für Laufzeit und Speicher beim Refactoring (#315): `make reference-run`
+(`python3 tools/reference_run.py`) baut die Kommandozeile im Profil `release`, setzt in der mitgelieferten
+Beispielplanung `crates/engine/assets/example.vplan` (erfundene Daten) die Renditequelle auf Monte Carlo aus der
+Geschichte (`returns.source=bootstrap`, 50'000 Pfade, Seed 42) und rechnet sie fünfmal mit `vivaplan run`. Ausgabe:
+Median, Minimum und Maximum der Laufzeit (Wanduhr), Spitzenspeicher (grösster residenter Speicher eines Laufs) und ein
+Fingerabdruck des Ergebnisses ohne die Zeile mit der Rechenzeit; weicht er zwischen den Läufen ab, schlägt der Befehl
+fehl. Andere Werte: `--runs 7 --paths 20000`. Messen auf ruhigem Rechner (keine Tests oder Builds nebenher), vorher und
+nachher auf demselben Gerät; die Baseline steht als Kommentar in #315.
 
 Die Rust-Tests laufen mit `make test` (`cargo nextest run --workspace`), nicht mit `cargo test`. Grund: nextest startet
 jeden Test in einem eigenen Prozess. Unter `cargo test` laufen die Tests als Threads eines Prozesses und teilen sich den

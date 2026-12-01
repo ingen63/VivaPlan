@@ -1049,6 +1049,7 @@ pub struct Simulator {
 }
 
 impl Simulator {
+    #[allow(clippy::too_many_lines, clippy::cognitive_complexity, reason = "split up in #319")]
     pub fn new(plan: &Plan) -> Result<Self> {
         // Take over older pillar 3a on the mortgage as when loading (#52).
         let normalized = crate::upgrade::normalized(plan);
@@ -2166,6 +2167,7 @@ impl<'a> Run<'a> {
         }
     }
 
+    #[allow(clippy::too_many_lines, reason = "split up in #319")]
     fn new(s: &'a Simulator, path: &'a MarketPath, record: bool) -> Self {
         let props = s
             .props
@@ -2771,6 +2773,7 @@ impl<'a> Run<'a> {
     /// - Otherwise: no payment, the mortgage is not renewed and an emergency sale is initiated (following month).
     ///
     /// Returns `true` if the mortgage is renewed.
+    #[allow(clippy::too_many_lines, reason = "split up in #319")]
     fn renewal_affordability(&mut self, i: usize, m: YearMonth, k: usize, tranches: &[CTranche]) -> bool {
         let s = self.s;
         let p = &s.props[i];
@@ -2888,6 +2891,7 @@ impl<'a> Run<'a> {
 
     /// Purchase with affordability check. If the desired mortgage is not affordable, it is reduced
     /// and the difference is paid from wealth, as far as it suffices.
+    #[allow(clippy::too_many_lines, reason = "split up in #319")]
     fn try_buy(&mut self, i: usize, m: YearMonth) -> bool {
         let s = self.s;
         let p = &s.props[i];
@@ -3014,6 +3018,7 @@ impl<'a> Run<'a> {
         p.status == PropertyStatus::Planned && !self.props[i].active && !self.props[i].done && p.buy == Some(m)
     }
 
+    #[allow(clippy::too_many_lines, clippy::cognitive_complexity, reason = "split up in #319")]
     fn properties(&mut self, k: usize, m: YearMonth) -> (f64, f64) {
         let s = self.s;
         let saron = self.path.saron[k];
@@ -4145,6 +4150,7 @@ impl<'a> Run<'a> {
         }
     }
 
+    #[allow(clippy::too_many_lines, clippy::cognitive_complexity, reason = "split up in #319")]
     fn execute(mut self, mut observer: Option<&mut dyn MonthObserver>) -> SimResult {
         let s = self.s;
         // Initial split with the values of the start month.

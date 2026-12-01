@@ -19,6 +19,7 @@ fn items(out: &mut String, title: &str, list: &[Item]) {
 }
 
 /// The catalog as compact text (one line per field or building block).
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub(crate) fn text(c: &Catalog) -> String {
     let mut out = String::new();
     let _ = writeln!(

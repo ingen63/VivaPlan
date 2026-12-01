@@ -1089,6 +1089,7 @@ pub fn evaluate(plan: &Value, experiment: &Value, base_dir: &Path, library: Opti
 }
 
 /// Like [`evaluate`], as a computation with the id `job` (progress and cancellation).
+#[allow(clippy::too_many_lines, clippy::cognitive_complexity, reason = "split up in #320")]
 pub fn evaluate_as(
     job: Option<crate::progress::JobId>,
     plan: &Value,

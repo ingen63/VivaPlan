@@ -385,6 +385,11 @@ fn series_def_empty(def: &SeriesDef) -> bool {
     }
 }
 
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "split up by section in #317"
+)]
 fn check(plan: &Plan, v: &mut Issues) {
     if plan.household.persons.is_empty() {
         v.err("general", msg!(persons_none));

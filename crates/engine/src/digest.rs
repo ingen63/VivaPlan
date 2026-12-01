@@ -157,6 +157,7 @@ pub fn yearly(run: &StoredRun) -> Yearly {
 /// Values per calendar year. `start_total`: total wealth before the first month (basis of the withdrawal rate in the
 /// first year). The order of the additions is that of the former computation in the user interface, so that the
 /// display stays the same to the last digit (#209/AK3).
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 fn years(records: &[MonthRecord], start_total: f64, real: bool) -> Vec<YearRow> {
     let none = Summary::default();
     let q = |quantity: Quantity, r: &MonthRecord| quantity.value(real, r, &none);

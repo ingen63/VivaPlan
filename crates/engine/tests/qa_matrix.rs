@@ -1298,6 +1298,7 @@ fn file_roundtrip_is_semantically_identical() {
 /// wealth). Reallocations, reserve and buckets must not change the total. Deviation ≤ 0.01 CHF.
 // slow: 300 random plans checked month by month
 #[test]
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 fn monthly_cash_flow_identity_with_returns_and_taxes() {
     use engine::montecarlo::Rng;
     let mut rng = Rng::new(31, 4);

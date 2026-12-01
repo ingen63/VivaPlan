@@ -1231,6 +1231,7 @@ pub fn run_request(
 }
 
 /// [`run_request`] with at most `budget` bytes for paths kept in memory (#215).
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 fn run_request_within(
     base: &Value,
     base_dir: &std::path::Path,

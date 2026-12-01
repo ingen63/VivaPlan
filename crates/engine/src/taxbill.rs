@@ -222,6 +222,7 @@ pub fn tax_bill(plan: &Value, bill: &Value) -> TaxBillOut {
 }
 
 /// [`tax_bill`] for a parsed plan.
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
     if plan.taxes.mode != TaxMode::Location {
         return TaxBillOut {

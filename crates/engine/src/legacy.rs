@@ -128,6 +128,10 @@ impl<'a> Ctx<'a> {
 
 /// `start_year`: calendar year of the simulation start (the old format only knows the start month).
 /// `base_dir`: directory against which relative paths (e.g. `./data/MSCI.csv`) are resolved.
+#[allow(
+    clippy::too_many_lines,
+    reason = "frozen reader of old formats, stays an exception (#320)"
+)]
 pub fn import(text: &str, start_year: i32, base_dir: &Path, name: &str) -> Result<LegacyImport> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| Error::Invalid(msg!(legacy_unreadable, detail = e.to_string())))?;
@@ -591,6 +595,7 @@ mod tests {
     // #40: Conversion of a made-up configuration of the previous program, field by field.
     // Start January 2030 at age 60 ⇒ age a corresponds to 2030-01 + (a − 60) × 12 months.
     #[test]
+    #[allow(clippy::too_many_lines, clippy::cognitive_complexity, reason = "split up in #320")]
     fn full_config() {
         let cfg = json!({
             "CalculationMode": "MonteCarlo",

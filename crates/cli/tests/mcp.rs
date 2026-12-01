@@ -983,6 +983,7 @@ fn issue_350_ak4_no_milestone_id_or_json_in_the_texts_over_stdio() {
 /// replace the opened file only after the question of the server, with a backup.
 // slow: starts the program and computes over stdio
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "split up in #320")]
 fn issue_212_ak1_ak2_change_undo_and_save_over_stdio() {
     let tmp = tempfile::tempdir().unwrap();
     let (file, plan) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 300, json!([]));

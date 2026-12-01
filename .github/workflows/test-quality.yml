@@ -189,12 +189,17 @@ jobs:
           exit "$status"
 
   # #88: clippy bei jedem Push; jede Warnung lässt den Lauf fehlschlagen. Braucht die Linux-Pakete der Desktop-App.
+  # #316: lange und komplexe Funktionen (clippy.toml) sind Warnungen, also Fehler; dazu lange eingebettete Testblöcke.
   clippy:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-22.04      # wie tests-coverage (Tauri-Abhängigkeiten)
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Tests der Prüfung der Testblöcke (#316/AK5)
+        run: python3 -m unittest discover -s tools -p 'test_check_test_blocks.py'
+      - name: Keine eingebetteten Testblöcke über 100 Zeilen (#316/AK5)
+        run: python3 tools/check_test_blocks.py
       - uses: ./.github/actions/linux-deps
       - uses: dtolnay/rust-toolchain@stable
         with: { components: clippy }

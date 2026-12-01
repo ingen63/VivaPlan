@@ -13,6 +13,11 @@ serde_json = "1"
 [workspace.lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage,coverage_nightly)'] }
 
+# #316: long and complex functions (thresholds in clippy.toml); existing cases carry #[allow] with their issue
+[workspace.lints.clippy]
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+
 # Ohne diese Zeile bleiben auf macOS die Objektdateien (*.rcgu.o) jedes Testprogramms im Zielverzeichnis liegen
 # (rund 15'000 Dateien, mehrere GB); die Debug-Informationen werden stattdessen gleich eingebunden.
 [profile.dev]

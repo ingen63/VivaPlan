@@ -53,6 +53,7 @@ pub(crate) fn tool(name: &str, title: &str, description: &str, properties: Value
 const VIEWS: &[&str] = &["summary", "yearly", "events", "bands", "variations"];
 
 /// The tool list of `tools/list`.
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub(crate) fn list() -> Vec<Value> {
     let sections: Vec<&str> = engine::describe::Section::ALL.iter().map(|s| s.name()).collect();
     let mut list = vec![
@@ -821,6 +822,7 @@ fn year_of(v: &Value) -> Option<i64> {
     v.as_str()?.split('-').next()?.parse().ok()
 }
 
+#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub(crate) fn result_get(s: &mut Session, args: &Value) -> Outcome {
     let r = s.result(arg(args, "result").unwrap_or_default())?;
     if r.kind == "evaluate" {

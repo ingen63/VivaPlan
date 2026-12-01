@@ -1242,6 +1242,7 @@ mod tests {
     /// #269/AK1: the empty plan of the engine: start month, one person without a name 60 years before the start, no
     /// amounts, no partner, properties, pillar 3a, variations or optimization; the rest from the example plan.
     #[test]
+    #[allow(clippy::cognitive_complexity, reason = "split up in #320")]
     fn issue_269_ak1_blank_plan_is_empty_and_starts_in_the_given_month() {
         let p = blank_plan(YearMonth::new(2030, 1));
         let ex = example_plan();

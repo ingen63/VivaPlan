@@ -73,6 +73,7 @@ fn issue_285_repeated_groups_named() {
 /// #219/AK1: Fields with type, unit, range and meaning; state variables, metric building blocks, forms of the space of
 /// variations and of the objective, three examples and the measured microseconds per run.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "split up in #320")]
 fn issue_219_ak1_catalog_has_all_parts() {
     let c = whole();
     assert!(c.performance.as_ref().is_some_and(|p| p.us_per_run.is_some()));
