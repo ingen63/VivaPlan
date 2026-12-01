@@ -2625,13 +2625,14 @@ impl<'a> Run<'a> {
             };
             for (t, tr) in tranches.iter().enumerate() {
                 let b = self.props[j].balances[t] * if j == only { keep } else { 1.0 };
+                total += b * self.tranche_rate(tr, m, saron).unwrap_or(0.0) / 12.0;
+                // #369: no amortization before the first period, like in `properties`
                 let per = tr
                     .periods
                     .iter()
                     .find(|x| x.start <= m && m < x.end)
-                    .or(tr.periods.last());
+                    .or(tr.periods.last().filter(|x| x.start <= m));
                 if let Some(x) = per {
-                    total += b * x.rate(saron, self.env()) / 12.0;
                     if x.amort_q > 0.0 && b > 0.0 {
                         total += x.amort_q / 3.0;
                     }
@@ -2683,20 +2684,35 @@ impl<'a> Run<'a> {
             .then(|| s.account_contribution(c, self.infl_idx, self.infl_idx_jan))
     }
 
+    /// #369: Rate p.a. of tranche `tr` in month `m` (`None` without periods): the running period, after the last one
+    /// the last. Before the first period its rate applies as if it ran since the start: for «Fest (Markt)» the
+    /// entered rate (no look-ahead to a later yield).
+    fn tranche_rate(&self, tr: &CTranche, m: YearMonth, saron: f64) -> Option<f64> {
+        let first = tr.periods.first()?;
+        if m < first.start {
+            return Some(if first.kind == RateKind::Market {
+                first.rate
+            } else {
+                first.rate(saron, self.env())
+            });
+        }
+        let x = tr
+            .periods
+            .iter()
+            .find(|x| x.start <= m && m < x.end)
+            .or(tr.periods.last())?;
+        Some(x.rate(saron, self.env()))
+    }
+
     /// Rate of the new period: average of the tranches, weighted by their balances (times `keep`).
     fn renewal_rate(&self, i: usize, m: YearMonth, k: usize, tranches: &[CTranche], keep: f64) -> f64 {
         let saron = self.path.saron[k];
         let (mut sum, mut weighted) = (0.0, 0.0);
         for (t, tr) in tranches.iter().enumerate() {
             let b = self.props[i].balances[t] * keep;
-            if let Some(x) = tr
-                .periods
-                .iter()
-                .find(|x| x.start <= m && m < x.end)
-                .or(tr.periods.last())
-            {
+            if let Some(rate) = self.tranche_rate(tr, m, saron) {
                 sum += b;
-                weighted += b * x.rate(saron, self.env());
+                weighted += b * rate;
             }
         }
         if sum > 0.0 {
@@ -3118,7 +3134,7 @@ impl<'a> Run<'a> {
                         }
                     }
                 }
-                let rate = per.or(t.periods.last()).map_or(0.0, |x| x.rate(saron, self.env()));
+                let rate = self.tranche_rate(t, m, saron).unwrap_or(0.0);
                 let interest = b * rate / 12.0;
                 self.props[i].int_accr += interest;
                 running += interest;

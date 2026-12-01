@@ -1710,3 +1710,79 @@ fn issue_367_ak2_proceeds_go_into_bucket_3_despite_a_follow_up_purchase() {
     let buy = purchase(&r);
     assert_eq!((buy.property.as_str(), buy.month), ("B", ym(2030, 6)));
 }
+
+// ---------------------------------------------------------------------------------------------
+// #369: interest before the first mortgage period
+// ---------------------------------------------------------------------------------------------
+
+/// Owned house A, tranche 500'000 from 2027-11 (one year after the start 2026-11), periods `first` 5 years and
+/// fixed 3 % 10 years; the balance runs from the start.
+fn issue_369_plan(first: Value) -> Value {
+    let a = owned(
+        "A",
+        "never",
+        json!({"mortgage": {"tranches": [{"name": "T", "amount": 500_000, "start": "2027-11",
+            "periods": [first, {"type": "fixed", "term": 10, "rate": 0.03}]}]}}),
+    );
+    estate(json!([a]))
+}
+
+/// #369/AK1: Before the first period the rate of the first period applies (1 %, not 3 % of the last one), without
+/// amortization.
+#[test]
+fn issue_369_ak1_rate_of_the_first_period_before_its_start() {
+    let r = run(&issue_369_plan(
+        json!({"type": "fixed", "term": 5, "rate": 0.01, "amort": 1_000}),
+    ));
+    // December 2026: November and December, 2 × 500'000 × 1 % / 12; March 2027: one quarter
+    close(
+        rec(&r, 2026, 12).housing,
+        2.0 * 500_000.0 * 0.01 / 12.0,
+        "Zins Dezember 2026",
+    );
+    close(rec(&r, 2027, 3).housing, 1_250.0, "Zins März 2027");
+    close(rec(&r, 2027, 9).housing, 1_250.0, "Zins September 2027");
+    // From the start of the period (November 2027) amortization 1'000 per quarter: interest October to December
+    close(
+        rec(&r, 2027, 12).housing,
+        1_250.0 + 1_000.0,
+        "Zins und Amortisation Dezember 2027",
+    );
+}
+
+/// #369/AK1: A first period «Fest (Markt)» takes its entered rate before its start, not a later yield of the path.
+#[test]
+fn issue_369_ak1_market_period_takes_its_entered_rate_before_its_start() {
+    let mut v = issue_369_plan(json!({"type": "market", "term": 5, "rate": 0.01}));
+    v["returns"]["fixed"]["bonds"] = json!(0.03);
+    let r = run(&v);
+    close(
+        rec(&r, 2027, 3).housing,
+        1_250.0,
+        "erfasster Zins vor der ersten Periode",
+    );
+    // From the start of the period: yield 3 % + margin 1.2 %
+    close(
+        rec(&r, 2028, 3).housing,
+        500_000.0 * 0.042 / 4.0,
+        "Zins aus dem Zinsumfeld",
+    );
+}
+
+/// #369/AK1: The rate of a renewal weights a tranche that has not begun yet with the rate of its first period.
+#[test]
+fn issue_369_ak1_renewal_rate_uses_the_first_period_of_a_later_tranche() {
+    let mut v = renewal_plan(300_000.0, two_periods());
+    v["realestate"]["properties"][0]["mortgage"]["tranches"] = json!([
+        {"name": "T1", "amount": 300_000, "start": "2025-11", "periods": two_periods()},
+        {"name": "T2", "amount": 100_000, "start": "2028-01",
+         "periods": [{"type": "fixed", "term": 2, "rate": 0.01}, {"type": "fixed", "term": 10, "rate": 0.06}]}]);
+    let r = run(&v);
+    let e = r
+        .property_events
+        .iter()
+        .find(|e| e.month == ym(2027, 11) && e.rate.is_some())
+        .unwrap();
+    // (300'000 × 3 % + 100'000 × 1 %) / 400'000
+    assert!((e.rate.unwrap() - 0.025).abs() < 1e-15, "{:?}", e.rate);
+}
