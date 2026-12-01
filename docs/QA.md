@@ -307,6 +307,24 @@ Auf einem Mac mit Apple-Chip, mit einem `.dmg` aus dem Workflow `pakete.yml` (Re
    `Sealed Resources` und kein `Info.plist=not bound`.
 5. Ergebnis mit Datum, macOS-Version und App-Version im Issue festhalten.
 
+## Prüfung von Hand: KI-Paket startet die App (#382)
+
+Auf einem Mac mit installierter App (`/Applications/VivaPlan.app`, aktiviert) und Claude Desktop. Versuchspaket: das
+`.mcpb` der Version, in dem `server/vivaplan` durch ein Shell-Skript ersetzt ist, das
+`/Applications/VivaPlan.app/Contents/MacOS/vivaplan` (sonst `~/Applications/…`) mit denselben Argumenten per `exec`
+startet und auf stderr `starting <Pfad>` schreibt; eigener Name im Manifest (`vivaplan-versuch`), damit es die
+bestehende Erweiterung nicht ersetzt. Vorher `python3 tools/mcpb.py check <Paket>`.
+
+1. In Claude Desktop die bestehende Erweiterung «VivaPlan» deaktivieren, das Versuchspaket installieren (Planordner mit
+   einer erfundenen Planung, «Nur lesen» aus, Beta-Token leer).
+2. «Welche VivaPlan-Werkzeuge hast du?» und eine Frage mit `describe`: Werkzeugliste und Antwort erscheinen.
+3. Eine Planung im Planordner öffnen und als Kopie speichern: geht. Eine Planung ausserhalb öffnen: abgelehnt.
+4. «Nur lesen» einschalten, Claude neu starten: Speichern ist nicht mehr möglich.
+5. Beim ersten Start keine Warnung von Gatekeeper; das Protokoll der Erweiterung
+   (`~/Library/Logs/Claude/mcp-server-….log`) zeigt den Start der `vivaplan` aus dem App-Bundle.
+6. Nach einem App-Update und dem Neustart von Claude rechnet die neue Version, ohne das Paket neu zu installieren.
+7. Versuchspaket entfernen, bisherige Erweiterung wieder aktivieren; Ergebnis mit Datum und Versionen im Issue festhalten.
+
 ## Offene Punkte
 
 1. ~~**Cashflow-Invariante mit Immobilien, Pensionskasse und 3a**~~ – erledigt mit #133: Der Monatsdatensatz führt intern
