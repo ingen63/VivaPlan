@@ -3135,3 +3135,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #357/AK2 | Fall Altdorf 920 Fr. ±1 %; je ein Test für Vermögen und Kapitalleistung. | ☑ | **gilt** (Erwartung aus dem Gesetz, kein Rechner des Kantons) | `issue_357_ak2_…` | 30.11.2026 ok (Test) |
 | #357/AK3 | Hilfe und Beschreibung nennen die Regel; Kopfsteuer der Kirchen erwähnt. | ☑ | **gilt** (nicht gerechnet, ausdrücklich genannt) | – | 30.11.2026 ok (Durchsicht) |
 
+### #360 Vermögenssteuer ohne die Rendite des Dezembers
+
+[Issue #360](https://github.com/ingen63/VivaPlan/issues/360) · geschlossen · Umsetzung: 98613d3
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #360/AK1 | Das steuerbare Vermögen enthält das liquide Vermögen nach den Renditen des Dezembers; Test mit festem Pfad. | ☑ | **gilt** | [property_tax_value.rs](../crates/engine/tests/property_tax_value.rs) `issue_360_ak1_…` | 01.12.2026 ok (Test) |
+| #360/AK2 | Die Vorschau der Vermögenssteuer (#249) zeigt denselben Wert. | ☑ | **gilt** | [property_tax_value.rs](../crates/engine/tests/property_tax_value.rs) `issue_360_ak2_…` | 01.12.2026 ok (Test) |
+| #360/AK3 | Ändern sich Golden-Dateien, ist das im Commit begründet. | ☑ | **gilt** (Golden 01–10 geändert) | `make test-quiet`, Commit-Zeile `Golden: #360 …` | 01.12.2026 ok (Prüflauf, Commit) |
+
