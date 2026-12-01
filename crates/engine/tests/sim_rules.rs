@@ -664,6 +664,41 @@ fn purchase_prices_follow_inflation() {
     assert_eq!(e.mortgage, Some(400_000.0));
 }
 
+/// Purchase in 2030 with entered fix costs of 500 per month and 12 % inflation; the price stays nominal.
+fn purchase_with_fix_costs(indexed: bool) -> (f64, f64, f64) {
+    let mortgage = json!({"amountMode": "maxLoan", "tranches": [{"name": "A", "amount": 0, "periods": [{"type": "fixed", "term": 10, "rate": 0.02}]}]});
+    let mut v = estate(json!([planned(800_000.0, "2030-01", mortgage)]));
+    v["returns"]["fixed"]["inflation"] = json!(0.12);
+    v["realestate"]["properties"][0]["fixCosts"] = json!(500);
+    v["realestate"]["properties"][0]["inflationValue"] = json!(false);
+    v["realestate"]["affordability"]["maxLoanToValueRetired"] = json!(1.0);
+    v["realestate"]["properties"][0]["inflationFixCosts"] = json!(indexed);
+    let r = run(&v);
+    let e = purchase(&r);
+    assert_eq!(e.price, Some(800_000.0));
+    let income = 12.0 * rec(&r, 2030, 1).income;
+    (e.mortgage.unwrap(), income, rec(&r, 2030, 1).price_index)
+}
+
+#[test]
+fn issue_359_ak1_purchase_counts_entered_fix_costs_with_inflation() {
+    // #359/AK1: affordability (0.25 × income − 6'000 × index) / 0.0625, as at the renewal.
+    let (mortgage, income, pi) = purchase_with_fix_costs(true);
+    assert!(pi > 1.4, "{pi}");
+    let expected = (0.25 * income - 6_000.0 * pi) / 0.0625;
+    assert!(expected < 640_000.0, "{expected}");
+    assert!((mortgage - expected).abs() < 1e-6, "{mortgage} vs {expected}");
+}
+
+#[test]
+fn issue_359_ak2_purchase_counts_nominal_fix_costs_unchanged() {
+    // #359/AK2: without inflation the entered fix costs count nominally.
+    let (mortgage, income, _) = purchase_with_fix_costs(false);
+    let expected = (0.25 * income - 6_000.0) / 0.0625;
+    assert!(expected < 640_000.0, "{expected}");
+    assert!((mortgage - expected).abs() < 1e-6, "{mortgage} vs {expected}");
+}
+
 fn sale(r: &SimResult) -> &engine::sim::PropertyEvent {
     r.property_events
         .iter()

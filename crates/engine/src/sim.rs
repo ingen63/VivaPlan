@@ -2806,8 +2806,9 @@ impl<'a> Run<'a> {
         let liquid = self.cash + self.stocks + self.bonds;
         // Affordability: earned income and pensions; with #266 also a share of the free wealth (below).
         let income = (s.earned(m, self.infl_idx) + self.pk_pension() + self.ahv()) * 12.0;
+        // #359: entered fix costs follow inflation like at the renewal.
         let fix = if p.fix_costs > 0.0 {
-            p.fix_costs * 12.0
+            p.fix_costs * 12.0 * if p.infl_fix_costs { self.infl_idx } else { 1.0 }
         } else {
             price * a.fix_costs
         };
