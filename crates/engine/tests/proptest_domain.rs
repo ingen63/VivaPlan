@@ -361,21 +361,35 @@ fn check_bounds(h: &Household) -> Result<(), TestCaseError> {
             expected
         );
     }
-    // Reserve: liquid wealth below zero ⇒ emergency sale, warning «aufgebraucht» or the warning «liquid wealth
-    // negative» (#340)
+    // Reserve: liquid wealth below zero ⇒ emergency sale in the following month, warning «aufgebraucht» or the
+    // warning «liquid wealth negative» (#340). #366/AK2: the warning is required only if no emergency sale follows.
     if let Some(r) = res.records.iter().find(|r| r.liquid < -0.005) {
-        let warned = res
-            .events
-            .iter()
-            .any(|e| e.kind == EventKind::LiquidNegative && e.month <= r.month);
+        let sale_follows = sale_follows(&res, r.month);
+        let warned = warned_by(&res, r.month);
         prop_assert!(
-            res.summary.emergency_sales > 0 || res.summary.depleted.is_some() || warned,
+            sale_follows || res.summary.depleted.is_some() || warned,
             "liquides Vermögen {} im {} ohne Notverkauf und ohne Warnung",
             r.liquid,
             r.month
         );
     }
     Ok(())
+}
+
+/// #366: an emergency sale triggered in month `m` is carried out in the following month; in the last month of the
+/// run nothing follows any more.
+fn sale_follows(r: &SimResult, m: YearMonth) -> bool {
+    r.records.last().is_some_and(|l| l.month == m)
+        || r.property_events
+            .iter()
+            .any(|e| e.kind == PropertyEventKind::EmergencySale && e.month == m.plus(1))
+}
+
+/// #340: the warning «liquid wealth negative» was given up to month `m`.
+fn warned_by(r: &SimResult, m: YearMonth) -> bool {
+    r.events
+        .iter()
+        .any(|e| e.kind == EventKind::LiquidNegative && e.month <= m)
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -544,12 +558,10 @@ proptest! {
     }
 }
 
-/// #340/AK2: found by #294/AK2: single, 56, home 400'000 without a mortgage, no free wealth, income above the spending,
-/// retirement at 58 with a lump sum. A tax payment made the liquid wealth negative (−4'933 in 05.2028) without an
-/// emergency sale and without a warning; now an event warns in the first negative month.
-#[test]
-fn issue_340_ak2_negative_liquid_wealth_with_home_is_warned() {
-    let h = Household {
+/// #340: single, 56, home 400'000 without a mortgage, no free wealth, income above the spending, retirement at 58
+/// with a lump sum; a tax payment makes the liquid wealth negative in 05.2028.
+fn household_340() -> Household {
+    Household {
         married: false,
         home: Some((400_000.0, 0.0)),
         start_age: 56,
@@ -567,7 +579,15 @@ fn issue_340_ak2_negative_liquid_wealth_with_home_is_warned() {
         stock_return: 0.0,
         bond_return: 0.0,
         inflation: 0.0,
-    };
+    }
+}
+
+/// #340/AK2: found by #294/AK2: single, 56, home 400'000 without a mortgage, no free wealth, income above the spending,
+/// retirement at 58 with a lump sum. A tax payment made the liquid wealth negative (−4'933 in 05.2028) without an
+/// emergency sale and without a warning; now an event warns in the first negative month.
+#[test]
+fn issue_340_ak2_negative_liquid_wealth_with_home_is_warned() {
+    let h = household_340();
     let (_, res) = run(&plan(&h)).expect("Plan ohne Prüffehler");
     let first = res
         .records
@@ -584,6 +604,39 @@ fn issue_340_ak2_negative_liquid_wealth_with_home_is_warned() {
     assert_eq!(warnings.len(), 1, "genau eine Warnung je Lauf");
     assert_eq!(warnings[0].month, first.month);
     assert!(res.summary.min_liquid < 0.0, "die Kennzahl hat den negativen Wert");
+}
+
+/// #366/AK1: the case of #340 with «Standard» and only one month of emergency reserve: the tax payment makes the
+/// liquid wealth negative and triggers the emergency sale (in the following month). The warning «kein Notverkauf» does
+/// not appear in that month.
+#[test]
+fn issue_366_ak1_no_warning_when_emergency_sale_is_triggered() {
+    let h = Household {
+        strategy: "standard",
+        ..household_340()
+    };
+    let mut v = plan(&h);
+    v["realestate"]["emergencyMonths"] = json!(1);
+    let (_, res) = run(&v).expect("Plan ohne Prüffehler");
+    let first = res
+        .records
+        .iter()
+        .find(|r| r.liquid < -0.005)
+        .expect("liquides Vermögen wird negativ");
+    assert!(
+        res.summary.depleted.is_none_or(|d| d > first.month.plus(1)),
+        "nicht aufgebraucht"
+    );
+    assert_eq!(
+        emergency_sales(&res),
+        vec![first.month.plus(1)],
+        "Notverkauf im Folgemonat"
+    );
+    assert!(
+        !warned_by(&res, first.month),
+        "keine Warnung im Monat des ausgelösten Notverkaufs"
+    );
+    assert!(sale_follows(&res, first.month));
 }
 
 /// #352/AK3: found by #294/AK3: couple, 40, early retirement at 58, home 1.38 million with a fixed mortgage of 60.7 %

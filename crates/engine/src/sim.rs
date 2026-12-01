@@ -4479,8 +4479,13 @@ impl<'a> Run<'a> {
                 self.event(m, EventKind::Depleted, msg!(event_depleted));
             }
             // #340: warning when the liquid wealth falls below zero without depletion (an owned home is kept because
-            // the emergency criterion does not apply, for example a tax payment while the income covers the costs)
-            if liquid < -0.005 && self.summary.depleted.is_none() && !self.liquid_negative_noted {
+            // the emergency criterion does not apply, for example a tax payment while the income covers the costs).
+            // #366: no warning if an emergency sale is triggered (it follows in the next month).
+            if liquid < -0.005
+                && self.summary.depleted.is_none()
+                && !self.liquid_negative_noted
+                && !self.props.iter().any(|p| p.emergency_pending)
+            {
                 self.liquid_negative_noted = true;
                 let text = msg!(event_liquid_negative, amount = -liquid, currency = self.s.currency);
                 self.event(m, EventKind::LiquidNegative, text);
