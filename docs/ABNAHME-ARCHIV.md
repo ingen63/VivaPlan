@@ -3209,3 +3209,11 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #367/AK1 | Gewinnsteuer und Zins des Notverkaufs stehen im Verkaufsmonat in `taxes` bzw. den Wohnkosten; Test, auch für den letzten Monat. | ☑ | **gilt** (Golden unverändert) | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_367_ak1_…` | 01.12.2026 ok (Test) |
 | #367/AK2 | Der Erlös dieses Notverkaufs geht nach Topf 3, und Ereignis, Notiz und Protokoll stimmen; Test mit Folgekauf. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_367_ak2_…` | 01.12.2026 ok (Test) |
+
+### #368 Startaufteilung rechnet die Lücke ohne Renten und Heimkosten
+
+[Issue #368](https://github.com/ingen63/VivaPlan/issues/368) · geschlossen · Umsetzung: 74d4707
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #368/AK1 | Die Lücke beim Start rechnet wie die Monatsrechnung (Heimkosten, Renten aus `pensions_at`); Test. | ☑ | **gilt** (Golden geändert: #368) | [state_curves.rs](../crates/engine/tests/state_curves.rs) `issue_368_ak1_…` | 01.12.2026 ok (Test) |
