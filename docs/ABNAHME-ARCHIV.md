@@ -3226,3 +3226,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #369/AK1 | Vor der ersten Periode gilt eine dokumentierte Regel (Zins der ersten Periode oder kein Zins), an allen drei Stellen gleich; Test. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_369_ak1_…` | 01.12.2026 ok (Test) |
 | #369/AK2 | Die Hilfe beschreibt die Regel. | ☑ | **gilt** | – | 01.12.2026 ok (Hilfe 10-editor.md) |
+
+### #371 «80 % des Kaufpreises» ohne Tranche: Hypothek ohne Schuld
+
+[Issue #371](https://github.com/ingen63/VivaPlan/issues/371) · geschlossen · Umsetzung: dbf8e6b
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #371/AK1 | Die Validierung meldet «Hypothek ohne Tranche» als Fehler; Test. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_371_ak1_…` | 01.12.2026 ok (Test) |
+| #371/AK2 | `try_buy` bucht ohne Tranche keine Hypothek; Test. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_371_ak2_…` | 01.12.2026 ok (Test) |
