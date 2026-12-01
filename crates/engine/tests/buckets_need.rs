@@ -873,3 +873,30 @@ fn with_3_months_reserve_c_fires_repeatedly_after_the_outflow_with_at_most_2_mon
     }
     never_negative(&res);
 }
+
+/// #370/AK2: In the net need (`plan_basis`) the ceiling counts the housing costs without amortization, like in
+/// `execute`: spending including housing, ceiling 50 %, house at 0 % without fix costs: the living costs of the need
+/// are the same with and without amortization.
+#[test]
+fn issue_370_ak2_need_ceiling_counts_housing_without_amortization() {
+    let plan = |amort: f64| {
+        let mut v = base();
+        v["flows"]["spendingIncludesHousing"] = json!(true);
+        v["withdrawal"]["buckets"]["spending"] = json!("guardrails");
+        v["withdrawal"]["guardrails"] = json!({ "initialRate": 0.04, "upper": 0.9, "lower": 0.9, "adjust": 0.1 });
+        v["withdrawal"]["ceiling"] = json!(0.5);
+        v["realestate"]["properties"] = json!([ { "name": "Haus", "status": "owned", "price": 500_000, "worth": 800_000,
+            "sell": "never", "fixCosts": 0,
+            "mortgage": { "tranches": [ { "amount": 300_000, "start": "2025-01", "periods": [
+                { "type": "fixed", "term": 30, "rate": 0.0, "amort": amort, "amortMode": "direct" } ] } ] } } ]);
+        run(v)
+    };
+    let (a, b) = (plan(6_000.0), plan(0.0));
+    let (ra, rb) = (january(&a, 2031), january(&b, 2031));
+    close(
+        rb.basis.living,
+        0.5 * 100_000.0,
+        "Lebenshaltung an der Obergrenze ohne Amortisation",
+    );
+    close(ra.basis.living, rb.basis.living, "Lebenshaltung mit Amortisation");
+}

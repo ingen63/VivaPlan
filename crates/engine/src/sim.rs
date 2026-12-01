@@ -1535,7 +1535,7 @@ impl Simulator {
 
     /// #334: Reference of floor and ceiling in month `m` and the housing costs counted against it: with spending
     /// including housing the planned spending including the housing share (as entered, with inflation) and the actual
-    /// housing costs `housing_paid`, otherwise the planned living costs and 0.
+    /// housing costs `housing_paid` (#370: without amortization), otherwise the planned living costs and 0.
     fn bound_base(&self, m: YearMonth, infl: f64, housing_paid: f64) -> (f64, f64) {
         let planned = self.living_at(m, infl);
         if !self.spending_includes_housing {
@@ -2112,6 +2112,9 @@ struct Run<'a> {
     hist_off: usize,
     /// Amortization share of this month's ongoing housing costs (not part of the need).
     month_amort: f64,
+    /// #370: Amortization paid in this month (at quarter end), part of the housing costs paid but not counted against
+    /// floor and ceiling.
+    month_amort_paid: f64,
     /// Occasions on which the withdrawal strategy is applied at once in this month (inflows, sale without a follow-up purchase).
     apply_reasons: Vec<Message>,
     /// The withdrawal strategy is applied this month in addition to the January application.
@@ -2250,6 +2253,7 @@ impl<'a> Run<'a> {
             stock_hist: pre_levels(&path.pre_stocks, s.months),
             hist_off: path.pre_stocks.len() + 1,
             month_amort: 0.0,
+            month_amort_paid: 0.0,
             apply_reasons: vec![],
             apply_now: false,
             strategy_started: false,
@@ -3016,6 +3020,7 @@ impl<'a> Run<'a> {
         let mut cost = 0.0;
         let mut running = 0.0;
         self.month_amort = 0.0;
+        self.month_amort_paid = 0.0;
         for i in 0..self.props.len() {
             if self.props[i].emergency_pending && self.props[i].active {
                 self.sell(i, m, EventKind::EmergencySale, true);
@@ -3178,6 +3183,7 @@ impl<'a> Run<'a> {
                                 let a = x.amort_q.min(b);
                                 self.props[i].balances[j] -= a;
                                 cost += a;
+                                self.month_amort_paid += a;
                                 self.ledger.amortization += a;
                             } else {
                                 self.p3a[a] += x.amort_q;
@@ -3186,6 +3192,7 @@ impl<'a> Run<'a> {
                                     *y += x.amort_q;
                                 }
                                 cost += x.amort_q;
+                                self.month_amort_paid += x.amort_q;
                                 self.ledger.amortization += x.amort_q;
                             }
                         }
@@ -3462,7 +3469,8 @@ impl<'a> Run<'a> {
                     mm,
                     a + thirteenth + p + s.earned(mm, self.infl_idx),
                     self.month_running + care_mm + s.pillar3a_contribution(mm, self.infl_idx, self.infl_idx_jan),
-                    self.month_running,
+                    // #370: the limits count the housing costs without amortization
+                    (self.month_running - self.month_amort).max(0.0),
                 ),
                 None => s.living_at(mm, self.infl_idx),
             };
@@ -4018,7 +4026,7 @@ impl<'a> Run<'a> {
     /// Living costs of one month by the spending rule: withdrawal / 12 + savings + income and pensions − `costs`
     /// (housing, care, pillar 3a), limited by floor and ceiling. #334: With spending including housing, the limits are
     /// shares of the planned spending including the housing share, and they apply to living plus the actual housing
-    /// costs `housing_paid` of the month; otherwise shares of the planned living costs.
+    /// costs `housing_paid` of the month (#370: without amortization); otherwise shares of the planned living costs.
     fn rule_living(&self, d: &Dynamic, m: YearMonth, income: f64, costs: f64, housing_paid: f64) -> f64 {
         self.rule_living_bound(d, m, income, costs, housing_paid).0
     }
@@ -4358,7 +4366,9 @@ impl<'a> Run<'a> {
             let (living, at_floor) = match s.dynamic {
                 Some(d) if self.any_retired() => {
                     self.update_budget(&d, m);
-                    self.rule_living_bound(&d, m, income, prop_cost + p3a_in + care, prop_cost)
+                    // #370: the limits count the housing costs paid without amortization
+                    let housing_paid = (prop_cost - self.month_amort_paid).max(0.0);
+                    self.rule_living_bound(&d, m, income, prop_cost + p3a_in + care, housing_paid)
                 }
                 _ => (planned, false),
             };
