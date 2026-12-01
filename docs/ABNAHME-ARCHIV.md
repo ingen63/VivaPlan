@@ -3285,3 +3285,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #377/AK1 | Nur Einkommens- und Vermögenssteuer werden zurückgerechnet; Test mit Kapitalbezug im ersten Monat. | ☑ | **gilt** | [optimize.rs](../crates/engine/src/optimize.rs) `issue_377_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
 | #377/AK2 | Die Hilfe sagt, ob der Netto-Bezug zum Startvermögen zählt. | ☑ | **gilt** (zählt nach Kapitalbezugssteuer) | Hilfe 40-optimierung.md, 60-referenz.md (de, en, fr, it) | 01.12.2026 ok (gelesen) |
+
+### #378 Geplanter Konsum zählt die 3a-Einzahlung wie der Konsum
+
+[Issue #378](https://github.com/ingen63/VivaPlan/issues/378) · geschlossen · Umsetzung: 2fdc0bd
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #378/AK1 | Zähler und Nenner rechnen auf derselben Basis; Test. | ☑ | **gilt** (geplanter Konsum mit 3a-Einzahlung) | [measure.rs](../crates/engine/src/measure.rs) `issue_378_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
+| #378/AK2 | Der Doku-Kommentar von `MonthRecord.spending` nennt 3a-Einzahlung und Pflegeheim. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) Doku-Kommentar | 01.12.2026 ok (gelesen) |
