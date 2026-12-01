@@ -2856,6 +2856,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #316/AK4 | `docs/ENTWICKLUNG.md` nennt die Grenzen (Ziel 60 / 15) und das Vorgehen beim Umbau. | ☑ | **gilt** | Abschnitt «Grenzen für Funktionen und Dateien (#316)» | 01.12.2026 ok (Durchsicht) |
 | #316/AK5 | Unit-Tests in `<modul>/tests.rs`; Regel in `docs/ENTWICKLUNG.md` und `CLAUDE.md`; Baseline zählt Code und Tests getrennt; Prüfung meldet eingebettete Testblöcke über 100 Zeilen, Ausnahmen mit Teil-Issue. (Kommentar) | ☑ | **gilt** (34 Dateien als Ausnahme: #317, #319, #320) | [test_check_test_blocks.py](../tools/test_check_test_blocks.py) `test_issue_316_ak5_…`; `make test-blocks` | 01.12.2026 ok (Tests grün) |
 
+### #317 Prüfung (`validate.rs`) nach Abschnitten aufteilen
+
+[Issue #317](https://github.com/ingen63/VivaPlan/issues/317) · geschlossen · Umsetzung: 9d05588 · Ergebnis als [Kommentar in #317](https://github.com/ingen63/VivaPlan/issues/317#issuecomment-7328938118)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #317/AK1 | Für jede Beispiel- und Golden-Planung und für die Testplanungen der Prüfung liefert die Prüfung dieselben Meldungen in derselben Reihenfolge wie vorher (Charakterisierungstest vor dem Umbau). | ☑ | **gilt** | [validate_characterization.rs](../crates/engine/tests/validate_characterization.rs) `issue_317_ak1_validation_messages_unchanged` | 02.12.2026 ok (Test; dazu einmalig alle Aufrufe der Testsuite vor/nach dem Umbau verglichen) |
+| #317/AK2 | Keine Funktion in `validate.rs` hat mehr als 100 Zeilen oder Komplexität über 25; die Ausnahme aus #316 ist entfernt. | ☑ | **gilt** | `make clippy` | 02.12.2026 ok (Lauf, Gegenprobe mit 60 / 15) |
+| #317/AK3 | Die Datei ist in ein Modul `validate/` mit einer Datei je Abschnitt geteilt, keine über rund 500 Zeilen. | ☑ | **gilt** (10 Dateien, grösste 402 Zeilen) | Durchsicht `crates/engine/src/validate/` | 02.12.2026 ok (Durchsicht) |
+| #317/AK4 | Abdeckung des Pakets nicht unter der Baseline. | ☑ | **gilt** | `cargo llvm-cov nextest --workspace` | 02.12.2026 ok (Rechenkern 98.65 %, Baseline 98.21 %) |
+| #317/AK5 | Unit-Tests in `validate/tests.rs`; Grenze von rund 500 Zeilen für den Code ohne Tests; Ausnahme aus #316/AK5 entfernt. | ☑ | **gilt** | `make test-blocks` | 02.12.2026 ok (Lauf, Durchsicht) |
+
 ### #334 Grenzen der Lebenshaltung auf die Ausgaben inkl. Wohnen beziehen
 
 [Issue #334](https://github.com/ingen63/VivaPlan/issues/334) · geschlossen · Umsetzung: 4919fa7, a91f63e · Fehler aus der Nutzung
