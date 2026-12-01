@@ -477,16 +477,22 @@ fn last_value(series: &Value) -> Option<f64> {
 }
 
 /// Sets the value from retirement; earlier entries remain. A characteristic curve (#218) cannot be cut at a point in
-/// time; the value then applies from the start (#248).
-fn set_from_retirement(series: &mut Value, retire: &str, v: f64) {
+/// time; the value then applies from the start (#248). `month_of` resolves the point in time of an entry (date or
+/// milestone, #363); entries from retirement on are dropped. An entry it cannot resolve remains unless it is
+/// «retire» or a date from retirement on.
+fn set_from_retirement(series: &mut Value, retire: &str, v: f64, month_of: &dyn Fn(&str) -> Option<YearMonth>) {
+    let cut: Option<YearMonth> = retire.parse().ok();
     let mut rows: Vec<Value> = match &*series {
         Value::Object(o) => match o.get("rows") {
             Some(Value::Array(rows)) => rows
                 .iter()
-                .filter(|r| match r["from"].as_str() {
-                    Some(f) if f.len() == 7 && f.as_bytes()[4] == b'-' => f < retire,
-                    Some("retire") => false,
-                    _ => true,
+                .filter(|r| {
+                    let Some(f) = r["from"].as_str() else { return true };
+                    match (month_of(f), cut) {
+                        (Some(m), Some(c)) => m < c,
+                        _ if f.len() == 7 && f.as_bytes()[4] == b'-' => f < retire,
+                        _ => f != "retire",
+                    }
                 })
                 .cloned()
                 .collect(),
@@ -574,7 +580,14 @@ fn set(plan: &mut Value, key: &str, v: f64, retire: &str) {
             if let Some(steps) = course_as_steps(plan, key, retire) {
                 plan["wealth"][key] = steps;
             }
-            set_from_retirement(&mut plan["wealth"][key], retire, v);
+            // #363: Milestone entries are cut by their month like dates.
+            let parsed: Option<Plan> = serde_json::from_value(plan.clone()).ok();
+            let resolver = parsed.as_ref().and_then(|p| crate::resolve::Resolver::new(p).ok());
+            let month_of = |f: &str| {
+                let r = resolver.as_ref()?;
+                r.resolve(&crate::time::TimeRef(f.to_string())).ok().flatten()
+            };
+            set_from_retirement(&mut plan["wealth"][key], retire, v, &month_of);
         }
         "rate" => plan["withdrawal"]["fixedRate"] = json!({ "rate": v }),
         "floor" | "ceiling" => plan["withdrawal"][key] = json!(v),
@@ -1401,11 +1414,12 @@ mod tests {
     fn stock_share_keeps_earlier_rows() {
         let mut s = json!({"mode": "timed", "rows": [
             {"from": "2026-03", "value": 0.3}, {"from": "2028-02", "value": 0.8}, {"from": "2030-01", "value": 0.5}]});
-        set_from_retirement(&mut s, "2028-02", 0.6);
+        let dates = |_: &str| None;
+        set_from_retirement(&mut s, "2028-02", 0.6, &dates);
         assert_eq!(s["rows"].as_array().unwrap().len(), 2);
         assert_eq!(last_value(&s), Some(0.6));
         let mut n = json!(0.4);
-        set_from_retirement(&mut n, "2030-01", 0.7);
+        set_from_retirement(&mut n, "2030-01", 0.7, &dates);
         assert_eq!(n["rows"][0]["from"], "start");
         assert_eq!(last_value(&n), Some(0.7));
     }
@@ -1596,7 +1610,7 @@ mod tests {
         let mut s = json!({"mode": "timed", "rows": [
             {"from": "start", "value": 0.1}, {"from": "end", "value": 0.15}, {"from": "pension", "value": 0.2},
             {"from": "2026-03", "value": 0.3}, {"from": "retire", "value": 0.4}, {"from": "2030-01", "value": 0.5}]});
-        set_from_retirement(&mut s, "2028-02", 0.6);
+        set_from_retirement(&mut s, "2028-02", 0.6, &|_| None);
         let from: Vec<_> = s["rows"]
             .as_array()
             .unwrap()
@@ -2385,6 +2399,57 @@ mod tests {
         issue_248_keeps_course("stockShare", json!(0.4), 0.7);
         issue_248_keeps_course("reserveMonths", json!({"mode": "const", "value": 6}), 9.0);
         issue_248_keeps_course("reserveMonths", json!(6), 9.0);
+    }
+
+    /// #363/AK1, AK3: A milestone entry after the cut («ahv» after the pension fund payout) is dropped like a date;
+    /// the optimized value applies from retirement on, also for the reserve.
+    #[test]
+    fn issue_363_ak1_ak3_milestone_after_retirement_is_cut() {
+        let rows = |a: f64, b: f64| json!({"mode": "timed", "rows": [{"from": "start", "value": a}, {"from": "ahv", "value": b}]});
+        for (key, a, b, x) in [("stockShare", 0.6, 0.4, 0.7), ("reserveMonths", 6.0, 3.0, 9.0)] {
+            let mut v = calm(100_000.0);
+            let course = rows(a, b);
+            // Pension fund payout at 62 (2028-11), AHV at 65 (2031-11).
+            v["milestones"][1] = json!({"id": "retire", "kind": "age", "person": "A", "years": 62});
+            v["wealth"][key] = course;
+            set(&mut v, key, x, "2028-11");
+            let from: Vec<_> = v["wealth"][key]["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| r["from"].clone())
+                .collect();
+            assert_eq!(from, [json!("start"), json!("2028-11")], "{key}");
+            let r: YearMonth = "2028-11".parse().unwrap();
+            for (m, y) in issue_248_course(&v, key) {
+                assert_eq!(y, if m < r { a } else { x }, "{key} in {}", m.iso());
+            }
+        }
+    }
+
+    /// #363/AK2, AK3: With `retire2` as the last retirement the entry «retire» before it remains.
+    #[test]
+    fn issue_363_ak2_ak3_retire_before_retire2_remains() {
+        let rows = |a: f64, b: f64| json!({"mode": "timed", "rows": [{"from": "start", "value": a}, {"from": "retire", "value": b}]});
+        for (key, course, x) in [
+            ("stockShare", rows(0.6, 0.5), 0.7),
+            ("reserveMonths", rows(6.0, 4.0), 9.0),
+        ] {
+            let mut v = calm(100_000.0);
+            v["milestones"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"id": "retire2", "kind": "date", "date": "2033-01"}));
+            v["wealth"][key] = course;
+            set(&mut v, key, x, "2033-01");
+            let from: Vec<_> = v["wealth"][key]["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| r["from"].clone())
+                .collect();
+            assert_eq!(from, [json!("start"), json!("retire"), json!("2033-01")], "{key}");
+        }
     }
 
     #[test]
