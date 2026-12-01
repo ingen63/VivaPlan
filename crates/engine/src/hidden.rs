@@ -310,7 +310,7 @@ fn scaled(series: &Series, share: f64, f: f64) -> Value {
 }
 
 /// #333/AK3: translates the factor `f` on the living costs into fields the app shows, so that the simulation gives
-/// the same result (up to rounding):
+/// the same result (up to rounding; #362: the simulation applies the factor the same way):
 /// - strategy with a withdrawal rate (guardrails, fixed rate, VPW, endowment, 3 buckets with guardrails): floor and
 ///   ceiling of the living costs times `f`, on whole percent; the spending stays.
 /// - strategy with planned spending (standard, 3 buckets without guardrails): the spending without the housing share

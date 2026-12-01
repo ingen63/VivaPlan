@@ -246,7 +246,8 @@ Texte, die bei der Umsetzung nachzuführen sind:
   ein Test schlägt fehl, wenn ein neues Feld weder eine Eingabe hat noch in der Liste steht. `evaluate` darf solche
   Felder variieren (Rechnung). `plan_set` lehnt sie ab und nennt das sichtbare Feld. `plan_apply` übersetzt
   `flows.spendingFactor`: bei Strategien mit Entnahmerate Unter- und Obergrenze mal Faktor (ganze Prozent), bei
-  geplanten Ausgaben die Ausgaben ohne Wohnanteil mal Faktor. Jede Antwort von `plan_set`, `plan_apply` und `plan_save`
+  geplanten Ausgaben die Ausgaben ohne Wohnanteil mal Faktor. Die Simulation rechnet den Faktor gleich (bei Entnahmerate nur
+  auf die Grenzen, nicht auf die Lebenshaltung vor der Pensionierung, #362), die übernommene Planung rechnet also wie die Variante. Jede Antwort von `plan_set`, `plan_apply` und `plan_save`
   nennt die Änderungen zusätzlich in den Worten der App (`changes[].text`, z. B. «Untergrenze: 95 % → 81 %»); die
   Anweisungen verlangen, sie dem Nutzer so zu nennen. `evaluate` liefert dazu bei jeder Variante, die ein solches
   Feld setzt (auch über `set`), `inAppTerms.changes`: die Änderungen, die `plan_apply` machen würde, aus derselben

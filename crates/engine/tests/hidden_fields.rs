@@ -127,3 +127,63 @@ fn issue_333_ak6_upgrade_names_hidden_values() {
     let out = serde_json::to_value(engine::api::upgrade_plan(&v)).unwrap();
     assert_eq!(out["hidden"][0]["path"], "flows.spendingFactor");
 }
+
+/// All numbers of `a` and `b` agree up to `tol` (relative, at least absolute 0.01); returns the first difference.
+fn first_difference(a: &Value, b: &Value, path: &str) -> Option<String> {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => {
+            let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
+            ((x - y).abs() > 1e-9 * x.abs().max(y.abs()) + 0.01).then(|| format!("{path}: {x} ≠ {y}"))
+        }
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x
+            .iter()
+            .zip(y)
+            .enumerate()
+            .find_map(|(i, (x, y))| first_difference(x, y, &format!("{path}[{i}]"))),
+        (Value::Object(x), Value::Object(y)) if x.len() == y.len() => x.iter().find_map(|(k, v)| {
+            first_difference(v, y.get(k)?, &format!("{path}.{k}"))
+                .or(y.get(k).is_none().then(|| format!("{path}.{k} missing")))
+        }),
+        _ => (a != b).then(|| format!("{path}: {a} ≠ {b}")),
+    }
+}
+
+/// #362/AK1: for every strategy the plan with the factor and the plan with the translated fields give the same
+/// records, also in the years before the retirement (factor and bounds chosen so that the translation needs no
+/// rounding).
+#[test]
+fn issue_362_ak1_factor_and_translated_plan_give_the_same_records() {
+    let records = |p: &Value| {
+        let run = serde_json::to_value(engine::api::run(p, std::path::Path::new("."), None)).unwrap();
+        run["single"]["records"].clone()
+    };
+    for (strategy, bucket_guardrails) in [
+        ("standard", false),
+        ("three_buckets", false),
+        ("three_buckets", true),
+        ("guardrails", false),
+        ("fixed_rate", false),
+        ("vpw", false),
+        ("endowment", false),
+    ] {
+        let mut v = plan(strategy);
+        v["flows"]["spending"] = json!({ "mode": "const", "value": 8000 });
+        v["withdrawal"]["floor"] = json!(0.9);
+        v["withdrawal"]["ceiling"] = json!(1.5);
+        if bucket_guardrails {
+            v["withdrawal"]["buckets"]["spending"] = json!("guardrails");
+        }
+        let t = translate_spending_factor(&v, 0.9).unwrap();
+        assert!(!t.assignments.is_empty(), "{strategy}");
+        let translated = engine::api::set_fields(&v, &t.assignments).unwrap();
+        let mut with_factor = v.clone();
+        with_factor["flows"]["spendingFactor"] = json!(0.9);
+        let (a, b) = (records(&with_factor), records(&translated));
+        assert!(a.as_array().is_some_and(|r| r.len() > 12), "{strategy}: {a}");
+        let diff = first_difference(&a, &b, "records");
+        assert!(
+            diff.is_none(),
+            "{strategy} (bucket guardrails {bucket_guardrails}): {diff:?}"
+        );
+    }
+}

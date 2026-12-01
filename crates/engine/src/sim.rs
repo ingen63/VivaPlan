@@ -983,7 +983,8 @@ pub struct Simulator {
     /// #66/#306: Tax tables and ongoing deductions grow with inflation; the pillar 3a maximum.
     tax_indexed: bool,
     pillar3a_max_indexed: bool,
-    /// #53: Housing share of the entered living costs (prices of the start month) and factor of the variation.
+    /// #53: Housing share of the entered living costs (prices of the start month) and factor of the variation (#362:
+    /// 1 with a withdrawal rate, there it scales floor and ceiling).
     housing_share: f64,
     spending_factor: f64,
     /// #334: The entered spending includes housing: floor and ceiling refer to living plus actual housing costs.
@@ -1091,11 +1092,14 @@ impl Simulator {
                 })
             }
             _ => None,
-        }
-        .map(|rule| Dynamic {
+        };
+        // #362: With a withdrawal rate the factor of the variation scales floor and ceiling only, as its translation
+        // into fields the app shows does (hidden::translate_spending_factor); the planned spending stays.
+        let factor = plan.flows.spending_factor.unwrap_or(1.0);
+        let dynamic = dynamic.map(|rule| Dynamic {
             rule,
-            floor: w.floor.filter(|f| *f > 0.0),
-            ceiling: w.ceiling.filter(|c| *c > 0.0),
+            floor: w.floor.filter(|f| *f > 0.0).map(|f| f * factor),
+            ceiling: w.ceiling.filter(|c| *c > 0.0).map(|c| c * factor),
         });
         let r = Resolver::new(plan)?;
         let start = r.milestone("start")?;
@@ -1421,7 +1425,7 @@ impl Simulator {
             } else {
                 0.0
             },
-            spending_factor: plan.flows.spending_factor.unwrap_or(1.0),
+            spending_factor: if dynamic.is_some() { 1.0 } else { factor },
             spending_includes_housing: plan.flows.spending_includes_housing,
             savings: plan
                 .flows

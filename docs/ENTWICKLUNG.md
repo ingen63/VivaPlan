@@ -544,7 +544,8 @@ einmal und werden für alle Varianten verwendet:
 
 `scenarios.sweeps` = Liste von `{"param", "from", "to", "step"}`. Parameter: `wealth.stockShare`, `pension.pk.lumpsum`,
 `returns.startDate` (Monat, Schritt in Monaten), `milestone.retire` (Monat; setzt die Pensionierung als Datum),
-`flows.spendingFactor` (Faktor auf die Lebenshaltungskosten ohne Wohnanteil). Jede Kombination (technisch höchstens 1'000'000) wird mit allen Pfaden
+`flows.spendingFactor` (Faktor auf die Lebenshaltungskosten ohne Wohnanteil; bei Strategien mit Entnahmerate nur auf Unter- und
+Obergrenze, wie `plan_apply` ihn übersetzt, #362). Jede Kombination (technisch höchstens 1'000'000) wird mit allen Pfaden
 gerechnet: Erfolgsquote, Vermögen bei Pensionierung (Median), Endvermögen 5./50./95. Perzentil, früheste Erschöpfung.
 Der reale Median `p50Real` ist das reale Endvermögen des 50. Perzentils der realen Ordnung; `percentilesReal` nennt
 die Läufe dieser Ordnung mit Pfadnummer, damit «Stufe wählen» in heutiger Kaufkraft die Läufe der realen Ordnung
