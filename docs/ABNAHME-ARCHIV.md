@@ -3259,3 +3259,11 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #374/AK1 | Verkäufe eines Monats werden vor den Käufen desselben Monats gebucht (oder die Validierung meldet den Fall); Test mit beiden Reihenfolgen. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_374_ak1_…` | 01.12.2026 ok (Test) |
+
+### #375 Experiment verwendet zeitabhängige fixe Renditen der Basis
+
+[Issue #375](https://github.com/ingen63/VivaPlan/issues/375) · geschlossen · Umsetzung: b225078
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #375/AK1 | Pfade werden nur wiederverwendet, wenn auch die kompilierten fixen Kurven gleich sind; Test. | ☑ | **gilt** | [experiment.rs](../crates/engine/tests/experiment.rs) `issue_375_ak1_…` | 01.12.2026 ok (Test) |
