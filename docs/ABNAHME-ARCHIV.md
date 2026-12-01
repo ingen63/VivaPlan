@@ -3294,3 +3294,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #378/AK1 | Zähler und Nenner rechnen auf derselben Basis; Test. | ☑ | **gilt** (geplanter Konsum mit 3a-Einzahlung) | [measure.rs](../crates/engine/src/measure.rs) `issue_378_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
 | #378/AK2 | Der Doku-Kommentar von `MonthRecord.spending` nennt 3a-Einzahlung und Pflegeheim. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) Doku-Kommentar | 01.12.2026 ok (gelesen) |
+
+### #379 Kleinigkeiten: Rundung der 13. AHV, negatives steuerbares Vermögen in der Vorschau
+
+[Issue #379](https://github.com/ingen63/VivaPlan/issues/379) · geschlossen · Umsetzung: 05b7d0a
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #379/AK1 | Die 13. Rente rundet erst auf ganze Rappen und teilt dann ganzzahlig mit «half away from zero»; Test mit 1'024.86 und 1'536.54. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_379_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
+| #379/AK2 | Das steuerbare Vermögen in der Vorschau ist nie negativ; Test. | ☑ | **gilt** | [property_tax_value.rs](../crates/engine/tests/property_tax_value.rs) `issue_379_ak2_…`, [sim.rs](../crates/engine/src/sim.rs) `issue_379_ak2_…` | 01.12.2026 ok (Test, Mutanten) |
