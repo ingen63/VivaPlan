@@ -3145,3 +3145,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #360/AK2 | Die Vorschau der Vermögenssteuer (#249) zeigt denselben Wert. | ☑ | **gilt** | [property_tax_value.rs](../crates/engine/tests/property_tax_value.rs) `issue_360_ak2_…` | 01.12.2026 ok (Test) |
 | #360/AK3 | Ändern sich Golden-Dateien, ist das im Commit begründet. | ☑ | **gilt** (Golden 01–10 geändert) | `make test-quiet`, Commit-Zeile `Golden: #360 …` | 01.12.2026 ok (Prüflauf, Commit) |
 
+
+### #361 Guardrails/Endowment: Die erste Januar-Teuerung zählt Monate vor der Pensionierung
+
+[Issue #361](https://github.com/ingen63/VivaPlan/issues/361) · geschlossen · Umsetzung: 2e109c9
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #361/AK1 | Die erste Anpassung rechnet die Teuerung ab dem Monat des Starts; Test mit Pensionierung im Oktober. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_361_ak1_…` (Guardrails, Endowment) | 01.12.2026 ok (Test) |
+| #361/AK2 | Bei Pensionierung im Januar oder beim Start der Simulation ändert sich nichts. | ☑ | **gilt** (Golden unverändert) | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_361_ak2_…` | 01.12.2026 ok (Test, Prüflauf) |
