@@ -25,6 +25,10 @@ env:
   # Tag des Laufs: beim Tag-Push der Ref, von Hand die Eingabe «tag» (leer = kein Release)
   TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
 
+# Nur lesen; der Job `release` bekommt selbst Schreibrechte (Code Scanning actions/missing-workflow-permissions).
+permissions:
+  contents: read
+
 jobs:
   # #203: Matrix der Plattformen; Tag-Push alle drei, von Hand die Eingabe «plattformen»
   matrix:

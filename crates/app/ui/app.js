@@ -59,7 +59,9 @@ function seriesTip(i) {
 }
 /** Simulation start as MM.YYYY for labels («… per Simulationsstart (11.2026)»). */
 const startTxt = () => ymShow(i2ym(startM()));
-const cur = () => state.project.currency;
+/** Currency of the plan, escaped for HTML: it comes from the plan file as free text and goes into markup in many places
+ *  (amounts, units of fields; code scanning js/xss-through-dom). */
+const cur = () => esc(state.project.currency);
 const fmtMoney = v => `${fmtInt(v)} ${cur()}`;
 
 // Path access to the plan (getPath, setPath in util.js)
@@ -262,7 +264,7 @@ function collectIssues() {
   const v = lastIssues.map(i => ({ sev: i.severity === "error" ? "err" : "warn", sec: i.section, text: esc(msgText(i)) }));
   if (previewError && !v.some(x => x.sev === "err")) v.push({ sev: "err", sec: "general", text: esc(errText(previewError)) });
   const sc = seriesInfo && !seriesInfo.error && state.returns.source !== "fixed" && seriesInfo.currency;
-  if (sc && sc !== cur()) v.push({ sev: "warn", sec: "returns", text: tr("issues.seriesCurrency", { sc: esc(sc), esc: esc(cur()), sc2: esc(sc) }) });
+  if (sc && sc !== state.project.currency) v.push({ sev: "warn", sec: "returns", text: tr("issues.seriesCurrency", { sc: esc(sc), esc: cur(), sc2: esc(sc) }) });
   if (lastSim) {
     if (lastSim.depleted !== null) v.push({ sev: "err", sec: "flows", text: tr("issues.previewDepleted", { ymShow: ymShow(i2ym(lastSim.depleted)), depleted: ageStr(lastSim.depleted) }) });
     for (const ev of lastSim.events) if (ev.kind === "emergencySale") v.push({ sev: "warn", sec: "realestate", text: tr("issues.previewEmergency", { ymShow: ymShow(i2ym(ev.m)), m: ageStr(ev.m) }) });
@@ -677,7 +679,7 @@ function Sel(path, opts, o = {}) {
 function Chk(path, label, o = {}) { return `<label class="check"><input type="checkbox" data-path="${path}" data-type="bool" ${getP(path) ? "checked" : ""} ${o.rerender ? "data-rerender=1" : ""}> ${label}</label>`; }
 function Ref(path, o = {}) {
   const v = getP(path), date = isYM(v);
-  const opts = state.milestones.map(ms => `<option value="${ms.id}" ${ms.id === v ? "selected" : ""}>${esc(msLabel(ms))}</option>`).join("");
+  const opts = state.milestones.map(ms => `<option value="${esc(ms.id)}" ${ms.id === v ? "selected" : ""}>${esc(msLabel(ms))}</option>`).join("");
   return `<div class="refwrap"><select class="plain" data-path="${path}" data-type="ref">
     ${o.never ? `<option value="never" ${v === "never" ? "selected" : ""}>${tr("ref.never")}</option>` : ""}
     ${o.afterSale ? `<option value="afterSale" ${v === "afterSale" ? "selected" : ""}>${tr("ref.afterLastSale")}</option>` : ""}
@@ -2643,7 +2645,7 @@ function renderTimeline() {
   if (lastSim?.depleted != null) { const m = lastSim.depleted; h += `<line x1="${x(m)}" x2="${x(m)}" y1="${base - 9}" y2="${base + 9}" stroke="${css("--err")}" stroke-width="3"><title>${tr("timeline.depleted")}</title></line>`; }
   for (const { ms, when, px, w, anchorEnd, lx0, lane } of items) {
     const ly = 14 + lane * 15;
-    h += `<g class="ms" data-action="ms-goto" data-id="${ms.id}"><line x1="${px}" x2="${px}" y1="${ly + 3}" y2="${base}" stroke="${css("--faint")}" stroke-width="1"/>
+    h += `<g class="ms" data-action="ms-goto" data-id="${esc(ms.id)}"><line x1="${px}" x2="${px}" y1="${ly + 3}" y2="${base}" stroke="${css("--faint")}" stroke-width="1"/>
       <circle cx="${px}" cy="${base}" r="6" fill="${css(ms.fixed ? "--muted" : "--accent")}" stroke="${css("--panel")}" stroke-width="2"/>
       <text class="lbl" x="${anchorEnd ? px - 4 : px + 4}" y="${ly}" font-size="11.5" text-anchor="${anchorEnd ? "end" : "start"}" fill="${css("--text")}"><tspan font-weight="600">${esc(msLabel(ms))}</tspan> <tspan fill="${css("--muted")}">${when}</tspan></text>
       <rect x="${lx0}" y="${ly - 12}" width="${w}" height="16" fill="transparent"/></g>`;

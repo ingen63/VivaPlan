@@ -1875,3 +1875,28 @@ test.describe("Spending per month with estimated taxes (#335)", () => {
     await noErrors(page, errors);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+test.describe("Texts of a plan file stay text (code scanning js/xss-through-dom)", () => {
+  test("currency and milestone id with markup do not become elements in any section", async ({ page }) => {
+    const errors = await open(page);
+    const plan = await page.evaluate(() => {
+      const s = JSON.parse(JSON.stringify(state));
+      s.project.currency = '<b class="xss">CHF</b>';
+      s.milestones.push({ id: 'x"><b class="xss">m</b><i x="', kind: "date", name: "Test", date: "2035-01" });
+      return s;
+    });
+    const file = path.join(os.tmpdir(), `qa-xss-${process.pid}.vplan`);
+    fs.writeFileSync(file, JSON.stringify(plan));
+    await page.locator("#fileInput").setInputFiles(file);
+    await expect.poll(() => page.evaluate(() => state.project.currency)).toBe('<b class="xss">CHF</b>');
+    for (const title of SECTIONS) {
+      await nav(page, title);
+      await previewIdle(page);
+      expect(await page.locator(".xss").count(), title).toBe(0);
+    }
+    await nav(page, "Haushalt & Projekt");
+    await expect(page.locator("body")).toContainText('<b class="xss">CHF</b>');
+    expect(errors).toEqual([]);
+  });
+});

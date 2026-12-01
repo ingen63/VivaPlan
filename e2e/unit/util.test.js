@@ -97,6 +97,12 @@ test("#87/AK2: path access getPath and setPath", () => {
   assert.deepEqual(o, { a: { b: [{ c: 5 }], d: "neu" } });
 });
 
+test("setPath refuses keys of the prototype chain (code scanning js/prototype-pollution-utility)", () => {
+  for (const path of ["__proto__.polluted", "a.constructor.prototype.polluted", "constructor.polluted"])
+    assert.throws(() => u.setPath({ a: {} }, path, 1), /invalid path/);
+  assert.equal({}.polluted, undefined);
+});
+
 test("file names: baseName and seriesShort", () => {
   assert.equal(u.baseName("/x/y/Planung.vplan"), "Planung.vplan");
   assert.equal(u.baseName("C:\\x\\Planung.vplan"), "Planung.vplan");
