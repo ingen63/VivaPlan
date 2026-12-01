@@ -3191,3 +3191,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #365/AK1 | Schätzung und Kriterium rechnen über dieselbe Funktion (Heimkosten, 3a-Beitrag, Miete); Test mit Pflegeheim. | ☑ | **gilt** (Golden unverändert) | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_365_ak1_…` | 01.12.2026 ok (Test) |
 | #365/AK2 | `ENTWICKLUNG.md` (Abschnitt Erneuerung) ist nachgeführt. | ☑ | **gilt** | [ENTWICKLUNG.md](ENTWICKLUNG.md) Tragbarkeit/Erneuerung | 01.12.2026 ok (Durchsicht) |
+
+### #366 Warnung «liquides Vermögen negativ» trotz ausgelöstem Notverkauf
+
+[Issue #366](https://github.com/ingen63/VivaPlan/issues/366) · geschlossen · Umsetzung: 4ca4348
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #366/AK1 | Keine Warnung, wenn im selben Monat ein Notverkauf ausgelöst ist; Test. | ☑ | **gilt** (Golden unverändert) | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_366_ak1_…` | 01.12.2026 ok (Test) |
+| #366/AK2 | Der Proptest verlangt die Warnung nur, wenn kein Notverkauf folgt. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak2_…` (`check_bounds`) | 01.12.2026 ok (Test) |
