@@ -918,3 +918,13 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #309/AK9 | Texte in i18n (4 Sprachen); Hilfe Einstellungen und Datenschutz nachgeführt. | ☑ | **gilt** | `make ui-texts`, `make i18n-check`, `help.rs` | 27.11.2026 ok (Prüfläufe, Durchsicht) |
 | #309/AK10 | Release erzeugt Manifest und Signaturen für drei Plattformen; QA.md mit Prüfliste. | ☑ | **gilt** | `test_update_manifest.py`, `actionlint` | 28.11.2026 ok: Release v1.0.0-beta.3 mit `latest.json` (darwin-aarch64, linux-x86_64, windows-x86_64, je mit Signatur) und `.sig`-Dateien; Prüfliste QA.md «Updates» (das Update von der Vorversion gehört zu AK3/AK6) |
 
+
+### #359 Tragbarkeit beim Kauf rechnet die Nebenkosten ohne Teuerung
+
+[Issue #359](https://github.com/ingen63/VivaPlan/issues/359) · offen (Abhaken und Schliessen stehen aus) · Umsetzung: 0ebcf44
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #359/AK1 | Beim Kauf zählen erfasste Nebenkosten mit Teuerung, wenn die Liegenschaft sie mit Teuerung führt (wie bei der Erneuerung). | ☐ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_359_ak1_…` | 01.12.2026 ok (Test) |
+| #359/AK2 | Nebenkosten ohne Teuerung rechnen unverändert. | ☐ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_359_ak2_…` | 01.12.2026 ok (Test) |
+| #359/AK3 | Ändern sich Golden-Dateien, ist das im Commit begründet. | ☐ | **gilt** (keine Golden-Datei geändert) | `make test-quiet` | 01.12.2026 ok (Prüflauf) |
