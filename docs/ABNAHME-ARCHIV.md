@@ -3303,3 +3303,14 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #379/AK1 | Die 13. Rente rundet erst auf ganze Rappen und teilt dann ganzzahlig mit «half away from zero»; Test mit 1'024.86 und 1'536.54. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_379_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
 | #379/AK2 | Das steuerbare Vermögen in der Vorschau ist nie negativ; Test. | ☑ | **gilt** | [property_tax_value.rs](../crates/engine/tests/property_tax_value.rs) `issue_379_ak2_…`, [sim.rs](../crates/engine/src/sim.rs) `issue_379_ak2_…` | 01.12.2026 ok (Test, Mutanten) |
+
+### #380 sim.rs: Namen nach Glossar, Testname und Testkommentar
+
+[Issue #380](https://github.com/ingen63/VivaPlan/issues/380) · geschlossen · Umsetzung: 65b85be
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #380/AK1 | `tax_worth` und `dwelling` sind nach `docs/GLOSSAR.md` umbenannt, Doku-Kommentare inklusive. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) (Code) | 01.12.2026 ok (Code, `git grep`) |
+| #380/AK2 | Der Testname nennt beide Kriterien, oder AK2 hat einen eigenen Test. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_230_ak1_ak2_extra_hand_value` | 01.12.2026 ok (Test) |
+| #380/AK3 | Der Kommentar in Z. 4536 rechnet richtig. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_266_ak2_counted_income_example` | 01.12.2026 ok (Code, nachgerechnet) |
+| #380/AK4 | `make english` und `make test-quiet` sind grün. | ☑ | **gilt** | `make english`, `make test-quiet` | 01.12.2026 ok (1555 Tests) |
