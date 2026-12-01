@@ -832,7 +832,9 @@ Reihenfolge pro Monat:
    geprüft (Einkommen im Erneuerungsmonat, Nebenkosten wie erfasst, kalkulatorischer Zins `imputedRate`): Der nicht tragbare
    Teil ist die minimale Einmalzahlung. Sie wird aus dem Vermögen anteilig auf alle Tranchen bezahlt, wenn das Vermögen
    danach >= 0 ist und das Notverkaufskriterium nach der Zahlung nicht auslöst (Schätzung: geplante Ausgaben + Zins,
-   Amortisation und Nebenkosten nach der Zahlung − Einkommen); die Hypothek wird dann reduziert erneuert. Sonst keine
+   Amortisation und Nebenkosten nach der Zahlung + Mieten + Heimkosten + 3a-Beitrag des Monats − Einkommen; #365: dieselbe
+   Funktion `emergency_shortfall` wie die Prüfung im Monat, nur mit den geplanten Ausgaben statt der Ausgaben nach der
+   Ausgabenregel und dem Vermögen vor den Flüssen des Monats); die Hypothek wird dann reduziert erneuert. Sonst keine
    Zahlung, keine Erneuerung, Notverkauf im Folgemonat. Jede Erneuerung steht in `renewals` des Laufs
    (`affordable`, `lumpSum`, `debtBefore`, `debtAfter`, `emergencySale` = «Vermögen < 0» oder «Notverkaufskriterium»); die
    Zusammenfassung zählt `lumpSums` und `affordabilitySales`, die Stapelauswertung `lumpSumRuns` und `affordabilitySaleRuns`.

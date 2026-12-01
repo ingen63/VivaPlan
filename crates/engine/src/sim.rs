@@ -2595,7 +2595,7 @@ impl<'a> Run<'a> {
         }
     }
 
-    /// Ongoing housing costs per month (interest, amortization, fix costs) of all active properties, to estimate the
+    /// Ongoing housing costs per month (rents, interest, amortization, fix costs) of all properties, to estimate the
     /// emergency sale criterion after a lump sum. The balances of property `only` are scaled
     /// by `keep`; its tranches come from `only_tranches` (they are taken out during the renewal).
     fn running_estimate(&self, m: YearMonth, k: usize, only: usize, only_tranches: &[CTranche], keep: f64) -> f64 {
@@ -2603,6 +2603,8 @@ impl<'a> Run<'a> {
         let saron = self.path.saron[k];
         let mut total = 0.0;
         for (j, p) in s.props.iter().enumerate() {
+            // #365/AK1: the rent of a rented object counts like in `properties`.
+            total += self.rent_due(j, m).unwrap_or(0.0);
             if !self.props[j].active {
                 continue;
             }
@@ -2628,6 +2630,48 @@ impl<'a> Run<'a> {
             }
         }
         total
+    }
+
+    /// #365: Rent of the rented object `i` due in month `m` (`None` if it is not rented in this month). With
+    /// «bis Einzug» the amount fixed at the move-in counts (the current one before it is fixed).
+    fn rent_due(&self, i: usize, m: YearMonth) -> Option<f64> {
+        let s = self.s;
+        let p = &s.props[i];
+        if p.status != PropertyStatus::Rent {
+            return None;
+        }
+        let from = match p.rent_trigger {
+            Trigger::None => p.rent_from.is_some_and(|f| m >= f),
+            Trigger::LastSale => self.renting,
+            Trigger::SaleOf(j) => self.props[j].sold.is_some_and(|sm| m > sm),
+        };
+        let until = p.rent_until.is_none_or(|u| m < u);
+        // #271: the rent ends once everyone lives in a care home
+        if !(from && until && !s.in_care(m)) {
+            return None;
+        }
+        Some(match p.infl_rent {
+            RentIndexation::Always => p.rent * self.infl_idx,
+            RentIndexation::Nominal => p.rent,
+            RentIndexation::UntilMoveIn => self.props[i].rent_fixed.unwrap_or(p.rent * self.infl_idx),
+        })
+    }
+
+    /// #365: Monthly shortfall of the emergency sale criterion: spending, housing costs (`housing`, without one-off
+    /// payments), care home costs and pillar 3a contribution minus earned income and pensions. The check in the month
+    /// and the estimate at a renewal both use it.
+    fn emergency_shortfall(&self, m: YearMonth, living: f64, housing: f64, p3a_in: f64) -> f64 {
+        let s = self.s;
+        let care = s.care_cost(m, self.infl_idx);
+        living + housing + care + p3a_in - (s.earned(m, self.infl_idx) + self.pk_pension() + self.ahv())
+    }
+
+    /// #365: Pillar 3a contribution of account `a` in month `m` (`None` if it pays in nothing).
+    fn p3a_contribution(&self, a: usize, m: YearMonth) -> Option<f64> {
+        let s = self.s;
+        let c = &s.accounts[a];
+        (!self.p3a_done[a] && c.contribution_m > 0.0 && c.end.is_none_or(|h| m < h))
+            .then(|| s.account_contribution(c, self.infl_idx, self.infl_idx_jan))
     }
 
     /// Rate of the new period: average of the tranches, weighted by their balances (times `keep`).
@@ -2734,7 +2778,10 @@ impl<'a> Run<'a> {
         let reason = if liquid - lump < 0.0 {
             Some("wealth < 0")
         } else {
-            let shortfall = s.living_at(m, self.infl_idx) + self.running_estimate(m, k, i, tranches, keep) - income_m;
+            // #365/AK1: same shortfall as the check in the month (care home costs, pillar 3a contribution, rents).
+            let p3a_in: f64 = (0..s.accounts.len()).filter_map(|a| self.p3a_contribution(a, m)).sum();
+            let housing = self.running_estimate(m, k, i, tranches, keep);
+            let shortfall = self.emergency_shortfall(m, s.living_at(m, self.infl_idx), housing, p3a_in);
             (liquid - lump - s.emergency.at(m) * shortfall < 0.0).then_some("emergency sale criterion")
         };
         if reason.is_some() && s.never_sell {
@@ -2967,21 +3014,10 @@ impl<'a> Run<'a> {
                     );
                 }
                 PropertyStatus::Rent => {
-                    let from = match p.rent_trigger {
-                        Trigger::None => p.rent_from.is_some_and(|f| m >= f),
-                        Trigger::LastSale => self.renting,
-                        Trigger::SaleOf(j) => self.props[j].sold.is_some_and(|sm| m > sm),
-                    };
-                    let until = p.rent_until.is_none_or(|u| m < u);
-                    // #271: the rent ends once everyone lives in a care home
-                    if from && until && !s.in_care(m) {
-                        let rent = match p.infl_rent {
-                            RentIndexation::Always => p.rent * self.infl_idx,
-                            RentIndexation::Nominal => p.rent,
-                            RentIndexation::UntilMoveIn => {
-                                *self.props[i].rent_fixed.get_or_insert(p.rent * self.infl_idx)
-                            }
-                        };
+                    if let Some(rent) = self.rent_due(i, m) {
+                        if p.infl_rent == RentIndexation::UntilMoveIn {
+                            self.props[i].rent_fixed.get_or_insert(rent);
+                        }
                         cost += rent;
                         running += rent;
                     }
@@ -3129,9 +3165,8 @@ impl<'a> Run<'a> {
             }
             self.ledger.p3a_interest += self.p3a[a] * c.rate_m;
             self.p3a[a] *= 1.0 + c.rate_m;
-            if c.contribution_m > 0.0 && c.end.is_none_or(|h| m < h) {
-                // #306/AK7: in prices of the start, at most the maximum of the year
-                let contribution = s.account_contribution(c, self.infl_idx, self.infl_idx_jan);
+            // #306/AK7: in prices of the start, at most the maximum of the year
+            if let Some(contribution) = self.p3a_contribution(a, m) {
                 self.p3a[a] += contribution;
                 paid_in += contribution;
                 if let Some(y) = self.year_ded.pillar3a.get_mut(a) {
@@ -4380,7 +4415,7 @@ impl<'a> Run<'a> {
 
             // Check for an emergency sale (with the pensions after any indexing)
             let liquid = self.cash + self.stocks + self.bonds;
-            let shortfall = living + prop_running + care + p3a_in - (earned + self.pk_pension() + self.ahv());
+            let shortfall = self.emergency_shortfall(m, living, prop_running, p3a_in);
             if !s.never_sell
                 && liquid - s.emergency.at(m) * shortfall < 0.0
                 && !self.props.iter().any(|p| p.emergency_pending)

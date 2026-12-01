@@ -588,6 +588,66 @@ fn paid_off_tranche_does_not_count_in_the_emergency_criterion() {
     );
 }
 
+/// #365/AK1: checks that the estimate at the renewal counts the extra monthly cost `extra` (measured as the difference
+/// in spending to `criterion_plan` in November 2027): just below the critical number of months the lump sum is paid,
+/// just above the renewal fails with the emergency sale criterion.
+fn assert_estimate_counts(plan: impl Fn(f64) -> Value) {
+    let r = run(&plan(0.0));
+    let base = run(&criterion_plan(0.0));
+    let extra = rec(&r, 2027, 11).spending - rec(&base, 2027, 11).spending;
+    assert!(extra > 1000.0, "{extra}");
+    let n = &r.renewals[0];
+    assert_eq!(n.month, ym(2027, 11));
+    let pi = rec(&r, 2027, 11).price_index;
+    let liquid = rec(&r, 2027, 10).liquid;
+    let max = (0.25 * 12_500.0 * 12.0 - 1200.0 * pi) / 0.0625;
+    let lump = n.debt_before - max;
+    let shortfall = 20_000.0 * pi + 100.0 * pi + max * 0.03 / 12.0 + 100.0 + extra - 12_500.0;
+    let critical = (liquid - lump) / shortfall;
+    assert!(critical > 1.0, "{critical}");
+    let below = run(&plan(critical * (1.0 - 1e-7)));
+    assert_eq!(below.renewals[0].emergency_sale, None);
+    assert!(below.renewals[0].lump_sum > 0.0);
+    // Without the extra cost (estimate before #365) the lump sum would also be paid above the critical number.
+    assert!((liquid - lump) / (shortfall - extra) > critical * 1.1);
+    let above = run(&plan(critical * (1.0 + 1e-7)));
+    assert_eq!(
+        above.renewals[0].emergency_sale.as_deref(),
+        Some("Emergency sale criterion")
+    );
+    assert_eq!(above.renewals[0].lump_sum, 0.0);
+    // Paid with a margin of one and a half months: the check in the month does not trigger an emergency sale.
+    let paid = run(&plan(critical - 1.5));
+    assert!(paid.renewals[0].lump_sum > 0.0);
+    assert!(!paid
+        .events
+        .iter()
+        .any(|e| e.kind == EventKind::EmergencySale && e.month == ym(2027, 12)));
+}
+
+#[test]
+fn issue_365_ak1_renewal_estimate_counts_the_care_home() {
+    // #365/AK1: person in the care home from 2027-01 (8'000 per month), house kept.
+    assert_estimate_counts(|e| {
+        let mut v = criterion_plan(e);
+        v["household"]["persons"][0]["careHome"] = json!({"age": 65, "monthly": 8000, "sell": false});
+        v
+    });
+}
+
+#[test]
+fn issue_365_ak1_renewal_estimate_counts_the_rent() {
+    // #365/AK1: additionally a rented flat (2'000 per month) besides the own house.
+    assert_estimate_counts(|e| {
+        let mut v = criterion_plan(e);
+        v["realestate"]["properties"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name": "Wohnung", "status": "rent", "from": "2026-01", "rent": 2000}));
+        v
+    });
+}
+
 #[test]
 fn new_period_of_a_paid_off_tranche_is_no_renewal() {
     // T1 (900'000, period until 2035-11) is not affordable (affordable 580'800), but is only renewed in 2035. The new
