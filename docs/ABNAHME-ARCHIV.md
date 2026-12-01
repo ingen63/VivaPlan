@@ -3182,3 +3182,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #364/AK1 | Im Dezember ab 2026 bekommt die Regel-Lebenshaltung in `plan_basis` die 13. Rente wie in `execute`; Test: Netto-Bedarf = Entnahme + Steuer (ohne Grenzen, ohne Wohnkosten). | ☑ | **gilt** (Golden unverändert) | [buckets_need.rs](../crates/engine/tests/buckets_need.rs) `issue_364_ak1_…` | 01.12.2026 ok (Test) |
 | #364/AK2 | `plan_basis` zählt die indirekte Amortisation zum 3a-Abzug wie die Veranlagung; Test. | ☑ | **gilt** | [buckets_need.rs](../crates/engine/tests/buckets_need.rs) `issue_364_ak2_…` | 01.12.2026 ok (Test) |
+
+### #365 Erneuerung: Die Schätzung des Notverkaufs lässt Heimkosten, 3a-Beitrag und Miete weg
+
+[Issue #365](https://github.com/ingen63/VivaPlan/issues/365) · geschlossen · Umsetzung: 8249b9d
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #365/AK1 | Schätzung und Kriterium rechnen über dieselbe Funktion (Heimkosten, 3a-Beitrag, Miete); Test mit Pflegeheim. | ☑ | **gilt** (Golden unverändert) | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_365_ak1_…` | 01.12.2026 ok (Test) |
+| #365/AK2 | `ENTWICKLUNG.md` (Abschnitt Erneuerung) ist nachgeführt. | ☑ | **gilt** | [ENTWICKLUNG.md](ENTWICKLUNG.md) Tragbarkeit/Erneuerung | 01.12.2026 ok (Durchsicht) |
