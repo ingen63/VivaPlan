@@ -95,7 +95,8 @@ fn old_path_stats(sim: &Simulator, res: &SimResult, retire: YearMonth, o: &Objec
     };
     let first: Vec<_> = res.records.iter().filter(|r| r.month >= retire).take(12).collect();
     let draw_rate = first.first().map_or(0.0, |r| {
-        let start = r.liquid + r.spending - r.income + r.taxes;
+        // #377: only income and wealth taxes are added back, a lump sum counts net of its capital tax.
+        let start = r.liquid + r.spending - r.income + r.tax_income + r.tax_wealth;
         let draw: f64 = first.iter().map(|r| r.spending - r.income).sum();
         if start > 0.0 {
             draw.max(0.0) / start

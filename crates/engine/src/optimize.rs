@@ -1790,6 +1790,40 @@ mod tests {
     }
 
     #[test]
+    fn issue_377_ak1_withdrawal_rate_counts_the_lump_sum_net_of_capital_tax() {
+        // #377/AK1: PK lump sum 600'000 in the first month of retirement with capital tax. The start wealth of the
+        // withdrawal rate is the liquid wealth before the month plus the net lump sum; only income and wealth
+        // taxes paid in the month are added back, never the capital tax. Retirement in May: the wealth and income
+        // taxes of the previous year are paid in the same month.
+        let mut v = calm(600_000.0);
+        v["pension"]["pk"]["capital"] = json!(600_000);
+        v["pension"]["pk"]["lumpsum"] = json!(1.0);
+        v["pension"]["pk"]["interest"] = json!({"mode": "const", "value": 0});
+        v["taxes"]["capital"] = json!([[0, 0.25]]);
+        v["taxes"]["wealth"] = json!([[0, 0.01]]);
+        v["milestones"][1] = json!({"id": "retire", "kind": "date", "name": "Pensionierung", "date": "2032-05"});
+        let sim = Simulator::new(&parse_plan(&v).unwrap()).unwrap();
+        let res = sim.run(&crate::market::fixed_path(&sim.fixed, sim.start, sim.months()), true);
+        let retire = sim.retire_at().unwrap();
+        let k = res.records.iter().position(|r| r.month == retire).unwrap();
+        let tax = res.records[k].tax_capital;
+        assert!(tax > 1_000.0, "capital tax {tax}");
+        assert!(
+            res.records[k].tax_wealth > 1_000.0,
+            "wealth tax {}",
+            res.records[k].tax_wealth
+        );
+        let start = res.records[k - 1].liquid + 600_000.0 - tax;
+        let st = path_stats(&sim, &res, retire, &Objective::default());
+        assert!(
+            (st.draw_rate - 12.0 * 1_000.0 / start).abs() < 1e-12,
+            "{} vs {}",
+            st.draw_rate,
+            12_000.0 / start
+        );
+    }
+
+    #[test]
     fn path_statistics_in_real_terms_with_rent() {
         // Inflation 2 %, rent 500 (indexed): consumption and plan real 12 × (1000 + 500) every year.
         let mut v = calm(1_000_000.0);

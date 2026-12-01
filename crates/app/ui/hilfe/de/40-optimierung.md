@@ -182,7 +182,7 @@ Die Ergebnistabelle zeigt für jede Strategie die Kennzahlen, **gerechnet auf de
 | P10 | Jahreskonsum im schlechten Fall |
 | Schwankung | mittlere Änderung des Jahreskonsums gegenüber dem Vorjahr |
 | Ziel | der kombinierte Wert nach der [Formel](#o-score), mit Balken zum Vergleich |
-| Entnahmerate | Entnahme aus dem Vermögen im **ersten Jahr der Pensionierung** (Lebenshaltung und Wohnkosten minus Einnahmen, **vor Steuern**), in Prozent des liquiden Vermögens zu Beginn; Median über die Pfade |
+| Entnahmerate | Entnahme aus dem Vermögen im **ersten Jahr der Pensionierung** (Lebenshaltung und Wohnkosten minus Einnahmen, **vor Steuern**), in Prozent des liquiden Vermögens zu Beginn des ersten Pensionsmonats; ein Kapitalbezug (Pensionskasse oder 3a) in diesem Monat zählt nach Abzug der Kapitalbezugssteuer dazu; Median über die Pfade |
 | Endvermögen 1 % … 99 % | nominales Vermögen am Ende der Simulation bei den Perzentilen 1, 5, 50, 95 und 99 % der Pfade, ermittelt wie im Ergebnis der Simulation; auch für die Ausgangslage |
 | Auf Untergrenze | Anteil der Monate ab Pensionierung, in denen die [Untergrenze](#f-wd-limits) die Lebenshaltung festlegt, gemittelt über die Prüfpfade; «–» bei Strategien ohne Untergrenze (Standard, 3-Topf mit Ausgaben wie geplant, Untergrenze 0). Die Spalte steht bei beiden Zielen |
 

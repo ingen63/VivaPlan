@@ -182,7 +182,7 @@ Le tableau des résultats montre pour chaque stratégie les indicateurs, **calcu
 | P10 | consommation annuelle dans le mauvais cas |
 | Volatilité | variation moyenne de la consommation annuelle par rapport à l’année précédente |
 | Objectif | la valeur combinée selon la [formule](#o-score), avec une barre pour la comparaison |
-| Taux de prélèvement | prélèvement sur la fortune la **première année de retraite** (coût de la vie et frais de logement moins revenus, **avant impôts**), en pour cent de la fortune liquide au début; médiane sur les trajectoires |
+| Taux de prélèvement | prélèvement sur la fortune la **première année de retraite** (coût de la vie et frais de logement moins revenus, **avant impôts**), en pour cent de la fortune liquide au début du premier mois de retraite; un retrait en capital (caisse de pension ou 3a) ce mois-là compte après déduction de l’impôt sur les prestations en capital; médiane sur les trajectoires |
 | Fortune finale 1 % … 99 % | fortune nominale à la fin de la simulation aux percentiles 1, 5, 50, 95 et 99 % des trajectoires, déterminée comme dans le résultat de la simulation; aussi pour la situation de départ |
 | Au plancher | part des mois dès la retraite pendant lesquels le [plancher](#f-wd-limits) fixe le coût de la vie, en moyenne sur les trajectoires de vérification; «–» pour les stratégies sans plancher (Standard, 3 compartiments avec dépenses comme planifié, plancher 0). La colonne figure pour les deux objectifs |
 

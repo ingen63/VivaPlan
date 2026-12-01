@@ -182,7 +182,7 @@ La tabella dei risultati mostra per ogni strategia gli indicatori, **calcolati s
 | P10 | consumo annuo nel caso sfavorevole |
 | Volatilità | variazione media del consumo annuo rispetto all’anno precedente |
 | Obiettivo | il valore combinato secondo la [formula](#o-score), con barra per il confronto |
-| Tasso di prelievo | prelievo dalla sostanza nel **primo anno di pensionamento** (costo della vita e spese d’alloggio meno entrate, **prima delle imposte**), in percentuale della sostanza liquida all’inizio; mediana sui percorsi |
+| Tasso di prelievo | prelievo dalla sostanza nel **primo anno di pensionamento** (costo della vita e spese d’alloggio meno entrate, **prima delle imposte**), in percentuale della sostanza liquida all’inizio del primo mese di pensionamento; un prelievo del capitale (cassa pensione o 3a) in quel mese conta al netto dell’imposta sulle prestazioni in capitale; mediana sui percorsi |
 | Sostanza finale 1 % … 99 % | sostanza nominale alla fine della simulazione ai percentili 1, 5, 50, 95 e 99 % dei percorsi, determinata come nel risultato della simulazione; anche per la situazione di partenza |
 | Al limite inferiore | quota dei mesi dal pensionamento in cui il [limite inferiore](#f-wd-limits) fissa il costo della vita, in media sui percorsi di verifica; «–» per le strategie senza limite inferiore (Standard, 3 comparti con spese come pianificate, limite inferiore 0). La colonna figura per entrambi gli obiettivi |
 

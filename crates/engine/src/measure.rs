@@ -245,8 +245,9 @@ pub enum Reduce {
     Any,
     /// Fluctuation: mean absolute relative change of the annual sums against the previous year.
     Volatility,
-    /// Sum over the window relative to the liquid wealth before the first month of the window (a negative sum counts
-    /// as 0; 0 without liquid wealth). With `withdrawal` and one year from `retirement`: the withdrawal rate.
+    /// Sum over the window relative to the liquid wealth at the start of the first month of the window, including a
+    /// lump sum of that month net of capital tax (#377; a negative sum counts as 0; 0 without liquid wealth). With
+    /// `withdrawal` and one year from `retirement`: the withdrawal rate.
     ShareOfStartLiquid,
 }
 
@@ -767,8 +768,10 @@ impl State {
             }
             Reduce::Share | Reduce::Any => self.hits += usize::from(p.condition.holds(v)),
             Reduce::ShareOfStartLiquid => {
+                // #377: only the income and wealth taxes paid in the month were taken from the liquid wealth; the
+                // capital tax of a lump sum and the property gain tax were never in it (the proceeds arrive net).
                 self.start_liquid
-                    .get_or_insert(r.liquid + r.spending - r.income + r.taxes);
+                    .get_or_insert(r.liquid + r.spending - r.income + r.tax_income + r.tax_wealth);
                 self.sum += v;
             }
         }

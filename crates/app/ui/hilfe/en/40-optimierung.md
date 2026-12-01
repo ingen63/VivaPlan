@@ -182,7 +182,7 @@ The result table shows the key figures for every strategy, **calculated on the i
 | P10 | annual consumption in the poor case |
 | Volatility | mean change of annual consumption compared with the previous year |
 | Goal | the combined value according to the [formula](#o-score), with a bar for comparison |
-| Withdrawal rate | withdrawal from wealth in the **first year of retirement** (living expenses and housing costs minus income, **before taxes**), as a percentage of liquid wealth at the beginning; median across the paths |
+| Withdrawal rate | withdrawal from wealth in the **first year of retirement** (living expenses and housing costs minus income, **before taxes**), as a percentage of liquid wealth at the beginning of the first month of retirement; a lump-sum withdrawal (pension fund or pillar 3a) in that month counts net of the lump-sum tax; median across the paths |
 | End wealth 1 % … 99 % | nominal wealth at the end of the simulation at the percentiles 1, 5, 50, 95 and 99 % of the paths, determined as in the simulation result; also for the starting point |
 | At floor | share of the months from retirement in which the [floor](#f-wd-limits) sets the living expenses, averaged over the paths for checking; “–” for strategies without a floor (Standard, 3 buckets with spending as planned, floor 0). The column appears for both goals |
 
