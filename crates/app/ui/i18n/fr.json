@@ -441,6 +441,7 @@
   "engine.note_spending_includes_housing": "Le coût de la vie contient désormais les frais de logement. Les frais de logement au début de la simulation ({housing:fix0} par mois) sont ajoutés à chaque valeur; le résultat reste le même.",
   "engine.note_strategy_usd": "La série temporelle «Shiller USD» (en USD) est remplacée par la stratégie de placement S&P 500 avec obligations américaines en CHF; toutes les stratégies calculent en CHF. Le résultat change.",
   "engine.note_withdrawal_applied": "Stratégie de prélèvement appliquée (pas d’achat ultérieur)",
+  "engine.note_sale_emergency_pot3": "Vente forcée dans la stratégie à 3 compartiments: produit dans le compartiment 3, non réservé",
   "engine.opt_param_adjust": "Ajustement",
   "engine.opt_param_bond_years": "Compartiment 2: obligations",
   "engine.opt_param_cash_years": "Compartiment 1: cash",

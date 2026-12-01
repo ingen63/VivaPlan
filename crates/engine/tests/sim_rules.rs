@@ -1608,3 +1608,105 @@ fn issue_266_ak3_purchase_counts_only_the_wealth_after_the_equity() {
     // More than with the income alone.
     assert!(mortgage > (0.25 * income - 8_000.0) / 0.0625);
 }
+
+// ---------------------------------------------------------------------------------------------
+// #367: emergency sale in the look-ahead C of the 3-bucket strategy
+// ---------------------------------------------------------------------------------------------
+
+/// 3-bucket strategy from 2027 (like `estate`); A (price 600'000, worth 900'000, mortgage 300'000 at 2 %) is never sold
+/// by plan. Property gain tax 20 % (60'000). A one-off expense in May 2030 is 200'000 larger than the liquid wealth of
+/// April: the buckets are not enough, A is sold in an emergency sale in the look-ahead C. `follow_up`: B (100'000,
+/// without mortgage) is bought after the sale of A. `end`: last month of the plan.
+fn issue_367_plan(follow_up: bool, end: &str) -> Value {
+    let a = owned(
+        "A",
+        "never",
+        json!({"mortgage": {"tranches": [{"name": "T", "amount": 300_000, "start": "2025-11",
+            "periods": [{"type": "fixed", "term": 20, "rate": 0.02}]}]}}),
+    );
+    let mut props = vec![a];
+    if follow_up {
+        props.push(
+            json!({"id": "B", "name": "B", "status": "planned", "price": 100_000, "buy": "afterSale:A",
+            "sell": "never", "fixCosts": 0, "inflation": false, "mortgage": null}),
+        );
+    }
+    let mut v = estate(json!(props));
+    v["taxes"]["propertyGain"] = json!({"brackets": [[1e18, 0.2]], "reduction": 0.0});
+    v["milestones"][3] = json!({"id": "end", "kind": "date", "name": "Ende", "date": end, "fixed": true});
+    buckets(&mut v, 1.0, 1.0, -1.0);
+    let liquid = rec(&run(&v), 2030, 4).liquid;
+    v["flows"]["extras"] = json!([{"date": "2030-05", "amount": -(liquid + 200_000.0), "label": "Ausgabe"}]);
+    v
+}
+
+fn issue_367_sale(r: &SimResult) -> &engine::sim::PropertyEvent {
+    r.property_events
+        .iter()
+        .find(|e| e.property == "A")
+        .expect("Notverkauf A")
+}
+
+/// #367/AK1: Gain tax and interest of the emergency sale belong to the month of the sale.
+#[test]
+fn issue_367_ak1_gain_tax_and_interest_in_the_month_of_the_sale() {
+    let r = run(&issue_367_plan(false, "2061-11"));
+    let sale = issue_367_sale(&r);
+    assert_eq!(
+        (sale.kind, sale.month),
+        (engine::sim::PropertyEventKind::EmergencySale, ym(2030, 5))
+    );
+    close(sale.gain_tax.unwrap(), 60_000.0, "Gewinnsteuer");
+    let (may, june) = (rec(&r, 2030, 5), rec(&r, 2030, 6));
+    close(may.taxes, 60_000.0, "Steuern im Verkaufsmonat");
+    close(may.tax_gain, 60_000.0, "Grundstückgewinnsteuer im Verkaufsmonat");
+    close(june.taxes, 0.0, "Steuern im Folgemonat");
+    // Interest of April and May (2 × 300'000 × 2 % / 12), due with the sale
+    close(may.housing, 1_000.0, "Wohnkosten im Verkaufsmonat");
+    close(june.housing, 0.0, "Wohnkosten im Folgemonat");
+    let total: f64 = r.records.iter().map(|x| x.taxes).sum();
+    close(r.summary.taxes_total, total, "Steuern gesamt");
+}
+
+/// #367/AK1: Emergency sale in the last month of the plan: the gain tax is part of the total taxes.
+#[test]
+fn issue_367_ak1_gain_tax_in_the_last_month() {
+    let r = run(&issue_367_plan(false, "2030-05"));
+    assert_eq!(r.records.last().unwrap().month, ym(2030, 5));
+    assert_eq!(issue_367_sale(&r).month, ym(2030, 5));
+    close(rec(&r, 2030, 5).taxes, 60_000.0, "Steuern im letzten Monat");
+    close(r.summary.taxes_total, 60_000.0, "Steuern gesamt");
+}
+
+/// #367/AK2: With a follow-up purchase the proceeds of the emergency sale go into bucket 3 (not reserved); note, events
+/// and log say so.
+#[test]
+fn issue_367_ak2_proceeds_go_into_bucket_3_despite_a_follow_up_purchase() {
+    let r = run(&issue_367_plan(true, "2061-11"));
+    let sale = issue_367_sale(&r);
+    assert_eq!(sale.month, ym(2030, 5));
+    let net = sale.net.unwrap();
+    close(net, 900_000.0 - 300_000.0 - 60_000.0, "Netto-Erlös");
+    assert_eq!(
+        sale.note.as_deref(),
+        Some("Emergency sale in the 3-bucket strategy: proceeds into bucket 3, not reserved")
+    );
+    assert!(
+        !r.events.iter().any(|e| e.text.contains("reserved for a purchase")),
+        "keine Meldung einer Reservierung"
+    );
+    let moves: Vec<_> = r
+        .bucket_refills
+        .iter()
+        .filter(|x| x.month == ym(2030, 5))
+        .flat_map(|x| x.moves.iter().map(|m| (m.from, m.to, m.amount)))
+        .collect();
+    assert!(!moves.iter().any(|m| m.1 == 4), "keine Reservierung: {moves:?}");
+    assert!(
+        moves.iter().any(|m| m.0 == 0 && m.1 == 3 && (m.2 - net).abs() < 1e-6),
+        "Erlös extern → Topf 3: {moves:?}"
+    );
+    // B is bought in June from bucket 1
+    let buy = purchase(&r);
+    assert_eq!((buy.property.as_str(), buy.month), ("B", ym(2030, 6)));
+}

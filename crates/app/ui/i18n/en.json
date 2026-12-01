@@ -441,6 +441,7 @@
   "engine.note_spending_includes_housing": "Living expenses now include housing costs. The housing costs at the simulation start ({housing:fix0} per month) have been added to each value; the result stays the same.",
   "engine.note_strategy_usd": "The time series “Shiller USD” (in USD) is replaced by the investment strategy S&P 500 with US bonds in CHF; all strategies calculate in CHF. The result changes.",
   "engine.note_withdrawal_applied": "Withdrawal strategy applied (no subsequent purchase)",
+  "engine.note_sale_emergency_pot3": "Emergency sale in the 3-bucket strategy: proceeds into bucket 3, not reserved",
   "engine.opt_param_adjust": "Adjustment",
   "engine.opt_param_bond_years": "Bucket 2: bonds",
   "engine.opt_param_cash_years": "Bucket 1: cash",

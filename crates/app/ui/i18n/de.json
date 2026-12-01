@@ -441,6 +441,7 @@
   "engine.note_spending_includes_housing": "Die Lebenshaltungskosten enthalten neu die Wohnkosten. Die Wohnkosten zum Simulationsstart ({housing:fix0} pro Monat) sind zu jedem Wert addiert; das Ergebnis bleibt gleich.",
   "engine.note_strategy_usd": "Die Zeitreihe «Shiller USD» (in USD) wird durch die Anlagestrategie S&P 500 mit US-Obligationen in CHF ersetzt; alle Strategien rechnen in CHF. Das Ergebnis ändert sich.",
   "engine.note_withdrawal_applied": "Entnahmestrategie angewendet (kein Folgekauf)",
+  "engine.note_sale_emergency_pot3": "Notverkauf in der 3-Topf-Strategie: Erlös in Topf 3, nicht reserviert",
   "engine.opt_param_adjust": "Anpassung",
   "engine.opt_param_bond_years": "Topf 2: Obligationen",
   "engine.opt_param_cash_years": "Topf 1: Cash",

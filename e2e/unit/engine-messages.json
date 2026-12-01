@@ -5234,6 +5234,12 @@
     "text": "Withdrawal strategy applied (no subsequent purchase)"
   },
   {
+    "code": "note_sale_emergency_pot3",
+    "params": {},
+    "template": "Emergency sale in the 3-bucket strategy: proceeds into bucket 3, not reserved",
+    "text": "Emergency sale in the 3-bucket strategy: proceeds into bucket 3, not reserved"
+  },
+  {
     "code": "event_purchase_dropped",
     "params": {
       "name": {

@@ -2042,6 +2042,9 @@ struct Run<'a> {
     infl_idx_jan: f64,
     /// Mortgage interest that fell due on a sale in the middle of a quarter.
     interest_settled: f64,
+    /// #367: Mortgage interest of an emergency sale in the look-ahead C, already paid from `cash`; counts as
+    /// housing costs of the same month.
+    interest_late: f64,
     /// Assessed income and wealth tax not yet paid.
     tax_pending: f64,
     /// Shares of `tax_pending` (income and wealth tax) and of the current month's taxes by kind.
@@ -2197,6 +2200,7 @@ impl<'a> Run<'a> {
             infl_idx: 1.0,
             infl_idx_jan: 1.0,
             interest_settled: 0.0,
+            interest_late: 0.0,
             tax_pending: 0.0,
             pending_income: 0.0,
             pending_wealth: 0.0,
@@ -2418,7 +2422,9 @@ impl<'a> Run<'a> {
         }
     }
 
-    fn sell(&mut self, i: usize, m: YearMonth, kind: EventKind) {
+    /// Sells property `i` in month `m`. `may_reserve`: the proceeds may be reserved for a follow-up purchase; false
+    /// for the emergency sale in the look-ahead C, whose proceeds go into bucket 3 (#367).
+    fn sell(&mut self, i: usize, m: YearMonth, kind: EventKind, may_reserve: bool) {
         let worth = self.worth(i);
         let debt: f64 = self.props[i].balances.iter().sum();
         // Holding period in months (#65: rule set of the canton) or in full years (own rules, as before); unknown for
@@ -2467,7 +2473,10 @@ impl<'a> Run<'a> {
         // Otherwise the strategy is applied at once in the month of the sale.
         let net = worth - debt - gain_tax;
         if net > 0.0 {
-            if self.follow_up_purchase(i, m) {
+            if !may_reserve {
+                pe.note = Some(msg!(note_sale_emergency_pot3));
+                self.mark_inflow(net, msg!(why_sale, name = name));
+            } else if self.follow_up_purchase(i, m) {
                 self.reserved_sale = Some(m);
                 self.reserved_cash += net;
                 self.reserved += net;
@@ -2972,7 +2981,7 @@ impl<'a> Run<'a> {
         self.month_amort = 0.0;
         for i in 0..self.props.len() {
             if self.props[i].emergency_pending && self.props[i].active {
-                self.sell(i, m, EventKind::EmergencySale);
+                self.sell(i, m, EventKind::EmergencySale, true);
             }
         }
         self.after_sales(m);
@@ -3146,7 +3155,7 @@ impl<'a> Run<'a> {
             }
             // #271: sale at the entry into the care home (once everyone lives in one)
             if p.status != PropertyStatus::Rent && (p.sell == Some(m) || s.care_sale == Some(m)) {
-                self.sell(i, m, EventKind::Sale);
+                self.sell(i, m, EventKind::Sale, true);
             }
         }
         cost += std::mem::take(&mut self.interest_settled);
@@ -3884,7 +3893,11 @@ impl<'a> Run<'a> {
             // Buckets 2 and 3 are not enough: emergency sale of a property, otherwise phase 8
             if let Some(i) = self.props.iter().position(|p| p.active).filter(|_| !self.s.never_sell) {
                 self.props[i].emergency_reason = Some(msg!(reason_pots_insufficient));
-                self.sell(i, m, EventKind::EmergencySale);
+                self.sell(i, m, EventKind::EmergencySale, false);
+                // #367: the interest falls due now and is paid in this month (housing costs of the month)
+                let interest = std::mem::take(&mut self.interest_settled);
+                self.cash -= interest;
+                self.interest_late += interest;
                 if self.reserved > 0.0 {
                     self.reserved = 0.0;
                     self.reserved_sale = None;
@@ -4266,7 +4279,7 @@ impl<'a> Run<'a> {
                     ),
                 );
             }
-            let (prop_cost, prop_running) = self.properties(k, m);
+            let (mut prop_cost, prop_running) = self.properties(k, m);
             // #52: The pillar 3a contribution counts as spending (like housing costs).
             let p3a_in = self.pillar3a(m);
             self.month_p3a_in = p3a_in;
@@ -4454,6 +4467,14 @@ impl<'a> Run<'a> {
                     self.rebalance(reserve, share);
                 }
             }
+            // #367: an emergency sale in the look-ahead C comes after the taxes and housing costs of the month were
+            // booked: its gain tax and interest still belong to this month.
+            let late_tax = std::mem::take(&mut self.event_tax);
+            month_tax += late_tax;
+            self.summary.taxes_total += late_tax;
+            let late_interest = std::mem::take(&mut self.interest_late);
+            prop_cost += late_interest;
+            self.ledger.housing += late_interest;
             // Log an additional application outside January (in January the strategy applies anyway).
             if self.apply_now && m.month() != 1 && !self.strategy_started && s.dynamic.is_some() && self.any_retired() {
                 let text = msg!(event_strategy_applied, reasons = self.apply_reasons);

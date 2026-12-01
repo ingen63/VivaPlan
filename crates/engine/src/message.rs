@@ -903,6 +903,7 @@ codes! {
     event_sale_reserved => "Sale proceeds {name} ({amount:fix0} {currency}) reserved for a purchase in the following month",
     note_sale_reserved => "Sale proceeds reserved for a purchase in the following month",
     note_withdrawal_applied => "Withdrawal strategy applied (no subsequent purchase)",
+    note_sale_emergency_pot3 => "Emergency sale in the 3-bucket strategy: proceeds into bucket 3, not reserved",
     event_purchase_dropped => "Purchase {name} dropped: follow-up rules (rent, further purchases “after sale”) apply from the following month",
     event_rent_start => "Renting from now on: {names}",
     event_care_home => "Care home{who}: costs {amount:fix0} {currency} / month",

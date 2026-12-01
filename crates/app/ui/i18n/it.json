@@ -441,6 +441,7 @@
   "engine.note_spending_includes_housing": "Il costo della vita contiene ora le spese d’alloggio. Le spese d’alloggio all’inizio della simulazione ({housing:fix0} al mese) sono aggiunte a ogni valore; il risultato resta lo stesso.",
   "engine.note_strategy_usd": "La serie temporale «Shiller USD» (in USD) è sostituita dalla strategia d’investimento S&P 500 con obbligazioni USA in CHF; tutte le strategie calcolano in CHF. Il risultato cambia.",
   "engine.note_withdrawal_applied": "Strategia di prelievo applicata (nessun acquisto successivo)",
+  "engine.note_sale_emergency_pot3": "Vendita forzata nella strategia a 3 comparti: ricavo nel comparto 3, non riservato",
   "engine.opt_param_adjust": "Adeguamento",
   "engine.opt_param_bond_years": "Comparto 2: obbligazioni",
   "engine.opt_param_cash_years": "Comparto 1: cash",
