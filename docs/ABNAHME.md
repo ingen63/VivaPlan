@@ -854,7 +854,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #210/AK5 | Kein Werkzeugergebnis überschreitet 20'000 Zeichen (gekürzt mit Hinweis); Namen und Bezeichnungen sind ersetzt (ausser `--names`), Antworten nennen nur Dateinamen. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_210_ak5_…` (2); Unit-Tests `issue_210_ak5_…` (4) | 24.11.2026 ok |
 | #210/AK6 | Jede Ergebnisantwort trägt den Haftungsausschluss. Der Datenschutzhinweis beim ersten Öffnen spricht von «Ihrer KI und deren Anbieter», nicht von einem bestimmten Anbieter. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_210_ak6_privacy_note_and_disclaimer`; Unit-Test `issue_210_ak5_ak6_tool_results` | 24.11.2026 ok (Server englisch: «your AI … its provider») |
 | #210/AK7 | Die Kommandozeile hat keine Netzwerkabhängigkeit (Prüfung im Workflow). | ☑ | **gilt** | Job `network-free` (`tools/check-network-free.sh`); Unit-Test `issue_210_ak7_no_network_in_the_server` | 24.11.2026 ok (lokal ohne Treffer) |
-| #210/AK8 | Der Server läuft auch mit einem MCP-Programm, das nicht von Anthropic ist; geprüft von Hand mit LM Studio, Prüfliste in `docs/QA.md`. | ☐ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: MCP-Server mit LM Studio» | offen (Prüfung von Hand) |
+| #210/AK8 | Der Server läuft auch mit einem MCP-Programm, das nicht von Anthropic ist; geprüft von Hand mit LM Studio, Prüfliste in `docs/QA.md`. | ☐ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: MCP-Server mit LM Studio» | offen (Prüfung von Hand; am 01.12.2026 auf später verschoben, Entscheid des Menschen) |
 
 ### #213 Einrichtung für mehrere KIs: Ein-Klick-Paket und Hilfe «Mit KI verbinden»
 
@@ -882,49 +882,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
 
-### #270 Beta-Token zur einmaligen Aktivierung von App und KI-Paket
-
-[Issue #270](https://github.com/ingen63/VivaPlan/issues/270) · offen (`implemented`) · Umsetzung: e642c53 · Entscheide vor der Umsetzung im Issue
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #270/AK1 | Ein mit dem Werkzeug erzeugtes Token mit Einlösefrist in der Zukunft aktiviert die App. Nach dem Neustart erscheint kein Dialog mehr. | ☑ | **gilt** | `beta::tests::issue_270_ak1_…` (2), App `issue_270_ak1_ak10_activate_and_status`, Werkzeug `issue_270_ak1_keygen_issue_check`, e2e [ui-beta.spec.js](../e2e/ui-beta.spec.js) AK1 (#270) | 25.11.2026 ok (Tests mit Testschlüssel; die echte App nimmt erst nach `keygen` und eingesetztem Schlüssel Tokens an, [QA.md](QA.md) «Beta-Token») |
-| #270/AK2 | Ein Token mit abgelaufener Einlösefrist wird beim Einlösen abgelehnt. Die Meldung sagt, dass ein neues Token nötig ist. | ☑ | **gilt** | `beta::tests::issue_270_ak2_…`, App `issue_270_ak2_ak3_refused_tokens`, e2e AK2 (#270) | 25.11.2026 ok (Tests) |
-| #270/AK3 | Ein verändertes Token (ein Zeichen geändert) und ein Token mit fremdem Schlüssel werden abgelehnt. | ☑ | **gilt** (jede Stelle einzeln geändert; Platzhalter-Schlüssel nimmt nichts an) | `beta::tests::issue_270_ak3_…` (3), App `issue_270_ak2_ak3_refused_tokens`, e2e AK3 (#270) | 25.11.2026 ok (Tests) |
-| #270/AK4 | Ohne Aktivierung ist in der App nur der Dialog «Beta-Token eingeben» erreichbar: kein Öffnen, Anlegen oder Rechnen einer Planung. | ☑ | **gilt** (Dialog vor dem Laden der Startplanung; Menü, Tastenkürzel, «Datei öffnen» gesperrt; Entwicklungsserver frei, Testzugang `#beta`) | e2e AK4 (#270), `devserver::tests::issue_270_ak4_…` | 25.11.2026 ok (Tests); in der echten App von Hand: [QA.md](QA.md) «Beta-Token» Schritt 1 |
-| #270/AK5 | Eine vorhandene Aktivierung läuft weiter, auch wenn die Einlösefrist ihres Tokens vorbei ist (Uhr nach der Frist). Es erscheint weder ein Dialog noch ein Hinweis. | ☑ | **gilt** (Status prüft nur die Signatur) | `beta::tests::issue_270_ak5_activation_outlives_the_deadline` | 25.11.2026 ok (Test) |
-| #270/AK6 | Ein Update auf eine neuere Version übernimmt die Aktivierung ohne neue Eingabe. | ☐ | **gilt** (Aktivierung im Datenordner der App, nicht im Paket) | [QA.md](QA.md) «Beta-Token» Schritt 5 | offen: nur von Hand mit zwei installierten Versionen prüfbar |
-| #270/AK7 | `vivaplan mcp` läuft ohne Token, wenn die App schon aktiviert ist. | ☑ | **gilt** | MCP `issue_270_ak7_…`, `mcpb.py check` | 25.11.2026 ok (Tests) |
-| #270/AK8 | Ohne Aktivierung aktiviert `vivaplan mcp` mit einem gültigen Token aus dem Installationsfeld. Danach startet auch die App ohne Dialog. | ☑ | **gilt** (`user_config.beta_token`, Text, freiwillig, verdeckt; `--beta-token=…`) | MCP `issue_270_ak8_…`, [test_mcpb.py](../tools/test_mcpb.py) `issue_270_ak8_…` (2), `mcpb.py check --beta-token` auf lokal gebautem Paket | 28.11.2026 ok (Tests; von Hand: Token im Installationsfeld, App startet ohne Dialog) |
-| #270/AK9 | Ohne Aktivierung und ohne einlösbares Token beantwortet `vivaplan mcp` jeden Aufruf mit einer verständlichen Fehlermeldung und bricht nicht stumm ab. | ☑ | **gilt** (`initialize`, `tools/list`, `ping` gehen weiter) | MCP `issue_270_ak9_…`, `test_mcpb.py` `issue_270_ak8_ak9_…` | 25.11.2026 ok (Tests) |
-| #270/AK10 | «Über VivaPlan» zeigt das Kürzel und das Datum der Aktivierung. | ☑ | **gilt** | App `issue_270_ak1_ak10_…`, e2e AK1, AK10 (#270) | 25.11.2026 ok (Tests) |
-| #270/AK11 | Tests verwenden einen eigenen Testschlüssel. Der echte private Schlüssel kommt weder im Code noch in Tests oder im Repository vor. | ☑ | **gilt** (`TEST_SEED`; Debug-Build mit `VIVAPLAN_BETA_TEST_KEY`; `keygen` schreibt nicht ins Repository; `.gitignore`) | `beta::tests::issue_270_ak11_…` (2), Werkzeug `issue_270_ak1_…` | 25.11.2026 ok (Tests, Durchsicht) |
-| #270/AK12 | Hilfe, README (Installation) und `docs/BESCHREIBUNG.md` beschreiben Aktivierung und Einlösefrist. Neue Texte stehen als Schlüssel in `de.json`. | ☑ | **gilt** | Hilfe `@beta` und `@ref-mcp` in 4 Sprachen, 4 README, `make ui-texts`, `make i18n-check`, App `help`-Tests | 25.11.2026 ok (Durchsicht, Prüfläufe) |
-
-### #309 Automatische Updates mit Zustimmung beim ersten Start
-
-[Issue #309](https://github.com/ingen63/VivaPlan/issues/309) · offen (`implemented`) · Umsetzung: 12a1d03 · AK6 braucht ein Test-Release mit ungültiger Signatur
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #309/AK1 | Frage beim ersten Start nach der Beta-Aktivierung mit «Ja»/«Nein», nennt die übertragenen Daten, nur einmal. | ☑ | **gilt** | [ui-update.spec.js](../e2e/ui-update.spec.js) AK1 (#309) | 27.11.2026 ok (Test; in der echten App von Hand offen) |
-| #309/AK2 | Wahl im Reiter «Allgemein» änderbar; bestehende Installationen einmal gefragt. | ☑ | **gilt** (fehlender Schlüssel `updateCheck` = nicht gefragt) | [ui-update.spec.js](../e2e/ui-update.spec.js) AK2, AK4 (#309) | 27.11.2026 ok (Test) |
-| #309/AK3 | Mit «Ja» Suche bei jedem Start, Version und Änderungen mit «Jetzt installieren»/«Später», Neustart nach Installation. | ☑ | **gilt** im Ablauf | `update.rs` `issue_309_ak3_…`; [ui-update.spec.js](../e2e/ui-update.spec.js) AK3 (#309) | 01.12.2026 ok: echtes Update beta.3 → beta.4 unter macOS (Mensch); Ablauf und «Später» per Test; Windows/Linux nicht von Hand |
-| #309/AK4 | Ohne Zustimmung nie Netzwerk; Test belegt es. | ☑ | **gilt** | `update.rs` `issue_309_ak4_…`, `main.rs` `issue_309_ak4_commands_…`, `csp.rs` `issue_309_ak4_…`, `test_check_network_free.py` | 27.11.2026 ok (Tests) |
-| #309/AK5 | Ohne Internet oder bei Serverfehler normaler Start ohne Meldung, Fehler im Protokoll. | ☑ | **gilt** | `update.rs` `issue_309_ak5_…` | 27.11.2026 ok (Test; WLAN aus von Hand offen) |
-| #309/AK6 | Updates signiert; ungültige Signatur wird nicht installiert, Hinweis nennt Grund. | ☐ | **gilt** im Code | `update.rs` `issue_309_ak6_…` | 01.12.2026 teilweise: gültige Signatur beim echten Update ok; Abweisung einer ungültigen Signatur nur im Code geprüft (QA.md «Updates», Schritt 6 offen) |
-| #309/AK7 | Rechenkern, Kommandozeile, `vivaplan mcp` ohne Netzwerk. | ☑ | **gilt** | `make network-free`, `test_check_network_free.py` `test_309_ak7_…` | 27.11.2026 ok (Prüflauf) |
-| #309/AK8 | Netzwerkregel in BESCHREIBUNG, README, CLAUDE.md, Hilfe Datenschutz nennt die Ausnahme. | ☑ | **gilt** | – | 27.11.2026 ok (Durchsicht) |
-| #309/AK9 | Texte in i18n (4 Sprachen); Hilfe Einstellungen und Datenschutz nachgeführt. | ☑ | **gilt** | `make ui-texts`, `make i18n-check`, `help.rs` | 27.11.2026 ok (Prüfläufe, Durchsicht) |
-| #309/AK10 | Release erzeugt Manifest und Signaturen für drei Plattformen; QA.md mit Prüfliste. | ☑ | **gilt** | `test_update_manifest.py`, `actionlint` | 28.11.2026 ok: Release v1.0.0-beta.3 mit `latest.json` (darwin-aarch64, linux-x86_64, windows-x86_64, je mit Signatur) und `.sig`-Dateien; Prüfliste QA.md «Updates» (das Update von der Vorversion gehört zu AK3/AK6) |
-
-
-### #359 Tragbarkeit beim Kauf rechnet die Nebenkosten ohne Teuerung
-
-[Issue #359](https://github.com/ingen63/VivaPlan/issues/359) · offen (Abhaken und Schliessen stehen aus) · Umsetzung: 0ebcf44
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #359/AK1 | Beim Kauf zählen erfasste Nebenkosten mit Teuerung, wenn die Liegenschaft sie mit Teuerung führt (wie bei der Erneuerung). | ☐ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_359_ak1_…` | 01.12.2026 ok (Test) |
-| #359/AK2 | Nebenkosten ohne Teuerung rechnen unverändert. | ☐ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_359_ak2_…` | 01.12.2026 ok (Test) |
-| #359/AK3 | Ändern sich Golden-Dateien, ist das im Commit begründet. | ☐ | **gilt** (keine Golden-Datei geändert) | `make test-quiet` | 01.12.2026 ok (Prüflauf) |
