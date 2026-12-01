@@ -3276,3 +3276,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #376/AK1 | `summary_only` leert auch `pillar3a`; Test wie `issue_249_summary_only_drops_wealth_tax`. | ☑ | **gilt** | [batch.rs](../crates/engine/src/batch.rs) `issue_376_ak1_…` | 01.12.2026 ok (Test) |
 | #376/AK2 | Der Speichertest #139/AK4 läuft auch mit einer 30-Jahre-Planung für ein Paar. | ☑ | **gilt** | [qa_matrix.rs](../crates/engine/tests/qa_matrix.rs) `issue_376_ak2_…` (nächtlich, Release) | 01.12.2026 ok (Test im Release-Profil, Spitze 551 MB) |
+
+### #377 Entnahmerate im ersten Jahr zählt die Kapitalbezugssteuer nicht mehr zum Startvermögen
+
+[Issue #377](https://github.com/ingen63/VivaPlan/issues/377) · geschlossen · Umsetzung: 871baf2
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #377/AK1 | Nur Einkommens- und Vermögenssteuer werden zurückgerechnet; Test mit Kapitalbezug im ersten Monat. | ☑ | **gilt** | [optimize.rs](../crates/engine/src/optimize.rs) `issue_377_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
+| #377/AK2 | Die Hilfe sagt, ob der Netto-Bezug zum Startvermögen zählt. | ☑ | **gilt** (zählt nach Kapitalbezugssteuer) | Hilfe 40-optimierung.md, 60-referenz.md (de, en, fr, it) | 01.12.2026 ok (gelesen) |
