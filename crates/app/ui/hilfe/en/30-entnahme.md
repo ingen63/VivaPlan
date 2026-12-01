@@ -145,7 +145,7 @@ The withdrawal starts with an **initial rate** and is adjusted for inflation eve
 
 **Procedure every January:**
 
-1. The previous year's withdrawal is adjusted for **inflation**, **except** after a year of stock losses as long as the current rate is above the initial rate (no inflation adjustment in a crisis).
+1. The previous year's withdrawal is adjusted for **inflation**, **except** after a year of stock losses as long as the current rate is above the initial rate (no inflation adjustment in a crisis). In the first January after retirement only the inflation since the month of retirement counts.
 2. Then the current rate (withdrawal / wealth) is compared with the guardrails:
    - **Above initial rate × (1 + upper guardrail):** the withdrawal is cut by the adjustment.
    - **Below initial rate × (1 − lower guardrail):** the withdrawal is raised by the adjustment.
@@ -178,6 +178,8 @@ Keywords: smoothing, target rate, Yale, Tobin, smoothed
 The withdrawal is a **weighted average** of the previous year (with inflation) and a rate on the current wealth:
 
 > Withdrawal in January = (1 − smoothing) × previous year's withdrawal with inflation + smoothing × target rate × current wealth
+
+In the first January after retirement the previous year's withdrawal is the initial withdrawal with the inflation since the month of retirement.
 
 **Inputs:**
 

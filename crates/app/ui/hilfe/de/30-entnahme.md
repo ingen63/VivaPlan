@@ -145,7 +145,7 @@ Die Entnahme startet mit einer **Startrate** und wird jedes Jahr mit der Teuerun
 
 **Ablauf jeden Januar:**
 
-1. Die Entnahme des Vorjahres wird mit der **Teuerung** angepasst, **ausser** nach einem Verlustjahr der Aktien, solange die aktuelle Rate über der Startrate liegt (keine Teuerungsanpassung in der Krise).
+1. Die Entnahme des Vorjahres wird mit der **Teuerung** angepasst, **ausser** nach einem Verlustjahr der Aktien, solange die aktuelle Rate über der Startrate liegt (keine Teuerungsanpassung in der Krise). Im ersten Januar nach der Pensionierung zählt nur die Teuerung seit dem Monat der Pensionierung.
 2. Dann wird die aktuelle Rate (Entnahme / Vermögen) mit den Leitplanken verglichen:
    - **Über Startrate × (1 + obere Leitplanke):** Die Entnahme wird um die Anpassung gekürzt.
    - **Unter Startrate × (1 − untere Leitplanke):** Die Entnahme wird um die Anpassung erhöht.
@@ -178,6 +178,8 @@ Stichworte: Glättung, Zielrate, Yale, Tobin, geglättet
 Die Entnahme ist ein **gewichteter Mittelwert** aus dem Vorjahr (mit Teuerung) und einer Rate auf das aktuelle Vermögen:
 
 > Entnahme im Januar = (1 − Glättung) × Vorjahresentnahme mit Teuerung + Glättung × Zielrate × aktuelles Vermögen
+
+Im ersten Januar nach der Pensionierung ist die Vorjahresentnahme die Startentnahme mit der Teuerung seit dem Monat der Pensionierung.
 
 **Eingaben:**
 

@@ -1225,6 +1225,7 @@ Quartal); der Import meldet das. Mehrere Kapitalbezüge (`LumpsumRatio`) werden 
   {"initialRate", "upper", "lower", "adjust"}`, nach Guyton-Klinger): ab Pensionierung bestimmt die Strategie die
   Lebenshaltung. Entnahme = Lebenshaltung + Wohnkosten − Einkommen und Renten (vor Steuern). Fixe Rate: im Januar
   `rate` × liquides Vermögen. Guardrails: Startentnahme bei Pensionierung, danach im Januar mit der Teuerung
+  seit der letzten Festlegung (das erste Mal seit dem Monat der Pensionierung, #361; ebenso Endowment)
   (nicht nach einem Aktien-Verlustjahr, solange die Rate über der Startrate liegt); Rate über Startrate × (1 +
   `upper`) ⇒ Kürzung um `adjust`, unter Startrate × (1 − `lower`) ⇒ Erhöhung. `withdrawal.floor` / `ceiling`
   begrenzen die Lebenshaltung (Anteil der geplanten Ausgaben, 0 = keine Grenze). Variation `withdrawal.rate`.

@@ -86,8 +86,9 @@ fn endowment_smooths_with_inflation() {
     let r = run(&v);
     let b0 = 0.04 * rec(&r, 2031, 10).liquid;
     close(rec(&r, 2031, 11).spending, b0 / 12.0, "Nov 2031");
-    let f = rec(&r, 2032, 1).price_index / rec(&r, 2031, 1).price_index;
-    assert!(f > 1.1);
+    // #361: inflation since the start month of the withdrawal
+    let f = rec(&r, 2032, 1).price_index / rec(&r, 2031, 11).price_index;
+    assert!(f > 1.01);
     let b1 = 0.7 * b0 * f + 0.3 * 0.04 * rec(&r, 2031, 12).liquid;
     close(rec(&r, 2032, 1).spending, b1 / 12.0, "Jan 2032");
 }
@@ -102,7 +103,8 @@ fn guardrails(december: f64) -> (f64, f64, f64) {
     let r = run_with(&v, |p, start| p.stocks[index(start, ym(2031, 12))] = december);
     let b0 = 0.04 * rec(&r, 2031, 10).liquid;
     close(rec(&r, 2031, 11).spending, b0 / 12.0, "Nov 2031");
-    let f = rec(&r, 2032, 1).price_index / rec(&r, 2031, 1).price_index;
+    // #361: inflation since the start month of the withdrawal
+    let f = rec(&r, 2032, 1).price_index / rec(&r, 2031, 11).price_index;
     (b0, f, rec(&r, 2032, 1).spending * 12.0)
 }
 
@@ -124,6 +126,76 @@ fn guardrails_raise_after_a_gain() {
     // Winning year: inflation; rate below 3.2 % ⇒ 10 % more
     let (b0, f, b1) = guardrails(0.5);
     close(b1, b0 * f * 1.1, "raised by");
+}
+
+/// #361: Guardrails or endowment (4 %, smoothing 0.3) with inflation 2 %, retirement in `birth` + 65; `start` is the
+/// first month of the simulation. Returns the records and the first withdrawal (annual).
+fn issue_361_run(strategy: &str, birth: &str, start: &str) -> (SimResult, YearMonth) {
+    let mut v = base();
+    v["returns"]["fixed"]["inflation"] = json!(0.02);
+    v["household"]["persons"][0]["birth"] = json!(birth);
+    v["milestones"][0]["date"] = json!(start);
+    v["withdrawal"]["strategy"] = json!(strategy);
+    v["withdrawal"]["guardrails"] = json!({"initialRate": 0.04, "upper": 0.2, "lower": 0.2, "adjust": 0.1});
+    v["withdrawal"]["endowment"] = json!({"rate": 0.04, "smoothing": 0.3});
+    let r = run(&v);
+    let retire = r.events.iter().find(|e| e.kind == EventKind::Withdrawal).unwrap().month;
+    (r, retire)
+}
+
+/// First January after the retirement: withdrawal of the start month with inflation since `since`.
+fn issue_361_first_january(strategy: &str, birth: &str, start: &str) -> (f64, f64, f64) {
+    let (r, retire) = issue_361_run(strategy, birth, start);
+    let b0 = rec(&r, retire.year(), retire.month()).spending * 12.0;
+    let jan = ym(retire.year() + 1, 1);
+    let b1 = rec(&r, jan.year(), jan.month()).spending * 12.0;
+    let f = rec(&r, jan.year(), 1).price_index / rec(&r, retire.year(), retire.month()).price_index;
+    (b0, b1, f)
+}
+
+#[test]
+fn issue_361_ak1_guardrails_first_january_inflation_since_october() {
+    // #361/AK1: retirement 10.2031; in 01.2032 only the inflation of 10.2031..01.2032 (three months), not of the year
+    let (r, retire) = issue_361_run("guardrails", "1966-10", "2026-11");
+    assert_eq!(retire, ym(2031, 10));
+    let (b0, b1, f) = issue_361_first_january("guardrails", "1966-10", "2026-11");
+    close(f, 1.02f64.powf(3.0 / 12.0), "inflation Oct..Jan");
+    close(b1, b0 * f, "guardrails Jan 2032");
+    let wrong = rec(&r, 2032, 1).price_index / rec(&r, 2031, 1).price_index;
+    assert!((b1 - b0 * wrong).abs() > 1.0, "not with the inflation since 01.2031");
+}
+
+#[test]
+fn issue_361_ak1_endowment_first_january_inflation_since_october() {
+    // #361/AK1: endowment, share 1 − smoothing with the inflation since the start month
+    let (r, _) = issue_361_run("endowment", "1966-10", "2026-11");
+    let (b0, b1, f) = issue_361_first_january("endowment", "1966-10", "2026-11");
+    close(f, 1.02f64.powf(3.0 / 12.0), "inflation Oct..Jan");
+    close(
+        b1,
+        0.7 * b0 * f + 0.3 * 0.04 * rec(&r, 2031, 12).liquid,
+        "endowment Jan 2032",
+    );
+}
+
+#[test]
+fn issue_361_ak2_retirement_in_january_full_year_inflation() {
+    // #361/AK2: retirement 01.2032: the first adjustment in 01.2033 with the inflation of the full year, as before
+    let (_, retire) = issue_361_run("guardrails", "1967-01", "2026-11");
+    assert_eq!(retire, ym(2032, 1));
+    let (b0, b1, f) = issue_361_first_january("guardrails", "1967-01", "2026-11");
+    close(f, 1.02, "inflation of the year");
+    close(b1, b0 * f, "guardrails Jan 2033");
+}
+
+#[test]
+fn issue_361_ak2_retirement_at_the_start_of_the_simulation() {
+    // #361/AK2: start of the simulation = retirement 11.2031: inflation since the start, as before
+    let (r, retire) = issue_361_run("guardrails", "1966-11", "2031-11");
+    assert_eq!(retire, r.records[0].month);
+    let (b0, b1, f) = issue_361_first_january("guardrails", "1966-11", "2031-11");
+    close(f, 1.02f64.powf(2.0 / 12.0), "inflation Nov..Jan");
+    close(b1, b0 * f, "guardrails Jan 2032");
 }
 
 #[test]

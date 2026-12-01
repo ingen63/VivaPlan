@@ -145,7 +145,7 @@ Il prelievo inizia con un **tasso iniziale** e viene adeguato ogni anno al rinca
 
 **Svolgimento ogni gennaio:**
 
-1. Il prelievo dell’anno precedente viene adeguato al **rincaro**, **tranne** dopo un anno di perdite delle azioni se il tasso attuale è superiore al tasso iniziale (nessun adeguamento al rincaro nella crisi).
+1. Il prelievo dell’anno precedente viene adeguato al **rincaro**, **tranne** dopo un anno di perdite delle azioni se il tasso attuale è superiore al tasso iniziale (nessun adeguamento al rincaro nella crisi). Nel primo gennaio dopo il pensionamento conta solo il rincaro dal mese del pensionamento.
 2. Poi il tasso attuale (prelievo / sostanza) viene confrontato con i guardrail:
    - **Sopra tasso iniziale × (1 + guardrail superiore):** il prelievo viene ridotto dell’adeguamento.
    - **Sotto tasso iniziale × (1 − guardrail inferiore):** il prelievo viene aumentato dell’adeguamento.
@@ -178,6 +178,8 @@ Parole chiave: livellamento, tasso obiettivo, Yale, Tobin, livellato
 Il prelievo è una **media ponderata** dell’anno precedente (con il rincaro) e di un tasso sulla sostanza attuale:
 
 > Prelievo a gennaio = (1 − livellamento) × prelievo dell’anno precedente con il rincaro + livellamento × tasso obiettivo × sostanza attuale
+
+Nel primo gennaio dopo il pensionamento il prelievo dell’anno precedente è il prelievo iniziale con il rincaro dal mese del pensionamento.
 
 **Dati:**
 

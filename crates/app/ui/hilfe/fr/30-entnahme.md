@@ -145,7 +145,7 @@ Le prélèvement commence avec un **taux initial** et est adapté chaque année 
 
 **Déroulement chaque janvier:**
 
-1. Le prélèvement de l’année précédente est adapté au **renchérissement**, **sauf** après une année de pertes sur les actions, tant que le taux actuel est supérieur au taux initial (pas d’adaptation au renchérissement en période de crise).
+1. Le prélèvement de l’année précédente est adapté au **renchérissement**, **sauf** après une année de pertes sur les actions, tant que le taux actuel est supérieur au taux initial (pas d’adaptation au renchérissement en période de crise). Le premier janvier après la retraite, seul compte le renchérissement depuis le mois de la retraite.
 2. Ensuite, le taux actuel (prélèvement / fortune) est comparé aux garde-fous:
    - **Au-dessus de taux initial × (1 + garde-fou supérieur):** le prélèvement est réduit de l’ajustement.
    - **Au-dessous de taux initial × (1 − garde-fou inférieur):** le prélèvement est augmenté de l’ajustement.
@@ -178,6 +178,8 @@ Mots-clés: lissage, taux cible, Yale, Tobin, lissé
 Le prélèvement est une **moyenne pondérée** de l’année précédente (avec renchérissement) et d’un taux appliqué à la fortune actuelle:
 
 > Prélèvement en janvier = (1 − lissage) × prélèvement de l’année précédente avec renchérissement + lissage × taux cible × fortune actuelle
+
+Le premier janvier après la retraite, le prélèvement de l’année précédente est le prélèvement initial avec le renchérissement depuis le mois de la retraite.
 
 **Saisies:**
 

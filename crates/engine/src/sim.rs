@@ -2122,6 +2122,8 @@ struct Run<'a> {
     budget: f64,
     budget_rate0: f64,
     budget_on: bool,
+    /// #361: inflation index at which the budget was last set or adjusted (start of the strategy, then each January).
+    budget_infl_idx: f64,
     /// #218: state for the characteristic curve of the stock share (only if the plan has one).
     share: Option<crate::state::Tracker>,
 }
@@ -2251,6 +2253,7 @@ impl<'a> Run<'a> {
             budget: 0.0,
             budget_rate0: 0.0,
             budget_on: false,
+            budget_infl_idx: 1.0,
             share: s.share_curve.as_ref().map(|_| crate::state::Tracker::default()),
         }
     }
@@ -3901,7 +3904,7 @@ impl<'a> Run<'a> {
     }
 
     /// Set the annual withdrawal at retirement and adjust it every January.
-    fn update_budget(&mut self, d: &Dynamic, m: YearMonth, infl_factor: f64) {
+    fn update_budget(&mut self, d: &Dynamic, m: YearMonth) {
         // #6: Sale proceeds reserved for a purchase do not count towards the wealth of the spending rule.
         let liquid = (self.cash + self.stocks + self.bonds - self.reserved).max(0.0);
         if !self.budget_on {
@@ -3917,6 +3920,7 @@ impl<'a> Run<'a> {
                 Rule::Endowment { rate, .. } => rate,
             };
             self.budget = self.budget_rate0 * liquid;
+            self.budget_infl_idx = self.infl_idx;
             self.event(
                 m,
                 EventKind::Withdrawal,
@@ -3932,6 +3936,13 @@ impl<'a> Run<'a> {
         }
         if m.month() != 1 && !self.apply_now {
             return;
+        }
+        // #361: In January the budget follows the inflation since it was last set (the first time since the start
+        // month, not since the January before the retirement); an extra application during the year keeps it.
+        let mut infl_factor = 1.0;
+        if m.month() == 1 {
+            infl_factor = self.infl_idx / self.budget_infl_idx;
+            self.budget_infl_idx = self.infl_idx;
         }
         match d.rule {
             Rule::Fixed { rate } => self.budget = rate * liquid,
@@ -4052,7 +4063,6 @@ impl<'a> Run<'a> {
             let mut month_tax = 0.0;
             self.month_capital_tax = 0.0;
             self.month_gain_tax = 0.0;
-            let mut infl_factor = 1.0;
             // Inflation monthly with the previous month's inflation. Amounts are in prices of the
             // start month. The withdrawal budget follows in January with the accrued inflation, the AHV by the mixed
             // index (#284).
@@ -4064,7 +4074,6 @@ impl<'a> Run<'a> {
             if m.month() == 1 && k > 0 {
                 let factor = self.infl_idx / self.infl_idx_jan;
                 self.infl_idx_jan = self.infl_idx;
-                infl_factor = factor;
                 // #284: AHV by the mixed index every two years, also before the payout (#145: the cap once, not per person).
                 self.ahv.index(m.year(), k as f64 / 12.0, factor);
             }
@@ -4202,7 +4211,7 @@ impl<'a> Run<'a> {
             // #6/#47: The spending rule applies from the retirement of the first person.
             let (living, at_floor) = match s.dynamic {
                 Some(d) if self.any_retired() => {
-                    self.update_budget(&d, m, infl_factor);
+                    self.update_budget(&d, m);
                     self.rule_living_bound(&d, m, income, prop_cost + p3a_in + care, prop_cost)
                 }
                 _ => (planned, false),
