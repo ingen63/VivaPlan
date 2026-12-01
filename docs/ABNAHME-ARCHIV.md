@@ -3200,3 +3200,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #366/AK1 | Keine Warnung, wenn im selben Monat ein Notverkauf ausgelöst ist; Test. | ☑ | **gilt** (Golden unverändert) | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_366_ak1_…` | 01.12.2026 ok (Test) |
 | #366/AK2 | Der Proptest verlangt die Warnung nur, wenn kein Notverkauf folgt. | ☑ | **gilt** | [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_294_ak2_…` (`check_bounds`) | 01.12.2026 ok (Test) |
+
+### #367 3-Topf: Notverkauf in der Vorausschau bucht Steuer, Zins und Erlös falsch
+
+[Issue #367](https://github.com/ingen63/VivaPlan/issues/367) · geschlossen · Umsetzung: 38d8c7b
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #367/AK1 | Gewinnsteuer und Zins des Notverkaufs stehen im Verkaufsmonat in `taxes` bzw. den Wohnkosten; Test, auch für den letzten Monat. | ☑ | **gilt** (Golden unverändert) | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_367_ak1_…` | 01.12.2026 ok (Test) |
+| #367/AK2 | Der Erlös dieses Notverkaufs geht nach Topf 3, und Ereignis, Notiz und Protokoll stimmen; Test mit Folgekauf. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_367_ak2_…` | 01.12.2026 ok (Test) |
