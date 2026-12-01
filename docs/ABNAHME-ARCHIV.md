@@ -3243,3 +3243,11 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #372/AK1 | Nur der Rest der alten Reservierung wird frei, die neue bleibt reserviert; Test mit dieser Kette. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_372_ak1_…` | 01.12.2026 ok (Test) |
+
+### #373 3a-Rückzahlung erreicht die Tranche nicht, wenn das Konto fehlt
+
+[Issue #373](https://github.com/ingen63/VivaPlan/issues/373) · geschlossen · Umsetzung: 5d7483e
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #373/AK1 | Amortisation und Rückzahlung verwenden dasselbe Konto (Index beim Kompilieren geklemmt); Test. | ☑ | **gilt** | [pillar3a.rs](../crates/engine/tests/pillar3a.rs) `issue_373_ak1_…` | 01.12.2026 ok (Test) |
