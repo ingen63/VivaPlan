@@ -2844,6 +2844,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #311/AK3 | 20 Läufe unter Last grün. | ☑ | **gilt** | `issue_216_ak7_evaluate_stops_without_yes`, `issue_216_ak7_long_experiment_needs_confirmation` | 27.11.2026 ok (20/20 parallel zu `cargo nextest run --workspace`) |
 | #311/AK4 | Schwestertest in `experiment.rs` ebenso. | ☑ | **gilt** (dieselbe Formel, mitbehoben) | `issue_216_ak7_long_experiment_needs_confirmation` | 27.11.2026 ok (Test, in AK3) |
 
+### #316 Baseline messen und Grenzen für neuen Code
+
+[Issue #316](https://github.com/ingen63/VivaPlan/issues/316) · geschlossen · Umsetzung: a015231 (Doku `docs/ENTWICKLUNG.md` in c32320e) · Baseline als Kommentar in [#315](https://github.com/ingen63/VivaPlan/issues/315#issuecomment-7327747523)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #316/AK1 | Kommentar in #315 nennt die Baseline: Tests, Abdeckung je Paket, clippy-Warnungen, Funktionen über 60 Zeilen / Komplexität 15, Dateien über 500 Zeilen, Laufzeit und Speicher der Referenzrechnung. | ☑ | **gilt** | Kommentar in #315; `tools/check_test_blocks.py --lines` | 01.12.2026 ok (Durchsicht) |
+| #316/AK2 | Referenzrechnung reproduzierbar (fester Seed, feste Läufe), Befehl in `docs/TESTS.md`, Median über 5 Läufe, Spitzenspeicher. | ☑ | **gilt** (`example.vplan`, Bootstrap, 50'000 Pfade, Seed 42) | [reference_run.py](../tools/reference_run.py), `make reference-run` | 01.12.2026 ok (3 Läufe, gleicher Fingerabdruck) |
+| #316/AK3 | `clippy.toml` mit 100 / 25, Lints als Warnung, Ausnahmen mit `#[allow]` und Teil-Issue, clippy ohne Warnung. | ☑ | **gilt** (22 Ausnahmen) | `make clippy` | 01.12.2026 ok (Lauf, Gegenprobe mit 60 Zeilen) |
+| #316/AK4 | `docs/ENTWICKLUNG.md` nennt die Grenzen (Ziel 60 / 15) und das Vorgehen beim Umbau. | ☑ | **gilt** | Abschnitt «Grenzen für Funktionen und Dateien (#316)» | 01.12.2026 ok (Durchsicht) |
+| #316/AK5 | Unit-Tests in `<modul>/tests.rs`; Regel in `docs/ENTWICKLUNG.md` und `CLAUDE.md`; Baseline zählt Code und Tests getrennt; Prüfung meldet eingebettete Testblöcke über 100 Zeilen, Ausnahmen mit Teil-Issue. (Kommentar) | ☑ | **gilt** (34 Dateien als Ausnahme: #317, #319, #320) | [test_check_test_blocks.py](../tools/test_check_test_blocks.py) `test_issue_316_ak5_…`; `make test-blocks` | 01.12.2026 ok (Tests grün) |
+
 ### #334 Grenzen der Lebenshaltung auf die Ausgaben inkl. Wohnen beziehen
 
 [Issue #334](https://github.com/ingen63/VivaPlan/issues/334) · geschlossen · Umsetzung: 4919fa7, a91f63e · Fehler aus der Nutzung
