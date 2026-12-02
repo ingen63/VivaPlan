@@ -53,114 +53,130 @@ pub(crate) fn tool(name: &str, title: &str, description: &str, properties: Value
 const VIEWS: &[&str] = &["summary", "yearly", "events", "bands", "variations"];
 
 /// The tool list of `tools/list`.
-#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub(crate) fn list() -> Vec<Value> {
-    let sections: Vec<&str> = engine::describe::Section::ALL.iter().map(|s| s.name()).collect();
-    let mut list = vec![
-        tool(
-            "describe",
-            "Catalog for AIs",
-            "What VivaPlan can change, vary and measure: field paths with units, forms of time series, state variables, \
-             metric building blocks, experiment format, examples, measured computing time and limits; section choices \
-             explains every value of a choice field with its label in the app. Without section a compact overview of \
-             the other sections; read the section you need. With plan the computing time is measured on that plan.",
-            json!({
-                "section": { "type": "string", "enum": sections, "description": "Part of the catalog; without: all sections." },
-                "plan": { "type": "string", "description": "Id of an open plan (p1, …) to measure the computing time on." },
-            }),
-            &[],
-        ),
-        tool(
-            "plan_open",
-            "Open a plan",
-            "Opens a VivaPlan project file (.vplan or an older .rplan) as a working copy in memory, brought up to the current \
-             format, and returns its id (p1, …) with an overview without values: period, number of persons and properties, \
-             notes of the update, number of check messages. Only the named file is read; folders are not searched. \
-             If the user released plan folders, only files inside them are opened. \
-             With new: true an empty plan without a file is opened, as «New» in the app: use it when the user wants to \
-             compute with their own figures and has no file; the answer lists the missing inputs, ask the user for them \
-             and never invent values. With example: true the example plan is opened, only to try out or demonstrate \
-             VivaPlan; never compute the user's own situation with its values.",
-            json!({
-                "path": { "type": "string", "description": "Path of the file (.vplan or .rplan); ~/ stands for the home folder." },
-                "new": { "type": "boolean", "description": "Open a new, empty plan without a file (for the user's own figures)." },
-                "example": { "type": "boolean", "description": "Open the example plan (only to try out or demonstrate)." },
-            }),
-            &[],
-        ),
-        tool(
-            "plan_get",
-            "Read part of a plan",
-            "Reads the values of a section of an open plan (e.g. household, flows, wealth, pension, realestate, taxes, \
-             returns, withdrawal, scenarios) or of a single field by field path as in the check messages \
-             (household.persons.0.birth). Without section and path: the list of sections with their size. Shares are \
-             fractions (0.05 = 5 %), amounts are per year in the currency of the plan unless the field says otherwise.",
-            json!({
-                "plan": { "type": "string", "description": "Id of the open plan (p1, …)." },
-                "section": { "type": "string", "description": "Top-level section of the plan." },
-                "path": { "type": "string", "description": "Field path, dot separated, list entries by number from 0." },
-            }),
-            &["plan"],
-        ),
-        tool(
-            "plan_schema",
-            "Structure of the project file",
-            "Looks up the structure of the project file (JSON Schema with descriptions). Without arguments the sections \
-             with their description; with section the part of the schema with the definitions it uses; with definition a \
-             single definition. Units and the meaning of the fields in short: describe with section fields.",
-            json!({
-                "section": { "type": "string", "description": "Top-level section of the plan." },
-                "definition": { "type": "string", "description": "Name of a definition of the schema (e.g. Person)." },
-            }),
-            &[],
-        ),
-        tool(
-            "plan_validate",
-            "Check a plan",
-            "Checks an open plan as the app does: messages with severity (error, warning, info), section, field path and text. \
-             A plan with errors cannot be computed.",
-            json!({ "plan": { "type": "string", "description": "Id of the open plan (p1, …)." } }),
-            &["plan"],
-        ),
-        tool(
-            "result_list",
-            "Results of the session",
-            "Lists the results computed in this session: id (r1, …), plan, tool, number of runs, main key figure. \
-             Results stay only in the memory of the server; the results of the desktop app are separate.",
-            json!({}),
-            &[],
-        ),
-        tool(
-            "result_get",
-            "Details of a result",
-            "Details of a result of the session. view: summary (key figures and the result in words, default), yearly \
-             (one row per calendar year, nominal or real), events (events of the run), bands (wealth per year at the \
-             percentiles over all runs), variations (key figures per combination of the variations). With several runs \
-             percentile picks the run for yearly and events (0 worst, 1, 5, 50, 95, 99; default 50); the runs of the \
-             percentiles are ordered by the nominal end wealth, with real by the end wealth in today's purchasing power \
-             (the run of a percentile may differ). from and to limit the calendar years.",
-            json!({
-                "result": { "type": "string", "description": "Id of the result (r1, …)." },
-                "view": { "type": "string", "enum": VIEWS },
-                "percentile": { "type": "integer", "enum": [0, 1, 5, 50, 95, 99] },
-                "real": { "type": "boolean", "description": "Values in today's purchasing power instead of nominal (yearly, bands); yearly and events take the run of the percentile in the real order." },
-                "from": { "type": "integer", "description": "First calendar year." },
-                "to": { "type": "integer", "description": "Last calendar year." },
-            }),
-            &["result"],
-        ),
-        tool(
-            "library_list",
-            "Data library",
-            "Time series of the data library of the app (folder «Zeitreihen» of its data folder): file, currency, period, \
-             monthly or yearly, average returns of stocks and bonds and inflation. Plans refer to them as library:<file>.",
-            json!({}),
-            &[],
-        ),
-    ];
+    let mut list = vec![describe_tool()];
+    list.extend(plan_tools());
+    list.extend(result_tools());
     list.extend(super::compute::list());
     list.extend(super::edit::list());
     list
+}
+
+/// The tool `describe`.
+fn describe_tool() -> Value {
+    let sections: Vec<&str> = engine::describe::Section::ALL.iter().map(|s| s.name()).collect();
+    tool(
+        "describe",
+        "Catalog for AIs",
+        "What VivaPlan can change, vary and measure: field paths with units, forms of time series, state variables, \
+         metric building blocks, experiment format, examples, measured computing time and limits; section choices \
+         explains every value of a choice field with its label in the app. Without section a compact overview of \
+         the other sections; read the section you need. With plan the computing time is measured on that plan.",
+        json!({
+            "section": { "type": "string", "enum": sections, "description": "Part of the catalog; without: all sections." },
+            "plan": { "type": "string", "description": "Id of an open plan (p1, …) to measure the computing time on." },
+        }),
+        &[],
+    )
+}
+
+/// The tools that read and check plans.
+fn plan_tools() -> Vec<Value> {
+    vec![
+    tool(
+        "plan_open",
+        "Open a plan",
+        "Opens a VivaPlan project file (.vplan or an older .rplan) as a working copy in memory, brought up to the current \
+         format, and returns its id (p1, …) with an overview without values: period, number of persons and properties, \
+         notes of the update, number of check messages. Only the named file is read; folders are not searched. \
+         If the user released plan folders, only files inside them are opened. \
+         With new: true an empty plan without a file is opened, as «New» in the app: use it when the user wants to \
+         compute with their own figures and has no file; the answer lists the missing inputs, ask the user for them \
+         and never invent values. With example: true the example plan is opened, only to try out or demonstrate \
+         VivaPlan; never compute the user's own situation with its values.",
+        json!({
+            "path": { "type": "string", "description": "Path of the file (.vplan or .rplan); ~/ stands for the home folder." },
+            "new": { "type": "boolean", "description": "Open a new, empty plan without a file (for the user's own figures)." },
+            "example": { "type": "boolean", "description": "Open the example plan (only to try out or demonstrate)." },
+        }),
+        &[],
+    ),
+    tool(
+        "plan_get",
+        "Read part of a plan",
+        "Reads the values of a section of an open plan (e.g. household, flows, wealth, pension, realestate, taxes, \
+         returns, withdrawal, scenarios) or of a single field by field path as in the check messages \
+         (household.persons.0.birth). Without section and path: the list of sections with their size. Shares are \
+         fractions (0.05 = 5 %), amounts are per year in the currency of the plan unless the field says otherwise.",
+        json!({
+            "plan": { "type": "string", "description": "Id of the open plan (p1, …)." },
+            "section": { "type": "string", "description": "Top-level section of the plan." },
+            "path": { "type": "string", "description": "Field path, dot separated, list entries by number from 0." },
+        }),
+        &["plan"],
+    ),
+    tool(
+        "plan_schema",
+        "Structure of the project file",
+        "Looks up the structure of the project file (JSON Schema with descriptions). Without arguments the sections \
+         with their description; with section the part of the schema with the definitions it uses; with definition a \
+         single definition. Units and the meaning of the fields in short: describe with section fields.",
+        json!({
+            "section": { "type": "string", "description": "Top-level section of the plan." },
+            "definition": { "type": "string", "description": "Name of a definition of the schema (e.g. Person)." },
+        }),
+        &[],
+    ),
+    tool(
+        "plan_validate",
+        "Check a plan",
+        "Checks an open plan as the app does: messages with severity (error, warning, info), section, field path and text. \
+         A plan with errors cannot be computed.",
+        json!({ "plan": { "type": "string", "description": "Id of the open plan (p1, …)." } }),
+        &["plan"],
+    ),
+    ]
+}
+
+/// The tools for the results of the session and the data library.
+fn result_tools() -> Vec<Value> {
+    vec![
+    tool(
+        "result_list",
+        "Results of the session",
+        "Lists the results computed in this session: id (r1, …), plan, tool, number of runs, main key figure. \
+         Results stay only in the memory of the server; the results of the desktop app are separate.",
+        json!({}),
+        &[],
+    ),
+    tool(
+        "result_get",
+        "Details of a result",
+        "Details of a result of the session. view: summary (key figures and the result in words, default), yearly \
+         (one row per calendar year, nominal or real), events (events of the run), bands (wealth per year at the \
+         percentiles over all runs), variations (key figures per combination of the variations). With several runs \
+         percentile picks the run for yearly and events (0 worst, 1, 5, 50, 95, 99; default 50); the runs of the \
+         percentiles are ordered by the nominal end wealth, with real by the end wealth in today's purchasing power \
+         (the run of a percentile may differ). from and to limit the calendar years.",
+        json!({
+            "result": { "type": "string", "description": "Id of the result (r1, …)." },
+            "view": { "type": "string", "enum": VIEWS },
+            "percentile": { "type": "integer", "enum": [0, 1, 5, 50, 95, 99] },
+            "real": { "type": "boolean", "description": "Values in today's purchasing power instead of nominal (yearly, bands); yearly and events take the run of the percentile in the real order." },
+            "from": { "type": "integer", "description": "First calendar year." },
+            "to": { "type": "integer", "description": "Last calendar year." },
+        }),
+        &["result"],
+    ),
+    tool(
+        "library_list",
+        "Data library",
+        "Time series of the data library of the app (folder «Zeitreihen» of its data folder): file, currency, period, \
+         monthly or yearly, average returns of stocks and bonds and inflation. Plans refer to them as library:<file>.",
+        json!({}),
+        &[],
+    ),
+    ]
 }
 
 /// #212/AK3: The tool list of the session: with `--read-only` without the tool that writes files.
@@ -822,7 +838,6 @@ fn year_of(v: &Value) -> Option<i64> {
     v.as_str()?.split('-').next()?.parse().ok()
 }
 
-#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub(crate) fn result_get(s: &mut Session, args: &Value) -> Outcome {
     let r = s.result(arg(args, "result").unwrap_or_default())?;
     if r.kind == "evaluate" {
@@ -844,15 +859,7 @@ pub(crate) fn result_get(s: &mut Session, args: &Value) -> Outcome {
         .unwrap_or("CHF")
         .to_string();
     let file = plan.and_then(|p| p.file.clone());
-    let from = args.get("from").and_then(Value::as_i64).unwrap_or(i64::MIN);
-    let to = args.get("to").and_then(Value::as_i64).unwrap_or(i64::MAX);
-    let real = args.get("real").and_then(Value::as_bool).unwrap_or(false);
-    let basis = if real {
-        "real (today's purchasing power)"
-    } else {
-        "nominal"
-    };
-    let percentile = args.get("percentile").and_then(Value::as_i64);
+    let v = ViewArgs::of(args);
     if let Some(e) = r.result["error"].get("text") {
         return Err(format!(
             "The result {} has no run: {}",
@@ -862,80 +869,14 @@ pub(crate) fn result_get(s: &mut Session, args: &Value) -> Outcome {
     }
     let head = json!({ "result": r.id, "plan": r.plan, "currency": currency });
     let mut out = head.as_object().expect("object").clone();
+    let result = &r.result;
     match arg(args, "view").unwrap_or("summary") {
-        "summary" => {
-            let d = s.call("digest", &json!({ "result": r.result }), file.as_deref())?;
-            out.insert("verdict".into(), json!(verdict_text(&d, &currency)));
-            if let Some(order) = percentile_order(&d) {
-                out.insert("percentileOrder".into(), json!(order));
-            }
-            out.insert("digest".into(), d);
-            out.insert(
-                "checks".into(),
-                json!(r.result["issues"].as_array().map_or(0, Vec::len)),
-            );
-            out.insert(
-                "variations".into(),
-                json!(r.result["scenarios"]["results"].as_array().map_or(0, Vec::len)),
-            );
-            out.insert("elapsedMs".into(), r.result["elapsedMs"].clone());
-        }
-        "yearly" => {
-            let (run, pct) = pick_run(&r.result, percentile, real)?;
-            let y = s.call("yearly", &json!({ "run": run }), file.as_deref())?;
-            let rows: Vec<Value> = y[if real { "real" } else { "nominal" }]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter(|row| row["year"].as_i64().is_some_and(|y| (from..=to).contains(&y)))
-                .cloned()
-                .collect();
-            out.insert("percentile".into(), json!(pct));
-            out.insert("basis".into(), json!(basis));
-            out.insert("rows".into(), Value::Array(rows));
-        }
-        "events" => {
-            let (run, pct) = pick_run(&r.result, percentile, real)?;
-            let events: Vec<Value> = run["events"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter(|e| year_of(&e["month"]).is_some_and(|y| (from..=to).contains(&y)))
-                .map(|e| json!({ "month": e["month"], "kind": e["kind"], "text": e["text"] }))
-                .collect();
-            out.insert("percentile".into(), json!(pct));
-            out.insert("events".into(), Value::Array(events));
-        }
-        "bands" => {
-            let b = &r.result["batch"]["bands"];
-            if b.is_null() {
-                return Err("The result is a single run without bands; use view yearly".into());
-            }
-            let b = if real { &b["real"] } else { b };
-            let keys = ["min", "p1", "p5", "p25", "p50", "p75", "p95", "p99"];
-            let months = b["months"].as_array().cloned().unwrap_or_default();
-            // One row per calendar year: the last month of the year in the plan.
-            let rows: Vec<Value> = (0..months.len())
-                .filter(|&i| i + 1 == months.len() || year_of(&months[i]) != year_of(&months[i + 1]))
-                .filter(|&i| year_of(&months[i]).is_some_and(|y| (from..=to).contains(&y)))
-                .map(|i| {
-                    let mut row = Map::new();
-                    row.insert("month".into(), months[i].clone());
-                    for k in keys {
-                        row.insert(k.into(), b[k][i].clone());
-                    }
-                    Value::Object(row)
-                })
-                .collect();
-            out.insert("basis".into(), json!(basis));
-            out.insert(
-                "meaning".into(),
-                json!("Total wealth at the end of each year at the percentiles over all runs; min is the worst value of the month."),
-            );
-            out.insert("rows".into(), Value::Array(rows));
-        }
+        "summary" => summary_view(s, result, &currency, file.as_deref(), &mut out)?,
+        "yearly" => yearly_view(s, result, file.as_deref(), &v, &mut out)?,
+        "events" => events_view(result, &v, &mut out)?,
+        "bands" => bands_view(result, &v, &mut out)?,
         "variations" => {
-            let sc = &r.result["scenarios"];
+            let sc = &result["scenarios"];
             if sc.is_null() {
                 return Err("The result has no variations".into());
             }
@@ -945,6 +886,130 @@ pub(crate) fn result_get(s: &mut Session, args: &Value) -> Outcome {
         _ => unreachable!("checked against the enum"),
     }
     Ok(Answer::results(Value::Object(out)))
+}
+
+/// Arguments of `result_get` for the views with years and runs.
+struct ViewArgs {
+    from: i64,
+    to: i64,
+    real: bool,
+    percentile: Option<i64>,
+}
+
+impl ViewArgs {
+    fn of(args: &Value) -> Self {
+        ViewArgs {
+            from: args.get("from").and_then(Value::as_i64).unwrap_or(i64::MIN),
+            to: args.get("to").and_then(Value::as_i64).unwrap_or(i64::MAX),
+            real: args.get("real").and_then(Value::as_bool).unwrap_or(false),
+            percentile: args.get("percentile").and_then(Value::as_i64),
+        }
+    }
+
+    /// The calendar year is within `from` and `to`.
+    fn contains(&self, year: i64) -> bool {
+        (self.from..=self.to).contains(&year)
+    }
+
+    fn basis(&self) -> &'static str {
+        if self.real {
+            "real (today's purchasing power)"
+        } else {
+            "nominal"
+        }
+    }
+}
+
+/// View `summary`: key figures and the result in words.
+fn summary_view(
+    s: &Session,
+    result: &Value,
+    currency: &str,
+    file: Option<&Path>,
+    out: &mut Map<String, Value>,
+) -> Result<(), String> {
+    let d = s.call("digest", &json!({ "result": result }), file)?;
+    out.insert("verdict".into(), json!(verdict_text(&d, currency)));
+    if let Some(order) = percentile_order(&d) {
+        out.insert("percentileOrder".into(), json!(order));
+    }
+    out.insert("digest".into(), d);
+    out.insert("checks".into(), json!(result["issues"].as_array().map_or(0, Vec::len)));
+    out.insert(
+        "variations".into(),
+        json!(result["scenarios"]["results"].as_array().map_or(0, Vec::len)),
+    );
+    out.insert("elapsedMs".into(), result["elapsedMs"].clone());
+    Ok(())
+}
+
+/// View `yearly`: one row per calendar year of the run of the percentile.
+fn yearly_view(
+    s: &Session,
+    result: &Value,
+    file: Option<&Path>,
+    v: &ViewArgs,
+    out: &mut Map<String, Value>,
+) -> Result<(), String> {
+    let (run, pct) = pick_run(result, v.percentile, v.real)?;
+    let y = s.call("yearly", &json!({ "run": run }), file)?;
+    let rows: Vec<Value> = y[if v.real { "real" } else { "nominal" }]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|row| row["year"].as_i64().is_some_and(|y| v.contains(y)))
+        .cloned()
+        .collect();
+    out.insert("percentile".into(), json!(pct));
+    out.insert("basis".into(), json!(v.basis()));
+    out.insert("rows".into(), Value::Array(rows));
+    Ok(())
+}
+
+/// View `events`: events of the run of the percentile.
+fn events_view(result: &Value, v: &ViewArgs, out: &mut Map<String, Value>) -> Result<(), String> {
+    let (run, pct) = pick_run(result, v.percentile, v.real)?;
+    let events: Vec<Value> = run["events"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|e| year_of(&e["month"]).is_some_and(|y| v.contains(y)))
+        .map(|e| json!({ "month": e["month"], "kind": e["kind"], "text": e["text"] }))
+        .collect();
+    out.insert("percentile".into(), json!(pct));
+    out.insert("events".into(), Value::Array(events));
+    Ok(())
+}
+
+/// View `bands`: wealth per calendar year at the percentiles over all runs.
+fn bands_view(result: &Value, v: &ViewArgs, out: &mut Map<String, Value>) -> Result<(), String> {
+    let b = &result["batch"]["bands"];
+    if b.is_null() {
+        return Err("The result is a single run without bands; use view yearly".into());
+    }
+    let b = if v.real { &b["real"] } else { b };
+    let keys = ["min", "p1", "p5", "p25", "p50", "p75", "p95", "p99"];
+    let months = b["months"].as_array().cloned().unwrap_or_default();
+    // One row per calendar year: the last month of the year in the plan.
+    let rows: Vec<Value> = (0..months.len())
+        .filter(|&i| i + 1 == months.len() || year_of(&months[i]) != year_of(&months[i + 1]))
+        .filter(|&i| year_of(&months[i]).is_some_and(|y| v.contains(y)))
+        .map(|i| {
+            let mut row = Map::new();
+            row.insert("month".into(), months[i].clone());
+            for k in keys {
+                row.insert(k.into(), b[k][i].clone());
+            }
+            Value::Object(row)
+        })
+        .collect();
+    out.insert("basis".into(), json!(v.basis()));
+    out.insert(
+        "meaning".into(),
+        json!("Total wealth at the end of each year at the percentiles over all runs; min is the worst value of the month."),
+    );
+    out.insert("rows".into(), Value::Array(rows));
+    Ok(())
 }
 
 #[cfg(test)]

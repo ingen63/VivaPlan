@@ -1298,110 +1298,129 @@ fn file_roundtrip_is_semantically_identical() {
 /// wealth). Reallocations, reserve and buckets must not change the total. Deviation ≤ 0.01 CHF.
 // slow: 300 random plans checked month by month
 #[test]
-#[allow(clippy::too_many_lines, reason = "split up in #320")]
 fn monthly_cash_flow_identity_with_returns_and_taxes() {
     use engine::montecarlo::Rng;
     let mut rng = Rng::new(31, 4);
     let mut checked = 0usize;
     for n in 0..300 {
         let mut f = |a: f64, b: f64| a + (b - a) * rng.uniform();
-        let years = 8 + (f(0.0, 25.0) as usize);
-        let end_year = 2030 + years as i32;
         let source = ["fixed", "bootstrap", "parametric"][n % 3];
         let strategy = ["standard", "three_buckets", "fixed_rate", "guardrails"][(n / 3) % 4];
-        let savings = if f(0.0, 1.0) < 0.5 { f(0.0, 1500.0) } else { 0.0 };
-        let extras: Vec<Value> = (0..(f(0.0, 4.0) as usize))
-            .map(|_| json!({ "date": format!("{}-{:02}", 2030 + (f(0.0, years as f64 - 1.0) as i32), 1 + (f(0.0, 12.0) as u32).min(11)),
-                "amount": f(-150_000.0, 250_000.0), "label": "Einmalig" }))
-            .collect();
-        let mut v = base();
-        v["household"]["persons"][0]["birth"] = json!("1966-03");
-        v["milestones"][1]["date"] = json!(format!(
-            "{}-{:02}",
-            2030 + (f(0.0, 8.0) as i32),
-            1 + (f(0.0, 11.0) as u32)
-        ));
-        v["milestones"][2]["date"] = json!(format!("{end_year}-12"));
-        v["milestones"]
-            .as_array_mut()
-            .unwrap()
-            .push(json!({ "id": "ahv", "name": "AHV", "kind": "age", "person": "A", "years": 65 }));
-        v["pension"]["ahv"] = json!({ "monthly": f(0.0, 2500.0), "at": "ahv", "indexed": f(0.0, 1.0) < 0.5 });
-        v["flows"] =
-            json!({ "income": f(0.0, 9000.0), "spending": f(2000.0, 9000.0), "savings": savings, "extras": extras });
-        v["wealth"] = json!({ "stocks": f(0.0, 1_500_000.0), "bonds": f(0.0, 500_000.0), "cash": f(0.0, 300_000.0),
-            "stockShare": f(0.0, 1.0), "reserveMonths": f(0.0, 36.0) });
-        v["returns"]["fixed"] = json!({ "stocks": f(-0.05, 0.10), "bonds": f(-0.02, 0.04), "inflation": f(0.0, 0.04) });
-        v["returns"]["series"] = json!("library:Shiller CHF.csv");
-        match source {
-            "bootstrap" => {
-                v["returns"]["source"] = json!("bootstrap");
-                v["returns"]["bootstrap"] = json!({ "paths": 3, "block": 12, "seed": n });
-            }
-            "parametric" => {
-                v["returns"]["source"] = json!("parametric");
-                v["returns"]["parametric"] = json!({ "paths": 3, "mu": 0.06, "sigma": 0.2, "df": 4,
-                    "jumpLambda": 0.5, "jumpMu": -0.25, "jumpSigma": 0.1, "seed": n });
-            }
-            _ => {}
-        }
-        v["withdrawal"] = match strategy {
-            "three_buckets" => {
-                json!({ "strategy": strategy, "buckets": { "cashYears": f(0.0, 3.0), "bondYears": f(0.0, 6.0), "refillThreshold": 0.0 } })
-            }
-            "fixed_rate" => json!({ "strategy": strategy, "fixedRate": { "rate": f(0.02, 0.08) } }),
-            "guardrails" => {
-                json!({ "strategy": strategy, "guardrails": { "initialRate": f(0.03, 0.06), "upper": 0.2, "lower": 0.2, "adjust": 0.1 } })
-            }
-            _ => json!({ "strategy": strategy }),
-        };
-        v["taxes"] = json!({ "multiplier": f(0.5, 2.0), "income": [[0, 0.0], [60_000, 0.08], [200_000, 0.2]],
-            "wealth": [[0, 0.0], [1_000_000, 0.003], [3_000_000, 0.006]], "capital": [] });
+        let (v, savings) = cash_flow_plan(n, source, strategy, &mut f);
         if !errors(&v).is_empty() {
             continue;
         }
-        let p = plan(&v);
-        let sim = Simulator::new(&p).unwrap();
-        let data = batch::load_series(&p, &library(), Some(&library())).unwrap();
-        let paths = batch::path_source(&p, &sim, data.as_ref()).unwrap();
-        for pi in 0..paths.len().min(3) {
-            let path = paths.get(pi);
-            let res = sim.run(&path, true);
-            let ctx = || {
-                format!(
-                    "Planung {n} ({source}, {strategy}), Pfad {pi}: {}",
-                    serde_json::to_string(&v).unwrap()
-                )
-            };
-            for k in 1..res.records.len() {
-                let (prev, r) = (&res.records[k - 1], &res.records[k]);
-                let extras_now: f64 = p
-                    .flows
-                    .extras
-                    .iter()
-                    .filter(|x| x.date.max(sim.start) == r.month)
-                    .map(|x| x.amount)
-                    .sum();
-                let before_returns = prev.liquid + savings + extras_now + r.income - r.spending;
-                let returns = if before_returns > 0.0 {
-                    prev.stocks * path.stocks[k] + prev.bonds * path.bonds[k]
-                } else {
-                    0.0
-                };
-                let expected = prev.total + savings + extras_now + r.income - r.spending - r.taxes + returns;
-                assert!(
-                    (r.total - expected).abs() <= 0.01,
-                    "{}: Total {} statt {expected} (Abweichung {}) – {}",
-                    r.month,
-                    r.total,
-                    r.total - expected,
-                    ctx()
-                );
-                checked += 1;
-            }
-        }
+        let ctx = |pi: usize| {
+            format!(
+                "Planung {n} ({source}, {strategy}), Pfad {pi}: {}",
+                serde_json::to_string(&v).unwrap()
+            )
+        };
+        checked += check_cash_flow_identity(&v, savings, &ctx);
     }
     assert!(checked > 20_000, "nur {checked} Monate geprüft");
+}
+
+/// Random plan number `n` of [`monthly_cash_flow_identity_with_returns_and_taxes`] with its monthly savings; `f(a, b)`
+/// draws a number between `a` and `b`.
+fn cash_flow_plan(n: usize, source: &str, strategy: &str, f: &mut dyn FnMut(f64, f64) -> f64) -> (Value, f64) {
+    let years = 8 + (f(0.0, 25.0) as usize);
+    let end_year = 2030 + years as i32;
+    let savings = if f(0.0, 1.0) < 0.5 { f(0.0, 1500.0) } else { 0.0 };
+    let extras: Vec<Value> = (0..(f(0.0, 4.0) as usize))
+        .map(|_| json!({ "date": format!("{}-{:02}", 2030 + (f(0.0, years as f64 - 1.0) as i32), 1 + (f(0.0, 12.0) as u32).min(11)),
+            "amount": f(-150_000.0, 250_000.0), "label": "Einmalig" }))
+        .collect();
+    let mut v = base();
+    v["household"]["persons"][0]["birth"] = json!("1966-03");
+    v["milestones"][1]["date"] = json!(format!(
+        "{}-{:02}",
+        2030 + (f(0.0, 8.0) as i32),
+        1 + (f(0.0, 11.0) as u32)
+    ));
+    v["milestones"][2]["date"] = json!(format!("{end_year}-12"));
+    v["milestones"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "id": "ahv", "name": "AHV", "kind": "age", "person": "A", "years": 65 }));
+    v["pension"]["ahv"] = json!({ "monthly": f(0.0, 2500.0), "at": "ahv", "indexed": f(0.0, 1.0) < 0.5 });
+    v["flows"] =
+        json!({ "income": f(0.0, 9000.0), "spending": f(2000.0, 9000.0), "savings": savings, "extras": extras });
+    v["wealth"] = json!({ "stocks": f(0.0, 1_500_000.0), "bonds": f(0.0, 500_000.0), "cash": f(0.0, 300_000.0),
+        "stockShare": f(0.0, 1.0), "reserveMonths": f(0.0, 36.0) });
+    v["returns"]["fixed"] = json!({ "stocks": f(-0.05, 0.10), "bonds": f(-0.02, 0.04), "inflation": f(0.0, 0.04) });
+    v["returns"]["series"] = json!("library:Shiller CHF.csv");
+    match source {
+        "bootstrap" => {
+            v["returns"]["source"] = json!("bootstrap");
+            v["returns"]["bootstrap"] = json!({ "paths": 3, "block": 12, "seed": n });
+        }
+        "parametric" => {
+            v["returns"]["source"] = json!("parametric");
+            v["returns"]["parametric"] = json!({ "paths": 3, "mu": 0.06, "sigma": 0.2, "df": 4,
+                "jumpLambda": 0.5, "jumpMu": -0.25, "jumpSigma": 0.1, "seed": n });
+        }
+        _ => {}
+    }
+    v["withdrawal"] = random_withdrawal(strategy, f);
+    v["taxes"] = json!({ "multiplier": f(0.5, 2.0), "income": [[0, 0.0], [60_000, 0.08], [200_000, 0.2]],
+        "wealth": [[0, 0.0], [1_000_000, 0.003], [3_000_000, 0.006]], "capital": [] });
+    (v, savings)
+}
+
+/// Withdrawal strategy `strategy` with random parameters.
+fn random_withdrawal(strategy: &str, f: &mut dyn FnMut(f64, f64) -> f64) -> Value {
+    match strategy {
+        "three_buckets" => {
+            json!({ "strategy": strategy, "buckets": { "cashYears": f(0.0, 3.0), "bondYears": f(0.0, 6.0), "refillThreshold": 0.0 } })
+        }
+        "fixed_rate" => json!({ "strategy": strategy, "fixedRate": { "rate": f(0.02, 0.08) } }),
+        "guardrails" => {
+            json!({ "strategy": strategy, "guardrails": { "initialRate": f(0.03, 0.06), "upper": 0.2, "lower": 0.2, "adjust": 0.1 } })
+        }
+        _ => json!({ "strategy": strategy }),
+    }
+}
+
+/// Checks the cash flow identity month by month on up to three paths of the plan `v`; the number of months checked.
+/// `ctx(path)`: the plan for the message.
+fn check_cash_flow_identity(v: &Value, savings: f64, ctx: &dyn Fn(usize) -> String) -> usize {
+    let mut checked = 0;
+    let p = plan(v);
+    let sim = Simulator::new(&p).unwrap();
+    let data = batch::load_series(&p, &library(), Some(&library())).unwrap();
+    let paths = batch::path_source(&p, &sim, data.as_ref()).unwrap();
+    for pi in 0..paths.len().min(3) {
+        let path = paths.get(pi);
+        let res = sim.run(&path, true);
+        for k in 1..res.records.len() {
+            let (prev, r) = (&res.records[k - 1], &res.records[k]);
+            let extras_now: f64 = p
+                .flows
+                .extras
+                .iter()
+                .filter(|x| x.date.max(sim.start) == r.month)
+                .map(|x| x.amount)
+                .sum();
+            let before_returns = prev.liquid + savings + extras_now + r.income - r.spending;
+            let returns = if before_returns > 0.0 {
+                prev.stocks * path.stocks[k] + prev.bonds * path.bonds[k]
+            } else {
+                0.0
+            };
+            let expected = prev.total + savings + extras_now + r.income - r.spending - r.taxes + returns;
+            assert!(
+                (r.total - expected).abs() <= 0.01,
+                "{}: Total {} statt {expected} (Abweichung {}) – {}",
+                r.month,
+                r.total,
+                r.total - expected,
+                ctx(pi)
+            );
+            checked += 1;
+        }
+    }
+    checked
 }
 
 // ---------------------------------------------------------------------------------------------

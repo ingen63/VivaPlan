@@ -73,9 +73,16 @@ fn issue_285_repeated_groups_named() {
 /// #219/AK1: Fields with type, unit, range and meaning; state variables, metric building blocks, forms of the space of
 /// variations and of the objective, three examples and the measured microseconds per run.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "split up in #320")]
 fn issue_219_ak1_catalog_has_all_parts() {
     let c = whole();
+    catalog_head_and_fields(c);
+    catalog_series_and_state(c);
+    catalog_metrics(c);
+    catalog_experiment_examples_limits(c);
+}
+
+/// #219/AK1: performance, format, sections and fields of the catalog.
+fn catalog_head_and_fields(c: &Catalog) {
     assert!(c.performance.as_ref().is_some_and(|p| p.us_per_run.is_some()));
     assert_eq!(c.format, "vivaplan-describe/1");
     // #304: the ninth section `choices` only when asked for.
@@ -106,7 +113,10 @@ fn issue_219_ak1_catalog_has_all_parts() {
         "{strategy}"
     );
     assert!(f.units.iter().any(|u| u.name == "share"));
+}
 
+/// #219/AK1: forms of a course over time, points in time and state variables.
+fn catalog_series_and_state(c: &Catalog) {
     // Forms of a course over time, points in time.
     let s = c.series.as_ref().unwrap();
     let forms: Vec<&str> = s.forms.iter().map(|i| i.name.as_str()).collect();
@@ -129,10 +139,16 @@ fn issue_219_ak1_catalog_has_all_parts() {
         ]
     );
     assert!(c.state.as_ref().unwrap().iter().all(|i| !i.meaning.is_empty()));
+}
 
-    // Metric building blocks (#214): every quantity, reduction and aggregation of the schema of a metric.
+/// Names of the building blocks `l`.
+fn names(l: &[describe::Item]) -> BTreeSet<String> {
+    l.iter().map(|i| i.name.clone()).collect()
+}
+
+/// #219/AK1: metric building blocks (#214): every quantity, reduction and aggregation of the schema of a metric.
+fn catalog_metrics(c: &Catalog) {
     let m = c.metrics.as_ref().unwrap();
-    let names = |l: &[describe::Item]| l.iter().map(|i| i.name.clone()).collect::<BTreeSet<_>>();
     let quantities = names(&m.quantities);
     for q in ["consumption", "depleted", "atFloor", "total", "withdrawal", "liquid"] {
         assert!(quantities.contains(q), "{q}");
@@ -156,7 +172,10 @@ fn issue_219_ak1_catalog_has_all_parts() {
     assert!(names(&m.window).contains("fromAge"));
     let metric: engine::measure::Metric = serde_json::from_value(m.shape.clone()).expect("shape is a metric");
     assert_eq!(metric.name.as_deref(), Some("cons15"));
+}
 
+/// #219/AK1: forms of the experiment, three examples and the limits.
+fn catalog_experiment_examples_limits(c: &Catalog) {
     // Forms of the experiment (#216): space of variations, constraint, objective, search, defaults.
     let e = c.experiment.as_ref().unwrap();
     assert_eq!(

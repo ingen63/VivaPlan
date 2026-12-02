@@ -983,7 +983,6 @@ fn issue_350_ak4_no_milestone_id_or_json_in_the_texts_over_stdio() {
 /// replace the opened file only after the question of the server, with a backup.
 // slow: starts the program and computes over stdio
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "split up in #320")]
 fn issue_212_ak1_ak2_change_undo_and_save_over_stdio() {
     let tmp = tempfile::tempdir().unwrap();
     let (file, plan) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 300, json!([]));
@@ -992,7 +991,22 @@ fn issue_212_ak1_ak2_change_undo_and_save_over_stdio() {
     s.initialize_asking();
     let (text, error) = s.tool("plan_open", json!({ "path": file.display().to_string() }));
     assert!(!error, "{text}");
-    // Change, list, undo.
+    change_list_and_undo(&mut s, &plan);
+    apply_variant(&mut s);
+    // Rule 1: a new file, the opened one untouched; answers name only the file.
+    let (text, error) = s.tool("plan_save", json!({ "plan": "p1" }));
+    assert!(!error, "{text}");
+    assert_eq!(data(&text)["saved"], "plan (AI).vplan");
+    assert!(!text.contains(tmp.path().to_str().unwrap()));
+    assert_eq!(std::fs::read(&file).unwrap(), original);
+    let new = engine::api::read_plan(&tmp.path().join("plan (AI).vplan")).unwrap();
+    assert_eq!(new["pension"]["pk"]["lumpsum"], json!(1));
+    replace_after_question(&mut s, &file, &original);
+    s.close();
+}
+
+/// #212/AK1: change, list the changes, undo.
+fn change_list_and_undo(s: &mut Server, plan: &Value) {
     let changes =
         json!([{ "path": "wealth.stockShare", "value": 0.25 }, { "path": "withdrawal.strategy", "value": "vpw" }]);
     let (text, error) = s.tool("plan_set", json!({ "plan": "p1", "changes": changes }));
@@ -1020,6 +1034,10 @@ fn issue_212_ak1_ak2_change_undo_and_save_over_stdio() {
     assert_eq!(data(&text)["undone"][0]["new"], json!(0.25));
     let (text, _) = s.tool("plan_undo", json!({ "plan": "p1", "all": true }));
     assert_eq!(data(&text)["changesAgainstFile"], 0);
+}
+
+/// #212/AK1: take over a variant of evaluate.
+fn apply_variant(s: &mut Server) {
     // Take over the variant «all as lump sum» of an experiment (the example plan takes half).
     let (text, error) = s.tool("evaluate", json!({ "plan": "p1", "experiment": small_experiment() }));
     assert!(!error, "{text}");
@@ -1037,14 +1055,11 @@ fn issue_212_ak1_ak2_change_undo_and_save_over_stdio() {
         paths.contains(&"pension.pk.lumpsum") && paths.contains(&"returns.source"),
         "{paths:?}"
     );
-    // Rule 1: a new file, the opened one untouched; answers name only the file.
-    let (text, error) = s.tool("plan_save", json!({ "plan": "p1" }));
-    assert!(!error, "{text}");
-    assert_eq!(data(&text)["saved"], "plan (AI).vplan");
-    assert!(!text.contains(tmp.path().to_str().unwrap()));
-    assert_eq!(std::fs::read(&file).unwrap(), original);
-    let new = engine::api::read_plan(&tmp.path().join("plan (AI).vplan")).unwrap();
-    assert_eq!(new["pension"]["pk"]["lumpsum"], json!(1));
+}
+
+/// #212/AK2: replacing the opened file `file` (content `original`) only after the question, with a backup (rule 2).
+fn replace_after_question(s: &mut Server, file: &Path, original: &[u8]) {
+    let dir = file.parent().unwrap();
     // Rule 2: declined, nothing written; accepted, replaced with a backup.
     let (question, text, _) = s.save_answering(
         json!({ "plan": "p1", "overwrite": true }),
@@ -1057,21 +1072,20 @@ fn issue_212_ak1_ak2_change_undo_and_save_over_stdio() {
     );
     assert_eq!(question["params"]["requestedSchema"]["required"], json!(["replace"]));
     assert_eq!(data(&text)["saved"], Value::Null);
-    assert_eq!(std::fs::read(&file).unwrap(), original);
+    assert_eq!(std::fs::read(file).unwrap(), original);
     let (_, text, error) = s.save_answering(
         json!({ "plan": "p1", "overwrite": true }),
         json!({ "action": "accept", "content": { "replace": true } }),
     );
     assert!(!error, "{text}");
     assert_eq!(data(&text)["backup"], "plan.vplan.bak");
-    assert_eq!(std::fs::read(tmp.path().join("plan.vplan.bak")).unwrap(), original);
+    assert_eq!(std::fs::read(dir.join("plan.vplan.bak")).unwrap(), original);
     assert_eq!(
-        engine::api::read_plan(&file).unwrap()["pension"]["pk"]["lumpsum"],
+        engine::api::read_plan(file).unwrap()["pension"]["pk"]["lumpsum"],
         json!(1)
     );
     let (text, _) = s.tool("plan_changes", json!({ "plan": "p1" }));
     assert_eq!(data(&text)["count"], 0);
-    s.close();
 }
 
 /// #212/AK2, AK3: A program without questions gets no replacement (rule 2); --read-only lists no plan_save and refuses

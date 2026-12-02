@@ -14,9 +14,18 @@ fn js<T: serde::Serialize>(x: &T) -> Value {
 // #40: Conversion of a made-up configuration of the previous program, field by field.
 // Start January 2030 at age 60 ⇒ age a corresponds to 2030-01 + (a − 60) × 12 months.
 #[test]
-#[allow(clippy::too_many_lines, clippy::cognitive_complexity, reason = "split up in #320")]
 fn full_config() {
-    let cfg = json!({
+    let r = imp(full_config_json());
+    full_config_milestones_and_pension(&r);
+    full_config_flows_and_wealth(&r);
+    full_config_returns(&r);
+    full_config_taxes(&r);
+    full_config_properties(&r);
+}
+
+/// The made-up configuration of [`full_config`].
+fn full_config_json() -> Value {
+    json!({
         "CalculationMode": "MonteCarlo",
         "General": {"StartAge": 60, "StartMonth": 1, "EndAge": 70},
         "Pension": {
@@ -49,8 +58,11 @@ fn full_config() {
                 {"Name": "Zelt", "Status": "Camping"}
             ]
         }
-    });
-    let r = imp(cfg);
+    })
+}
+
+/// [`full_config`]: milestones, birth and pension fund.
+fn full_config_milestones_and_pension(r: &LegacyImport) {
     let p = &r.plan;
     let date = |id: &str| match &p.milestones.iter().find(|m| m.id == id).unwrap().kind {
         MilestoneKind::Date { date } => *date,
@@ -70,7 +82,11 @@ fn full_config() {
         json!({"mode": "timed", "rows": [{"from": "2030-01", "value": 1000.0}, {"from": "2032-07", "value": 0.0}]})
     );
     assert_eq!(js(&p.pension.pk.interest), json!(0.01));
+}
 
+/// [`full_config`]: cash flows and wealth.
+fn full_config_flows_and_wealth(r: &LegacyImport) {
+    let p = &r.plan;
     // Cash flows: amounts of 0 are dropped, dates before the start apply from the start
     assert_eq!(
         js(&p.flows.income),
@@ -88,7 +104,11 @@ fn full_config() {
         json!({"mode": "timed", "rows": [{"from": "2030-01", "value": 0.75}, {"from": "2035-01", "value": 0.4}]})
     );
     assert_eq!(js(&p.wealth.reserve_months), json!(6.0));
+}
 
+/// [`full_config`]: returns.
+fn full_config_returns(r: &LegacyImport) {
+    let p = &r.plan;
     // Returns: monthly values converted to annual values, inflation unchanged
     let stocks = js(&p.returns.fixed.stocks).as_f64().unwrap();
     assert!((stocks - (1.01f64.powi(12) - 1.0)).abs() < 1e-12);
@@ -105,7 +125,11 @@ fn full_config() {
         (500, 0.08, 0.2, 5.0, 0.1, -0.2, 0.25)
     );
     assert!(r.notes.iter().any(|n| n.contains("Monte Carlo imported")));
+}
 
+/// [`full_config`]: taxes.
+fn full_config_taxes(r: &LegacyImport) {
+    let p = &r.plan;
     // Taxes: tables sorted, property gain tax with reduction
     assert_eq!(p.taxes.multiplier, 1.5);
     assert_eq!(p.taxes.income, vec![(0.0, 0.0), (100000.0, 0.1)]);
@@ -114,7 +138,11 @@ fn full_config() {
     let g = p.taxes.property_gain.as_ref().unwrap();
     assert_eq!(g.brackets, vec![(0.0, 0.3), (50000.0, 0.2)]);
     assert_eq!(g.reduction, 0.1);
+}
 
+/// [`full_config`]: properties.
+fn full_config_properties(r: &LegacyImport) {
+    let p = &r.plan;
     // Properties: unknown status ignored with a note
     assert_eq!(p.realestate.properties.len(), 3);
     assert!(r.notes.iter().any(|n| n.contains("“Zelt”")));

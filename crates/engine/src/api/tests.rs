@@ -243,10 +243,21 @@ fn issue_273_ak1_new_plans_use_the_default_tax_value() {
 /// #269/AK1: the empty plan of the engine: start month, one person without a name 60 years before the start, no
 /// amounts, no partner, properties, pillar 3a, variations or optimization; the rest from the example plan.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "split up in #320")]
 fn issue_269_ak1_blank_plan_is_empty_and_starts_in_the_given_month() {
     let p = blank_plan(YearMonth::new(2030, 1));
     let ex = example_plan();
+    blank_household_and_milestones(&p, &ex);
+    blank_amounts_and_pension(&p, &ex);
+    blank_flows_taxes_and_rest(&p, &ex);
+    blank_plan_reads_with_two_errors(&p);
+    assert_eq!(
+        blank_plan(YearMonth::new(2026, 12))["household"]["persons"][0]["birth"],
+        "1966-12"
+    );
+}
+
+/// #269/AK1: person, milestones and project of the empty plan.
+fn blank_household_and_milestones(p: &Value, ex: &Value) {
     assert_eq!(
         p["household"],
         json!({ "persons": [{ "id": "A", "name": "", "birth": "1970-01" }] })
@@ -274,6 +285,10 @@ fn issue_269_ak1_blank_plan_is_empty_and_starts_in_the_given_month() {
     assert_eq!(p["project"]["currency"], ex["project"]["currency"]);
     assert!(p.get("partner").is_none() && p.get("optimization").is_none());
     assert_eq!(p["pillar3a"], json!([]));
+}
+
+/// #269/AK1: no amounts; pension fund and AHV at their milestones.
+fn blank_amounts_and_pension(p: &Value, ex: &Value) {
     for path in [
         "/wealth/stocks",
         "/wealth/bonds",
@@ -294,6 +309,10 @@ fn issue_269_ak1_blank_plan_is_empty_and_starts_in_the_given_month() {
     assert_eq!(p["pension"]["pk"]["conversion"], ex["pension"]["pk"]["conversion"]);
     assert_eq!(p["pension"]["ahv"]["at"], "ahv");
     assert_eq!(p["pension"]["ahv"]["indexed"], ex["pension"]["ahv"]["indexed"]);
+}
+
+/// #269/AK1: flows, taxes, properties, variations, returns and withdrawal of the empty plan.
+fn blank_flows_taxes_and_rest(p: &Value, ex: &Value) {
     assert_eq!(p["flows"]["extras"], json!([]));
     // #306/AK6: no exception from inflation (no flag, the marker of the example)
     assert_eq!(p["indexedByDefault"], true);
@@ -311,9 +330,13 @@ fn issue_269_ak1_blank_plan_is_empty_and_starts_in_the_given_month() {
     assert_eq!(p["scenarios"]["sweeps"], json!([]));
     assert_eq!(p["returns"], ex["returns"]);
     assert_eq!(p["withdrawal"], ex["withdrawal"]);
+}
+
+/// #269/AK1: a plan the engine reads with the expected errors.
+fn blank_plan_reads_with_two_errors(p: &Value) {
     // a plan the engine reads; the only errors are the missing name of the person and (#272/AK4) municipality
-    assert!(parse(&p).is_ok());
-    let errors: Vec<_> = validate(&p)
+    assert!(parse(p).is_ok());
+    let errors: Vec<_> = validate(p)
         .into_iter()
         .filter(|i| i.severity == Severity::Error)
         .map(|i| i.field)
@@ -324,10 +347,6 @@ fn issue_269_ak1_blank_plan_is_empty_and_starts_in_the_given_month() {
             Some("household.persons.0.name".to_string()),
             Some("taxes.location.municipality".to_string())
         ]
-    );
-    assert_eq!(
-        blank_plan(YearMonth::new(2026, 12))["household"]["persons"][0]["birth"],
-        "1966-12"
     );
 }
 

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::session::{Session, Stamp};
+use super::session::{OpenPlan, Session, Stamp};
 use super::tools::{arg, tool, Answer, Outcome};
 
 /// Suffix of the new file of rule 1: `<name> (AI).vplan`, `<name> (AI 2).vplan`, …
@@ -481,50 +481,11 @@ pub(crate) fn save(s: &mut Session, args: &Value, can_ask: bool) -> Save {
 }
 
 /// What to write; with a question (`message`) if an existing file is to be replaced.
-#[allow(clippy::too_many_lines, reason = "split up in #320")]
 fn prepare_save(s: &Session, args: &Value, can_ask: bool) -> Result<Pending, String> {
     let open = s.plan(arg(args, "plan").unwrap_or_default())?;
     let overwrite = args.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
     let file = open.file.as_deref();
-    let no_file = || {
-        format!(
-            "The plan {} has no file ({}); give a path (.vplan) in a folder released with --allow-dir",
-            open.id,
-            if open.blank { "new plan" } else { "example plan" }
-        )
-    };
-    let target = match (arg(args, "path"), overwrite) {
-        (Some(p), _) => {
-            // #302/AK3: `~/` is the home folder, as for --allow-dir; rule 6 applies afterwards unchanged.
-            let p = super::with_home(p, s.home.as_deref());
-            // #269/AK4: a plan without a file (new or example plan) saves a relative path into the first released folder
-            let base = file
-                .and_then(Path::parent)
-                .map(Path::to_path_buf)
-                .or_else(|| s.allowed.first().cloned());
-            let p = match (p.is_absolute(), base) {
-                (true, _) => p,
-                (false, Some(b)) => b.join(p),
-                (false, None) => std::env::current_dir().map_err(|e| e.to_string())?.join(p),
-            };
-            match extension(&p).as_str() {
-                "vplan" => p,
-                "rplan" => return Err("Old .rplan files are never written; plans are saved as .vplan (rule 5)".into()),
-                _ => return Err("The path must end in .vplan".into()),
-            }
-        }
-        (None, true) => {
-            let f = file.ok_or_else(no_file)?;
-            if extension(f) == "rplan" {
-                return Err(format!(
-                    "{} is an old .rplan file and is never replaced (rule 5); save without overwrite to a new .vplan file",
-                    name_of(f)
-                ));
-            }
-            f.to_path_buf()
-        }
-        (None, false) => new_file(file.ok_or_else(no_file)?),
-    };
+    let target = save_target(s, open, arg(args, "path"), overwrite)?;
     let folder = allowed_folder(s, file, &target)?;
     let target = folder.join(target.file_name().ok_or("The path has no file name")?);
     let meta = std::fs::symlink_metadata(&target).ok();
@@ -560,10 +521,63 @@ fn prepare_save(s: &Session, args: &Value, can_ask: bool) -> Result<Pending, Str
             name_of(&target)
         ));
     }
-    let base = if is_opened(file, &target) {
+    Ok(Pending {
+        message: s.redactor().text(&replace_question(open, &target)),
+        ..pending
+    })
+}
+
+/// The file to write before the check of the released folders: the given `path`, the opened file (`overwrite`) or
+/// a new file next to it.
+fn save_target(s: &Session, open: &OpenPlan, path: Option<&str>, overwrite: bool) -> Result<PathBuf, String> {
+    let file = open.file.as_deref();
+    let no_file = || {
+        format!(
+            "The plan {} has no file ({}); give a path (.vplan) in a folder released with --allow-dir",
+            open.id,
+            if open.blank { "new plan" } else { "example plan" }
+        )
+    };
+    Ok(match (path, overwrite) {
+        (Some(p), _) => {
+            // #302/AK3: `~/` is the home folder, as for --allow-dir; rule 6 applies afterwards unchanged.
+            let p = super::with_home(p, s.home.as_deref());
+            // #269/AK4: a plan without a file (new or example plan) saves a relative path into the first released folder
+            let base = file
+                .and_then(Path::parent)
+                .map(Path::to_path_buf)
+                .or_else(|| s.allowed.first().cloned());
+            let p = match (p.is_absolute(), base) {
+                (true, _) => p,
+                (false, Some(b)) => b.join(p),
+                (false, None) => std::env::current_dir().map_err(|e| e.to_string())?.join(p),
+            };
+            match extension(&p).as_str() {
+                "vplan" => p,
+                "rplan" => return Err("Old .rplan files are never written; plans are saved as .vplan (rule 5)".into()),
+                _ => return Err("The path must end in .vplan".into()),
+            }
+        }
+        (None, true) => {
+            let f = file.ok_or_else(no_file)?;
+            if extension(f) == "rplan" {
+                return Err(format!(
+                    "{} is an old .rplan file and is never replaced (rule 5); save without overwrite to a new .vplan file",
+                    name_of(f)
+                ));
+            }
+            f.to_path_buf()
+        }
+        (None, false) => new_file(file.ok_or_else(no_file)?),
+    })
+}
+
+/// Question before replacing the existing file `target`, with the changes against it.
+fn replace_question(open: &OpenPlan, target: &Path) -> String {
+    let base = if is_opened(open.file.as_deref(), target) {
         open.original.clone()
     } else {
-        engine::api::read_plan(&target).unwrap_or(Value::Null)
+        engine::api::read_plan(target).unwrap_or(Value::Null)
     };
     let list = engine::api::diff_plans(&base, &open.plan);
     let mut lines: Vec<String> = list
@@ -574,18 +588,14 @@ fn prepare_save(s: &Session, args: &Value, can_ask: bool) -> Result<Pending, Str
     if list.len() > ASKED_CHANGES {
         lines.push(format!("- … and {} more", list.len() - ASKED_CHANGES));
     }
-    let message = format!(
+    format!(
         "Replace {} with the working copy {} of VivaPlan? A backup {}.bak is kept. Changes ({}):\n{}",
-        name_of(&target),
+        name_of(target),
         open.id,
-        name_of(&target),
+        name_of(target),
         list.len(),
         lines.join("\n")
-    );
-    Ok(Pending {
-        message: s.redactor().text(&message),
-        ..pending
-    })
+    )
 }
 
 /// The target is the opened file.
