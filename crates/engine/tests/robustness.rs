@@ -29,7 +29,10 @@ fn leaves(v: &Value, path: String, out: &mut Vec<String>) {
 
 /// Corrupts 1 to 4 places of the plan. `destructive`: any places, also type changes and deleted fields
 /// (checks reading and the input validation). Otherwise only numbers by extreme values (checks the computation itself, #81).
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "table of corruptions: one arm per kind of change of the plan"
+)]
 fn mutate(rng: &mut Rng, plan: &mut Value, destructive: bool) {
     let mut paths = vec![];
     leaves(plan, String::new(), &mut paths);

@@ -1,7 +1,14 @@
 # #106: Kommandozeile (ohne main.rs, reine Verdrahtung) und App sind im Lauf; die CLI-main.rs verteilt nur Befehle
 # #116: test_alloc.rs ist die Speichergrenze der Testprogramme (Testinfrastruktur, nicht Teil der App). Ein Mutant darin
 # veränderte den Speicherverwalter aller Tests und sagte nichts über die Tests der App aus.
-exclude_globs = ["crates/cli/src/main.rs", "crates/engine/src/test_alloc.rs"]
+# #397: Die frühere CLI-main.rs ist in args.rs, data.rs und cmd/ geteilt; der Ausschluss gilt unverändert für diesen Code.
+exclude_globs = [
+    "crates/cli/src/main.rs",
+    "crates/cli/src/args.rs",
+    "crates/cli/src/data.rs",
+    "crates/cli/src/cmd/*.rs",
+    "crates/engine/src/test_alloc.rs",
+]
 test_tool = "nextest"
 
 # #40: Begründet ausgeschlossene Mutanten. Zwei Arten:
@@ -158,7 +165,7 @@ exclude_re = [
     # #152, grosse Säule 3a: Einzahlung genau 20 % des Erwerbseinkommens + 0.005; Kapital der Pensionskasse genau 0.005.
     "validate\\.rs:\\d+:18: replace > with >= in large_pillar3a_over_income",
     "validate\\.rs:1232:29: replace > with >= in check",
-    # #106, App (`crates/app/src/main.rs`): Die folgenden Mutanten betreffen Aufrufe, die erst eine laufende Anwendung mit
+    # #106, App (`crates/app/src/main.rs`, seit #397 auch `plans.rs`, `files.rs`, `menu.rs`): Die folgenden Mutanten betreffen Aufrufe, die erst eine laufende Anwendung mit
     # Fenster, Betriebssystem-Dialog oder Ereignisschleife auslöst. Die Mock-Runtime von Tauri (`tauri::test`) kann sie nicht
     # erzeugen (`request_exit` ist dort nicht umgesetzt, `ExitRequestApi` hat keinen öffentlichen Konstruktor). Die
     # Entscheidungen dahinter (`ask_before_exit`, `Quit::must_ask`, `picked`, `save_with`) sind einzeln getestet.
@@ -170,12 +177,12 @@ exclude_re = [
     "main\\.rs:\\d+:\\d+: replace on_window_event with \\(\\)",
     # Dünner Wrapper um `remember_in` (getestet); ein Test über den Datenordner der Mock-App würde sich mit den übrigen
     # Tests (gleiche Datei, parallele Prozesse) stören.
-    "main\\.rs:\\d+:\\d+: replace remember_plan with \\(\\)",
+    "plans\\.rs:\\d+:\\d+: replace remember_plan with \\(\\)",
     # Betriebssystem-Dateidialoge (`NativeDialogs`): öffnen ein echtes Fenster; die Auswahl ist über `FakeDialogs` getestet.
-    "main\\.rs:\\d+:\\d+: replace <impl Dialogs for NativeDialogs<R>>::(pick_file|pick_files|save_file) -> .* with .*",
+    "files\\.rs:\\d+:\\d+: replace <impl Dialogs for NativeDialogs<R>>::(pick_file|pick_files|save_file) -> .* with .*",
     # Menü der echten Anwendung: Tauri gibt das Tastenkürzel eines Eintrags nicht zurück; Tabellen und Kürzel sind getestet.
-    "main\\.rs:\\d+:\\d+: delete ! in submenu",
-    "main\\.rs:\\d+:\\d+: replace install_menu -> .* with .*",
+    "menu\\.rs:\\d+:\\d+: delete ! in submenu",
+    "menu\\.rs:\\d+:\\d+: replace install_menu -> .* with .*",
     # Start der echten Anwendung (Fenster aus der Konfiguration, Dialoge, Menü): nur mit laufender Ereignisschleife.
     "main\\.rs:\\d+:\\d+: replace setup_app -> .* with .*",
     "main\\.rs:\\d+:\\d+: replace main with \\(\\)",

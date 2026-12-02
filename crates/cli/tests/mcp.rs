@@ -467,7 +467,10 @@ impl Server {
 /// experiment; both answer with the disclaimer, errors of the input are tool errors.
 // slow: starts the program and computes over stdio
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_211_ak1_simulation_run_and_evaluate() {
     let tmp = tempfile::tempdir().unwrap();
     let (file, _) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 300, json!([]));
@@ -818,7 +821,7 @@ fn issue_347_ak1_ak2_ak5_evaluate_names_variants_in_app_terms() {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn issue_349_ak1_ak3_ak4_ak6_settings_of_evaluate_in_the_words_of_the_app() {
     let tmp = tempfile::tempdir().unwrap();
@@ -905,7 +908,7 @@ fn issue_349_ak1_ak3_ak4_ak6_settings_of_evaluate_in_the_words_of_the_app() {
 /// plan_set and plan_apply contains the id of a milestone or `{`; the sale names the milestone and «nie».
 // slow: starts the program and computes over stdio
 #[test]
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(clippy::too_many_lines, reason = "test scenario: one flow with its data and checks")]
 fn issue_350_ak4_no_milestone_id_or_json_in_the_texts_over_stdio() {
     let tmp = tempfile::tempdir().unwrap();
     let (file, plan) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 50, json!([]));
@@ -1155,7 +1158,10 @@ fn issue_212_ak2_ak3_read_only_and_released_folders_over_stdio() {
 /// and saving a new file work as without it.
 // slow: starts the program and computes over stdio
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_263_ak2_ak3_plan_folder_over_stdio() {
     let tmp = tempfile::tempdir().unwrap();
     let (a, b) = (tmp.path().join("A"), tmp.path().join("B"));

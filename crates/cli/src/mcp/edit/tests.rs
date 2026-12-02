@@ -305,7 +305,10 @@ fn issue_212_ak2_rule3_backup_and_temporary_file() {
     // After saving, the changes count against the saved file.
     assert_eq!(ok(call(&mut s, "plan_changes", &json!({ "plan": "p1" })))["count"], 0);
     // The writing goes through engine::api::write_plan, which writes a temporary file and renames it (#136).
-    let code = include_str!("../edit.rs").split("#[cfg(test)]").next().unwrap();
+    // #397: saving is in edit/save.rs; both files together are checked.
+    let code = [include_str!("../edit.rs"), include_str!("save.rs")]
+        .map(|f| f.split("#[cfg(test)]").next().unwrap())
+        .concat();
     assert!(code.contains("engine::api::write_plan(&p.target"));
     assert!(!code.contains("std::fs::write("));
 }

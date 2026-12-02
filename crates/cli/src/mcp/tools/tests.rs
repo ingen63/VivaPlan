@@ -124,7 +124,10 @@ fn issue_346_ak3_read_only_offers_only_read_only_tools() {
 
 /// #210/AK2: plan_open, plan_get, plan_validate on the example plan; the first opening brings the notes.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_210_ak2_open_get_validate_the_example() {
     let mut s = session();
     let o = ok(call(&mut s, "plan_open", &json!({ "example": true })));
@@ -182,7 +185,10 @@ fn issue_302_ak2_next_of_a_new_plan_names_a_file_name() {
 /// #269/AK2: new: true opens the empty plan of the engine without a file and lists the missing inputs; new together
 /// with path or example is an error.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_269_ak2_new_opens_an_empty_plan_with_the_missing_inputs() {
     let mut s = session();
     let o = ok(call(&mut s, "plan_open", &json!({ "new": true })));

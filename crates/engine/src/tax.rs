@@ -124,7 +124,7 @@ fn by_brackets(brackets: &[(f64, f64)], gain: f64) -> f64 {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "tax formula: the cantonal models (surcharge, reduction, multiplier, maximum burden) in the order of the law"
 )]
 pub fn property_gain_tax_full(
     def: Option<&PropertyGainTax>,

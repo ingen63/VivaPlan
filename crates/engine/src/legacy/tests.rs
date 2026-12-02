@@ -203,7 +203,7 @@ fn age_keys_need_both_braces() {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn defaults_and_variants() {
     let r = imp(json!({

@@ -1,5 +1,5 @@
 # #316: limits for long and complex functions (lints too_many_lines and cognitive_complexity, enabled as warnings
-# in [workspace.lints.clippy] of Cargo.toml): at most 60 lines and complexity 15 since #320. Functions over them from
-# before #320 carry #[allow(…, reason = "existing before #320, list in #315")] (docs/ENTWICKLUNG.md).
+# in [workspace.lints.clippy] of Cargo.toml): at most 60 lines and complexity 15 since #320. Functions over them carry
+# #[allow(…, reason = "…")] with the reason in their content (table, dispatcher, test scenario; #397, docs/ENTWICKLUNG.md).
 too-many-lines-threshold = 60
 cognitive-complexity-threshold = 15

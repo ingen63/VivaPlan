@@ -71,7 +71,10 @@ fn to(v: &impl Serialize) -> Result<Value, crate::message::Message> {
 /// Answers a compute command. `library` is the data library, `fallback` the folder for relative paths if
 /// the plan has not been saved yet (desktop app: user folder, development server: working directory).
 /// #171: An error is a message (code, parameters, German text) like the errors of the desktop app.
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "dispatcher: one arm per compute command of the user interface"
+)]
 pub fn call(cmd: &str, args: &Value, library: &Path, fallback: &Path) -> Result<Value, crate::message::Message> {
     let plan = args.get("plan").cloned().unwrap_or(Value::Null);
     let base = || dir_of(args, "path", fallback);

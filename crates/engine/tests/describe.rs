@@ -246,7 +246,10 @@ fn issue_219_ak1_single_section() {
 /// #219/AK2: Every field of the schema is in the catalog, every field of the catalog is in the schema; the tables of
 /// units and meanings name only fields of the schema and cover every number, integer and course over time.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_219_ak2_catalog_and_schema_match() {
     let leaves = describe::schema_leaves();
     let schema: BTreeSet<String> = leaves.iter().map(|l| l.path.clone()).collect();
@@ -453,7 +456,7 @@ fn issue_219_ak4_json_under_20000_characters() {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn issue_304_ak4_every_choice_value_has_a_label_in_four_languages() {
     use engine::choices::{self, COMBINED, LABELS, LANGUAGES, VALUE_MEANINGS, WITHOUT_LABEL};

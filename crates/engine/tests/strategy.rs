@@ -369,7 +369,10 @@ fn issue_76_ak2_short_bonds_switch_from_jst_to_saron_without_a_gap() {
 
 /// #76/AK1, AK3: Choice «chShort» in the strategy, annual over the years in common with the stocks.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_76_ak1_ak3_short_bonds_in_strategies() {
     let (first, short) = jst::ch_short_yearly(&JstData::builtin(), &engine::import::SnbData::builtin()).unwrap();
     // Name and storage form

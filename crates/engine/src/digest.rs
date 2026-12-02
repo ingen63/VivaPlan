@@ -641,7 +641,10 @@ pub struct Comparison {
 
 /// Compares results: key figures per result, the percentiles and ages at depletion of all results, the differences of
 /// the plans against the first.
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "table: one block per key figure of the comparison, in the order of the answer"
+)]
 pub fn compare(inputs: &[CompareInput]) -> Comparison {
     let mut percentiles: Vec<u32> = inputs
         .iter()

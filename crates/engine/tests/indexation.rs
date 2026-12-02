@@ -206,7 +206,10 @@ fn older() -> Value {
 /// #306/AK5: Opening an older plan writes its earlier rules as exceptions (with a note) and the marker; the result
 /// stays the same, for the golden plans as well. A second opening changes nothing.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_306_ak5_older_plans_compute_unchanged() {
     let lib = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
     let result = |v: &Value| {

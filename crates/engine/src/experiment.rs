@@ -441,7 +441,7 @@ fn join(path: &str, key: &str) -> String {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "schema check of a value: one branch per kind of schema node (enum, type, alternatives, object, list)"
 )]
 fn check_nodes(nodes: &[&Value], v: &Value, path: &str, out: &mut Vec<Message>) {
     let alts: Vec<&Value> = nodes.iter().flat_map(|n| alternatives(n)).collect();
@@ -730,7 +730,10 @@ fn check_value(base: &Value, where_: &str, path: &str, value: &Value, out: &mut 
     }
 }
 
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "checks per form of a variation (group, values, range, follows), each with its own messages"
+)]
 fn check_vary(base: &Value, vary: &[Variation], at: &str, known: &BTreeSet<String>, out: &mut Vec<Message>) {
     for (i, d) in vary.iter().enumerate() {
         let here = format!("{at}[{i}]");

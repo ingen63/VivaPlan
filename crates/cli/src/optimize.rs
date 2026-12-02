@@ -1,11 +1,9 @@
 //! Command `optimize`: search the best withdrawal strategy for a base scenario.
 
-use std::path::Path;
-
 use engine::model::{Goal, Plan, PropertyMode, ReturnSource};
 use engine::optimize::{self as opt, Objective, Outcome, Request};
 
-use crate::{app_data, chf, json_out, opt as option, positional, print_json, JsonOut, R};
+use crate::{chf, json_out, opt as option, print_json, project, JsonOut, R};
 
 fn num(args: &[String], name: &str) -> Result<Option<f64>, Box<dyn std::error::Error>> {
     option(args, &[name])
@@ -173,12 +171,13 @@ fn request_from(plan: &Plan, args: &[String]) -> Result<Request, Box<dyn std::er
     Ok(req)
 }
 
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "sequence: arguments, notes, computation and the text report of the command in the order of the output"
+)]
 pub fn cmd_optimize(args: &[String]) -> R {
-    let path = positional(args).ok_or("Project file missing")?;
-    let base_dir = Path::new(path).parent().map(Path::to_path_buf).unwrap_or_default();
-    let data = app_data(args)?;
-    let base = data.read_plan(Path::new(path))?;
+    let project = project(args)?;
+    let (path, base_dir, data, base) = (project.path, &project.base, &project.data, &project.value);
     let plan: Plan = serde_json::from_value(base.clone())?;
     if matches!(plan.returns.source, ReturnSource::Fixed | ReturnSource::Historical) {
         eprintln!(
@@ -193,7 +192,7 @@ pub fn cmd_optimize(args: &[String]) -> R {
     }
     let req = request_from(&plan, args)?;
     let obj = req.objective();
-    let report = opt::run_request(&base, &base_dir, data.library(), &req)?;
+    let report = opt::run_request(base, base_dir, data.library(), &req)?;
     let json = json_out(args);
     if json == JsonOut::Stdout {
         return print_json(&engine::report::optimize(&report));

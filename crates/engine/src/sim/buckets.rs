@@ -108,7 +108,10 @@ impl<'a> Run<'a> {
     /// refill of bucket 1 or 2). The log shows bucket 1 without the inflow; the inflow appears as the booking
     /// «extern → Topf 3», «extern → Reservierung» or «Reservierung → Topf 3».
     /// `shift` converts the balance of bucket 1 in the log to «before expenses» (0 if `cash` is already kept that way).
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "booking rule of the three-bucket strategy (special case B) with its log entries, step by step as specified"
+    )]
     pub(super) fn flush_inflow(&mut self, b: &Buckets, m: YearMonth, k: usize, pay: f64, shift: f64) {
         let amount = std::mem::take(&mut self.inflow3);
         let log = std::mem::take(&mut self.inflow_log);
@@ -215,7 +218,10 @@ impl<'a> Run<'a> {
     /// Common refill of the buckets for the January refill, special case A and C1. Only in the January refill
     /// (`surplus`) does a surplus in bucket 1 or 2 go to bucket 3. Bucket 1 is refilled from bucket 2 first. Sales from bucket 3 (rest for bucket 1, then bucket 2) only
     /// if the return criterion is met or ignored (`ignore`).
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "booking rule of the three-bucket strategy (refill A and C1) with its log entries, step by step as specified"
+    )]
     pub(super) fn fill_pots(
         &mut self,
         b: &Buckets,
@@ -310,7 +316,10 @@ impl<'a> Run<'a> {
     /// still holds (min(reserve, months until January) − 1) monthly needs; bucket 2 is not refilled.
     /// If that is not enough, a property is sold in an emergency sale (proceeds into bucket 3, then C again); without property
     /// phase 8 starts (bucket 1 may be negative, buckets 2 and 3 are shut down).
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "booking rule of the three-bucket strategy (special case C) with its log entries, step by step as specified"
+    )]
     pub(super) fn cover_payments(&mut self, b: &Buckets, m: YearMonth, k: usize, pay: f64, one_off: f64) {
         for _ in 0..=self.props.len() {
             if self.cash - self.reserved >= -0.005 {

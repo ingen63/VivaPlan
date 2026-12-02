@@ -508,7 +508,10 @@ pub fn run(plan: &Value, base_dir: &Path, library: Option<&Path>) -> RunOut {
 
 /// Like [`run`], as a computation with the id `job` (cancellation and progress apply only to it); if not given, the
 /// engine assigns one.
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "sequence: preparation, runs and answer of one computation with the checks for cancellation between the steps"
+)]
 pub fn run_as(job: Option<crate::progress::JobId>, plan: &Value, base_dir: &Path, library: Option<&Path>) -> RunOut {
     let t0 = Instant::now();
     let fail = |issues, e: Message| RunOut {
@@ -659,7 +662,10 @@ pub fn rerun_paths(plan: &Value, picks: &[(u32, usize)], base_dir: &Path, librar
 
 /// Every combination of the variations with all return paths. Monte Carlo paths are the same in all
 /// scenarios (same seed), so differences come from the parameters; `cache` generates them only once (#215).
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "loop over the combinations of the variations with the shared path cache; parts depend on each other"
+)]
 fn run_scenarios(
     plan: &Value,
     p: &Plan,

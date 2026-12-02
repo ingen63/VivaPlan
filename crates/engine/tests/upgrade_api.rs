@@ -77,7 +77,7 @@ fn issue_190_ak12_note_on_the_thirteenth_ahv_pension_once_for_an_older_plan() {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn issue_191_ak9_older_plan_converts_the_adjusted_ahv_pension_back_to_65() {
     use engine::model::Plan;

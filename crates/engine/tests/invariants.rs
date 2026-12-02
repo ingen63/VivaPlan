@@ -186,7 +186,7 @@ fn run_valid(v: &Value) -> Option<(Simulator, SimResult)> {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn random_plans_keep_books_balanced() {
     let mut g = Gen(Rng::new(2026, 1));

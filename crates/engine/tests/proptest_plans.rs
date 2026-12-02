@@ -135,7 +135,10 @@ fn params(sources: &'static [&'static str]) -> impl Strategy<Value = Params> {
 }
 
 /// Plan from the parameters. Taxes simple but present; Monte Carlo with 20 paths.
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "generator: builds a complete plan from the random parameters, one part after the other"
+)]
 fn plan(p: &Params) -> Value {
     let retire = (p.birth + p.retire_age).max(p.start);
     let (strategy, spending) = match p.strategy {
@@ -231,7 +234,10 @@ fn run_sampled(v: &Value) -> Option<(Simulator, Vec<SimResult>)> {
 }
 
 /// The balance invariants from `invariants.rs` for every path.
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "invariants: the balance checks one after the other on every path"
+)]
 fn check(v: &Value, repeat: bool) -> Result<(), TestCaseError> {
     let Some((sim, results)) = run_sampled(v) else {
         // The generator should create valid plans; skip rare validation errors (for example affordability).

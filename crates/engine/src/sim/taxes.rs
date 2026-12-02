@@ -121,7 +121,10 @@ impl Simulator {
     /// Income tax of the year of month `m` on the income `income` (earned income + PK pension + AHV + yield) with the
     /// deductions `acc` (#131) and its basis; `earned`: earned income per person (proposal of the canton, #63).
     /// `index`: price index for the amounts (#66). #151: with the place of residence on 31 December, for the whole year.
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "tax computation: deductions, places of residence, tariffs and their bases in the order of the law"
+    )]
     pub(super) fn income_tax(
         &self,
         m: YearMonth,

@@ -351,7 +351,7 @@ fn issue_131_ak15_basis_by_origin() {
 /// #131: The net need of the 3-bucket strategy uses the same deductions (own value 10'000: income tax 4000/84000 on
 /// 86'500 − 10'000).
 #[test]
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(clippy::too_many_lines, reason = "test scenario: one flow with its data and checks")]
 fn issue_131_net_need_uses_the_same_deductions() {
     let mut v = json!({
         "project": { "name": "3-Topf" },

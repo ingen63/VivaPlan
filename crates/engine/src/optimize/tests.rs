@@ -225,7 +225,7 @@ fn ranges_are_checked() {
 }
 
 #[test]
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(clippy::too_many_lines, reason = "test scenario: one flow with its data and checks")]
 fn retirement_rows_and_current_values() {
     // Date entries before retirement and other references remain; «retire» and later dates are dropped.
     let mut s = json!({"mode": "timed", "rows": [
@@ -714,7 +714,7 @@ fn search_finds_the_optimum() {
 }
 
 #[test]
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(clippy::too_many_lines, reason = "test scenario: one flow with its data and checks")]
 fn request_defaults_and_checks() {
     let r: Request = serde_json::from_value(json!({})).unwrap();
     assert_eq!((r.max_ruin, r.weight_median, r.vol_weight), (0.05, 0.5, 1.0));

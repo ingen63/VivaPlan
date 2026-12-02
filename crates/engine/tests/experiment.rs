@@ -132,7 +132,7 @@ fn issue_216_ak1_schema_contains_the_experiment() {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn issue_216_ak1_invalid_experiment_lists_messages() {
     let p = plan(50);
@@ -228,7 +228,7 @@ fn issue_216_ak1_invalid_experiment_lists_messages() {
 /// #216/AK2: Field paths with a point in time, as a list, a range and a group; members of a group are not combined
 /// with each other, and every variant computes as the plan with the same changes.
 #[test]
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(clippy::too_many_lines, reason = "test scenario: one flow with its data and checks")]
 fn issue_216_ak2_lists_ranges_groups_and_points_in_time() {
     let p = plan(40);
     let r = done(

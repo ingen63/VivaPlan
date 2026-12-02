@@ -838,7 +838,10 @@ pub fn quantile_index(n: usize, q: f64) -> Option<usize> {
 }
 
 /// Aggregates values with their paths: (value, standard error, path).
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "dispatcher: one arm per aggregation of the metrics (mean, quantile, share, minimum, maximum, …)"
+)]
 fn aggregate(a: &Aggregate, values: &[(f64, usize)], scalar: bool) -> (Option<f64>, Option<f64>, Option<usize>) {
     let n = values.len();
     let sorted = || {

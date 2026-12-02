@@ -156,7 +156,10 @@ mod tests {
 
     // #218/AK1: ratio, withdrawals of the last 12 months, drawdown and the yearly evaluation.
     #[test]
-    #[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::cognitive_complexity,
+        reason = "test scenario: one flow with its checks in sequence"
+    )]
     fn issue_218_ak1_tracker_withdrawal_drawdown_and_due() {
         assert_eq!(ratio(4.0, 100.0), 0.04);
         assert_eq!(ratio(4.0, 0.0), f64::INFINITY);

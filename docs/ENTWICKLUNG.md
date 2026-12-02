@@ -12,9 +12,9 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/engine/src/sim/` | Monatliche Simulation (#319): `mod.rs` (Simulator), `run.rs` (Zustand des Laufs: `Run`, `PersonState`, `PropState`, #394), `compile.rs` (Planung übersetzen), `compile_property.rs` (Liegenschaften übersetzen, #394), `month.rs` (Monatsschritt in der Reihenfolge der Modulbeschreibung), `property.rs` und `mortgage.rs` (Immobilien, Hypothek, Tragbarkeit), `pillar3a.rs`, `withdrawal.rs` und `buckets.rs` (Entnahme, «3-Topf»), `taxes.rs`, `result.rs` (Ergebnisse), `views.rs` (Ansichten AHV und Säule 3a), `schedule_view.rs` (Tilgungsplan der Vorschau, #396), Unit-Tests in `tests.rs` |
 | `crates/engine/data/` | Datenbibliothek: ausgelieferte Zeitreihen (`Shiller CHF.csv`, `Shiller USD.csv`, `Welt (JST).csv`), die Steuerdatei `steuern-<Jahr>.json` (#63) sowie in `crates/engine/data/quellen/` SNB-Auszüge und die JST-Tabelle mit Auszug (die Shiller-Originaldatei wird nicht mitgeliefert, siehe `QUELLEN.md`) |
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
-| `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver) |
+| `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver); `main.rs` verteilt die Befehle, `args.rs` (Optionen, JSON-Ausgabe), `data.rs` (Datenordner der App, Projektdatei laden: `project`), Befehle in `cmd/` (`run`, `bench`, `validate`, `set`, `diff`, `import`, `library`, #397), `optimize.rs`, `evaluate.rs`, `describe.rs`, MCP-Server in `mcp/` |
 | `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
-| `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern |
+| `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern; `src/main.rs` (Aufbau, Beenden, Rauchtest, Befehlsliste), Befehle nach Bereich (#397): `compute.rs` (Rechenkern), `files.rs` (Dateidialoge, Planungen, Importe), `plans.rs` (Start, Öffnen, zuletzt geöffnet, Fenstertitel), `menu.rs` (Menüs), `settings.rs` (Einstellungen, Updates), `info.rs` (Info, Beta, KI verbinden, Links) |
 | `crates/app/ui/` | Oberfläche: Editor, Live-Vorschau, Ergebnisansicht (HTML/JS ohne externe Bibliotheken), Hilfe in `hilfe/` |
 | `crates/app/ui/*.js` | Skripte der Oberfläche (#318), normale `<script>`-Dateien mit gemeinsamen globalen Namen, ohne Build-Schritt. Ladereihenfolge (`data-load` in `index.html`, danach `i18n.js` nach `api.js`): `util.js`, `charts.js`, `runs.js`, `optimum.js`, `app.js` (Grundgerüst: Konstanten, Zustand, `ACTIONS`, Einstellungen `Pref`, Darstellung `Theme`, Dialoge `dialogClosed`, Hilfsfunktionen, Zeit, Anbindung an den Rechenkern), `form.js` (Formularbausteine, Pflichteingaben), `editor.js` (Abschnitte «Allgemein» bis «Entnahme»), `editor-optimize.js` (Optimierung, Dauer, Fortschritt), `editor-taxes.js` (Steuern: Grundstückgewinnsteuer, Wohnort, Steuerrechnung), `editor-deductions-realestate-scenarios.js` (Steuern: Abzüge, Annahmen, Zeichnen; Immobilien, Szenarien), `render.js` (berechnete Anzeigen, Zeichnen des Editors), `commands.js` (Ereignisse, Rückgängig, Tastenkürzel, Links, Videos, KI verbinden, Menü), `actions.js` (Aktionen der Knöpfe und des Menüs, Dateien, Dialoge), `settings.js` (Einstellungen), `results.js` (Ergebnisansicht, Grafiken, Monte Carlo), `results-render.js` (Variationen, Beurteilung, Zeichnen der Ergebnisse), `compare.js` (gespeicherte Ergebnisse, Vergleich), `start.js` (Willkommen, erste Schritte, Start der Seite; letztes Skript der Oberfläche), `help.js` (Hilfe, danach). Was beim Laden läuft, darf nur Namen aus derselben oder einer früheren Datei brauchen. Gemeinsame Muster (#395): Jedes Skript meldet seine Aktionen mit `Object.assign(ACTIONS, …)` an; Zahlen und Daten formatieren nur die Hilfsfunktionen in `util.js` (`fmtInt`, `fmtNum`, `fmtPct`, `pctTxt`, `fmtDateTime`; `e2e/unit/ui-scripts.test.js` meldet `toLocaleString` anderswo); Dialoge mit Antwort öffnet `dialogClosed`; die Registerkarte der Ergebnisse setzt nur `setResultTab`; `crates/engine/src/labels.rs` liest die Eingaben aus denselben Dateien in derselben Reihenfolge |
 | `e2e/` | Oberflächentests (Playwright) |
@@ -212,12 +212,13 @@ rechnen. Neue oder umbenannte Befehle und Optionen deshalb in der Skill nachfüh
 **MCP-Server (#210):** `vivaplan mcp` (`crates/cli/src/mcp/`) spricht JSON-RPC 2.0 über stdio, eine Meldung pro Zeile,
 von Hand geschrieben ohne SDK und ohne Netzwerkbibliothek (Entscheid E4 in #77). `mod.rs`: Protokoll (`initialize` mit
 Aushandlung der Fassung, `ping`, `tools/list`, `tools/call`, Fehler nach JSON-RPC), Obergrenze 20'000 Zeichen je
-Werkzeugergebnis (`fit` kürzt die längste Liste und sagt, wie der Rest abzurufen ist), Haftungsausschluss nach
-Ergebnissen. `session.rs`: geöffnete Planungen (`p1`, …) und Ergebnisse (`r1`, …) im Speicher; jede Rechnung über
+Werkzeugergebnis (`fit.rs` kürzt die längste Liste und sagt, wie der Rest abzurufen ist), Haftungsausschluss nach
+Ergebnissen; die Optionen des Befehls (Paket, Beta, nur lesen, Planordner) in `options.rs`. `session.rs`: geöffnete Planungen (`p1`, …) und Ergebnisse (`r1`, …) im Speicher; jede Rechnung über
 `Session::call` → `engine::dispatch::call` (wie die App), die Einstellungen über `engine::appdata::apply`, Datenordner
-über `app_data()` wie die übrige Kommandozeile. `tools.rs`: Werkzeuge (nur lesend: `plan_open`, `plan_get`,
-`plan_schema`, `plan_validate`, `describe`, `result_list`, `result_get`, `library_list`) mit Schemas und
-Kennzeichen `readOnlyHint`; Fehler der Eingaben kommen als Werkzeugergebnis mit `isError`, damit die KI sie beheben
+über `app_data()` wie die übrige Kommandozeile. `tools.rs`: Werkzeugliste, Prüfung der Argumente und Verteilung der
+lesenden Werkzeuge; seit #397 die Werkzeuge für Planungen in `tools/plan.rs` (`plan_open`, `plan_get`, `plan_schema`,
+`plan_validate`) und für Ergebnisse in `tools/result.rs` (`result_list`, `result_get`, `library_list`), `describe` in
+`tools.rs`; alle mit Schemas und Kennzeichen `readOnlyHint`; Fehler der Eingaben kommen als Werkzeugergebnis mit `isError`, damit die KI sie beheben
 kann. Die Daten stehen als kompaktes JSON im Text, ohne `structuredContent` (viele Hosts geben beides ans Modell).
 `privacy.rs`: Namen und freie Bezeichnungen (`name`, `label`) werden durch neutrale ersetzt, ausser mit `--names`;
 Ordner fallen weg. Die Werkzeugliste ist in `crates/cli/tests/mcp-tools.json` festgehalten; eine Änderung der
@@ -239,7 +240,8 @@ Threads gehen zeilenweise über `Output` (Mutex). Die Kennungen der Rechnungen b
 aus #207, alles oder nichts), `plan_changes`/`plan_undo` über `api::diff_plans`. Jede `OpenPlan` führt `original`
 (Stand der Datei, nach `upgrade_plan`), `history` (Arbeitskopie vor jedem Schritt) und `stamp` (Änderungszeit und
 Inhalt der Datei beim Öffnen bzw. letzten Schreiben, Regel 4). `evaluate`-Ergebnisse behalten das `set` des
-Experiments für `plan_apply`. `plan_save` prüft die Regeln 1–6 (Konzept, Abschnitt 7) in `prepare_save`; ersetzt es
+Experiments für `plan_apply`. `plan_save` (seit #397 in `edit/save.rs`) prüft die Regeln 1–6 (Konzept, Abschnitt 7)
+in `prepare_save`; ersetzt es
 eine vorhandene Datei, schickt `mod.rs` statt der Antwort eine Anfrage `elicitation/create` (nur wenn das Programm in
 `initialize` die Fähigkeit `elicitation` meldet) und merkt sich den Schreibauftrag mit dem Stand der Arbeitskopie;
 die Antwort des Programms (`accept` mit `replace: true`) löst `edit::write` aus (Regel 4 erneut, `.bak`, dann
@@ -1432,7 +1434,8 @@ Kommentarzeilen, `cognitive_complexity` die Verschachtelung von Verzweigungen un
   die Grenzen also nicht unbemerkt überschreiten.
 - **Bestehende Ausnahmen:** Die Funktionen über 100 Zeilen oder Komplexität 25 sind in #317, #319 und #320 aufgeteilt.
   Was beim Senken der Grenzen (#320) zwischen 60/15 und 100/25 lag, trägt
-  `#[allow(clippy::too_many_lines, …, reason = "existing before #320, list in #315")]`; die Liste steht in #315.
+  `#[allow(clippy::too_many_lines, …, reason = "…")]`; seit #397 nennt der `reason` den inhaltlichen Grund (Tabelle,
+  Dispatcher mit einem Zweig je Befehl, Buchungsregel Schritt für Schritt, Testszenario) statt eines Sammelgrunds.
   Wer eine solche Funktion ändert, teilt sie besser gleich auf und entfernt das `#[allow]`. `legacy.rs::import` (Lesen
   alter Formate, eingefroren) bleibt eine begründete Ausnahme. Eine neue Ausnahme braucht eine Begründung im Issue.
 - **Unit-Tests in eigener Datei:** Ein Modul bindet seine Unit-Tests mit `#[cfg(test)] mod tests;` ein, der Inhalt
@@ -1448,8 +1451,8 @@ Kommentarzeilen, `cognitive_complexity` die Verschachtelung von Verzweigungen un
   bitgleich, kein `Golden:`-Vermerk). Kein neues Verhalten, keine neue Abhängigkeit; gefundene Fehler werden eigene
   Issues. Mit dem Abbau einer Überschreitung fällt ihr `#[allow]` bzw. ihr Eintrag in `EXCEPTIONS` weg. Laufzeit und
   Speicher prüft die Referenzrechnung (`make reference-run`, `docs/TESTS.md`): höchstens 5 % schlechter als die Baseline.
-- **Messen:** Die Funktionen über der Grenze zeigt `make clippy`; für die volle Liste die `#[allow]` mit
-  `existing before #320` vorübergehend entfernen. Die Zeilen je Paket nach Code und Tests getrennt
+- **Messen:** Die Funktionen über der Grenze zeigt `make clippy`; die Ausnahmen listet
+  `grep -rn "clippy::too_many_lines\|clippy::cognitive_complexity" crates`. Die Zeilen je Paket nach Code und Tests getrennt
   `python3 tools/check_test_blocks.py --lines` (`tests.rs` und `*_tests.rs` zählen als Tests).
 
 ## Test quality

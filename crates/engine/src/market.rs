@@ -121,7 +121,10 @@ impl DataSet {
     /// CSV with a header row. First column: year (`1990`) or month (`1990-01`).
     /// Further columns by name: `Stocks`/`Aktien`, `Bonds`/`Obligationen`, `Inflation`, `Saron` (may be empty).
     /// Lines starting with `#` are comments; before the header row they contain the [`Meta`] data.
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "parser: header row, comment lines with metadata and the value columns in one pass over the file"
+    )]
     pub fn parse_csv(name: &str, text: &str) -> Result<DataSet> {
         let mut meta = Meta::default();
         let mut lines = text
@@ -368,7 +371,10 @@ impl MarketPath {
 /// Historical path. With annual data one annual value applies per calendar year of the simulation, starting
 /// with the year of `hist_start`; with monthly data the series runs month by month from `hist_start`.
 /// If the series does not reach the end of the simulation, it is extrapolated according to `ex`.
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "one pass over the months: annual or monthly series and the extrapolation after its end"
+)]
 pub fn historical_path(
     ds: &DataSet,
     hist_start: YearMonth,

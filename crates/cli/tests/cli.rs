@@ -597,7 +597,7 @@ fn stdout_json(o: &Output) -> serde_json::Value {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn issue_207_ak1_json_on_standard_output() {
     let (_tmp, d) = tmp("json-out");
@@ -673,7 +673,10 @@ fn issue_207_ak1_json_on_standard_output() {
 
 // #207/AK2, AK3: `set` changes values by field path into a new file next to the plan; on an error nothing is written.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_207_ak2_ak3_set_writes_a_new_file() {
     let (_tmp, d) = tmp("set");
     let p = plan_file(&d, "fixed", |_| {});
@@ -799,7 +802,7 @@ fn issue_207_ak4_diff_of_two_plans() {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn issue_214_ak6_run_with_metrics() {
     let (_tmp, d) = tmp("metric");
@@ -972,7 +975,10 @@ fn issue_216_ak7_evaluate_stops_without_yes() {
 /// #219/AK4: `describe` as text and JSON under 20 000 characters, the whole catalog and every section; a section alone
 /// holds only itself.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_219_ak4_describe_small_and_in_sections() {
     let o = run(&["describe"]);
     assert!(o.status.success(), "{}", text(&o));

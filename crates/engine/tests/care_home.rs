@@ -470,7 +470,7 @@ fn issue_271_ledger_balances() {
 /// #271/AK2: yearly values: total spending = living costs + housing + care home + pillar 3a (monthly average), the bars
 /// sum the year; `care` is written only in years with care home costs.
 #[test]
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(clippy::too_many_lines, reason = "test scenario: one flow with its data and checks")]
 fn issue_271_ak2_yearly_values_add_the_care_home() {
     let mut v = base();
     v["realestate"] = json!({ "properties": [rent("start")] });

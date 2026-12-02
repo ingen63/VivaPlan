@@ -12,6 +12,8 @@
 mod compute;
 mod contract;
 mod edit;
+mod fit;
+mod options;
 mod privacy;
 mod session;
 mod tools;
@@ -25,6 +27,13 @@ use std::time::{Duration, Instant};
 use serde_json::{json, Map, Value};
 
 use session::{dispatch, Session};
+
+// #397: options of the command and the shortening of answers in modules of their own.
+#[cfg(test)]
+use fit::chars;
+pub(crate) use fit::fit;
+use options::*;
+pub(crate) use options::{home_folder, with_home};
 
 /// Versions of the protocol the server speaks, newest first; another request gets the newest.
 pub(crate) const PROTOCOL_VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -116,109 +125,6 @@ pub(crate) fn cmd_mcp(args: &[String]) -> crate::R {
     }
 }
 
-/// #270, #383: the arguments of the one-click package that carry their value after `=`.
-fn is_package_flag(arg: &str) -> bool {
-    ["--beta-token=", "--mcpb-api=", "--mcpb-version="]
-        .iter()
-        .any(|p| arg.starts_with(p))
-}
-
-/// #383/AK3, AK6: records the package in the data folder of the app; `Some(text)` for every tool call if this server
-/// does not accept its contract number. Checked before the activation: an outdated package is named first.
-fn package_lock(args: &[String], package: Option<&contract::Package>) -> Option<String> {
-    let package = package?;
-    let dir = crate::opt(args, &["--data-dir"])
-        .map(PathBuf::from)
-        .or_else(engine::appdata::default_dir);
-    if let Err(e) = contract::record(dir.as_deref(), package) {
-        eprintln!("Contract of the package not recorded: {e}");
-    }
-    contract::refusal(package.api).map(String::from)
-}
-
-/// #263/AK5: `--read-only`, or `--read-only=true|false` as the one-click package passes its switch (the package
-/// format cannot leave an argument out); `None` for another argument.
-fn read_only_flag(arg: &str) -> Option<bool> {
-    match arg {
-        "--read-only" | "--read-only=true" => Some(true),
-        "--read-only=false" => Some(false),
-        _ => None,
-    }
-}
-
-/// #270: `None` if the server may work: no activation needed (Cargo feature `beta-token` off), an activation in the
-/// data folder of the app (`--data-dir`, otherwise as the app), or a token of `--beta-token=<token>` (field «Beta
-/// token» of the one-click package) that is redeemed now and saved as the activation of the app. Otherwise the text for
-/// every tool call (AK9).
-fn beta_lock(args: &[String]) -> Option<String> {
-    use engine::beta;
-    let dir = crate::opt(args, &["--data-dir"])
-        .map(PathBuf::from)
-        .or_else(engine::appdata::default_dir);
-    let key = beta::key();
-    if beta::Status::of(dir.as_deref(), key.as_ref()).active {
-        return None;
-    }
-    let refused = |reason: engine::message::Message| {
-        engine::msg!(beta_install_token_refused, reason = reason)
-            .text()
-            .to_string()
-    };
-    match (install_token(args), dir) {
-        (None, _) => Some(engine::msg!(beta_not_activated).text().to_string()),
-        (Some(_), None) => Some(refused(engine::msg!(
-            raw_error,
-            detail = "data folder of the app unknown"
-        ))),
-        (Some(token), Some(dir)) => beta::activate(&dir, token, key.as_ref(), &beta::today())
-            .err()
-            .map(refused),
-    }
-}
-
-/// #270: The token of `--beta-token=<token>`; none if the field was left empty or the program of the AI did not replace
-/// the placeholder `${user_config.beta_token}`.
-fn install_token(args: &[String]) -> Option<&str> {
-    args.iter()
-        .filter_map(|a| a.strip_prefix("--beta-token="))
-        .map(str::trim)
-        .find(|t| !t.is_empty() && !t.starts_with("${"))
-}
-
-/// The home folder of the user (`HOME`, on Windows `USERPROFILE`).
-pub(crate) fn home_folder() -> Option<PathBuf> {
-    std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .filter(|h| !h.is_empty())
-        .map(PathBuf::from)
-}
-
-/// #263, #302/AK3: `~/` at the start of a path (or `~` alone) stands for the home folder, as the AI and configuration
-/// files write it; without a home folder the path stays as it is.
-pub(crate) fn with_home(path: &str, home: Option<&Path>) -> PathBuf {
-    match (path.strip_prefix("~/").or((path == "~").then_some("")), home) {
-        (Some(rest), Some(home)) => home.join(rest),
-        _ => PathBuf::from(path),
-    }
-}
-
-/// #263: a folder of `--allow-dir`, canonical (`..` and symbolic links resolved); `~/` stands for the home folder,
-/// because a configuration file passes it to the server unexpanded. #345/AK2: a placeholder `${…}` the program of the
-/// AI did not replace is never a folder, even if one of that name exists.
-fn released_folder(dir: &str) -> Result<PathBuf, String> {
-    if dir.contains("${") {
-        return Err(format!(
-            "Plan folder not usable: {dir} is a placeholder that was not replaced"
-        ));
-    }
-    let path = with_home(dir, home_folder().as_deref());
-    match std::fs::canonicalize(&path) {
-        Ok(d) if d.is_dir() => Ok(d),
-        Ok(_) => Err(format!("Plan folder not usable: {dir} is not a folder")),
-        Err(_) => Err(format!("Plan folder not usable: {dir} was not found")),
-    }
-}
-
 /// #211: Progress notifications come about once a second (concept, section 8).
 const PROGRESS_EVERY: Duration = Duration::from_secs(1);
 
@@ -289,7 +195,10 @@ impl Server {
 
     /// Answers one line; `None` for notifications, answers of the client, empty lines and computations (their thread
     /// answers when it is done).
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "dispatcher: one arm per JSON-RPC method of the protocol"
+    )]
     pub(crate) fn handle(&mut self, line: &str) -> Option<String> {
         let line = line.trim();
         if line.is_empty() {
@@ -578,79 +487,6 @@ fn initialize(params: &Value) -> Value {
         "serverInfo": { "name": "vivaplan", "title": "VivaPlan", "version": env!("CARGO_PKG_VERSION") },
         "instructions": INSTRUCTIONS,
     })
-}
-
-fn chars(v: &Value) -> usize {
-    v.to_string().chars().count()
-}
-
-/// JSON pointer of the largest list with more than one entry (by length of its text), if there is one.
-fn largest_list(v: &Value, at: &str, best: &mut Option<(String, usize)>) {
-    match v {
-        Value::Array(a) => {
-            if a.len() > 1 {
-                let n = chars(v);
-                if best.as_ref().is_none_or(|(_, m)| n > *m) {
-                    *best = Some((at.to_string(), n));
-                }
-            }
-            for (i, x) in a.iter().enumerate() {
-                largest_list(x, &format!("{at}/{i}"), best);
-            }
-        }
-        Value::Object(o) => {
-            for (k, x) in o {
-                largest_list(x, &format!("{at}/{}", k.replace('~', "~0").replace('/', "~1")), best);
-            }
-        }
-        _ => {}
-    }
-}
-
-/// #210/AK5: Shortens the answer until its text has at most `budget` characters: the largest list loses entries
-/// at the end, and `truncated` says which lists are shortened and how to get the rest.
-pub(crate) fn fit(mut data: Value, budget: usize) -> Value {
-    let mut cut: Map<String, Value> = Map::new();
-    let note = |cut: &Map<String, Value>| {
-        json!({
-            "lists": cut,
-            "hint": "The answer was shortened to stay below 20'000 characters; ask for a part (section, path, view, from/to).",
-        })
-    };
-    loop {
-        let mut wrapped = data.clone();
-        if !cut.is_empty() {
-            if let Some(o) = wrapped.as_object_mut() {
-                o.insert("truncated".into(), note(&cut));
-            }
-        }
-        if chars(&wrapped) <= budget {
-            return wrapped;
-        }
-        let mut best = None;
-        largest_list(&data, "", &mut best);
-        let Some((at, _)) = best else {
-            return json!({
-                "error": "The answer is too large even when shortened; ask for a smaller part (section, path, view, from/to).",
-            });
-        };
-        let list = data
-            .pointer_mut(&at)
-            .and_then(Value::as_array_mut)
-            .expect("found above");
-        let name = if at.is_empty() {
-            "(answer)".into()
-        } else {
-            at[1..].replace('/', ".")
-        };
-        let total = cut
-            .get(&name)
-            .and_then(|c| c["of"].as_u64())
-            .unwrap_or(list.len() as u64);
-        let keep = (list.len() * 2 / 3).max(1);
-        list.truncate(keep);
-        cut.insert(name, json!({ "shown": keep, "of": total }));
-    }
 }
 
 #[cfg(test)]

@@ -163,7 +163,10 @@ impl<'a> Run<'a> {
         }
     }
 
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "constructor: initial state of every account of the run, one field after the other"
+    )]
     pub(super) fn new(s: &'a Simulator, path: &'a MarketPath, record: bool) -> Self {
         Run {
             s,

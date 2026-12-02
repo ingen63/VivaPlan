@@ -54,7 +54,10 @@ struct OldStats {
     floor_share: f64,
 }
 
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "reference implementation of the earlier statistics, kept as it was for the comparison"
+)]
 fn old_path_stats(sim: &Simulator, res: &SimResult, retire: YearMonth, o: &Objective) -> OldStats {
     let ruined = res.summary.depleted.is_some_and(|m| match o.ruin_age {
         Some(age) => sim.age_at(m) <= age,
@@ -319,7 +322,7 @@ fn consumption(years: Option<u32>, aggregate: Aggregate) -> Metric {
 /// #214/AK4: Median, P10 and mean of real consumption in the years 1–15 from retirement, checked against the monthly
 /// records; over the whole duration median and P10 equal those of `optimize --compare`.
 #[test]
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(clippy::too_many_lines, reason = "test scenario: one flow with its data and checks")]
 fn issue_214_ak4_consumption_in_the_first_15_years() {
     let v = example(50, "guardrails", 0.8);
     let plan = plan_of(&v);

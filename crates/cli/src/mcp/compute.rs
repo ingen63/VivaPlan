@@ -213,7 +213,10 @@ fn needs_confirmation(estimate: &Value, message: Value) -> Outcome {
 }
 
 /// Shapes the answer of the engine into the answer of the tool and keeps a result in the session.
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "dispatcher: one arm per computing tool shapes the answer of the engine"
+)]
 pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
     match p.task {
         Task::Run => {

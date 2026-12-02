@@ -50,7 +50,10 @@ fn issue_207_ak2_sets_values_by_path() {
 
 /// #207/AK2: an unknown path or a wrong type gives a message, and none of the changes is applied.
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_207_ak2_unknown_path_or_wrong_type_changes_nothing() {
     let base = example();
     let e = set_err(&base, &["wealth.stockShare=0.7", "wealth.stockShar=0.5"]);

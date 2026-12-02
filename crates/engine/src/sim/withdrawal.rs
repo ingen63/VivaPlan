@@ -100,7 +100,10 @@ impl<'a> Run<'a> {
 
     /// Net need from the planned values of the current year from month `m` until December (at most until the end of the plan),
     /// extrapolated to 12 months; from 2026 the AHV with the 13th pension (#198). `housing_now` are this month's ongoing housing costs without amortization.
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "net need: one sum per kind of income and expense of the current year"
+    )]
     pub(super) fn plan_basis(&self, m: YearMonth, housing_now: f64, source: Message) -> NeedBasis {
         let s = self.s;
         let last = s.start.plus(s.months as i32 - 1);
@@ -281,7 +284,10 @@ impl<'a> Run<'a> {
     }
 
     /// Set the annual withdrawal at retirement and adjust it every January.
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "dispatcher: one arm per withdrawal strategy setting the annual budget"
+    )]
     pub(super) fn update_budget(&mut self, d: &Dynamic, m: YearMonth) {
         // #6: Sale proceeds reserved for a purchase do not count towards the wealth of the spending rule.
         let liquid = (self.cash + self.stocks + self.bonds - self.reserved).max(0.0);

@@ -312,7 +312,10 @@ impl Parametric<'_> {
         self.params.paths == 0
     }
 
-    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "generator of one Monte Carlo path: the steps of the model per month share their random state"
+    )]
     pub fn path(&self, index: usize) -> MarketPath {
         let q = &self.params;
         let mut rng = Rng::new(q.seed, index as u64);

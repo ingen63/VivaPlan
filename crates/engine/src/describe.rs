@@ -965,7 +965,7 @@ fn join(path: &str, key: &str) -> String {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "recursive walk over the JSON schema: one branch per kind of schema node (series, object, list, enum, map)"
 )]
 fn walk<'a>(root: &'a Value, nodes: &[&'a Value], path: &str, out: &mut Vec<Leaf>) {
     if let Some(kind) = nodes.iter().find_map(|n| series_kind(root, n)) {

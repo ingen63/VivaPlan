@@ -130,7 +130,10 @@ fn return_sources() {
 }
 
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn withdrawal_strategies() {
     let w = |strategy: &str, f: &dyn Fn(&mut Value)| {
         with(|v| {
@@ -340,7 +343,7 @@ fn mortgage_amounts() {
 #[allow(
     clippy::too_many_lines,
     clippy::cognitive_complexity,
-    reason = "existing before #320, list in #315"
+    reason = "test scenario: one flow with its checks in sequence"
 )]
 fn mortgage_periods() {
     let owned = |periods: Value| {

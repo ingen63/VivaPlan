@@ -25,7 +25,10 @@ pub(super) fn compile_properties(
     Ok(props)
 }
 
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "compiles one property: purchase, mortgages, sale and costs in the order the simulation needs them"
+)]
 fn compile_property(p: &Property, ix: &PropertyIndexation, plan: &Plan, r: &Resolver, end: YearMonth) -> Result<CProp> {
     // #273: the default share of the market value for properties without an own tax value (new plans)
     let default_tax_value =

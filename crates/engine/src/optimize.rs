@@ -262,7 +262,7 @@ pub fn all_strategies() -> [OptStrategy; 7] {
 }
 
 /// Parameters optimized for a strategy. Floor and ceiling stay as in the plan.
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(clippy::too_many_lines, reason = "table: the optimized parameters per strategy")]
 pub fn param_defs(s: OptStrategy) -> Vec<ParamDef> {
     let floor = p("floor", Code::opt_param_floor, 0.5, 1.0, PCT, 0.0, 2.0).fixed();
     let ceiling = p("ceiling", Code::opt_param_ceiling, 1.0, 1.5, PCT, 0.0, 5.0).fixed();

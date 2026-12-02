@@ -99,7 +99,10 @@ const SINGLE_COLUMNS: [&str; 11] = [
     "taxes",
 ];
 
-#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "report: one block per part of the result (rows, flows, key figures) in the order of the answer"
+)]
 fn single(r: &SimResult) -> SingleReport {
     let s = &r.summary;
     let mut rows: Vec<Vec<Value>> = vec![];

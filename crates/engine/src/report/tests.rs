@@ -47,7 +47,10 @@ fn issue_265_ak6_report_names_both_orders() {
 /// with several paths.
 // slow: full run of the example plan with variations
 #[test]
-#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
+#[allow(
+    clippy::cognitive_complexity,
+    reason = "test scenario: one flow with its checks in sequence"
+)]
 fn issue_207_ak5_run_report_of_the_example_is_short() {
     let plan = crate::api::example_plan();
     let text = serde_json::to_string(&run(&crate::api::run(&plan, Path::new("."), Some(&library())))).unwrap();
