@@ -3488,6 +3488,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #392/AK3 | Jede Toleranz so streng wie vorher; Abweichungen mit Grund. | ☑ | **gilt** | `const TOL` mit Doku-Kommentar je Datei, `test_weakening.py --commit 0bdc614` | 02.12.2026 ok (Durchsicht, Hook ohne Fund; `tax_indexed`, `ods_reference` jetzt strenger) |
 | #392/AK4 | Alle Tests grün, Golden-Dateien unverändert, Meldungen englisch. | ☑ | **gilt** | `make test-quiet`, `golden::*`, `make english` | 02.12.2026 ok (1590 Tests grün, keine Golden-Änderung) |
 
+### #393 Eingaben je Person an einer Stelle: Prüfung und Simulation ohne doppelte Zweige
+
+[Issue #393](https://github.com/ingen63/VivaPlan/issues/393) · geschlossen · Umsetzung: 265c967
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #393/AK1 | Zugriffsfunktion auf `Plan` liefert Einkommen, PK und AHV der Person `i`; die fünf Stellen in `validate/pension.rs`, `validate/pillar3a.rs`, `sim/compile.rs` verwenden sie. | ☑ | **gilt** (`Plan::person_inputs`, ab Index 1 der Partner wie `person_milestones`) | `person_inputs::issue_393_ak1_person_inputs_per_person`, Suche nach `if i == 0` in `validate/`, `sim/` ohne Fund | 02.12.2026 ok (Test grün, Durchsicht) |
+| #393/AK2 | `validate/pension.rs` `check` und `check_partner` sind eine Funktion je Person; Meldungsschlüssel und Präfix sind Parameter. | ☑ | **gilt** (`check_person` mit `PersonKeys`) | `person_inputs::issue_393_ak2_pension_check_per_person_with_prefix`, `validate_characterization::issue_317_ak1_…` | 02.12.2026 ok (Tests grün) |
+| #393/AK3 | Tranchen-Suffix (`sim/property.rs`) und Prüfung der Einmalabzüge (`validate/taxes.rs`) je in einer Hilfsfunktion. | ☑ | **gilt** (`TrancheMonth::tranche_name`, `check_one_off`) | `person_inputs::issue_393_ak3_one_off_deductions_income_and_wealth`, `…_ak3_tranche_name_only_with_several_tranches` | 02.12.2026 ok (Tests grün) |
+| #393/AK4 | Meldungen der Prüfung unverändert (Charakterisierungstest #317/AK1 grün), Golden-Dateien unverändert. | ☑ | **gilt** | `validate_characterization::issue_317_ak1_…`, `golden::*`, `make test-quiet` | 02.12.2026 ok (1594 Tests grün, keine Golden-Änderung) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242

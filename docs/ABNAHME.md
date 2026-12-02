@@ -881,14 +881,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK4 | `plan_save` speichert eine neue Planung als neue Datei in einem freigegebenen Ordner. | ☑ | **gilt** (relativer Pfad im ersten freigegebenen Ordner; ohne `--allow-dir` Fehler mit Hinweis) | `mcp::edit::tests::issue_269_ak4_…`, MCP `issue_269_ak2_ak4_new_plan_over_stdio` | 25.11.2026 ok (Tests) |
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
-
-### #393 Eingaben je Person an einer Stelle: Prüfung und Simulation ohne doppelte Zweige
-
-[Issue #393](https://github.com/ingen63/VivaPlan/issues/393) · offen (`implemented`) · Umsetzung: 265c967
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #393/AK1 | Zugriffsfunktion auf `Plan` liefert Einkommen, PK und AHV der Person `i`; die fünf Stellen in `validate/pension.rs`, `validate/pillar3a.rs`, `sim/compile.rs` verwenden sie. | ☐ | **gilt** (`Plan::person_inputs`, ab Index 1 der Partner wie `person_milestones`) | `person_inputs::issue_393_ak1_person_inputs_per_person`, Suche nach `if i == 0` in `validate/`, `sim/` ohne Fund | 02.12.2026 ok (Test grün, Durchsicht) |
-| #393/AK2 | `validate/pension.rs` `check` und `check_partner` sind eine Funktion je Person; Meldungsschlüssel und Präfix sind Parameter. | ☐ | **gilt** (`check_person` mit `PersonKeys`) | `person_inputs::issue_393_ak2_pension_check_per_person_with_prefix`, `validate_characterization::issue_317_ak1_…` | 02.12.2026 ok (Tests grün) |
-| #393/AK3 | Tranchen-Suffix (`sim/property.rs`) und Prüfung der Einmalabzüge (`validate/taxes.rs`) je in einer Hilfsfunktion. | ☐ | **gilt** (`TrancheMonth::tranche_name`, `check_one_off`) | `person_inputs::issue_393_ak3_one_off_deductions_income_and_wealth`, `…_ak3_tranche_name_only_with_several_tranches` | 02.12.2026 ok (Tests grün) |
-| #393/AK4 | Meldungen der Prüfung unverändert (Charakterisierungstest #317/AK1 grün), Golden-Dateien unverändert. | ☐ | **gilt** | `validate_characterization::issue_317_ak1_…`, `golden::*`, `make test-quiet` | 02.12.2026 ok (1594 Tests grün, keine Golden-Änderung) |
