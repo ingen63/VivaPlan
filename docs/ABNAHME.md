@@ -881,24 +881,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK4 | `plan_save` speichert eine neue Planung als neue Datei in einem freigegebenen Ordner. | ☑ | **gilt** (relativer Pfad im ersten freigegebenen Ordner; ohne `--allow-dir` Fehler mit Hinweis) | `mcp::edit::tests::issue_269_ak4_…`, MCP `issue_269_ak2_ak4_new_plan_over_stdio` | 25.11.2026 ok (Tests) |
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
-
-
-### #315 Refactoring für bessere Wartbarkeit ohne Verhaltensänderung
-
-[Issue #315](https://github.com/ingen63/VivaPlan/issues/315) · offen (Epic) · Teil-Issues #316–#320 (#318 offen) · Ergebnis als [Kommentar in #315](https://github.com/ingen63/VivaPlan/issues/315#issuecomment-7333914886)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #315/AK1 | Keine Verhaltensänderung: Tauri-Commands, `.vplan`-Format und MCP-Schnittstelle wie vorher; bestehende Dateien öffnen unverändert. | ☑ | **gilt** | Golden, CLI- und MCP-Tests (`crates/cli/tests`), `make reference-run` (Fingerabdruck gleich) | 02.12.2026 ok (Tests) |
-| #315/AK2 | Alle bestehenden Tests grün, ohne angepasste fachliche Erwartungen. | ☐ | **gilt** | `make test-quiet` (1580 grün), `make ui-unit`, e2e | 02.12.2026 teilweise: Rust grün; `make ui-unit` rot (#390), e2e #388 vorbestehend |
-| #315/AK3 | Golden-Master identisch. | ☑ | **gilt** | Golden-Dateien seit `2a3b524` unverändert | 02.12.2026 ok (Diff, Tests) |
-| #315/AK4 | Keine neuen Regressionen: Stichproben von Hand an den Kernprozessen. | ☑ | **gilt** | Prüfliste im Kommentar in #315 | 02.12.2026 ok (von Hand in der Tauri-App, Prüfliste im Kommentar) |
-| #315/AK5 | Schutznetz für den umgebauten Code. | ☑ | **gilt** | `validate::tests` #317/AK1, Golden, `make mutants-diff` (#319/AK4) | 02.12.2026 ok (Durchsicht) |
-| #315/AK6 | Coverage nicht unter der Baseline. | ☑ | **gilt** (nicht abgedeckte Zeilen 410→370, 230→188, 304→254; Prozent wegen `tests.rs` nicht vergleichbar) | `cargo llvm-cov nextest` | 02.12.2026 ok (Messung) |
-| #315/AK7 | Reduzierte Komplexität (Komplexität ≤ 15, Verschachtelung ≤ 4, Funktionen ≤ 60, Dateien ≤ 500). | ☑ | **gilt** in der Fassung der Teil-Issues (≤ 100/25 ausser `legacy.rs::import`, 60/15 für neuen Code) | `make clippy` (`clippy.toml` 60/15) | 02.12.2026 ok (Messung) |
-| #315/AK8 | Keine neuen Linter-Warnungen. | ☑ | **gilt** (ESLint bewusst weggelassen) | `make clippy` | 02.12.2026 ok (0 Warnungen) |
-| #315/AK9 | Weniger Duplikate. | ☐ | **gilt** | – | 02.12.2026 nicht erfüllt (Review Claude: Doppelungen in `validate/`, `sim/`, Testhilfen, Oberfläche; Kommentar in #315); Folge: #392, #393, #395 |
-| #315/AK10 | Klare Struktur und Benennung. | ☐ | **gilt** | – | 02.12.2026 teilweise (Review Claude: `sim/compile.rs` zu gross, `Run` in `mod.rs`, Namen, Aktionen/`Pref` in der Oberfläche, Rechenlogik in der Oberfläche); Folge: #394, #395, #396, #397 |
-| #315/AK11 | Performance stabil (±5 %). | ☑ | **gilt** | `make reference-run` | 02.12.2026 ok (1.81 → 1.65 s, 30.8 → 30.5 MiB) |
-| #315/AK12 | Saubere Dokumentation. | ☐ | **gilt** (Entscheidungen in `docs/ENTWICKLUNG.md` statt `docs/adr/`) | Durchsicht | 02.12.2026 teilweise: ENTWICKLUNG, TESTS, CLAUDE.md ok; tote Links in ABNAHME (#390) |
-| #315/AK13 | Code-Review durch den Menschen und eine nicht beteiligte Claude-Instanz, freigegeben. | ☐ | **gilt** | – | 02.12.2026 teilweise: Review durch Claude erledigt (drei Durchgänge, Kommentar in #315); offen: Durchsicht und Freigabe durch den Menschen |

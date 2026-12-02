@@ -230,7 +230,7 @@ Massnahmen:
 
 Texte, die bei der Umsetzung nachzuführen sind:
 
-- Hilfe, Abschnitt «Datenschutz und lokale Daten» (`crates/app/ui/hilfe/00-einstieg.md`): neuer Absatz «VivaPlan mit
+- Hilfe, Abschnitt «Datenschutz und lokale Daten» (`crates/app/ui/hilfe/de/00-einstieg.md`): neuer Absatz «VivaPlan mit
   Claude verbinden» mit der Tabelle oben und dem Hinweis, dass die Verbindung nur besteht, wenn sie eingerichtet wurde.
 - Neues Hilfekapitel zur Einrichtung und Bedienung (Abschnitt 9), Befehl `mcp` in der Referenz (`60-referenz.md`).
 - `docs/BESCHREIBUNG.md` (Absatz zum Netzwerk), `README.md` (Zeile 4 und Abschnitt Kommandozeile), `CLAUDE.md` (Regel

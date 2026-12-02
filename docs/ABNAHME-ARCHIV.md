@@ -3362,6 +3362,26 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #379/AK1 | Die 13. Rente rundet erst auf ganze Rappen und teilt dann ganzzahlig mit «half away from zero»; Test mit 1'024.86 und 1'536.54. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_379_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
 | #379/AK2 | Das steuerbare Vermögen in der Vorschau ist nie negativ; Test. | ☑ | **gilt** | [property_tax_value.rs](../crates/engine/tests/property_tax_value.rs) `issue_379_ak2_…`, [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_379_ak2_…` | 01.12.2026 ok (Test, Mutanten) |
 
+### #315 Refactoring für bessere Wartbarkeit ohne Verhaltensänderung
+
+[Issue #315](https://github.com/ingen63/VivaPlan/issues/315) · geschlossen (Epic) · Teil-Issues #316–#320 · Folge-Issues #392–#397 · Ergebnis als [Kommentar in #315](https://github.com/ingen63/VivaPlan/issues/315#issuecomment-7333914886)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #315/AK1 | Keine Verhaltensänderung: Tauri-Commands, `.vplan`-Format und MCP-Schnittstelle wie vorher; bestehende Dateien öffnen unverändert. | ☑ | **gilt** | Golden, CLI- und MCP-Tests (`crates/cli/tests`), `make reference-run` (Fingerabdruck gleich) | 02.12.2026 ok (Tests) |
+| #315/AK2 | Alle bestehenden Tests grün, ohne angepasste fachliche Erwartungen. | ☑ | **gilt** | `make test-quiet`, `make ui-unit` (45), e2e (517) | 02.12.2026 ok (nach #388, #390 alle grün) |
+| #315/AK3 | Golden-Master identisch. | ☑ | **gilt** | Golden-Dateien seit `2a3b524` unverändert | 02.12.2026 ok (Diff, Tests) |
+| #315/AK4 | Keine neuen Regressionen: Stichproben von Hand an den Kernprozessen. | ☑ | **gilt** | Prüfliste im Kommentar in #315 | 02.12.2026 ok (von Hand in der Tauri-App, Prüfliste im Kommentar) |
+| #315/AK5 | Schutznetz für den umgebauten Code. | ☑ | **gilt** | `validate::tests` #317/AK1, Golden, `make mutants-diff` (#319/AK4) | 02.12.2026 ok (Durchsicht) |
+| #315/AK6 | Coverage nicht unter der Baseline. | ☑ | **gilt** (nicht abgedeckte Zeilen 410→370, 230→188, 304→254; Prozent wegen `tests.rs` nicht vergleichbar) | `cargo llvm-cov nextest` | 02.12.2026 ok (Messung) |
+| #315/AK7 | Reduzierte Komplexität (Komplexität ≤ 15, Verschachtelung ≤ 4, Funktionen ≤ 60, Dateien ≤ 500). | ☑ | **gilt** in der Fassung der Teil-Issues (≤ 100/25 ausser `legacy.rs::import`, 60/15 für neuen Code) | `make clippy` (`clippy.toml` 60/15) | 02.12.2026 ok (Messung) |
+| #315/AK8 | Keine neuen Linter-Warnungen. | ☑ | **gilt** (ESLint bewusst weggelassen) | `make clippy` | 02.12.2026 ok (0 Warnungen) |
+| #315/AK9 | Weniger Duplikate. | ☑ | **gilt** (Entscheid: Rest in Folge-Issues) | – | 02.12.2026 nicht erfüllt (Review Claude: Doppelungen in `validate/`, `sim/`, Testhilfen, Oberfläche; Kommentar in #315); Folge: #392, #393, #395 |
+| #315/AK10 | Klare Struktur und Benennung. | ☑ | **gilt** (Entscheid: Rest in Folge-Issues) | – | 02.12.2026 teilweise (Review Claude: `sim/compile.rs` zu gross, `Run` in `mod.rs`, Namen, Aktionen/`Pref` in der Oberfläche, Rechenlogik in der Oberfläche); Folge: #394, #395, #396, #397 |
+| #315/AK11 | Performance stabil (±5 %). | ☑ | **gilt** | `make reference-run` | 02.12.2026 ok (1.81 → 1.65 s, 30.8 → 30.5 MiB) |
+| #315/AK12 | Saubere Dokumentation. | ☑ | **gilt** (Entscheide in `docs/adr/`, #391) | Durchsicht, `check_refs.py` | 02.12.2026 ok (Links #390, ADRs angenommen, ein Hilfe-Pfad korrigiert) |
+| #315/AK13 | Code-Review durch den Menschen und eine nicht beteiligte Claude-Instanz, freigegeben. | ☑ | **gilt** | – | 02.12.2026 ok (Review durch Claude, drei Durchgänge; Freigabe durch den Menschen) |
+
 ### #380 sim.rs: Namen nach Glossar, Testname und Testkommentar
 
 [Issue #380](https://github.com/ingen63/VivaPlan/issues/380) · geschlossen · Umsetzung: 65b85be
