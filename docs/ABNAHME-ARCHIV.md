@@ -2880,6 +2880,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #319/AK4 | Keine neuen nicht erkannten Mutanten im geänderten Code (`make mutants-diff`). | ☑ | **gilt** (2 vorbestehende Mutanten → #389) | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_319_ak4_…`; `cargo mutants --in-diff` auf die neuen Zeilen | 02.12.2026 ok (423 Mutanten, Überlebende mit voller Suite nachgeprüft) |
 | #319/AK5 | Die Unit-Tests von `sim.rs` stehen in eigenen Dateien (`sim/tests.rs` bzw. je Untermodul); die Ausnahme aus #316/AK5 ist entfernt. | ☑ | **gilt** | `make test-blocks` | 02.12.2026 ok (Lauf, Durchsicht) |
 
+### #320 Übrige lange Funktionen
+
+[Issue #320](https://github.com/ingen63/VivaPlan/issues/320) · geschlossen · Umsetzung: 67039e1, 9cdf2e7, 9ff80f2, 8f312b6, d33bedb · Ergebnis als [Kommentar in #320](https://github.com/ingen63/VivaPlan/issues/320#issuecomment-7333733715), Messung und Listen in [#315](https://github.com/ingen63/VivaPlan/issues/315#issuecomment-7333718187)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #320/AK1 | Golden unverändert, alle Tests grün, MCP- und CLI-Ausgaben gleich (bestehende Tests in `crates/cli/tests`). | ☑ | **gilt** (gleicher Fingerabdruck der Referenzrechnung) | Golden-Tests, `make test-quiet`, `crates/cli/tests` | 02.12.2026 ok (Lauf; e2e 508/509, Fehlschlag #388 vorbestehend) |
+| #320/AK2 | Ausser `legacy.rs` keine `#[allow]`-Ausnahme aus #316 mehr; `clippy.toml` senkt die Grenzen auf 60 / 15, bestehende Überschreitungen als Liste in #315. | ☑ | **gilt** (80 bestehende mit `existing before #320`) | `make clippy` | 02.12.2026 ok (Lauf, Suche nach `split up in #3`) |
+| #320/AK3 | Schlussmessung wie in #316, Vorher/Nachher als Kommentar in #315. | ☑ | **gilt** (1.81 → 1.48 s, 30.8 → 30.6 MiB) | Kommentar in #315; `make reference-run` | 02.12.2026 ok (Durchsicht) |
+| #320/AK4 | Alle übrigen Dateien mit eingebettetem Testblock über 100 Zeilen haben ihre Unit-Tests in `<modul>/tests.rs`; keine Ausnahme aus #316/AK5 mehr; Liste in #315. | ☑ | **gilt** (32 Dateien, `EXCEPTIONS` leer) | `make test-blocks` | 02.12.2026 ok (Lauf, Durchsicht) |
+
 ### #334 Grenzen der Lebenshaltung auf die Ausgaben inkl. Wohnen beziehen
 
 [Issue #334](https://github.com/ingen63/VivaPlan/issues/334) · geschlossen · Umsetzung: 4919fa7, a91f63e · Fehler aus der Nutzung
