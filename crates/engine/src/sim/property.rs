@@ -338,11 +338,7 @@ impl<'a> Run<'a> {
     /// Event of a new mortgage period of a tranche with balance `b`.
     fn period_event(&mut self, c: &TrancheMonth, t: &CTranche, x: &SPeriod, b: f64) {
         let (rate, origin) = x.priced(c.saron, self.env());
-        let tn = if c.several {
-            crate::message::arg(&msg!(suffix_name, name = t.name))
-        } else {
-            crate::message::Arg::Null
-        };
+        let tn = c.tranche_name(t);
         let text = msg!(
             event_mortgage_period,
             name = self.s.props[c.i].name,
@@ -379,11 +375,7 @@ impl<'a> Run<'a> {
         };
         let was_indirect = t.periods.iter().any(|x| !x.direct && x.amort_q > 0.0 && x.start < m);
         if let Some(x) = per.filter(|x| x.amort_q > 0.0 && was_indirect) {
-            let tn = if c.several {
-                crate::message::arg(&msg!(suffix_name, name = t.name))
-            } else {
-                crate::message::Arg::Null
-            };
+            let tn = c.tranche_name(t);
             let text = msg!(
                 event_amortization_direct,
                 name = s.props[c.i].name,
@@ -445,4 +437,15 @@ struct TrancheMonth {
     renewed: bool,
     /// The property has several tranches (their names appear in the events).
     several: bool,
+}
+
+impl TrancheMonth {
+    /// #393: Name of tranche `t` as a suffix of an event; nothing with a single tranche.
+    fn tranche_name(&self, t: &CTranche) -> crate::message::Arg {
+        if self.several {
+            crate::message::arg(&msg!(suffix_name, name = t.name))
+        } else {
+            crate::message::Arg::Null
+        }
+    }
 }

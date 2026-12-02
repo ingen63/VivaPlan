@@ -1,8 +1,8 @@
 //! Taxes: multiplier, taxable yield, own rate tables or place of residence, deductions, property gain tax.
 
 use super::{term, Ctx, Issues};
-use crate::message::Message;
-use crate::model::{GainModel, Plan, PropertyStatus, TaxLocation, Taxes};
+use crate::message::{arg, Code, Message};
+use crate::model::{GainModel, OneOffDeduction, Plan, PropertyStatus, TaxLocation, Taxes};
 use crate::tax;
 
 /// Key in the path, name in the message, brackets [(amount, rate)].
@@ -201,21 +201,32 @@ fn check_income_deductions(cx: &Ctx, v: &mut Issues, own: bool) {
 
 /// #230/AK6: one-off deductions: amount not negative, tax year within the simulation.
 fn check_one_off_deductions(cx: &Ctx, v: &mut Issues) {
+    let rows = &cx.plan.taxes.one_off_deductions;
+    let codes = (Code::one_off_deduction_negative, Code::one_off_deduction_year);
+    check_one_off(cx, v, "oneOffDeductions", rows, codes);
+}
+
+/// #393: One-off deductions from the income or the wealth (field `key` of the taxes): amount not negative, tax year
+/// within the simulation; `codes`: messages of a negative amount and of a year outside.
+fn check_one_off(cx: &Ctx, v: &mut Issues, key: &str, rows: &[OneOffDeduction], codes: (Code, Code)) {
     let (from, to) = (cx.start.year(), cx.end.year());
-    for (i, d) in cx.plan.taxes.one_off_deductions.iter().enumerate() {
+    for (i, d) in rows.iter().enumerate() {
         if !amount_ok(d.amount) {
+            let params = vec![("row", arg(&(i + 1)))];
             v.err_at(
                 "taxes",
-                format!("taxes.oneOffDeductions.{i}.amount"),
-                msg!(one_off_deduction_negative, row = i + 1),
+                format!("taxes.{key}.{i}.amount"),
+                Message::new(codes.0, params),
             );
         }
         if !(from..=to).contains(&d.year) {
-            v.err_at(
-                "taxes",
-                format!("taxes.oneOffDeductions.{i}.year"),
-                msg!(one_off_deduction_year, row = i + 1, year = d.year, from = from, to = to),
-            );
+            let params = vec![
+                ("row", arg(&(i + 1))),
+                ("year", arg(&d.year)),
+                ("from", arg(&from)),
+                ("to", arg(&to)),
+            ];
+            v.err_at("taxes", format!("taxes.{key}.{i}.year"), Message::new(codes.1, params));
         }
     }
 }
@@ -234,29 +245,11 @@ fn check_wealth_deductions(cx: &Ctx, v: &mut Issues) {
             );
         }
     }
-    let (from, to) = (cx.start.year(), cx.end.year());
-    for (i, d) in t.one_off_wealth_deductions.iter().enumerate() {
-        if !amount_ok(d.amount) {
-            v.err_at(
-                "taxes",
-                format!("taxes.oneOffWealthDeductions.{i}.amount"),
-                msg!(one_off_wealth_deduction_negative, row = i + 1),
-            );
-        }
-        if !(from..=to).contains(&d.year) {
-            v.err_at(
-                "taxes",
-                format!("taxes.oneOffWealthDeductions.{i}.year"),
-                msg!(
-                    one_off_wealth_deduction_year,
-                    row = i + 1,
-                    year = d.year,
-                    from = from,
-                    to = to
-                ),
-            );
-        }
-    }
+    let codes = (
+        Code::one_off_wealth_deduction_negative,
+        Code::one_off_wealth_deduction_year,
+    );
+    check_one_off(cx, v, "oneOffWealthDeductions", &t.one_off_wealth_deductions, codes);
 }
 
 /// Rows of an own rate table: amount not negative, rate between 0 and 100 %.

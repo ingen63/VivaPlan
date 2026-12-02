@@ -1947,6 +1947,35 @@ impl Plan {
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).expect("Plan ist immer serialisierbar")
     }
+
+    /// #393: Entered earned income, pension fund and AHV of person `i`: the first person from `flows` and `pension`,
+    /// the second from `partner` (like [`person_milestones`], every index from 1 counts as the second person). `None` for
+    /// the second person without a partner.
+    pub fn person_inputs(&self, i: usize) -> Option<PersonInputs<'_>> {
+        match i {
+            0 => Some(PersonInputs {
+                income: &self.flows.income,
+                income_ends_at_retirement: self.flows.income_ends_at_retirement,
+                pk: &self.pension.pk,
+                ahv: &self.pension.ahv,
+            }),
+            _ => self.partner.as_ref().map(|q| PersonInputs {
+                income: &q.income,
+                income_ends_at_retirement: q.income_ends_at_retirement,
+                pk: &q.pk,
+                ahv: &q.ahv,
+            }),
+        }
+    }
+}
+
+/// #393: Entered earned income, pension fund and AHV of one person (see [`Plan::person_inputs`]).
+#[derive(Clone, Copy, Debug)]
+pub struct PersonInputs<'p> {
+    pub income: &'p Series,
+    pub income_ends_at_retirement: bool,
+    pub pk: &'p PensionFund,
+    pub ahv: &'p Ahv,
 }
 
 #[cfg(test)]

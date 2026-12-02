@@ -37,11 +37,7 @@ fn large_pillar3a_over_income(
     if !plan.household.persons.get(i)?.no_pension_fund {
         return None;
     }
-    let income = if i == 0 {
-        &plan.flows.income
-    } else {
-        &plan.partner.as_ref()?.income
-    };
+    let income = plan.person_inputs(i)?.income;
     let curve = Curve::compile(income, r).ok()?;
     let mut m = from;
     while m < ahv {
@@ -65,12 +61,8 @@ fn large_pillar3a_over_income(
 /// years later); `None` without the person.
 pub(super) fn pillar3a_end_of(plan: &Plan, r: &Resolver, i: usize) -> Option<YearMonth> {
     let birth = plan.household.persons.get(i)?.birth;
-    let (income, ends) = if i == 0 {
-        (&plan.flows.income, plan.flows.income_ends_at_retirement)
-    } else {
-        let q = plan.partner.as_ref()?;
-        (&q.income, q.income_ends_at_retirement)
-    };
+    let input = plan.person_inputs(i)?;
+    let (income, ends) = (input.income, input.income_ends_at_retirement);
     let curve = Curve::compile(income, r).ok()?;
     let stop = if ends {
         r.milestone(person_milestones(i).0).ok()

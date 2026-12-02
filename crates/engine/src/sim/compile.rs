@@ -242,31 +242,12 @@ fn compile_dynamic(w: &crate::model::Withdrawal, factor: f64) -> Option<Dynamic>
 /// Main person and, if present, the second person.
 fn compile_people(plan: &Plan, r: &Resolver, ix: &Indexation) -> Result<Vec<PersonCfg>> {
     let persons = &plan.household.persons;
-    let main = PersonInput {
-        income: &plan.flows.income,
-        income_ends: plan.flows.income_ends_at_retirement,
-        pk: &plan.pension.pk,
-        ahv: &plan.pension.ahv,
-    };
-    let mut people = vec![person_cfg(plan, r, ix, 0, persons[0].birth, &main)?];
-    if let (Some(q), Some(p2)) = (&plan.partner, persons.get(1)) {
-        let partner = PersonInput {
-            income: &q.income,
-            income_ends: q.income_ends_at_retirement,
-            pk: &q.pk,
-            ahv: &q.ahv,
-        };
-        people.push(person_cfg(plan, r, ix, 1, p2.birth, &partner)?);
+    let mut people = Vec::with_capacity(2);
+    for (i, p) in persons.iter().take(2).enumerate() {
+        let Some(input) = plan.person_inputs(i) else { break };
+        people.push(person_cfg(plan, r, ix, i, p.birth, &input)?);
     }
     Ok(people)
-}
-
-/// Entered income, pension fund and AHV of one person.
-struct PersonInput<'p> {
-    income: &'p crate::model::Series,
-    income_ends: bool,
-    pk: &'p crate::model::PensionFund,
-    ahv: &'p crate::model::Ahv,
 }
 
 fn person_cfg(
@@ -275,13 +256,13 @@ fn person_cfg(
     ix: &Indexation,
     index: usize,
     birth: YearMonth,
-    input: &PersonInput,
+    input: &crate::model::PersonInputs,
 ) -> Result<PersonCfg> {
     let curve = |s: &crate::model::Series| Curve::compile(s, r);
     let (pk, ahv) = (input.pk, input.ahv);
     let ahv_at = r.resolve(&ahv.at)?;
     // #236: the person's own milestone «Bezug Pensionskasse» (`retire`, `retire2`)
-    let income_end = if input.income_ends {
+    let income_end = if input.income_ends_at_retirement {
         Some(r.milestone(crate::model::person_milestones(index).0)?)
     } else {
         None

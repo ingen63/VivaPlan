@@ -58,6 +58,7 @@ mod optimize_goal;
 mod optimize_ranges;
 mod parametric_fit;
 mod path_reuse;
+mod person_inputs;
 mod pillar3a;
 mod pillar3a_home;
 mod pillar3a_plan;
