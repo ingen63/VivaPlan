@@ -1,0 +1,22 @@
+{
+  "comment": "#396: Verläufe mit Werten zu Monaten; geprüft im Rechenkern (crates/engine/tests/series_parity.rs, resolve::Curve) und in der Oberfläche (e2e/unit/series-parity.test.js, seriesValueAt). Stützpunkte nur mit Datum.",
+  "cases": [
+    { "name": "number", "series": 5, "at": { "2000-01": 5, "2030-06": 5 } },
+    { "name": "const", "series": { "mode": "const", "value": 7 }, "at": { "2030-01": 7 } },
+    { "name": "timed rows, later row of the same month wins, 0 before the first",
+      "series": { "mode": "timed", "rows": [ { "from": "2030-06", "value": 2 }, { "from": "2030-01", "value": 1 }, { "from": "2030-06", "value": 3 } ] },
+      "at": { "2029-12": 0, "2030-01": 1, "2030-05": 1, "2030-06": 3, "2031-01": 3 } },
+    { "name": "linear", "series": { "mode": "linear", "start": { "at": "2030-01", "value": 100 }, "end": { "at": "2031-01", "value": 220 } },
+      "at": { "2029-06": 100, "2030-01": 100, "2030-07": 160, "2030-10": 190, "2031-01": 220, "2032-01": 220 } },
+    { "name": "table linear, unsorted points",
+      "series": { "mode": "table", "points": [ { "at": "2032-01", "value": 50 }, { "at": "2030-01", "value": 10 }, { "at": "2031-01", "value": 30 } ] },
+      "at": { "2029-01": 10, "2030-07": 20, "2031-07": 40, "2032-01": 50, "2033-01": 50 } },
+    { "name": "table steps",
+      "series": { "mode": "table", "interpolation": "step", "points": [ { "at": "2032-01", "value": 50 }, { "at": "2030-01", "value": 10 }, { "at": "2031-01", "value": 30 } ] },
+      "at": { "2029-01": 10, "2030-07": 10, "2031-07": 30, "2032-01": 50 } },
+    { "name": "table without points", "series": { "mode": "table", "points": [] }, "at": { "2030-01": 0 } },
+    { "name": "factor",
+      "series": { "mode": "factor", "base": 1000, "factor": { "mode": "table", "interpolation": "step", "points": [ { "at": "2030-01", "value": 1 }, { "at": "2035-01", "value": 0.8 } ] } },
+      "at": { "2029-01": 1000, "2034-12": 1000, "2036-01": 800 } }
+  ]
+}

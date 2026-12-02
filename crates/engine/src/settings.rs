@@ -88,6 +88,29 @@ impl Limits {
     }
 }
 
+/// #396: Defaults the user interface shows and falls back to, so that it keeps no copy of them: the settings (limits
+/// and affordability of the banks) and the columns of the results of the optimization.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Defaults {
+    pub limits: Limits,
+    pub affordability: crate::model::Affordability,
+    /// Percentiles of the nominal end wealth in the results of the optimization (#197).
+    pub end_percents: [u32; 5],
+    /// From this share of months at the floor the results of the optimization show a hint (#205).
+    pub floor_hint_share: f64,
+}
+
+/// #396: The defaults of [`Defaults`].
+pub fn defaults() -> Defaults {
+    Defaults {
+        limits: Limits::default(),
+        affordability: crate::model::Affordability::default(),
+        end_percents: crate::optimize::END_PERCENTS,
+        floor_hint_share: crate::optimize::FLOOR_HINT_SHARE,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

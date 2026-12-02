@@ -20,8 +20,38 @@ function parseShow(s) {
   if (!m || +m[1] < 1 || +m[1] > 12) return null;
   return `${m[2]}-${String(+m[1]).padStart(2, "0")}`;
 }
-/** Number of quarter ends (March, June, September, December) in the months a to b − 1. */
-function quarterEnds(a, b) { let n = 0; for (let m = a; m < b; m++) if (m % 3 === 2) n++; return n; }
+
+// ---------- Courses ----------
+/** #217: value between support points `[month, value]` sorted by month: the first value before the first point, the
+ * last one after the last point, in between linear or as steps. */
+function pointsValueAt(pts, m, linear, monthOf) {
+  const s = pts.map(p => [monthOf(p), +p.value || 0]).filter(p => Number.isFinite(p[0])).sort((x, y) => x[0] - y[0]);
+  if (!s.length) return 0;
+  let i = -1;
+  s.forEach((p, k) => { if (p[0] <= m) i = k; });
+  if (i < 0) return s[0][1];
+  if (i === s.length - 1 || !linear) return s[i][1];
+  const [[m1, a], [m2, b]] = [s[i], s[i + 1]];
+  return a + (b - a) * (m - m1) / (m2 - m1);
+}
+/** #217, #396: value of a course at month `m` (index). A display helper of the editor, not a computation: mini charts
+ * with their tooltip and the start values when the form of a course changes need it at once, without a round trip to
+ * the engine. `monthOf(point)` gives the month of a support point (`{ at }` or `{ age, person }`) or of a row
+ * (`{ at: row.from }`). The engine computes the same (`resolve::Curve`); the shared cases
+ * crates/engine/tests/fixtures/series-cases.json check both. */
+function seriesValueAt(ser, m, monthOf) {
+  if (ser == null) return 0;
+  if (typeof ser !== "object") return +ser || 0;
+  if (ser.mode === "const") return +ser.value || 0;
+  if (ser.mode === "linear") return pointsValueAt([ser.start, ser.end].filter(Boolean), m, true, monthOf);
+  if (ser.mode === "table") return pointsValueAt(ser.points || [], m, ser.interpolation !== "step", monthOf);
+  if (ser.mode === "factor") return (+ser.base || 0) * seriesValueAt(ser.factor, m, monthOf);
+  // #218: the course of a curve is only known in the computation; the value of its first support point.
+  if (ser.mode === "curve") return +ser.points?.[0]?.[1] || 0;
+  let best = null, bm = -Infinity;
+  for (const r of ser.rows || []) { const rm = monthOf({ at: r.from }); if (rm <= m && rm >= bm) { bm = rm; best = r; } }
+  return best ? +best.value || 0 : 0;
+}
 
 // ---------- Numbers ----------
 /** Number from an input with thousands separators (’ ' space) and decimal comma; empty or invalid: null.
@@ -225,7 +255,7 @@ function localizeExample(plan, lookup) {
 if (typeof module !== "undefined") {
   module.exports = {
     localizeExample,
-    esc, clamp, isYM, ym2i, i2ym, ymShow, parseShow, quarterEnds, parseNum, fmtInt, roundTax, fmtTax, taxRounded, fmtMio, fmtPct, fmtNum, fmtDateTime, pctTxt, optNum, optRound,
+    esc, clamp, isYM, ym2i, seriesValueAt, i2ym, ymShow, parseShow, parseNum, fmtInt, roundTax, fmtTax, taxRounded, fmtMio, fmtPct, fmtNum, fmtDateTime, pctTxt, optNum, optRound,
     rateAt, round2, taxAt, getPath, setPath, baseName, seriesShort, fmtShort, fmtEstimate, optSecondsFor, sweepSteps, sortBy,
     KNOWN_FORMATS, unknownFormatText, ambiguousThousands, parseAmount, ambiguousText, engineText, groupInt, fixedEven, incomeYearly,
   };

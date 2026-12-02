@@ -25,6 +25,11 @@ pub fn gain_templates() -> Value {
     serde_json::from_str(include_str!("../assets/gain-templates.json")).expect("Vorlagen sind gültig")
 }
 
+/// #396: Defaults of the settings and of the results of the optimization for the user interface.
+pub fn defaults() -> crate::settings::Defaults {
+    crate::settings::defaults()
+}
+
 /// #63: Cantons and municipalities of the built-in tax data file with tax year, source, note and deduction rules.
 pub fn tax_locations() -> crate::taxdata::LocationsOut {
     crate::taxdata::locations()
@@ -195,6 +200,10 @@ pub struct PreviewOut {
     pub wealth_tax: Vec<crate::sim::WealthTaxYear>,
     /// #272/AK3: Estimated tax of the first full calendar year and of the first after the retirement (card «Steuern»).
     pub tax_estimates: Vec<crate::digest::TaxEstimate>,
+    /// #396: Amortization plan per property (card «Hypothek»).
+    pub mortgages: Vec<crate::sim::MortgageView>,
+    /// #396: Housing share contained in the entered living costs (only with a run).
+    pub housing_share: Option<f64>,
 }
 
 /// The preview computes one run with constant returns. For series these are their mean
@@ -252,6 +261,8 @@ pub fn preview(plan: &Value, base_dir: &Path, library: Option<&Path>) -> Preview
                 ahv: vec![],
                 wealth_tax: vec![],
                 tax_estimates: vec![],
+                mortgages: vec![],
+                housing_share: None,
             }
         }
     };
@@ -266,8 +277,11 @@ pub fn preview(plan: &Value, base_dir: &Path, library: Option<&Path>) -> Preview
             let pillar3a = std::mem::take(&mut result.pillar3a);
             let wealth_tax = std::mem::take(&mut result.wealth_tax);
             let tax_estimates = crate::digest::tax_estimates(&result.records, sim.retire_at());
+            let ends: Vec<_> = pillar3a.iter().map(|v| (v.person.clone(), v.end)).collect();
             PreviewOut {
                 issues,
+                mortgages: crate::sim::mortgage_views(&p, &ends),
+                housing_share: Some(crate::housing::spending_housing_share(&p, &result.records)),
                 result: Some(result),
                 error: None,
                 basis,
@@ -279,6 +293,8 @@ pub fn preview(plan: &Value, base_dir: &Path, library: Option<&Path>) -> Preview
         }
         Err(e) => PreviewOut {
             issues,
+            mortgages: crate::sim::mortgage_views(&p, &[]),
+            housing_share: None,
             result: None,
             error: Some(e.message()),
             basis,

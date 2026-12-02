@@ -9,7 +9,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | Ordner | Inhalt |
 |---|---|
 | `crates/engine/` | Bibliothek: Datenmodell, Simulation, Zeitreihen, Steuern, Prüfung, Import alter Konfigurationen; Tests unter `tests/` |
-| `crates/engine/src/sim/` | Monatliche Simulation (#319): `mod.rs` (Simulator), `run.rs` (Zustand des Laufs: `Run`, `PersonState`, `PropState`, #394), `compile.rs` (Planung übersetzen), `compile_property.rs` (Liegenschaften übersetzen, #394), `month.rs` (Monatsschritt in der Reihenfolge der Modulbeschreibung), `property.rs` und `mortgage.rs` (Immobilien, Hypothek, Tragbarkeit), `pillar3a.rs`, `withdrawal.rs` und `buckets.rs` (Entnahme, «3-Topf»), `taxes.rs`, `result.rs` (Ergebnisse), `views.rs` (Ansichten AHV und Säule 3a), Unit-Tests in `tests.rs` |
+| `crates/engine/src/sim/` | Monatliche Simulation (#319): `mod.rs` (Simulator), `run.rs` (Zustand des Laufs: `Run`, `PersonState`, `PropState`, #394), `compile.rs` (Planung übersetzen), `compile_property.rs` (Liegenschaften übersetzen, #394), `month.rs` (Monatsschritt in der Reihenfolge der Modulbeschreibung), `property.rs` und `mortgage.rs` (Immobilien, Hypothek, Tragbarkeit), `pillar3a.rs`, `withdrawal.rs` und `buckets.rs` (Entnahme, «3-Topf»), `taxes.rs`, `result.rs` (Ergebnisse), `views.rs` (Ansichten AHV und Säule 3a), `schedule_view.rs` (Tilgungsplan der Vorschau, #396), Unit-Tests in `tests.rs` |
 | `crates/engine/data/` | Datenbibliothek: ausgelieferte Zeitreihen (`Shiller CHF.csv`, `Shiller USD.csv`, `Welt (JST).csv`), die Steuerdatei `steuern-<Jahr>.json` (#63) sowie in `crates/engine/data/quellen/` SNB-Auszüge und die JST-Tabelle mit Auszug (die Shiller-Originaldatei wird nicht mitgeliefert, siehe `QUELLEN.md`) |
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver) |
@@ -958,6 +958,16 @@ Die erste Periode beginnt am Startdatum der Tranche (bzw. beim Kauf), jede weite
 danach Verlängerung zu gleichen Konditionen (bei `market` zum Satz des Erneuerungsmonats) oder Rückzahlung. Vor der ersten Periode (Tranche einer bestehenden Liegenschaft mit Beginn nach dem Start, nur Warnung `tranche_start_after_start`) läuft der Saldo schon; es gilt der Satz der ersten Periode, bei `market` deren erfasster `rate` (kein Vorgriff auf `yield10`), ohne Amortisation; gleich im Monatslauf, im Satz der Erneuerung und in der Schätzung der laufenden Wohnkosten (#369). Zins = Schuld × Satz / 12 pro Monat, aufgelaufen und zusammen mit der Amortisation am Quartalsende (März, Juni, September, Dezember) bezahlt; beginnt die Hypothek im April, ist die erste Zahlung im Juni fällig (April bis Juni). Bei einem Verkauf werden die aufgelaufenen Zinsen sofort, am Planende im letzten Monat bezahlt. Die Lebenshaltung enthält keine Miete und keine Hypothekarzinsen; diese kommen als Wohnkosten hinzu.
 Amortisation als fixer Betrag pro Quartal, fällig Ende März/Juni/September/Dezember; direkt (reduziert die Schuld)
 oder indirekt (Einzahlung in die Säule 3a). Die 3a-Auszahlung zahlt zuerst Tranchen mit indirekter Amortisation zurück.
+#396: Den Tilgungsplan der Karte «Hypothek» rechnet der Rechenkern (`sim::mortgage_views`, Datei `sim/schedule_view.rs`):
+die Vorschau liefert `PreviewOut.mortgages` je Liegenschaft mit den Perioden je Tranche (aus `sim::schedule` wie in der
+Simulation; Beginn, Ende, Zins mit SARON des Startmonats, Amortisation, Schuld vor und nach der Periode, abgelaufen,
+Verlängerung, Wechsel auf direkt am Ende der Säule 3a) und Zins pro Monat sowie direkte und indirekte Amortisation pro
+Quartal der laufenden (ersten) Perioden. Ende der Säule 3a aus der Vorschau, ohne Lauf der AHV-Bezug der Person. Ebenso
+`PreviewOut.housingShare` (Wohnanteil der erfassten Lebenshaltung, `housing::spending_housing_share`). Die Oberfläche
+rechnet Werte von Verläufen nur für die Anzeige (`seriesValueAt` in `util.js`: Mini-Diagramme, Startwerte beim Wechsel
+der Verlaufsform); gemeinsame Fälle `crates/engine/tests/fixtures/series-cases.json` prüfen sie gegen `resolve::Curve`.
+Die Standardwerte der Einstellungen und der Spalten der Optimierung liefert der Befehl `defaults` (`settings::defaults`),
+den die Oberfläche beim Start lädt.
 
 **Pflegeheim (#271):** `household.persons[i].careHome` = `{ age | at, monthly, sell }` (Eintritt als Alter der Person
 oder `TimeRef` mit Datum oder Meilenstein; Kosten pro Monat in Preisen des Starts, mit dem Teuerungsindex fortgeschrieben;

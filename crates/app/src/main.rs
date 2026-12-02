@@ -794,6 +794,12 @@ fn gain_templates() -> Value {
     api::gain_templates()
 }
 
+/// #396: defaults of the settings and of the results of the optimization.
+#[tauri::command]
+fn defaults() -> engine::settings::Defaults {
+    api::defaults()
+}
+
 /// #63: cantons and municipalities of the tax data file.
 #[tauri::command]
 fn tax_locations() -> engine::taxdata::LocationsOut {
@@ -1324,6 +1330,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             example_plan,
             blank_plan,
             gain_templates,
+            defaults,
             tax_locations,
             upgrade_plan,
             tax_bill,

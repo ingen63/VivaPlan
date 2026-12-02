@@ -5,6 +5,7 @@
     { "cmd": "example_plan", "args": {} },
     { "cmd": "blank_plan", "args": { "start": "2030-01" } },
     { "cmd": "gain_templates", "args": {} },
+    { "cmd": "defaults", "args": {} },
     { "cmd": "tax_locations", "args": {} },
     { "cmd": "library_list", "args": {} },
     { "cmd": "opt_params", "args": { "plan": "$plan" } },

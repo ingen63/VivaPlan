@@ -284,11 +284,9 @@ R.taxes = () => {
 
 let PSTAT;
 onLanguage(() => PSTAT = [["owned", tr("property.owned")], ["planned", tr("property.planned")], ["rent", tr("property.rent")]]);
-/** #50: Period that only starts from the AHV payout (then only direct amortization). */
-function periodAfterAhv(p, t, k) {
-  const r = trancheSchedule(p, t).find(x => x.i === k);
-  return !!r && r.start >= p3aEndOf(t.pillar3a);
-}
+/** #50: Period of tranche `ti` of property `i` that only starts from the end of the pillar 3a (then only direct
+ * amortization); #396: from the engine preview. */
+const periodAfterP3a = (i, ti, k) => !!trancheSchedule(i, ti)?.find(x => x.index === k)?.afterPillar3aEnd;
 function MortgageUI(p, i) {
   const M = `realestate.properties.${i}.mortgage`, mg = p.mortgage, multi = mg.tranches.length > 1, owned = p.status === "owned";
   const anyIndirect = mg.tranches.some(t => t.periods.some(d => d.amortMode === "indirect" && d.amort > 0));
@@ -303,7 +301,7 @@ function MortgageUI(p, i) {
         <td>${Sel(D + ".type", [["fixed", tr("mortgage.fixed")], ["market", tr("mortgage.market")], ["saron", "SARON"]], { rerender: 1 })}</td>
         <td>${F(D + ".term", "", "years", { bare: true, unit: tr("unit.yearsShort") })}</td>
         <td>${d.type === "saron" ? F(D + ".margin", "", "pct", { bare: true, unit: tr("mortgage.margin") }) : F(D + ".rate", "", "pct", { bare: true })}</td>
-        <td><div class="refwrap">${F(D + ".amort", "", "chf", { bare: true })}${periodAfterAhv(p, t, k) ? `<span class="computed" style="padding:8px 4px" title="${tr("mortgage.directOnly")}">${tr("mortgage.directFromAhv")}</span>` : Sel(D + ".amortMode", [["direct", tr("mortgage.direct")], ["indirect", tr("mortgage.indirect")]], { rerender: 1 })}</div></td>
+        <td><div class="refwrap">${F(D + ".amort", "", "chf", { bare: true })}${periodAfterP3a(i, ti, k) ? `<span class="computed" style="padding:8px 4px" title="${tr("mortgage.directOnly")}">${tr("mortgage.directFromAhv")}</span>` : Sel(D + ".amortMode", [["direct", tr("mortgage.direct")], ["indirect", tr("mortgage.indirect")]], { rerender: 1 })}</div></td>
         <td>${C("mrow", `${i}:${ti}:${k}`)}</td>
         <td>${k ? `<button class="btn ghost small" data-action="list-del" data-path="${T}.periods" data-i="${k}" title="${tr("mortgage.removePeriod")}">✕</button>` : ""}</td></tr>`;
     }).join("");

@@ -98,8 +98,6 @@ R.pension = () => `
 
 // ---------- Pillar 3a (#52) ----------
 const newAccount = person => ({ person, balance: 0, rate: 0.01, contribution: 0, payouts: [], use: "wealth" });
-/** Id of the milestone «AHV-Bezug» of the person (tranche without a person: first person). */
-const ahvIdOf = pid => state.household.persons.findIndex(p => p.id === pid) === 1 ? "ahv2" : "ahv";
 /** «Hypothek zurückzahlen» requires a tranche with indirect amortization into this account. */
 const hasIndirectFor = pid => state.realestate.properties.some(p => p.status !== "rent" && (p.mortgage?.tranches || []).some(t =>
   (t.pillar3a ?? state.household.persons[0].id) === pid && t.periods.some(d => d.amortMode === "indirect" && +d.amort > 0)));
@@ -109,13 +107,6 @@ function payoutMonth(x, pid) {
   return ym2i(x.date);
 }
 const p3aViewOf = pid => lastSim?.p3aView?.find(v => v.person === pid) ?? null;
-/** #341: End of the pillar 3a of the person of a tranche (`pid`, missing: person 1) as month index: from the preview,
- * without a preview the AHV payout. */
-function p3aEndOf(pid) {
-  const id = pid || state.household.persons[0]?.id;
-  const end = p3aViewOf(id)?.end;
-  return end ? ym2i(end) : msMonth(ahvIdOf(pid));
-}
 /** #300: Tranches when switched on first: first tranche at the earliest 5 years before the AHV payout (at least 60),
  * the last one at the latest in the month of the AHV payout (at most 6). */
 function tranchesDefault(pid) {

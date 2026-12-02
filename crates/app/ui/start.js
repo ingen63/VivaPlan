@@ -102,6 +102,8 @@ Object.assign(ACTIONS, {
   }
   let startup = null;
   try {
+    // #396: defaults of the settings first; the engine calls with a plan send the settings along
+    setDefaults(await Engine.call("defaults"));
     // Desktop app: plan last opened, otherwise the bundled example plan (#4)
     if (Engine.inApp) startup = await Engine.call("startup_plan");
     // #184: without a path the app opens the example plan, with its names in the language of the user interface

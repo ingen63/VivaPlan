@@ -67,3 +67,12 @@ test("#395/AK5: no comment names app.js for what other scripts do; app.js has no
   assert.deepEqual(hits(/\bconst tax = /), []);
   assert.deepEqual(hits(/set by app\.js|addresses, app\.js|\(loaded last\)/), []);
 });
+
+test("#396/AK1, AK3: no amortization plan and no copy of the engine defaults in the user interface", () => {
+  // AK1: the amortization plan (quarter ends, debt per period, interest per month) comes from the preview
+  assert.deepEqual(hits(/\bquarterEnds\b|\bperRate\b|\.rate \/ 12\b/), []);
+  assert.ok(/previewMortgages = adaptMortgages\(r\.mortgages\)/.test(src("app.js")));
+  // AK3: defaults of the settings and percentiles/threshold of the optimization only from the command `defaults`
+  assert.deepEqual(hits(/\b(7258|36288)\b|maxLoanToValue:\s*0\.|OPT_END_P = \[\d|OPT_FLOOR_HINT = \d/), []);
+  assert.ok(/setDefaults\(await Engine\.call\("defaults"\)\)/.test(src("start.js")));
+});

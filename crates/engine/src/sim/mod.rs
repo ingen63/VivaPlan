@@ -60,6 +60,7 @@ mod pillar3a;
 mod property;
 mod result;
 mod run;
+mod schedule_view;
 mod taxes;
 #[cfg(test)]
 mod tests;
@@ -69,6 +70,7 @@ mod withdrawal;
 use run::Run;
 
 pub use result::*;
+pub use schedule_view::{mortgage_views, MortgageView, PeriodView};
 pub use views::*;
 
 /// Fixed cash reserve (months) for all strategies except «Standard».

@@ -87,5 +87,18 @@ fn start_costs(plan: &Plan, r: &Resolver) -> (f64, f64) {
     (sum, amort)
 }
 
+/// #396: Housing share contained in the entered living costs (card «Ausgaben»): living costs of the first month of the
+/// run times the factor of the variation minus the planned spending of that month (without housing). 0 if the living
+/// costs do not include the housing costs or without a month.
+pub fn spending_housing_share(plan: &Plan, records: &[crate::sim::MonthRecord]) -> f64 {
+    let (Some(first), true) = (records.first(), plan.flows.spending_includes_housing) else {
+        return 0.0;
+    };
+    let entered = Resolver::new(plan)
+        .and_then(|r| Curve::compile(&plan.flows.spending, &r))
+        .map_or(0.0, |c| c.at(first.month));
+    entered * plan.flows.spending_factor.unwrap_or(1.0) - first.planned_spending
+}
+
 #[cfg(test)]
 mod tests;

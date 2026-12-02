@@ -134,13 +134,14 @@ const COMPUTED = {
     return fmtMoney(lastSim.pots[i][{ cash: 0, bond: 1, stock: 2 }[k]]);
   },
   mrow: a => {
-    const [i, ti, k] = a.split(":").map(Number), p = state.realestate.properties[i];
-    const r = trancheSchedule(p, p.mortgage.tranches[ti]).find(x => x.i === k);
+    const [i, ti, k] = a.split(":").map(Number), p = state.realestate.properties[i], sch = trancheSchedule(i, ti);
+    if (!sch) return "";
+    const r = sch.find(x => x.index === k);
     if (!r) return `<span style="color:var(--faint)">${refMonth(p.buy) === Infinity ? tr("computed.startsAtPurchase") : tr("computed.afterSaleEnd")}</span>`;
     if (p.mortgage.amountMode === "maxLoan" && p.status !== "owned") return `${ymShow(i2ym(r.start))} – ${ymShow(i2ym(r.end))}`;
     const span = `<span style="white-space:nowrap">${ymShow(i2ym(r.start))} –</span> <span style="white-space:nowrap">${ymShow(i2ym(r.end))}</span>`;
     if (r.past) return `${span} <span style="color:var(--faint)">· ${tr("computed.expired")}</span>`;
-    return `${span}${r.d.type === "saron" ? ` · ${fmtPct(r.rate)} %` : ""}<br><b>${fmtMoney(r.a1)}</b>${!r.direct && r.q ? ` <span style="color:var(--faint)">(+ 3a${r.toAhv ? tr("computed.untilAhv") : ""})</span>` : ""}`;
+    return `${span}${r.saron ? ` · ${fmtPct(r.rate)} %` : ""}<br><b>${fmtMoney(r.after)}</b>${!r.direct && r.amort ? ` <span style="color:var(--faint)">(+ 3a${r.toPillar3aEnd ? tr("computed.untilAhv") : ""})</span>` : ""}`;
   },
   mort: i => {
     const p = state.realestate.properties[i]; if (!p?.mortgage) return "";
@@ -148,20 +149,21 @@ const COMPUTED = {
       const a = affordability();
       return tr("computed.maxLoan", { money: fmtMoney(p.price * a.maxLoanToValue), maxLoanToValue: fmtPct(a.maxLoanToValue), price: fmtMoney(p.price) });
     }
+    // #396: interest per month and amortization per quarter of the current (first) periods from the engine
+    const m = previewMortgages?.[i]; if (!m) return "";
     const base = p.status === "owned" ? p.worth : p.price, total = mortTotal(p), multi = p.mortgage.tranches.length > 1;
-    let interest = 0, direct = 0, indirect = 0; const parts = [];
-    for (const t of p.mortgage.tranches) {
-      const sch = trancheSchedule(p, t), cur = sch.find(x => !x.past), last = sch[sch.length - 1];
+    const parts = [];
+    p.mortgage.tranches.forEach((t, ti) => {
+      const sch = m.tranches[ti] || [], cur = sch.find(x => !x.past), last = sch[sch.length - 1];
       if (cur) {
-        interest += cur.a0 * cur.rate / 12; if (cur.direct) direct += cur.q; else indirect += cur.q;
         let s = `${multi ? `${esc(t.name)}: ` : ""}${p.status === "owned" ? tr("computed.currentPeriod") : tr("computed.firstPeriod")} ${tr("computed.until", { ymShow: ymShow(i2ym(cur.end)) })}`;
         if (p.status === "owned") s += ` ${tr("computed.remaining", { v: fmtNum((cur.end - cur.from) / 12, 1) })}`;
-        if (last && t.after === "repay" && last.end <= endM()) s += tr("computed.thenRepay", { money: fmtMoney(last.a1 ?? t.amount) });
+        if (last && t.after === "repay" && last.end <= endM()) s += tr("computed.thenRepay", { money: fmtMoney(last.after ?? t.amount) });
         else if (last?.renewal) s += tr("computed.thenExtend");
         parts.push(s);
       }
-    }
-    return `${tr("computed.mortgageTotal", { total: fmtMoney(total), v: fmtNum(total / base * 100, 1) })} ${p.status === "owned" ? tr("computed.today") : tr("computed.atPurchase")} ${tr("computed.interestMonth", { interest: fmtMoney(interest), direct: fmtMoney(direct) })}${indirect ? `, ${tr("computed.indirect", { amount: fmtMoney(indirect) })}` : ""}<br>${parts.join("<br>")}`;
+    });
+    return `${tr("computed.mortgageTotal", { total: fmtMoney(total), v: fmtNum(total / base * 100, 1) })} ${p.status === "owned" ? tr("computed.today") : tr("computed.atPurchase")} ${tr("computed.interestMonth", { interest: fmtMoney(m.interestMonthly), direct: fmtMoney(m.directQuarterly) })}${m.indirectQuarterly ? `, ${tr("computed.indirect", { amount: fmtMoney(m.indirectQuarterly) })}` : ""}<br>${parts.join("<br>")}`;
   },
   sweep: i => fmtInt(sweepCount(state.scenarios.sweeps[i])),
   runs: () => {

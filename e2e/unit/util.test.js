@@ -41,14 +41,6 @@ test("months: display MM.YYYY and input M.YYYY or MM/YYYY", () => {
   assert.equal(u.parseShow("2030-07"), null);
 });
 
-test("quarterEnds counts March, June, September and December", () => {
-  const jan = u.ym2i("2030-01");
-  assert.equal(u.quarterEnds(jan, jan + 12), 4);
-  assert.equal(u.quarterEnds(jan, jan + 2), 0);
-  assert.equal(u.quarterEnds(jan, jan + 3), 1);
-  assert.equal(u.quarterEnds(jan + 5, jan + 5), 0);
-});
-
 test("parseNum reads thousands separators and decimal comma, empty is null", () => {
   assert.equal(u.parseNum("1'234'567"), 1234567);
   assert.equal(u.parseNum("1’234.5"), 1234.5);

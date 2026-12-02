@@ -181,11 +181,11 @@ document.addEventListener("change", e => { if (/^optR-/.test(e.target.id || "") 
 /** Value of an optimization parameter as text (percent or number). */
 const optVal = ([, , v, pc]) => pc ? fmtNum(v * 100, 1) + " %" : fmtNum(v, 1);
 const optParam = p => `${esc(msgText(p[1]))} ${optVal(p)}`;
-/** #197: Nominal end wealth at these percentiles (engine: `END_PERCENTS`). */
-const OPT_END_P = [1, 5, 50, 95, 99];
+/** #197: Nominal end wealth at these percentiles (#396: from the engine, `END_PERCENTS`, see setDefaults). */
+let OPT_END_P = [];
 const optEndCells = m => OPT_END_P.map((p, i) => `<td class="r">${m.endTotal ? fmtInt(m.endTotal[i]) : "–"}</td>`).join("");
-/** #205: From this share of months at the floor the hint appears (engine: `FLOOR_HINT_SHARE`). */
-const OPT_FLOOR_HINT = 0.5;
+/** #205: From this share of months at the floor the hint appears (#396: from the engine, `FLOOR_HINT_SHARE`). */
+let OPT_FLOOR_HINT = Infinity;
 /** #205: Share of the months from retirement at the floor; «–» without a floor and in results saved before #205. */
 const optFloorCell = m => `<td class="r optfloor">${m.floorShare == null ? "–" : pctTxt(m.floorShare)}</td>`;
 const optFloorHint = m => m.floorShare >= OPT_FLOOR_HINT ? `<br><small class="optfloorhint" style="color:var(--warn)">${tr("optResult.floorHint")}</small>` : "";

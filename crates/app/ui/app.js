@@ -153,30 +153,8 @@ function pointMonth(p) {
   const birth = state.household.persons.find(x => x.id === (p.person ?? state.household.persons[0]?.id))?.birth;
   return birth ? ym2i(birth) + Math.round(p.age * 12) : Infinity;
 }
-/** #217: value between support points sorted by month (the engine computes the same, here only for display). */
-function pointsAt(pts, m, linear) {
-  const s = pts.map(p => [pointMonth(p), +p.value || 0]).filter(p => Number.isFinite(p[0])).sort((x, y) => x[0] - y[0]);
-  if (!s.length) return 0;
-  let i = -1;
-  s.forEach((p, k) => { if (p[0] <= m) i = k; });
-  if (i < 0) return s[0][1];
-  if (i === s.length - 1 || !linear) return s[i][1];
-  const [[m1, a], [m2, b]] = [s[i], s[i + 1]];
-  return a + (b - a) * (m - m1) / (m2 - m1);
-}
-function seriesAt(ser, m) {
-  if (ser == null) return 0;
-  if (typeof ser !== "object") return +ser || 0;
-  if (ser.mode === "const") return +ser.value || 0;
-  if (ser.mode === "linear") return pointsAt([ser.start, ser.end].filter(Boolean), m, true);
-  if (ser.mode === "table") return pointsAt(ser.points || [], m, ser.interpolation !== "step");
-  if (ser.mode === "factor") return (+ser.base || 0) * seriesAt(ser.factor, m);
-  // #218: the course of a curve is only known in the computation; the value of its first support point.
-  if (ser.mode === "curve") return +ser.points?.[0]?.[1] || 0;
-  let best = null, bm = -Infinity;
-  for (const r of ser.rows || []) { const rm = refMonth(r.from); if (rm <= m && rm >= bm) { bm = rm; best = r; } }
-  return best ? +best.value || 0 : 0;
-}
+/** #217, #396: value of a course at month `m`, a display helper (util.js seriesValueAt; the engine computes the run). */
+const seriesAt = (ser, m) => seriesValueAt(ser, m, pointMonth);
 /** All values a course can take at its support points (for checks of the whole course). */
 function seriesValues(ser) {
   if (ser == null) return [];
@@ -189,39 +167,16 @@ function seriesValues(ser) {
   return (ser.rows || []).map(x => x.value);
 }
 
-// Mortgage: one or more tranches, each with a sequence of periods. The first period starts at the
-// start date (or at the purchase), each further one at the end of the previous one. Amortization as a fixed amount per quarter,
-// due at the end of March/June/September/December; direct (reduces the debt) or indirect (contribution to pillar 3a).
-const saron = () => +state.returns.fixed.saron || 0;
-const perRate = d => d.type === "saron" ? Math.max(0, saron() + (+d.margin || 0)) : +d.rate || 0;
+// Mortgage: one or more tranches, each with a sequence of periods. Amortization as a fixed amount per quarter, direct
+// (reduces the debt) or indirect (contribution to pillar 3a). #396: the amortization plan comes from the engine preview.
 // #307/AK9: the margin of a new SARON period is the one of the settings
 const newPeriod = (o = {}) => ({ type: "fixed", term: 5, rate: 0.015, margin: affordability().saronMargin, amort: 0, amortMode: "direct", ...o });
 const newMortgage = () => ({ tranches: [ { name: tr("mortgage.tranche1"), amount: 400000, after: "renew", periods: [newPeriod({ term: 10 })] } ] });
-
-function trancheSchedule(p, t) {
-  if (p.status === "rent" || !t?.periods?.length) return [];
-  const s0 = startM(), e = endM(), planned = p.status === "planned";
-  let m = planned ? refMonth(p.buy) : ym2i(t.start);
-  if (!Number.isFinite(m) || !(e > s0)) return [];
-  const lim = planned ? e + 1 : Math.min(e + 1, refMonth(p.sell));
-  const out = []; let amount = +t.amount || 0;
-  // #50, #341: Indirect amortization only until before the end of the pillar 3a of the person (from the preview of the
-  // engine: reference age, with earned income up to 5 years later), direct afterwards.
-  const ahv = p3aEndOf(t.pillar3a);
-  for (let i = 0; i < 100 && m < lim; i++) {
-    if (i >= t.periods.length && t.after !== "renew") break;
-    const d = t.periods[Math.min(i, t.periods.length - 1)];
-    const end = m + Math.max(1, Math.round((+d.term || 0) * 12));
-    const from = planned ? m : Math.max(m, s0), past = end <= from;
-    const q = +d.amort || 0, indirect = d.amortMode === "indirect", direct = !indirect || m >= ahv;
-    const directFrom = direct ? from : Math.max(from, Number.isFinite(ahv) ? ahv : Infinity);
-    const a0 = past ? null : amount, a1 = past ? null : Math.max(0, a0 - (directFrom < end ? q * quarterEnds(directFrom, end) : 0));
-    out.push({ i, start: m, end, from, d, rate: perRate(d), q, direct, toAhv: indirect && !direct && ahv < end, a0, a1, past, renewal: i >= t.periods.length });
-    if (!past) amount = a1;
-    m = end;
-  }
-  return out;
-}
+/** #396: amortization plan per property from the preview (months as index); null before the first preview. */
+let previewMortgages = null;
+const adaptMortgages = ms => (ms || []).map(m => ({ ...m, tranches: m.tranches.map(t => t.map(x => ({ ...x, start: ym2i(x.start), end: ym2i(x.end), from: ym2i(x.from) }))) }));
+/** #396: periods of tranche `ti` of property `i` (engine), null before the first preview. */
+const trancheSchedule = (i, ti) => previewMortgages ? previewMortgages[i]?.tranches?.[ti] ?? [] : null;
 const mortTotal = p => (p.mortgage?.tranches || []).reduce((a, t) => a + (+t.amount || 0), 0);
 
 // ---------- Engine ----------
@@ -233,9 +188,6 @@ const TICK_KINDS = ["mortgageRenewal", "mortgageRepayment", "amortizationSwitch"
 /** Brings the engine result into the form used by charts and displays. */
 function adapt(r) {
   const out = { m: [], liquid: [], prop: [], pk: [], total: [], pots: [], events: [], p3a: [], label: r.label };
-  // #53: housing share = entered spending in the start month − spending without housing of the simulation
-  const r0 = r.records[0];
-  out.housingShare = r0 && state.flows.spendingIncludesHousing ? seriesAt(state.flows.spending, ym2i(r0.month)) * (state.flows.spendingFactor ?? 1) - r0.plannedSpending : 0;
   for (const x of r.records) {
     out.pots.push([x.cash, x.bonds, x.stocks]);
     const liquid = Math.max(0, x.liquid), prop = Math.max(0, x.propertyEquity), pk = x.pensionFund + x.pillar3a;
@@ -289,7 +241,7 @@ function requestPreview() {
     try {
       const r = await Engine.call("preview", { plan: state, path: currentPath });
       if (seq !== previewSeq) return;
-      lastIssues = r.issues; previewError = r.error; lastSim = r.result ? adapt(r.result) : null; taxEstimates = r.taxEstimates || []; if (lastSim) { lastSim.p3aView = r.pillar3a || []; lastSim.wealthTax = r.wealthTax || []; } lastAhv = r.ahv || []; previewBasis = r.basis;
+      lastIssues = r.issues; previewError = r.error; lastSim = r.result ? adapt(r.result) : null; taxEstimates = r.taxEstimates || []; if (lastSim) { lastSim.p3aView = r.pillar3a || []; lastSim.wealthTax = r.wealthTax || []; lastSim.housingShare = r.housingShare; } previewMortgages = adaptMortgages(r.mortgages); lastAhv = r.ahv || []; previewBasis = r.basis;
     } catch (e) {
       if (seq !== previewSeq) return;
       previewError = errText(e); lastSim = null; lastAhv = []; taxEstimates = [];

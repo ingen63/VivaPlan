@@ -381,3 +381,51 @@ fn issue_269_month_of_day_and_current_month() {
     let now = current_month();
     assert!(now >= YearMonth::new(2026, 1) && now < YearMonth::new(2200, 1), "{now}");
 }
+
+// #396/AK1, AK2: the preview carries the amortization plan per property (one list of periods per tranche) and the
+// housing share contained in the entered living costs, which the sim deducts in the start month.
+#[test]
+fn issue_396_preview_mortgages_and_housing_share() {
+    let v = example_plan();
+    let out = preview(&v, Path::new("."), None);
+    let props = v["realestate"]["properties"].as_array().unwrap();
+    assert_eq!(out.mortgages.len(), props.len());
+    for (m, p) in out.mortgages.iter().zip(props) {
+        let n = p["mortgage"]["tranches"].as_array().map_or(0, Vec::len);
+        assert_eq!(m.tranches.len(), n, "{}", p["name"]);
+    }
+    assert!(out.mortgages.iter().any(|m| m.interest_monthly > 0.0));
+    let plan = parse(&v).unwrap();
+    let r = crate::resolve::Resolver::new(&plan).unwrap();
+    let share = out.housing_share.unwrap();
+    assert!(
+        (share - crate::housing::start_housing(&plan, &r)).abs() < 1e-6,
+        "{share}"
+    );
+    let mut w = v.clone();
+    w["flows"]["spendingIncludesHousing"] = json!(false);
+    assert_eq!(preview(&w, Path::new("."), None).housing_share, Some(0.0));
+    let bad = preview(&json!({ "project": 1 }), Path::new("."), None);
+    assert!(bad.mortgages.is_empty() && bad.housing_share.is_none());
+}
+
+// #396/AK3: the defaults of the settings and of the results of the optimization come from the engine, in the form the
+// user interface reads (camelCase, shares as fractions).
+#[test]
+fn issue_396_ak3_defaults() {
+    let d = serde_json::to_value(defaults()).unwrap();
+    assert_eq!(d["limits"]["ahvMin"], json!(63.0));
+    assert_eq!(d["limits"]["pillar3aMaxLarge"], json!(36288.0));
+    assert_eq!(d["limits"]["inflationFrom"], json!(1950.0));
+    assert_eq!(d["affordability"]["maxLoanToValue"], json!(0.8));
+    assert_eq!(
+        d["affordability"]["saronMargin"],
+        json!(crate::model::DEFAULT_SARON_MARGIN)
+    );
+    assert_eq!(d["affordability"]["wealthDrawdown"], json!(false));
+    assert_eq!(d["affordability"]["wealthContribution"], json!(0.03));
+    assert_eq!(d["endPercents"], json!([1, 5, 50, 95, 99]));
+    assert_eq!(d["floorHintShare"], json!(0.5));
+    let via = crate::dispatch::call("defaults", &json!({}), Path::new("."), Path::new(".")).unwrap();
+    assert_eq!(via, d);
+}

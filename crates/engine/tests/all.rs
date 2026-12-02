@@ -79,6 +79,7 @@ mod rerun_paths;
 mod reserve_standard_only;
 mod robustness;
 mod series_forms;
+mod series_parity;
 mod sim_rules;
 mod simulation;
 mod spending_taxes;

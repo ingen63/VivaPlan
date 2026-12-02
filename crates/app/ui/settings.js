@@ -2,8 +2,8 @@
 "use strict";
 
 // ---------- Settings (#25) ----------
-/** Default values of the settings; the engine knows the same ones (crates/engine/src/settings.rs). */
-const LIMIT_DEFAULTS = { ahvMin: 63, ahvMax: 70, pkMin: 58, pkMax: 65, pillar3aMax: 7258, pillar3aMaxLarge: 36288, inflationFrom: 1950 };
+/** #396: Default values of the settings from the engine (command `defaults`, loaded at the start by setDefaults). */
+let LIMIT_DEFAULTS = null;
 let LIMIT_FIELDS;
 onLanguage(() => LIMIT_FIELDS = [["ahvMin", tr("limits.ahvMin"), tr("unit.years")], ["ahvMax", tr("limits.ahvMax"), tr("unit.years")],
   ["pkMin", tr("limits.pkMin"), tr("unit.years")], ["pkMax", tr("limits.pkMax"), tr("unit.years")],
@@ -13,6 +13,7 @@ onLanguage(() => LIMIT_FIELDS = [["ahvMin", tr("limits.ahvMin"), tr("unit.years"
 const LIMIT_AMOUNTS = new Set(["pillar3aMax", "pillar3aMaxLarge"]);
 /** Applicable limits: saved values, otherwise the defaults. They apply to all plans on this device. */
 function limits() {
+  if (!LIMIT_DEFAULTS) return null;
   const saved = Pref.get("limits", null), l = { ...LIMIT_DEFAULTS };
   if (saved && typeof saved === "object") for (const k of Object.keys(LIMIT_DEFAULTS)) if (Number.isFinite(saved[k])) l[k] = saved[k];
   return l;
@@ -31,12 +32,17 @@ function limitProblems(l) {
   if (!(Number.isInteger(l.inflationFrom) && l.inflationFrom >= 1000 && l.inflationFrom <= 3000)) out.push(tr("limits.inflationFromInvalid"));
   return out;
 }
-/** #233: Affordability of the banks (setting, before in the plan); the same defaults as the engine (`Affordability`). */
-const AFFORD_DEFAULTS = { sustainability: 1 / 3, imputedRate: 0.05, fixCosts: 0.01, maxLoanToValue: 0.8, maxLoanToValueRetired: 0.65, wealthDrawdownRate: 0.03, saronMargin: 0.01, fixedMargin: 0.012 };
-/** #266: wealth drawdown in the affordability (switch, default off). */
-const AFFORD_DRAWDOWN_DEFAULT = false;
-/** No longer used by the engine (affordability only uses income); the plan needs it. */
-const AFFORD_WEALTH_CONTRIBUTION = 0.03;
+/** #233: Affordability of the banks (setting, before in the plan); #396: the defaults of the engine (`Affordability`).
+ * #266: wealth drawdown in the affordability (switch). The wealth contribution is no longer used by the engine
+ * (affordability only uses income); the plan needs it. */
+let AFFORD_DEFAULTS = null, AFFORD_DRAWDOWN_DEFAULT = false, AFFORD_WEALTH_CONTRIBUTION = 0;
+/** #396: takes over the defaults of the engine (command `defaults`) before the first plan is loaded. */
+function setDefaults(d) {
+  LIMIT_DEFAULTS = { ...d.limits };
+  const { wealthDrawdown, wealthContribution, ...afford } = d.affordability;
+  AFFORD_DEFAULTS = afford; AFFORD_DRAWDOWN_DEFAULT = wealthDrawdown; AFFORD_WEALTH_CONTRIBUTION = wealthContribution;
+  OPT_END_P = d.endPercents; OPT_FLOOR_HINT = d.floorHintShare;
+}
 let AFFORD_FIELDS;
 onLanguage(() => AFFORD_FIELDS = [["sustainability", tr("realestate.maxIncomeShare")], ["imputedRate", tr("realestate.imputedRate")],
   ["fixCosts", tr("realestate.costs")], ["maxLoanToValue", tr("realestate.maxLtv")], ["maxLoanToValueRetired", tr("realestate.maxLtvRetired")],
@@ -46,6 +52,7 @@ let MARGIN_FIELDS;
 onLanguage(() => MARGIN_FIELDS = [["saronMargin", tr("settings.saronMargin")], ["fixedMargin", tr("settings.fixedMargin")]]);
 /** Applicable affordability: saved values, otherwise the defaults (shares as decimals). */
 function affordability() {
+  if (!AFFORD_DEFAULTS) return null;
   const saved = Pref.get("affordability", null), a = { ...AFFORD_DEFAULTS };
   if (saved && typeof saved === "object") for (const k of Object.keys(AFFORD_DEFAULTS)) if (Number.isFinite(saved[k])) a[k] = saved[k];
   const wealthDrawdown = typeof saved?.wealthDrawdown === "boolean" ? saved.wealthDrawdown : AFFORD_DRAWDOWN_DEFAULT;

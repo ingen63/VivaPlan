@@ -22,6 +22,7 @@ pub const COMMANDS: &[&str] = &[
     "example_plan",
     "blank_plan",
     "gain_templates",
+    "defaults",
     "tax_locations",
     "tax_bill",
     "validate",
@@ -98,6 +99,7 @@ pub fn call(cmd: &str, args: &Value, library: &Path, fallback: &Path) -> Result<
         // #269/AK1: «Neu»; `start` (YYYY-MM) is the current month of the user interface, without it the current month
         "blank_plan" => api::blank_plan(start_month(args)?),
         "gain_templates" => api::gain_templates(),
+        "defaults" => to(&api::defaults())?,
         "tax_locations" => to(&api::tax_locations())?,
         "validate" => to(&api::validate(&plan))?,
         "upgrade_plan" => to(&api::upgrade_plan(&plan))?,
