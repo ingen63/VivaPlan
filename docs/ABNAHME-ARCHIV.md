@@ -3499,6 +3499,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #393/AK3 | Tranchen-Suffix (`sim/property.rs`) und Prüfung der Einmalabzüge (`validate/taxes.rs`) je in einer Hilfsfunktion. | ☑ | **gilt** (`TrancheMonth::tranche_name`, `check_one_off`) | `person_inputs::issue_393_ak3_one_off_deductions_income_and_wealth`, `…_ak3_tranche_name_only_with_several_tranches` | 02.12.2026 ok (Tests grün) |
 | #393/AK4 | Meldungen der Prüfung unverändert (Charakterisierungstest #317/AK1 grün), Golden-Dateien unverändert. | ☑ | **gilt** | `validate_characterization::issue_317_ak1_…`, `golden::*`, `make test-quiet` | 02.12.2026 ok (1594 Tests grün, keine Golden-Änderung) |
 
+### #394 Simulation: `compile.rs` teilen, Zustand des Laufs an einem Ort, klare Namen
+
+[Issue #394](https://github.com/ingen63/VivaPlan/issues/394) · geschlossen · Umsetzung: 18caa5a
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #394/AK1 | `sim/compile.rs` unter rund 500 Zeilen Code; das Kompilieren der Liegenschaften (`compile_property`, `schedule`, `account_of`) steht in einer eigenen Datei. | ☑ | **gilt** (`sim/compile_property.rs`, dazu `compile_properties` mit der Begrenzung aus #373; `compile.rs` 470 Zeilen Code) | Durchsicht, `sim::tests` (`schedule`) | 02.12.2026 ok (Durchsicht, Tests grün) |
+| #394/AK2 | `Run`, `PersonState` und `PropState` stehen in `sim/run.rs` bei ihren Methoden. | ☑ | **gilt** | Durchsicht (Suche in `sim/mod.rs` ohne Fund) | 02.12.2026 ok (Durchsicht) |
+| #394/AK3 | Hilfsstrukturen nur zum Durchreichen (`Parts`) und Tupel statt Typen (`Confirmed`, `search`, `cash_flow_plan`) sind durch benannte Strukturen oder direkte Übergabe ersetzt. | ☑ | **gilt** (`Parts` entfällt; `Confirmed`, `Found`, `SearchResult`, `CashFlowPlan`) | `issue_216_*`, `qa_matrix::monthly_cash_flow_identity_with_returns_and_taxes` | 02.12.2026 ok (Tests grün, Durchsicht) |
+| #394/AK4 | Namen nach Inhalt: `pillar3a_end` statt `ahv`/`ahv_of`; `blank_rest` nennt, was es prüft; überflüssige Begrenzung `t.account.min(len-1)` in `sim/property.rs` entfernt. | ☑ | **gilt** (`blank_wealth_properties_returns_and_withdrawal`; Begrenzung in `compile_properties` und `purchase_schedule`) | `issue_269_ak1_*`, `issue_373_*`, Suche ohne Fund | 02.12.2026 ok (Tests grün, Durchsicht) |
+| #394/AK5 | `.cargo/mutants.toml` nennt `sim/` statt `sim.rs`; Golden-Dateien unverändert. | ☑ | **gilt** (dazu feste Zeile in `after_sales` 1351 → 158) | `golden::*`, `cargo mutants --list`, `make reference-run` (Fingerabdruck `1c08c7ccfc2ce5e6` gleich) | 02.12.2026 ok (1594 Tests grün, keine Golden-Änderung) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
