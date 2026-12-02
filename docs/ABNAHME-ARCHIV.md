@@ -3563,6 +3563,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #397/AK5 | Jede verbleibende `#[allow(clippy::too_many_lines)]`/`cognitive_complexity` nennt im `reason` den inhaltlichen Grund oder die Funktion ist geteilt. | ☑ | **gilt** (`cmd_run` geteilt, übrige mit Grund) | `layout.rs` «issue_397_ak5_…» | 02.12.2026 ok (Test grün) |
 | #397/AK6 | Alle Tests grün, `make clippy` ohne Warnungen. | ☑ | **gilt** | `make test-quiet` (1602 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
 
+### #398 Datenmodell model.rs nach Bereichen teilen
+
+[Issue #398](https://github.com/ingen63/VivaPlan/issues/398) · geschlossen · Umsetzung: 0f10a37
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #398/AK1 | `model.rs` ist in Module unter `model/` geteilt; jede Datei hat höchstens rund 500 Zeilen Code (ohne Tests). | ☑ | **gilt** (`model.rs` 303, `household.rs` 203, `wealth.rs` 195, `withdrawal.rs` 135, `taxes.rs` 228, `real_estate.rs` 203, `pillar3a.rs` 120 Zeilen Code) | `model/tests.rs` «issue_398_ak1_…» | 02.12.2026 ok (Test grün) |
+| #398/AK2 | Alle Pfade `engine::model::…` gelten unverändert (`pub use`); Schema (`plan_schema`) und Projektdateien sind gleich. | ☑ | **gilt** (Fingerabdruck von `schema_json()` und der geschriebenen `example.vplan`/`new.vplan` vorher/nachher gleich; Lesen und Schreiben bytegleich; App, CLI und Fuzz bauen unverändert) | `model/tests.rs` «issue_398_ak2_…» | 02.12.2026 ok (Test grün) |
+| #398/AK3 | Alle Tests grün (`make test-quiet`), `make clippy` ohne Warnungen, Golden-Dateien unverändert. | ☑ | **gilt** | `make test-quiet` (1619 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
+
 ### #399 describe.rs je Abschnitt in Module teilen
 
 [Issue #399](https://github.com/ingen63/VivaPlan/issues/399) · geschlossen · Umsetzung: d47abd5
