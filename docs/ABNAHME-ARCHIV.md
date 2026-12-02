@@ -3401,6 +3401,22 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #390/AK1 | Die Links zeigen auf die neuen Dateien (`validate/…`, `sim/…`) mit passender Zeile oder ohne. | ☑ | **gilt** | Suche nach `validate.rs`/`sim.rs`, Zeilenangaben nachgesehen | 02.12.2026 ok (Durchsicht) |
 | #390/AK2 | `make ui-unit` ist grün (Test `#48/AK7`). | ☑ | **gilt** | `e2e/unit/docs.test.js` `#48/AK7` | 02.12.2026 ok (45 Tests grün) |
 
+### #391 Prüfschranken für Tests und Anforderungen, Entscheide als ADRs
+
+[Issue #391](https://github.com/ingen63/VivaPlan/issues/391) · geschlossen · Umsetzung: a5bff22, c9cd993, 9ce28fa, e7e173e, 05d36b6
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #391/AK1 | Hook nach `git commit` blockiert entfernte Assertions/Testfälle, gelöschte Testdatei, neuen Skip-/Ignore-/Only-Marker, grössere Toleranz, ausser Zeile `Test: #Nr Begründung`. | ☑ | **gilt** | `tools/test_test_weakening.py` (`…_blocks`, `test_hook_is_registered`) | 02.12.2026 ok (Tests) |
+| #391/AK2 | Geänderte Erwartung, verschobene Tests, `.skip(n)`, reiner Code lösen nichts aus; Tests in `make test-quiet`. | ☑ | **gilt** | `tools/test_test_weakening.py` (`…_passes`), `Makefile` `test-quiet` | 02.12.2026 ok (24 Tests grün) |
+| #391/AK3 | Über die letzten 300 Commits nur echte Verletzungen. | ☑ | **gilt** | `test_weakening.py --commit` je Commit | 02.12.2026 ok (1 Fund: 44c9e91, neues `#[ignore]` ohne `Test:`, echter Fall) |
+| #391/AK4 | `CLAUDE.md` und `rust-test-agent` nennen Regel und Zeile `Test:`. | ☑ | **gilt** | Durchsicht | 02.12.2026 ok (Durchsicht) |
+| #391/AK5 | Checkliste mit Prüffragen, alle 19 `found: usage`-Fehler zugeordnet. | ☑ | **gilt** | [CHECKLISTE-ANFORDERUNGEN.md](CHECKLISTE-ANFORDERUNGEN.md), Abgleich mit `gh issue list` | 02.12.2026 ok (19 von 19) |
+| #391/AK6 | Agent `requirements-engineer` nur lesend, höchstens drei Kriterien; `issue-anlegen` ruft ihn auf, Zeile bei `found: usage`. | ☑ | **gilt** | Durchsicht Agent und Skill | 02.12.2026 ok (Durchsicht) |
+| #391/AK7 | Rückwärtsprüfung an fünf alten Issues dokumentiert. | ☑ | **gilt** | Analyse in Djangolizer, Abschnitt 3.2c | 02.12.2026 ok (Durchsicht) |
+| #391/AK8 | `docs/adr/` mit Quelle, Status «Vorgeschlagen», Prüfung; fehlende Begründungen als Lücke. | ☑ | **gilt** | [docs/adr/](adr/README.md) | 02.12.2026 ok (11 ADRs, Lücken in 0001 und 0003 markiert) |
+| #391/AK9 | Freigabe der Checkliste und der ADRs durch den Menschen. | ☑ | **gilt** | Freigabe durch den Menschen | 02.12.2026 ok (freigegeben, Status «Angenommen») |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242

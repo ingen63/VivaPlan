@@ -1,6 +1,6 @@
 # ADR 0001: Rechenkern in Rust, Desktop-App mit Tauri 2
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `README.md`, `docs/BESCHREIBUNG.md` (Technik), `docs/ENTWICKLUNG.md` (Aufbau)
 
 ## Kontext

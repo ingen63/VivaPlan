@@ -1,6 +1,6 @@
 # ADR 0007: Bestehende Tests nur mit Begründung abschwächen
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `CLAUDE.md` (Tests), Analyse vom 01.12.2026 (Baustein B), #391
 
 ## Kontext

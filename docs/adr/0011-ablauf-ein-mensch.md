@@ -1,6 +1,6 @@
 # ADR 0011: Arbeit direkt auf main, ein Issue je Änderung, Abnahme durch den Menschen
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `CLAUDE.md` (Ablauf pro Issue), Skill `issues-abarbeiten`
 
 ## Kontext

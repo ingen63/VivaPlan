@@ -1,6 +1,6 @@
 # ADR 0010: Grenzen für Funktionen und Dateien
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `CLAUDE.md`, #316, `docs/ENTWICKLUNG.md` (Grenzen)
 
 ## Kontext

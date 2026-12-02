@@ -1,6 +1,6 @@
 # ADR 0008: Code englisch, Fachbegriffe nach Glossar
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `CLAUDE.md` (Sprache), #165–#169
 
 ## Kontext

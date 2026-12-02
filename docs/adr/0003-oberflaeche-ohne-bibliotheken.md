@@ -1,6 +1,6 @@
 # ADR 0003: Oberfläche ohne Bibliotheken und ohne Build-Schritt
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `docs/ENTWICKLUNG.md` (Aufbau), `docs/BESCHREIBUNG.md`, #318
 
 ## Kontext

@@ -1,5 +1,7 @@
 # Checkliste für Anforderungen
 
+Status: angenommen am 02.12.2026 (#391). Neue Fragen kommen über Fehler aus der Nutzung oder eine Durchsicht dazu.
+
 Fragen, die ein Issue-Entwurf beantworten muss, bevor die Umsetzung beginnt. Der Agent `requirements-engineer` prüft jeden Entwurf damit (Skill `issue-anlegen`, Schritt «Prüfen»).
 
 **So wird geprüft**

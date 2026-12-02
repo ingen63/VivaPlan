@@ -1,6 +1,6 @@
 # ADR 0005: KI-Server von Hand ohne SDK
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** #77 (Entscheid E4), `docs/ENTWICKLUNG.md` (MCP-Server)
 
 ## Kontext

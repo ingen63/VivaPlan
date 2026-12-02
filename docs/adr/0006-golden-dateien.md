@@ -1,6 +1,6 @@
 # ADR 0006: Golden-Dateien nur mit Begründung ändern
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `CLAUDE.md` (Tests), #195
 
 ## Kontext

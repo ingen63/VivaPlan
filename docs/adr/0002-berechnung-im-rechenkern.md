@@ -1,6 +1,6 @@
 # ADR 0002: Berechnung im Rechenkern, Darstellung in der Oberfläche
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `CLAUDE.md` (Regeln), `docs/ENTWICKLUNG.md`
 
 ## Kontext

@@ -1,6 +1,6 @@
 # ADR 0009: Oberflächentexte als Schlüssel in vier Sprachen
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `CLAUDE.md`, #62, #170
 
 ## Kontext

@@ -931,19 +931,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #384/AK4 | *Hilfe → Mit KI verbinden …* bietet den Knopf immer an. | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) `(#384)` AK4 | 02.12.2026 ok (Test) |
 | #384/AK5 | Texte in i18n (de, en, fr, it), Hilfe nachgeführt. | ☑ | **gilt** | `make ui-texts`, [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK5, `hilfe/*/60-referenz.md` | 02.12.2026 ok (Tests, Durchsicht) |
 | #384/AK6 | e2e für Hinweis/kein Hinweis, Rust-Test für das Öffnen. | ☑ | **gilt** | wie AK2, AK3 | 02.12.2026 ok (Tests vorhanden und grün) |
-
-### #391 Prüfschranken für Tests und Anforderungen, Entscheide als ADRs
-
-[Issue #391](https://github.com/ingen63/VivaPlan/issues/391) · offen (`implemented`) · Umsetzung: a5bff22, c9cd993, 9ce28fa, e7e173e, 05d36b6
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #391/AK1 | Hook nach `git commit` blockiert entfernte Assertions/Testfälle, gelöschte Testdatei, neuen Skip-/Ignore-/Only-Marker, grössere Toleranz, ausser Zeile `Test: #Nr Begründung`. | ☑ | **gilt** | `tools/test_test_weakening.py` (`…_blocks`, `test_hook_is_registered`) | 02.12.2026 ok (Tests) |
-| #391/AK2 | Geänderte Erwartung, verschobene Tests, `.skip(n)`, reiner Code lösen nichts aus; Tests in `make test-quiet`. | ☑ | **gilt** | `tools/test_test_weakening.py` (`…_passes`), `Makefile` `test-quiet` | 02.12.2026 ok (24 Tests grün) |
-| #391/AK3 | Über die letzten 300 Commits nur echte Verletzungen. | ☑ | **gilt** | `test_weakening.py --commit` je Commit | 02.12.2026 ok (1 Fund: 44c9e91, neues `#[ignore]` ohne `Test:`, echter Fall) |
-| #391/AK4 | `CLAUDE.md` und `rust-test-agent` nennen Regel und Zeile `Test:`. | ☑ | **gilt** | Durchsicht | 02.12.2026 ok (Durchsicht) |
-| #391/AK5 | Checkliste mit Prüffragen, alle 19 `found: usage`-Fehler zugeordnet. | ☑ | **gilt** | [CHECKLISTE-ANFORDERUNGEN.md](CHECKLISTE-ANFORDERUNGEN.md), Abgleich mit `gh issue list` | 02.12.2026 ok (19 von 19) |
-| #391/AK6 | Agent `requirements-engineer` nur lesend, höchstens drei Kriterien; `issue-anlegen` ruft ihn auf, Zeile bei `found: usage`. | ☑ | **gilt** | Durchsicht Agent und Skill | 02.12.2026 ok (Durchsicht) |
-| #391/AK7 | Rückwärtsprüfung an fünf alten Issues dokumentiert. | ☑ | **gilt** | Analyse in Djangolizer, Abschnitt 3.2c | 02.12.2026 ok (Durchsicht) |
-| #391/AK8 | `docs/adr/` mit Quelle, Status «Vorgeschlagen», Prüfung; fehlende Begründungen als Lücke. | ☑ | **gilt** | [docs/adr/](adr/README.md) | 02.12.2026 ok (11 ADRs, Lücken in 0001 und 0003 markiert) |
-| #391/AK9 | Freigabe der Checkliste und der ADRs durch den Menschen. | ☐ | **gilt** | – | offen: Freigabe durch den Menschen |

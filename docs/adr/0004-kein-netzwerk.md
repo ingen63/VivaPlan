@@ -1,6 +1,6 @@
 # ADR 0004: Kein Netzwerk in App, Rechenkern und KI-Server
 
-- **Status:** Vorgeschlagen (gesammelt am 02.12.2026)
+- **Status:** Angenommen (gesammelt und freigegeben am 02.12.2026, #391)
 - **Quelle:** `CLAUDE.md`, #157, #213, #238, #309, #383
 
 ## Kontext
