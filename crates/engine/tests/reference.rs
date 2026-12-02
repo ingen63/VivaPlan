@@ -766,7 +766,14 @@ fn issue_138_ak5_aargau_template_matches_the_official_tariff() {
 /// no rates of its own any more.
 #[test]
 fn issue_138_ak1_templates_have_a_single_source() {
-    let ui = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/ui/app.js")).unwrap();
+    // #318: all scripts of the user interface (`app.js` is split per area)
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../app/ui");
+    let ui: String = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "js"))
+        .map(|p| std::fs::read_to_string(p).unwrap())
+        .collect();
     assert!(ui.contains(r#"Engine.call("gain_templates")"#));
     for numbers in [
         "[4000, 0.10]",
@@ -775,7 +782,7 @@ fn issue_138_ak1_templates_have_a_single_source() {
         "(30 - y) / 100",
         "0.05 + 0.03 * i",
     ] {
-        assert!(!ui.contains(numbers), "Vorlage noch in app.js: {numbers}");
+        assert!(!ui.contains(numbers), "template still in the user interface: {numbers}");
     }
     let t = engine::api::gain_templates();
     assert_eq!(t["zurich"]["model"], "zurich");

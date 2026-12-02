@@ -8,7 +8,23 @@ use std::sync::OnceLock;
 
 use serde_json::Value;
 
-const APP_JS: &str = include_str!("../../app/ui/app.js");
+/// The scripts of the user interface in the order of loading (#318: `app.js` split per area, see `index.html`).
+const APP_JS: &str = concat!(
+    include_str!("../../app/ui/app.js"),
+    include_str!("../../app/ui/form.js"),
+    include_str!("../../app/ui/editor.js"),
+    include_str!("../../app/ui/editor-optimize.js"),
+    include_str!("../../app/ui/editor-taxes.js"),
+    include_str!("../../app/ui/editor-deductions.js"),
+    include_str!("../../app/ui/render.js"),
+    include_str!("../../app/ui/commands.js"),
+    include_str!("../../app/ui/actions.js"),
+    include_str!("../../app/ui/settings.js"),
+    include_str!("../../app/ui/results.js"),
+    include_str!("../../app/ui/results-render.js"),
+    include_str!("../../app/ui/compare.js"),
+    include_str!("../../app/ui/start.js"),
+);
 
 /// An input of the app: path pattern (segments, `*` for an index or, in front, for any prefix), text key and whether
 /// it edits a course (`Series(…)`).

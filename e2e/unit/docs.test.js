@@ -34,7 +34,8 @@ test("#54/AK6: «Liquidität» occurs in the user interface, help and documentat
 });
 
 test("#54/AK6: the field names of the plan file remain (wealth.cash, reserveMonths)", () => {
-  const ui = fs.readFileSync(path.join(ROOT, "crates/app/ui/app.js"), "utf8");
+  const dir = path.join(ROOT, "crates/app/ui"); // #318: all scripts of the user interface
+  const ui = fs.readdirSync(dir).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
   assert.match(ui, /wealth\.cash/);
   assert.match(ui, /reserveMonths/);
 });

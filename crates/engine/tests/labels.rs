@@ -292,3 +292,27 @@ fn issue_350_ak3_changes_name_references_and_objects_in_the_words_of_the_app() {
         "Verkauf ab: 75 Jahre (Alter 75) → nie"
     );
 }
+
+/// #318: the labels come from every script of the user interface (`app.js` is split per area): for each script of
+/// `index.html` with an input `F("path", tr("key"))`, the first such path has its label.
+#[test]
+fn issue_318_labels_come_from_every_script_of_the_ui() {
+    let ui = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../app/ui");
+    let index = std::fs::read_to_string(ui.join("index.html")).unwrap();
+    let load = index.split("data-load=\"").nth(1).unwrap().split('"').next().unwrap();
+    let mut checked = 0;
+    for script in load.split_whitespace() {
+        let js = std::fs::read_to_string(ui.join(script)).unwrap();
+        let first = js.split("F(\"").skip(1).find_map(|rest| {
+            let (path, after) = rest.split_once('"')?;
+            let simple = !path.contains('$') && !path.is_empty();
+            (simple && after.starts_with(", tr(\"")).then(|| path.to_string())
+        });
+        if let Some(path) = first {
+            assert!(field_label("de", &path).is_some(), "{script}: no label for {path}");
+            checked += 1;
+        }
+    }
+    // today the inputs are in editor.js and editor-taxes.js
+    assert!(checked >= 2, "only {checked} scripts with inputs");
+}

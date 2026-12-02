@@ -125,7 +125,8 @@ test.describe("Yearly values, digest and comparison from the engine (#209)", () 
     expect(calls).toEqual(expect.arrayContaining(["run_simulation", "yearly", "digest"]));
     // the former computations of the user interface are gone
     expect(await page.evaluate(() => [typeof yearly, typeof rateClass, typeof flat])).toEqual(["undefined", "undefined", "undefined"]);
-    const src = fs.readFileSync(path.join(__dirname, "../crates/app/ui/app.js"), "utf8");
+    const ui = path.join(__dirname, "../crates/app/ui"); // #318: all scripts of the user interface
+    const src = fs.readdirSync(ui).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(ui, f), "utf8")).join("\n");
     expect(src).not.toMatch(/function yearly\(|liquidStart > 0|depletionAges\.find|percentiles\.map\(p => p\.percent\)/);
     await noErrors(page, errors);
 

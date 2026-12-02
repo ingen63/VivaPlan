@@ -16,6 +16,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
 | `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern |
 | `crates/app/ui/` | Oberfläche: Editor, Live-Vorschau, Ergebnisansicht (HTML/JS ohne externe Bibliotheken), Hilfe in `hilfe/` |
+| `crates/app/ui/*.js` | Skripte der Oberfläche (#318), normale `<script>`-Dateien mit gemeinsamen globalen Namen, ohne Build-Schritt. Ladereihenfolge (`data-load` in `index.html`, danach `i18n.js` nach `api.js`): `util.js`, `charts.js`, `runs.js`, `optimum.js`, `app.js` (Grundgerüst: Konstanten, Zustand, Hilfsfunktionen, Zeit, Anbindung an den Rechenkern), `form.js` (Formularbausteine, Pflichteingaben), `editor.js` (Abschnitte «Allgemein» bis «Entnahme»), `editor-optimize.js` (Optimierung, Dauer, Fortschritt), `editor-taxes.js` (Steuern: Grundstückgewinnsteuer, Wohnort, Steuerrechnung), `editor-deductions.js` (Steuern: Abzüge, Annahmen, Zeichnen; Immobilien, Szenarien), `render.js` (berechnete Anzeigen, Zeichnen des Editors), `commands.js` (Ereignisse, Rückgängig, Tastenkürzel, Links, Videos, KI verbinden, Menü), `actions.js` (Aktionen der Knöpfe und des Menüs, Dateien, Dialoge), `settings.js` (Einstellungen), `results.js` (Ergebnisansicht, Grafiken, Monte Carlo), `results-render.js` (Variationen, Beurteilung, Zeichnen der Ergebnisse), `compare.js` (gespeicherte Ergebnisse, Vergleich), `start.js` (Willkommen, erste Schritte, Start der Seite; zuletzt), `help.js`. Was beim Laden läuft, darf nur Namen aus derselben oder einer früheren Datei brauchen; `crates/engine/src/labels.rs` liest die Eingaben aus denselben Dateien in derselben Reihenfolge |
 | `e2e/` | Oberflächentests (Playwright) |
 | `fuzz/` | Fuzzing (cargo-fuzz, eigener Workspace) |
 | `tools/` | Skripte: Git-Hooks, Build und Installation, App-Icons `make-icons.sh`, Rauchtest `ui-smoke.sh`, Testqualität, Übersichtsseite, Issues, Steuerdatei `steuerdaten/` (#63) |
@@ -61,7 +62,7 @@ verlangt ihn aber.
   (Attribut `data-load` in `index.html`). `tr("results.runsN", { runs })` liefert den Text, `I18n.format` ersetzt
   Platzhalter. Statische Texte in `index.html` tragen `data-i18n="…"` (Inhalt) bzw. `data-i18n-title`, `-aria-label`,
   `-placeholder`. Konstanten mit Texten werden mit `onLanguage(() => X = …)` definiert und nach einem Wechsel neu
-  gesetzt; danach zeichnet `redrawTexts` (app.js) alles neu, Planung, ungespeicherte Änderungen und Ansicht bleiben.
+  gesetzt; danach zeichnet `redrawTexts` (`actions.js`) alles neu, Planung, ungespeicherte Änderungen und Ansicht bleiben.
   Ein unbekannter Schlüssel erscheint als Schlüssel und zählt als Fehler der Oberfläche (`window.__errors`).
 - **Desktop-App:** `crates/app/src/i18n.rs` bindet die Tabellen mit `include_str!` ein (native Menüs, Dateidialoge;
   eine neue Sprache braucht dort eine Zeile in `TABLES`). Das Menü «Ansicht → Sprache» zeigt «wie System» und die
@@ -253,7 +254,7 @@ die Antwort des Programms (`accept` mit `replace: true`) löst `edit::write` aus
 Die Werkzeugliste des Manifests fragt das Skript beim Server `--binary` ab (`tools/list`, erster Satz der
 Beschreibung). `tools/mcpb.py check <paket> --app <VivaPlan.app oder Ordner mit vivaplan>` prüft das Manifest, packt
 aus und startet den Starter wie Claude Desktop gegen diese App; `pakete.yml` baut und prüft das Paket unter macOS, Tests in
-`tools/test_mcpb.py` (in `make test-quiet`). Nur Python-Standardbibliothek. Der Dialog (`showConnectAi` in `app.js`)
+`tools/test_mcpb.py` (in `make test-quiet`). Nur Python-Standardbibliothek. Der Dialog (`showConnectAi` in `commands.js`)
 nimmt den Pfad des Programms aus `app_info.cliPath` (`cli_next_to`: das Programm neben `current_exe`, nicht bei
 AppImage und App Translocation), sonst den Standardpfad des Systems; kopiert wird mit `navigator.clipboard`.
 `notifications/cancelled` verwirft den Auftrag. `--read-only` nimmt `plan_save` aus `tools/list` (`tools::listed`);
@@ -993,7 +994,7 @@ Kalenderjahr (PK, 3a) werden für den Satz zusammengerechnet: für den Haushalt 
 Person (unverheiratetes Paar, #150). Die Oberfläche zeigt Steuerbeträge als «geschätzt» und auf 100 Franken gerundet
 (#143, nur Anzeige: `roundTax`/`fmtTax` und `taxRounded` für Ereignistexte in `util.js`); Rechenkern, Kommandozeile und
 CSV-Export (Spalte `taxes_estimated`) bleiben genau. Die Zeile unter Jahreswerten und Vergleich (`taxLine` in
-`app.js`) nimmt Steuerjahr und Quelle aus der Steuerdatei (`year`, `source` ohne Verweise auf Issues). Im Modus
+`editor-taxes.js`) nimmt Steuerjahr und Quelle aus der Steuerdatei (`year`, `source` ohne Verweise auf Issues). Im Modus
 «Wohnort» warnt die Prüfung, wenn das Kalenderjahr grösser ist als das Steuerjahr der Daten + 1 (`tax_data_outdated`);
 `validate::validate` liest das Jahr von der Uhr, `validate::validate_in(plan, year)` nimmt es als Argument (Tests).
 
@@ -1112,7 +1113,7 @@ ein (`BUILTIN`).
   (`DEVIATION_HINT`). `IncomeDeduction.taxBill` (Steuerjahr, nur gespeichert, wenn gesetzt) geht über `CDeduction` und
   `YearDeductions` in `TaxBasis.taxBill` und `YearTaxBasis.taxBill` (Tooltip der Abzüge); die Oberfläche entfernt
   es, wenn eine Zeile von Hand geändert wird.
-- **Abzüge im Einzelnen unter «Experte» (#275):** nur Darstellung (`app.js`, `R.taxes`), Rechnung und Dateiformat
+- **Abzüge im Einzelnen unter «Experte» (#275):** nur Darstellung (`editor-deductions.js`, `R.taxes`), Rechnung und Dateiformat
   unverändert. `<details id="tax-expert">` enthält `#tax-deductions`, `#tax-wealth-deductions`, `#tax-indexed` und mit
   eigenen Tabellen deren Karten; offen, wenn `expertValues(state)` gilt (eigene Tabellen, Zeile `kind ≠ canton`,
   `extra ≠ 0` oder `taxBill`, Abzug vom Vermögen ≠ 0, einmalige Abzüge vom Vermögen, `indexed: false`) oder ein Fehler

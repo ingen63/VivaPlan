@@ -503,8 +503,12 @@ table.num td:first-child,table.num th:first-child,table.num td.l,table.num th.l{
 </dialog>
 <div id="toast"></div>
 
-<!-- #170: i18n.js loads the text tables and then the remaining scripts of the page. -->
+<!-- #170: i18n.js loads the text tables and then the remaining scripts of the page, one after the other in this order.
+     #318: the user interface is split into scripts per area with shared global names; app.js (basic structure) comes
+     first, start.js (start of the page) last. -->
 <script src="api.js"></script>
-<script src="i18n.js" data-load="util.js charts.js runs.js optimum.js app.js help.js"></script>
+<script src="i18n.js" data-load="util.js charts.js runs.js optimum.js app.js form.js editor.js editor-optimize.js
+  editor-taxes.js editor-deductions.js render.js commands.js actions.js settings.js results.js results-render.js
+  compare.js start.js help.js"></script>
 </body>
 </html>

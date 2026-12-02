@@ -16,7 +16,7 @@ Columns: key or location (help: file and block number §n), place in the app, «
 #182/AK3), DE, EN, FR, IT, and the empty columns «Korrektur EN», «Korrektur FR», «Korrektur IT», «Bemerkung».
 
 Critical texts: keys starting with engine., errors., disclaimer., field., input., validation., issues.; keys used as the
-label of an input field or as a hint in the editor (calls F, Chk, Series and hints in crates/app/ui/app.js); every block
+label of an input field or as a hint in the editor (calls F, Chk, Series and hints in crates/app/ui/*.js); every block
 of 60-referenz.md; the keyword lines of all help files.
 """
 
@@ -78,9 +78,9 @@ PLACES = {
 }
 
 
-def field_keys(app_js):
+def field_keys(js):
     """Keys used as label or hint of an input field in the editor."""
-    return set(FIELD_LABEL.findall(app_js)) | set(FIELD_HINT.findall(app_js))
+    return set(FIELD_LABEL.findall(js)) | set(FIELD_HINT.findall(js))
 
 
 def text_rows(tables, fields):
@@ -156,8 +156,7 @@ def help_rows(help_dir):
 def build(root):
     ui = root / "crates" / "app" / "ui"
     tables = {lang: json.loads((ui / "i18n" / f"{lang}.json").read_text(encoding="utf-8")) for lang in LANGS}
-    app_js = ui / "app.js"
-    fields = field_keys(app_js.read_text(encoding="utf-8")) if app_js.exists() else set()
+    fields = field_keys("\n".join(f.read_text(encoding="utf-8") for f in sorted(ui.glob("*.js"))))
     rows = text_rows(tables, fields)
     hrows, errors = help_rows(ui / "hilfe")
     return rows + hrows, errors

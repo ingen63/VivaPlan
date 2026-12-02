@@ -16,8 +16,20 @@ const SHOWN_ELSEWHERE: &[(&str, &str)] = &[
     ("taxes.deductions.*.taxBill", "section Taxes, dialog «Steuerrechnung»"),
 ];
 
+/// The scripts of the user interface together (#318: `app.js` is split per area).
 fn app_js() -> String {
-    std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/ui/app.js")).unwrap()
+    let ui = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../app/ui");
+    let mut files: Vec<_> = std::fs::read_dir(&ui)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "js"))
+        .collect();
+    files.sort();
+    files
+        .iter()
+        .map(|p| std::fs::read_to_string(p).unwrap())
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// The app builds the input of a field with a path ending in its key (`"wealth.cash"`, `` `${p}.lumpsum` ``).
