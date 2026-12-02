@@ -155,6 +155,24 @@ class GateTest(unittest.TestCase):
         extra = "\n#[test]\nfn t() {\n    let v: Vec<_> = (0..3).skip(1).collect();\n    assert_eq!(v.len(), 2);\n}\n"
         self.assertIsNone(self.change_test(RUST_TEST + extra))
 
+    def test_markers_inside_strings_are_ignored(self):
+        extra = ('\n#[test]\nfn t() {\n    let src = "#[ignore] test.only( skip: true";\n'
+                 '    assert_eq!(src.len(), 36);\n}\n')
+        self.assertIsNone(self.change_test(RUST_TEST + extra))
+
+    def test_dart_skip_with_reason_blocks(self):
+        self.r.write("app/test/b_test.dart", "void main() {\n  test('b', () {\n    expect(1, 1);\n  });\n}\n")
+        self.r.commit("Dart (#2)")
+        self.r.hook()
+        out = self.change_test(
+            "void main() {\n  test('b', () {\n    expect(1, 1);\n  }, skip: 'later');\n}\n",
+            msg="Skip (#3)", path="app/test/b_test.dart")
+        self.assertBlocked(out, "Skip")
+
+    def test_rust_ignore_with_reason_blocks(self):
+        out = self.change_test(RUST_TEST.replace("#[test]\n", '#[test]\n#[ignore = "slow"]\n'))
+        self.assertBlocked(out, "Skip")
+
     def test_justification_line_allows_and_reports(self):
         out = self.change_test(RUST_TEST.replace("    assert_eq!(sum(1, 2), 3);\n", ""),
                                msg="Change (#2)\n\nTest: #2 Summe ist laut Anforderung entfallen")

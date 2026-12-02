@@ -110,8 +110,24 @@ def parse_diff(text: str) -> list[FileDiff]:
     return files
 
 
+DOUBLE_QUOTED_RE = re.compile(r'"(?:[^"\\\n]|\\.)*"')
+SINGLE_QUOTED_RE = re.compile(r"'(?:[^'\\\n]|\\.)*'")
+
+
+def strip_strings(line: str) -> str:
+    """Empties string literals, so markers or assertions inside test data do not count.
+
+    `skip: 'reason'` keeps its quotes (`skip: ''`) and still counts as a marker. Single quotes are
+    left alone when the line looks like Rust (lifetimes such as `&'a str`).
+    """
+    line = DOUBLE_QUOTED_RE.sub('""', line)
+    if not re.search(r"&'\w|<'\w|'\w+\s*[,>:]", line):
+        line = SINGLE_QUOTED_RE.sub("''", line)
+    return line
+
+
 def code_lines(lines: list[str]) -> list[str]:
-    return [l for l in lines if l.strip() and not COMMENT_RE.match(l)]
+    return [strip_strings(l) for l in lines if l.strip() and not COMMENT_RE.match(l)]
 
 
 def count(regex: re.Pattern[str], lines: list[str]) -> int:
