@@ -897,11 +897,11 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #315/AK6 | Coverage nicht unter der Baseline. | ☑ | **gilt** (nicht abgedeckte Zeilen 410→370, 230→188, 304→254; Prozent wegen `tests.rs` nicht vergleichbar) | `cargo llvm-cov nextest` | 02.12.2026 ok (Messung) |
 | #315/AK7 | Reduzierte Komplexität (Komplexität ≤ 15, Verschachtelung ≤ 4, Funktionen ≤ 60, Dateien ≤ 500). | ☑ | **gilt** in der Fassung der Teil-Issues (≤ 100/25 ausser `legacy.rs::import`, 60/15 für neuen Code) | `make clippy` (`clippy.toml` 60/15) | 02.12.2026 ok (Messung) |
 | #315/AK8 | Keine neuen Linter-Warnungen. | ☑ | **gilt** (ESLint bewusst weggelassen) | `make clippy` | 02.12.2026 ok (0 Warnungen) |
-| #315/AK9 | Weniger Duplikate. | ☐ | **gilt** | – | nicht geprüft: gehört zum Review (AK13) |
-| #315/AK10 | Klare Struktur und Benennung. | ☐ | **gilt** | – | teilweise: Struktur durchgesehen (`validate/`, `sim/`, UI-Skripte); Beurteilung im Review (AK13) |
+| #315/AK9 | Weniger Duplikate. | ☐ | **gilt** | – | 02.12.2026 nicht erfüllt (Review Claude: Doppelungen in `validate/`, `sim/`, Testhilfen, Oberfläche; Kommentar in #315); Folge: #392, #393, #395 |
+| #315/AK10 | Klare Struktur und Benennung. | ☐ | **gilt** | – | 02.12.2026 teilweise (Review Claude: `sim/compile.rs` zu gross, `Run` in `mod.rs`, Namen, Aktionen/`Pref` in der Oberfläche, Rechenlogik in der Oberfläche); Folge: #394, #395, #396, #397 |
 | #315/AK11 | Performance stabil (±5 %). | ☑ | **gilt** | `make reference-run` | 02.12.2026 ok (1.81 → 1.65 s, 30.8 → 30.5 MiB) |
 | #315/AK12 | Saubere Dokumentation. | ☐ | **gilt** (Entscheidungen in `docs/ENTWICKLUNG.md` statt `docs/adr/`) | Durchsicht | 02.12.2026 teilweise: ENTWICKLUNG, TESTS, CLAUDE.md ok; tote Links in ABNAHME (#390) |
-| #315/AK13 | Code-Review durch den Menschen und eine nicht beteiligte Claude-Instanz, freigegeben. | ☐ | **gilt** | – | offen: Review und Freigabe durch den Menschen |
+| #315/AK13 | Code-Review durch den Menschen und eine nicht beteiligte Claude-Instanz, freigegeben. | ☐ | **gilt** | – | 02.12.2026 teilweise: Review durch Claude erledigt (drei Durchgänge, Kommentar in #315); offen: Durchsicht und Freigabe durch den Menschen |
 
 ### #383 KI-Paket startet immer den Rechenkern der installierten App
 
