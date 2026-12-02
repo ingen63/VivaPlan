@@ -320,7 +320,8 @@ des macOS-Bundles». Lokal geht dasselbe von Hand nach `npx tauri build`.
 
 Unter macOS baut der Git-Hook `tools/git-hooks/post-commit` nach jedem Commit, der Rechenkern,
 Oberfläche oder Cargo-Dateien ändert, die App im Hintergrund und ersetzt `/Applications/VivaPlan.app`
-(Skript `tools/build-install.sh`, Protokoll in `target/build-install.log`). Reine Test- und Dokumentationscommits
+(Skript `tools/build-install.sh`, Protokoll in `target/build-install.log`; wie der Lauf «Installationspakete» mit dem
+KI-Paket für Claude Desktop in `Contents/Resources/VivaPlan.mcpb`, #384). Reine Test- und Dokumentationscommits
 lösen keinen Build aus. Für einen einzelnen Commit abschalten: `BUILD_INSTALL=0 git commit …`.
 Nach jedem Push auf `main` holt `tools/git-hooks/pre-push` im Hintergrund die Übersichtsseite «Testqualität» des
 GitHub-Laufs nach `local/test-quality/report/` (`tools/fetch-report.sh`, docs/TESTS.md; abschalten mit `FETCH_REPORT=0 git push`).

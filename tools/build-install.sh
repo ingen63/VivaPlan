@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the desktop app (macOS only, with the command line vivaplan, #206) and replaces /Applications/VivaPlan.app.
+# Builds the desktop app (macOS only, with the command line vivaplan, #206, and the one-click package for Claude
+# Desktop in its resources, #384, as the package build does) and replaces /Applications/VivaPlan.app.
 # Started in the background by the git hook post-commit, but also works by hand:
 #   tools/build-install.sh
 # If a build is already running, a new one is only queued; the running build then builds once more,
@@ -38,7 +39,19 @@ while :; do
     (cd crates/app && npm install) || { echo "build-install: npm install fehlgeschlagen."; exit 1; }
   fi
 
-  if ! (cd crates/app && npx tauri build --config tauri.cli.conf.json --bundles app); then
+  # #384: the package for Claude Desktop first, from the command line of the same commit; it goes into the bundle
+  if ! cargo build -q --release -p vivaplan-cli -p vivaplan-mcpb; then
+    echo "build-install: Build von $sha fehlgeschlagen, installierte App bleibt unverändert."
+    exit 1
+  fi
+  rm -rf target/release/bundle/mcpb
+  if ! pkg=$(python3 tools/mcpb.py build --starter target/release/vivaplan-mcpb --binary target/release/vivaplan \
+    --out target/release/bundle/mcpb); then
+    echo "build-install: KI-Paket von $sha fehlgeschlagen, installierte App bleibt unverändert."
+    exit 1
+  fi
+  resource="{\"bundle\":{\"resources\":{\"../../$pkg\":\"VivaPlan.mcpb\"}}}"
+  if ! (cd crates/app && npx tauri build --config tauri.cli.conf.json --config "$resource" --bundles app); then
     echo "build-install: Build von $sha fehlgeschlagen, installierte App bleibt unverändert."
     exit 1
   fi

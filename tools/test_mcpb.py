@@ -92,10 +92,13 @@ class McpbTest(unittest.TestCase):
         self.assertEqual(mcpb.app_program(APP), BINARY)
 
     def test_issue_383_ak7_check_reports_wrong_refusals(self):
-        # #383/AK7: the check reports a server that does not refuse as expected (here: the app itself without starter)
-        command = lambda **kw: [str(BINARY), "mcp", "--mcpb-api=1", "--read-only=false"]  # noqa: E731
-        with tempfile.TemporaryDirectory() as tmp:
+        # #383/AK7: the check reports a server that does not refuse as expected (here: the app itself without starter);
+        # with a data folder of its own, so that the contract numbers are not recorded in the app's real data folder
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as data:
+            command = lambda **kw: [str(BINARY), "mcp", "--mcpb-api=1", "--read-only=false",  # noqa: E731
+                                    "--data-dir", data]
             errors = mcpb.check_refusals(command, Path(tmp))
+            self.assertEqual(json.loads((Path(data) / "mcpb.json").read_text())["mcpbApi"], 9999)
         self.assertEqual(len(errors), 2, errors)  # missing app and wrong folder; the contract numbers are refused
         self.assertTrue(any(e.startswith("app missing (AK4)") for e in errors), errors)
         self.assertTrue(any(e.startswith("wrong folder (AK5)") for e in errors), errors)
