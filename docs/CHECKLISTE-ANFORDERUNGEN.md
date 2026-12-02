@@ -89,6 +89,7 @@ Für Menschen zur Nachvollziehbarkeit; der Agent braucht die Tabelle beim Prüfe
 
 | Fehler | Frage, die ihn verhindert hätte |
 |---|---|
+| #403 Bau im Hintergrund bricht ohne Terminal ab | J2 |
 | #358 DMG gilt als beschädigt | J1 |
 | #350 Meilensteine und zusammengesetzte Werte roh an die KI | I1 |
 | #347 KI nennt Hilfsfeld statt Feld der App | I1 |
