@@ -21,12 +21,14 @@ ZERO="0000000000000000000000000000000000000000"
 
 # Overview page «Testqualität»: if the hook lets the push through, fetch the page that test-quality.yml
 # builds for the pushed main commit in the background (tools/fetch-report.sh). Switch off: FETCH_REPORT=0 git push
+# Tests replace the started script with FETCH_REPORT_SCRIPT=<path> (tools/test_git_hooks.py, #403).
+# shellcheck source=background.sh
+. "$(dirname "$0")/background.sh"
 report_sha=""
 start_report() {
   [ -n "$report_sha" ] && [ "${FETCH_REPORT:-1}" != "0" ] || return 0
   local root; root="$(git rev-parse --show-toplevel)"
-  mkdir -p "$root/local/test-quality"
-  nohup "$root/tools/fetch-report.sh" "$report_sha" >>"$root/local/test-quality/fetch-report.log" 2>&1 </dev/null &
+  run_detached "$root/local/test-quality/fetch-report.log" "${FETCH_REPORT_SCRIPT:-$root/tools/fetch-report.sh}" "$report_sha"
   echo "pre-push: Bericht Testqualität wird nach dem GitHub-Lauf geholt (Protokoll: local/test-quality/fetch-report.log)."
 }
 trap 'rc=$?; [ "$rc" -eq 0 ] && start_report; exit "$rc"' EXIT

@@ -329,6 +329,11 @@ lösen keinen Build aus. Für einen einzelnen Commit abschalten: `BUILD_INSTALL=
 Nach jedem Push auf `main` holt `tools/git-hooks/pre-push` im Hintergrund die Übersichtsseite «Testqualität» des
 GitHub-Laufs nach `local/test-quality/report/` (`tools/fetch-report.sh`, docs/TESTS.md; abschalten mit `FETCH_REPORT=0 git push`).
 Die Hooks gelten nach `git config core.hooksPath tools/git-hooks`.
+Beide Hooks starten ihr Skript mit dem Helfer `tools/git-hooks/background.sh` (`run_detached`, #403) statt mit
+`nohup`: eine Unterschale ignoriert SIGHUP, liest nichts, schreibt ins Protokoll und wird mit `disown` gelöst. Das geht
+mit und ohne Terminal (z. B. Commits aus Claude Code; `nohup` bricht dort mit «can't detach from console» ab), und der
+Hook wartet nicht. `tools/test_git_hooks.py` (in `make test-quiet`) prüft das ohne Terminal mit einer Attrappe (`BUILD_INSTALL_SCRIPT`,
+`FETCH_REPORT_SCRIPT` ersetzen das gestartete Skript).
 Zum Testen der Oberfläche im Browser (ohne Dateidialoge): `vivaplan ui-dev` aus dem Projektordner starten
 und <http://127.0.0.1:8787/> öffnen; der Server lauscht nur lokal.
 
