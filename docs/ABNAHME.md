@@ -881,16 +881,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK4 | `plan_save` speichert eine neue Planung als neue Datei in einem freigegebenen Ordner. | ☑ | **gilt** (relativer Pfad im ersten freigegebenen Ordner; ohne `--allow-dir` Fehler mit Hinweis) | `mcp::edit::tests::issue_269_ak4_…`, MCP `issue_269_ak2_ak4_new_plan_over_stdio` | 25.11.2026 ok (Tests) |
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
-
-### #395 Oberfläche: Aktionen, Grundbausteine und Formatierung vereinheitlichen
-
-[Issue #395](https://github.com/ingen63/VivaPlan/issues/395) · offen (Abhaken und Schliessen durch den Menschen) · Umsetzung: bab1e56
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #395/AK1 | Alle Skripte melden ihre Aktionen gleich an (`Object.assign(ACTIONS, …)`, `ACTIONS` im ersten Skript angelegt); `OPT_ACTIONS` entfällt. | ☐ | **gilt** (`ACTIONS` in `app.js`) | `e2e/unit/ui-scripts.test.js` «#395/AK1» | 02.12.2026 ok (Test grün) |
-| #395/AK2 | `Pref` und `Theme` stehen in einem Grundskript, das vor allen Nutzern geladen wird; `pctTxt` steht in `util.js`. | ☐ | **gilt** (`app.js`) | «#395/AK2» | 02.12.2026 ok (Test grün) |
-| #395/AK3 | Zahlen nur über die Hilfsfunktionen in `util.js` (kein eigenes `toLocaleString("de-CH", …)` ausserhalb); ein Test meldet neue Stellen. | ☐ | **gilt** (`fmtNum`, `pctTxt`, `fmtDateTime`) | «#395/AK3» (zwei Tests) | 02.12.2026 ok (Tests grün) |
-| #395/AK4 | Das Dialogmuster steht in einer Hilfsfunktion; die Registerkarte der Ergebnisse wird nur über eine Funktion gesetzt. | ☐ | **gilt** (`dialogClosed`, `setResultTab`) | «#395/AK4» | 02.12.2026 ok (Test grün) |
-| #395/AK5 | Aufgeräumt: Kommentare, `const tax` entfernt, Abschnitte in `editor-optimize.js` zusammengeführt, `editor-deductions.js` heisst nach seinem Inhalt. | ☐ | **gilt** (`editor-deductions-realestate-scenarios.js`) | «#395/AK5», Durchsicht | 02.12.2026 ok (Test grün, Durchsicht) |
-| #395/AK6 | Alle e2e-Tests grün, `make ui-texts` und Rauchtest grün. | ☐ | **gilt** | e2e (517), `make ui-texts`, `make ui-unit`, `tools/ui-smoke.sh` | 02.12.2026 ok (alle grün; Tauri-App von Hand nicht geprüft) |

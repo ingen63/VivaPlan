@@ -3511,6 +3511,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #394/AK4 | Namen nach Inhalt: `pillar3a_end` statt `ahv`/`ahv_of`; `blank_rest` nennt, was es prüft; überflüssige Begrenzung `t.account.min(len-1)` in `sim/property.rs` entfernt. | ☑ | **gilt** (`blank_wealth_properties_returns_and_withdrawal`; Begrenzung in `compile_properties` und `purchase_schedule`) | `issue_269_ak1_*`, `issue_373_*`, Suche ohne Fund | 02.12.2026 ok (Tests grün, Durchsicht) |
 | #394/AK5 | `.cargo/mutants.toml` nennt `sim/` statt `sim.rs`; Golden-Dateien unverändert. | ☑ | **gilt** (dazu feste Zeile in `after_sales` 1351 → 158) | `golden::*`, `cargo mutants --list`, `make reference-run` (Fingerabdruck `1c08c7ccfc2ce5e6` gleich) | 02.12.2026 ok (1594 Tests grün, keine Golden-Änderung) |
 
+### #395 Oberfläche: Aktionen, Grundbausteine und Formatierung vereinheitlichen
+
+[Issue #395](https://github.com/ingen63/VivaPlan/issues/395) · geschlossen · Umsetzung: bab1e56
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #395/AK1 | Alle Skripte melden ihre Aktionen gleich an (`Object.assign(ACTIONS, …)`, `ACTIONS` im ersten Skript angelegt); `OPT_ACTIONS` entfällt. | ☑ | **gilt** (`ACTIONS` in `app.js`) | `e2e/unit/ui-scripts.test.js` «#395/AK1» | 02.12.2026 ok (Test grün) |
+| #395/AK2 | `Pref` und `Theme` stehen in einem Grundskript, das vor allen Nutzern geladen wird; `pctTxt` steht in `util.js`. | ☑ | **gilt** (`app.js`) | «#395/AK2» | 02.12.2026 ok (Test grün) |
+| #395/AK3 | Zahlen nur über die Hilfsfunktionen in `util.js` (kein eigenes `toLocaleString("de-CH", …)` ausserhalb); ein Test meldet neue Stellen. | ☑ | **gilt** (`fmtNum`, `pctTxt`, `fmtDateTime`) | «#395/AK3» (zwei Tests) | 02.12.2026 ok (Tests grün) |
+| #395/AK4 | Das Dialogmuster steht in einer Hilfsfunktion; die Registerkarte der Ergebnisse wird nur über eine Funktion gesetzt. | ☑ | **gilt** (`dialogClosed`, `setResultTab`) | «#395/AK4» | 02.12.2026 ok (Test grün) |
+| #395/AK5 | Aufgeräumt: Kommentare, `const tax` entfernt, Abschnitte in `editor-optimize.js` zusammengeführt, `editor-deductions.js` heisst nach seinem Inhalt. | ☑ | **gilt** (`editor-deductions-realestate-scenarios.js`) | «#395/AK5», Durchsicht | 02.12.2026 ok (Test grün, Durchsicht) |
+| #395/AK6 | Alle e2e-Tests grün, `make ui-texts` und Rauchtest grün. | ☑ | **gilt** | e2e (517), `make ui-texts`, `make ui-unit`, `tools/ui-smoke.sh` | 02.12.2026 ok (alle grün; Tauri-App von Hand nicht geprüft) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
