@@ -627,6 +627,11 @@ beschreibt alle Bausteine samt Doku-Kommentaren (für `describe`, #219).
 `vary` (`Variation`: `values`, `range` [von, bis, Schritt], `follows`/`offset` oder `group` aus `GroupMember`),
 `metrics` (Messebene), `constraints`, `objective` (`maximize`, `minimize`, `weighted`, `score`), `search` (`grid`,
 `pattern`; `samples`, `seed`), `budget` (`paths` 1'000, `margin` 2, `top` 5, `confirmPaths` 10'000) und `confirm`.
+Code in `crates/engine/src/experiment.rs` (Grenzen, Schätzung der Dauer, Bewertung einer Variante, `evaluate`) und je
+Abschnitt ein Modul in `experiment/` (#401): `format.rs` (Format: `Experiment` und Teile, `schema`), `result.rs`
+(Ergebnis: `Status`, `EvaluateOut`, `ExperimentResult` und Teile), `check.rs` (Prüfung gegen das Schema mit `parse`
+und Prüfung des Inhalts), `space.rs` (Variationsraum: `Branch`, `expand`, `count`, `settings_of`), `evaluate.rs`
+(Ablauf von `evaluate_as`).
 
 - **Prüfung:** `experiment::parse` prüft erst gegen das eigene Schema (unbekannte Schlüssel, Typen, feste Werte, mit
   Pfad wie `vary[0].values[1]` und gültigen Werten), dann den Inhalt: jeder Wert per `fieldpath::set` gegen die Planung,
