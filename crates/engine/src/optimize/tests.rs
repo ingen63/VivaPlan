@@ -1178,3 +1178,89 @@ fn issue_248_ak1_optimized_patch_keeps_the_line_before_retirement() {
         assert_eq!(*b, if *m < retire { *a } else { 0.55 }, "{}", m.iso());
     }
 }
+
+// ---- #400 ----
+
+/// Lines of code of a source file: without empty lines and comment lines.
+fn code_lines(source: &str) -> usize {
+    source
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with("//"))
+        .count()
+}
+
+/// #400/AK1: `optimize.rs` is split into one module per section under `optimize/`; every file has at most about 500
+/// lines of code (without tests).
+#[test]
+fn issue_400_ak1_one_module_per_section_and_files_short() {
+    let files = [
+        ("optimize.rs", include_str!("../optimize.rs")),
+        ("adjust.rs", include_str!("adjust.rs")),
+        ("metrics.rs", include_str!("metrics.rs")),
+        ("search.rs", include_str!("search.rs")),
+        ("request.rs", include_str!("request.rs")),
+    ];
+    let has = |name: &str, text: &str| files.iter().any(|(n, s)| *n == name && s.contains(text));
+    assert!(has("optimize.rs", "pub struct Objective {"));
+    assert!(has("optimize.rs", "pub fn param_defs("));
+    assert!(has("optimize.rs", "pub fn catalog("));
+    assert!(has("adjust.rs", "pub fn with_params("));
+    assert!(has("adjust.rs", "fn model_default("));
+    assert!(has("metrics.rs", "pub fn evaluate_metrics("));
+    assert!(has("metrics.rs", "pub fn evaluate("));
+    assert!(has("search.rs", "pub fn optimize_strategy("));
+    assert!(has("search.rs", "pub fn compare_strategy("));
+    assert!(has("request.rs", "pub struct Request {"));
+    assert!(has("request.rs", "pub fn run_request("));
+    assert!(!has("optimize.rs", "pub fn run_request("));
+    for (name, source) in files {
+        let lines = code_lines(source);
+        assert!(lines <= 500, "{name} has {lines} lines of code");
+    }
+}
+
+/// Numbers rounded to 6 significant digits, so that the last bits of the floating point library of another
+/// platform do not change the fingerprint.
+fn rounded(v: &Value) -> Value {
+    match v {
+        Value::Number(n) if n.is_f64() => json!(format!("{:.5e}", n.as_f64().unwrap())),
+        Value::Array(a) => Value::Array(a.iter().map(rounded).collect()),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| (k.clone(), rounded(x))).collect()),
+        other => other.clone(),
+    }
+}
+
+/// FNV-1a over the text with rounded numbers: a fingerprint of a report.
+fn fingerprint(report: Report) -> u64 {
+    rounded(&report_without_time(report))
+        .to_string()
+        .bytes()
+        .fold(0xcbf2_9ce4_8422_2325, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        })
+}
+
+/// #400/AK2: The results of the optimization (search over two strategies, comparison of all strategies) are those
+/// before the split (fingerprints of the reports computed with the code before #400).
+#[test]
+fn issue_400_ak2_results_of_the_optimization_unchanged() {
+    let v = reuse_plan();
+    let dir = std::path::Path::new(".");
+    let search = Request {
+        strategies: vec!["fixed_rate".into(), "guardrails".into()],
+        paths: 5,
+        check_paths: 7,
+        samples: 1,
+        ..Default::default()
+    };
+    let compare = Request {
+        compare: true,
+        ..Default::default()
+    };
+    let got: Vec<u64> = [search, compare]
+        .iter()
+        .map(|r| fingerprint(run_request(&v, dir, None, r).unwrap()))
+        .collect();
+    assert_eq!(got, [0x1a42_f61c_a7ba_9c02, 0xc18f_b426_bb80_b55c], "{got:x?}");
+}

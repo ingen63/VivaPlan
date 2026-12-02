@@ -1316,6 +1316,11 @@ Quartal); der Import meldet das. Mehrere Kapitalbezüge (`LumpsumRatio`) werden 
   (`optimization.property`, CLI `--property planned|never-sell|both`) rechnet wie geplant, mit `realestate.neverSell`
   oder beides (`Outcome.neverSell`, `patch.neverSell`); ohne eigene Immobilie nur «wie geplant». `Metrics.endTotal`:
   nominales Endvermögen bei 1, 5, 50, 95 und 99 % (`END_PERCENTS`), gewählt wie in `batch::summarize`.
+  Code in `crates/engine/src/optimize.rs` (Ziel `Objective`, Kennzahlen `Metrics`, Parameter `ParamDef`, Strategien,
+  Bandbreiten, `catalog`) und je Abschnitt ein Modul in `optimize/` (#400): `adjust.rs` (Planung anpassen:
+  `with_params`, aktuelle Werte und Standardwerte), `metrics.rs` (Kennzahlen: `evaluate_metrics`, `evaluate`),
+  `search.rs` (Suche: Startpunkte, Mustersuche, `optimize_strategy`, `compare_strategy`), `request.rs` (Anfrage aus
+  Kommandozeile und Oberfläche: `Request`, `Report`, Prüfungen, Fortschritt, `run_request`).
   `Metrics.floorShare` (#205): Anteil der Monate ab Pensionierung mit `MonthRecord.at_floor` (die Untergrenze hebt die
   Lebenshaltung der Ausgaberegel an, `rule_living_bound`), gemittelt über die Pfade; fehlt ohne Untergrenze
   (`Simulator::has_floor`) und in Berichten vor #205. Ab `FLOOR_HINT_SHARE` (50 %) zeigen App und CLI einen Hinweis.
