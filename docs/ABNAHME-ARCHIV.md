@@ -529,6 +529,21 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #103/AK4 | Der Geltungsbereich der Hochrechnung im Startjahr ist festgelegt, getestet und in `docs/ENTWICKLUNG.md` beschrieben. | ☑ | **gilt** | [buckets_need.rs](../crates/engine/tests/buckets_need.rs) `issue_99_ak4_a_pension_fund_withdrawal_recomputes_the_need_from_the_withdrawal_month` | 16.11.2026 ok |
 | #103/AK5 | Ändert sich ein Ergebnis der Golden-Dateien, steht die Begründung im Issue. | ☑ | **gilt** | `golden::golden_masters` (nur 08 geändert, Begründung im Issue) | 16.11.2026 ok |
 
+### #108 CSV-Export der Jahreswerte
+
+[Issue #108](https://github.com/ingen63/VivaPlan/issues/108) · geschlossen · Umsetzung: aaafad7
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #108/AK1 | Knopf «Als CSV speichern…» in der Karte «Jahreswerte», Speichern-Dialog des Systems mit Vorschlag aus Planungsname und Lauf. | ☑ | **gilt** | `crates/app/src/tests.rs` «issue_108_ak1_…», [ui-csv.spec.js:39](../e2e/ui-csv.spec.js#L39), [ui-csv.spec.js:92](../e2e/ui-csv.spec.js#L92) | 02.12.2026 ok (Tests grün; installierte App nicht von Hand) |
+| #108/AK2 | Eine Zeile je Kalenderjahr, alle Spalten der Tabelle und die fünf Steuerspalten, auch wenn sie ausgeblendet sind. | ☑ | **gilt** | [ui-csv.spec.js:39](../e2e/ui-csv.spec.js#L39) | 02.12.2026 ok (e2e grün) |
+| #108/AK3 | Werte wie in der Tabelle gerundet; leere Zellen leer, «–» bleibt «–». | ☑ | **gilt** | [ui-csv.spec.js:39](../e2e/ui-csv.spec.js#L39) | 02.12.2026 ok (e2e vergleicht jede Zelle) |
+| #108/AK4 | Semikolon, Dezimalpunkt, keine Tausendertrennzeichen, UTF-8 mit BOM; unvollständige Jahre in eigener Spalte. | ☑ | **gilt** | `crates/engine/tests/files.rs` «issue_108_ak4_…», [ui-csv.spec.js:39](../e2e/ui-csv.spec.js#L39) | 02.12.2026 ok (Tests grün) |
+| #108/AK5 | Kopfzeilen mit Planung, Lauf, Sicht (mit Bezugsmonat) und Währung als Kommentarzeilen. | ☑ | **gilt** | [ui-csv.spec.js:39](../e2e/ui-csv.spec.js#L39) | 02.12.2026 ok (e2e grün) |
+| #108/AK6 | Sicht «heutige Kaufkraft» schreibt reale, «nominal» nominale Werte; Test an derselben Planung. | ☑ | **gilt** | [ui-csv.spec.js:76](../e2e/ui-csv.spec.js#L76) | 02.12.2026 ok (e2e grün) |
+| #108/AK7 | Abbrechen speichert nichts und zeigt keine Meldung; ein Schreibfehler zeigt eine Meldung mit Grund. | ☑ | **gilt** | `files.rs` «issue_108_ak7_…», `crates/app/src/tests.rs` «issue_108_ak7_…», [ui-csv.spec.js:104](../e2e/ui-csv.spec.js#L104) | 02.12.2026 ok (Tests grün) |
+| #108/AK8 | Hilfe (Ergebnisse, Jahreswerte) und `docs/BESCHREIBUNG.md` beschreiben den Export. | ☑ | **gilt** | kein Test (Durchsicht; Hilfetests #173 grün) | 02.12.2026 ok |
+
 ### #111 Oberflächentests unabhängig von der Rechnerlast
 
 [Issue #111](https://github.com/ingen63/VivaPlan/issues/111) · geschlossen · Umsetzung: a334c91, 200fc64
