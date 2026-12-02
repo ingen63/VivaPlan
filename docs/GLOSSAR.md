@@ -10,7 +10,7 @@ Namen verwendet.
 - Die Spalte «Bezeichner» gilt für neue und umgestellte Namen: Rust `snake_case` (Typen `UpperCamelCase`),
   JavaScript `camelCase`, Wortteile wie angegeben (`pension_fund` → `pensionFund`, `PensionFund`).
 - Die meisten Bezeichner stammen aus dem bestehenden Code (Datenmodell `crates/engine/src/model.rs`, Ergebnisse
-  `sim.rs`, `batch.rs`, `optimize.rs`). Wo der Code heute einen anderen Namen hat, steht er in «Bestehend».
+  `sim/result.rs`, `batch.rs`, `optimize.rs`). Wo der Code heute einen anderen Namen hat, steht er in «Bestehend».
 - **Serialisierte Namen bleiben unverändert**, auch wenn sie vom Glossar abweichen oder deutsch sind: Schlüssel der
   Projektdatei (`.vplan`, `.rplan`), Ergebnisfelder, IPC-Befehle, `data-*`-Attribute und CSS-Klassen. Die
   Umstellung ändert nur interne Namen, Kommentare und Testnamen.

@@ -50,7 +50,6 @@ EXCEPTIONS = {
     "crates/engine/src/optimize.rs": 320,
     "crates/engine/src/progress.rs": 320,
     "crates/engine/src/report.rs": 320,
-    "crates/engine/src/sim.rs": 319,
     "crates/engine/src/upgrade.rs": 320,
 }
 CFG_TEST = re.compile(r"\s*#\[cfg\(test\)\]\s*$")

@@ -19,7 +19,7 @@ exclude_re = [
     # Grenzwert |y1| = 1e-9: Die Formel und der Grenzwert n unterscheiden sich dort um weniger als die Rechengenauigkeit.
     "import\\.rs:\\d+:31: replace < with <= in bond_return",
     # Grenzwert |r| = 1e-9 bei der VPW-Rate: gleiches Ergebnis innerhalb der Rechengenauigkeit.
-    "sim\\.rs:\\d+:27: replace < with <= in vpw_rate",
+    "sim/mod\\.rs:\\d+:27: replace < with <= in vpw_rate",
     # Historischer Pfad: Ein Monat bzw. Jahre mehr Fortschreibung als nötig; die zusätzlichen Werte werden nie gelesen.
     "market\\.rs:\\d+:48: replace - with [+/] in historical_path",
     "market\\.rs:\\d+:51: replace - with \\+ in historical_path",
@@ -47,65 +47,65 @@ exclude_re = [
     # --- Simulation (sim.rs), gleichwertig ---
     # Folgekauf und Käufe «nach Verkauf»: «attempted» deckt «active» und «done» ab (gekauft oder entfallen heisst immer
     # versucht); die verkaufte Immobilie ist erledigt. Die Teilbedingungen sind redundant.
-    "sim\\.rs:\\d+:26: replace \\|\\| with && in Run<'a>::follow_up_purchase",
-    "sim\\.rs:\\d+:37: replace \\|\\| with && in Run<'a>::follow_up_purchase",
-    "sim\\.rs:\\d+:26: replace \\|\\| with && in Run<'a>::after_sales",
-    "sim\\.rs:\\d+:37: replace \\|\\| with && in Run<'a>::after_sales",
+    "sim/property\\.rs:\\d+:26: replace \\|\\| with && in Run<'a>::follow_up_purchase",
+    "sim/property\\.rs:\\d+:37: replace \\|\\| with && in Run<'a>::follow_up_purchase",
+    "sim/property\\.rs:\\d+:26: replace \\|\\| with && in Run<'a>::after_sales",
+    "sim/property\\.rs:\\d+:37: replace \\|\\| with && in Run<'a>::after_sales",
     # Kauf «nach Verkauf» entfällt: Ohne Immobilie im Besitz ist der Monat nach dem Verkauf schon vorgemerkt; mit einer
     # Immobilie im Besitz setzt die anschliessende Prüfung im selben Monat die Vormerkung zurück (ohne Folgen).
     # Ausnahme von der offenen Zeile: Spalte und Funktion treffen auch andere Bedingungen in after_sales; verschiebt sich
     # die Zeile, erscheint der Mutant wieder und der Eintrag wird nachgeführt.
-    "sim\\.rs:1351:20: delete ! in Run<'a>::after_sales",
+    "sim/property\\.rs:1351:20: delete ! in Run<'a>::after_sales",
     # Amortisation 0: Es kommen 0 Franken dazu (Schätzung, laufende Kosten, Quartalszahlung).
-    "sim\\.rs:\\d+:34: replace > with >= in Run<'a>::running_estimate",
-    "sim\\.rs:\\d+:34: replace > with >= in Run<'a>::properties",
+    "sim/mortgage\\.rs:\\d+:34: replace > with >= in Run<'a>::running_estimate",
+    "sim/property\\.rs:\\d+:26: replace > with >= in Run<'a>::tranche_month",
     # Verschiebungen von höchstens 1e-9 werden nicht gebucht: Überschuss genau gleich Ziel bucht nichts.
-    "sim\\.rs:\\d+:33: replace > with >= in Run<'a>::fill_pots",
-    "sim\\.rs:\\d+:34: replace > with >= in Run<'a>::fill_pots",
+    "sim/buckets\\.rs:\\d+:33: replace > with >= in Run<'a>::fill_pots",
+    "sim/buckets\\.rs:\\d+:34: replace > with >= in Run<'a>::fill_pots",
     # Vermögen genau gleich Reserve: Beide Zweige ergeben Bargeld = Vermögen, Anlagen 0.
-    "sim\\.rs:\\d+:28: replace < with <= in Run<'a>::rebalance",
+    "sim/withdrawal\\.rs:\\d+:28: replace < with <= in Run<'a>::rebalance",
     # Bedarf: Der Monat m liegt nie nach dem Planende, es zählt immer mindestens ein Monat (n > 0).
-    "sim\\.rs:\\d+:22: replace > with >= in Run<'a>::plan_basis",
+    "sim/withdrawal\\.rs:\\d+:22: replace > with >= in Run<'a>::plan_basis",
     # Aktienrendite: Die Renditen des Monats sind beim Aufruf schon verbucht (k < Länge); die Begrenzung greift nie.
-    "sim\\.rs:\\d+:49: replace - with [+/] in Run<'a>::stock_return",
+    "sim/withdrawal\\.rs:\\d+:49: replace - with [+/] in Run<'a>::stock_return",
     # Start im Januar (k = 0): Teuerungsfaktor 1, die AHV bleibt gleich.
-    "sim\\.rs:\\d+:36: replace > with >= in Run<'a>::execute",
+    "sim/month\\.rs:\\d+:32: replace > with >= in Run<'a>::begin_month",
     # Einmalbetrag 0: zählt als Ausgabe 0.
-    "sim\\.rs:\\d+:32: replace < with <= in Run<'a>::execute",
+    "sim/month\\.rs:\\d+:28: replace < with <= in Run<'a>::book_extras",
     # Reservierung von 0 (Verkauf ohne Erlös): wirkt nur auf das Protokoll der Töpfe (Eintrag über 0), nicht auf die
     # Beträge. Ein Verkauf ohne Erlös reserviert ohnehin nichts (net > 0 vorausgesetzt).
-    "sim\\.rs:\\d+:19: replace > with >= in Run<'a>::mark_reservation",
+    "sim/buckets\\.rs:\\d+:19: replace > with >= in Run<'a>::mark_reservation",
     # C2 und Notverkauf, während ein Verkaufserlös reserviert ist: Die Reservierung besteht nur im Verkaufsmonat; dass
     # die Töpfe im selben Monat nicht reichen und noch eine Immobilie im Besitz ist, setzt eine zweite Immobilie und
     # einen Verkauf mit Folgekauf im selben Monat voraus. Bewusst nicht getestet (Entscheid zu #40).
-    "sim\\.rs:\\d+:43: replace - with \\+ in Run<'a>::cover_payments",
-    "sim\\.rs:\\d+:34: replace > with (==|>=|<) in Run<'a>::cover_payments",
+    "sim/buckets\\.rs:\\d+:43: replace - with \\+ in Run<'a>::cover_payments",
+    "sim/buckets\\.rs:\\d+:34: replace > with (==|>=|<) in Run<'a>::cover_payments",
     # PK-Kapitalbezug: Die Steuer t liegt zwischen 0 und dem Bezug, lump − t > 0 gilt genau dann, wenn lump + t > 0 bzw.
     # lump / t > 0.
-    "sim\\.rs:\\d+:29: replace - with [+/] in Run<'a>::execute",
+    "sim/month\\.rs:\\d+:17: replace - with [+/] in Run<'a>::pk_payout",
 
     # --- Simulation (sim.rs), Grenzfälle ---
     # Tragbarkeit bei der Erneuerung: Vermögen nach der Einmalzahlung genau 0 bzw. genau auf dem Notverkaufskriterium.
-    "sim\\.rs:\\d+:39: replace < with <= in Run<'a>::renewal_affordability",
-    "sim\\.rs:\\d+:60: replace < with <= in Run<'a>::renewal_affordability",
+    "sim/mortgage\\.rs:\\d+:30: replace < with <= in Run<'a>::renewal_obstacle",
+    "sim/mortgage\\.rs:\\d+:62: replace < with <= in Run<'a>::renewal_obstacle",
     # Kauf: Vermögen genau gleich den Eigenmitteln.
-    "sim\\.rs:\\d+:19: replace < with <= in Run<'a>::try_buy",
+    "sim/mortgage\\.rs:\\d+:19: replace < with <= in Run<'a>::try_buy",
     # Phase 8: Topf 1 genau 0 (≤ statt <).
-    "sim\\.rs:\\d+:42: replace < with <= in Run<'a>::bucket_step",
+    "sim/buckets\\.rs:\\d+:42: replace < with <= in Run<'a>::bucket_step",
     # C1: Rundungstoleranz −0.005 statt +0.005.
-    "sim\\.rs:\\d+:49: delete - in Run<'a>::cover_payments",
+    "sim/buckets\\.rs:\\d+:49: delete - in Run<'a>::cover_payments",
     # Guardrails: Vermögen genau 0, Rate genau gleich Start- bzw. Grenzrate.
-    "sim\\.rs:\\d+:50: replace > with >= in Run<'a>::update_budget",
-    "sim\\.rs:\\d+:73: replace > with >= in Run<'a>::update_budget",
-    "sim\\.rs:\\d+:25: replace > with >= in Run<'a>::update_budget",
-    "sim\\.rs:\\d+:32: replace < with <= in Run<'a>::update_budget",
+    "sim/withdrawal\\.rs:\\d+:50: replace > with >= in Run<'a>::update_budget",
+    "sim/withdrawal\\.rs:\\d+:73: replace > with >= in Run<'a>::update_budget",
+    "sim/withdrawal\\.rs:\\d+:25: replace > with >= in Run<'a>::update_budget",
+    "sim/withdrawal\\.rs:\\d+:32: replace < with <= in Run<'a>::update_budget",
     # Rendite nur bei positivem Vermögen: Vermögen genau 0.
-    "sim\\.rs:\\d+:23: replace > with >= in Run<'a>::execute",
+    "sim/month\\.rs:\\d+:19: replace > with >= in Run<'a>::returns",
     # Aufgebraucht: Rundungstoleranz 0.005 (≤ statt <).
-    "sim\\.rs:\\d+:24: replace < with <= in Run<'a>::execute",
+    "sim/month\\.rs:\\d+:20: replace < with <= in Run<'a>::evaluate",
     # --- #124 (voller Lauf vom 16.11.2026), gleichwertig ---
     # Säule 3a: Eine Einzahlung von 0 erhöht das Guthaben um 0.
-    "sim\\.rs:\\d+:33: replace > with >= in Run<'a>::pillar3a",
+    "sim/pillar3a\\.rs:\\d+:33: replace > with >= in Run<'a>::pillar3a",
     # Korrelation: Die Abweichungen vom Mittelwert summieren sich zu 0; (x + mx)·(y − my) und (x − mx)·(y + my) ergeben
     # dieselbe Kovarianz.
     "calibrate\\.rs:\\d+:(52|63): replace - with \\+ in corr",
@@ -144,8 +144,8 @@ exclude_re = [
 
     # --- #124, Grenzfälle ---
     # Säule 3a: Wunschbetrag genau Guthaben + 0.005, Rest genau 0.005 (Rundungstoleranz).
-    "sim\\.rs:\\d+:58: replace > with >= in Run<'a>::pillar3a",
-    "sim\\.rs:\\d+:25: replace > with >= in Run<'a>::pillar3a",
+    "sim/pillar3a\\.rs:\\d+:58: replace > with >= in Run<'a>::pillar3a",
+    "sim/pillar3a\\.rs:\\d+:25: replace > with >= in Run<'a>::pillar3a",
     # Gewichte der Regionen: Summe genau 1 ± 1e-6.
     "strategy\\.rs:\\d+:24: replace > with >= in weight_issue",
     # Alter genau auf der Grenze ± 1e-9 (Import und Prüfung).
@@ -215,7 +215,7 @@ exclude_re = [
     "series_text\\.rs:\\d+:14: replace > with >= in parts",
     # Kapitalsteuer: `year_capital` hat einen Eintrag je Person, der Index der Person ist immer kleiner; die Grenze
     # `len − 1` greift nie (`len + 1` und `len / 1` ebenso wenig).
-    "sim\\.rs:\\d+:48: replace - with [+/] in Run<'a>::capital_tax",
+    "sim/run\\.rs:\\d+:48: replace - with [+/] in Run<'a>::capital_tax",
     # Sprache wählen: Tabellen und Liste der Sprachen enthalten dieselben Sprachen (`every_language_has_a_compiled_table`),
     # die zweite Bedingung ändert das Ergebnis nie.
     "i18n\\.rs:\\d+:(45: replace && with \\|\\||83: replace == with !=) in pick",

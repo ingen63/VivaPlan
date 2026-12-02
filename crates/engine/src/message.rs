@@ -891,7 +891,7 @@ codes! {
     preview_model_and_series => "Preview with the model's expected stock return ({stocks:pct1} % per year) and the averages of the time series: bonds {bonds:pct1} %, inflation {inflation:pct1} % per year.",
     preview_model => "Preview with the model's expected stock return ({stocks:pct1} % per year).",
     preview_series => "Preview with the averages of the time series: stocks {stocks:pct1} %, bonds {bonds:pct1} %, inflation {inflation:pct1} % per year.",
-    // Simulation (sim.rs)
+    // Simulation (sim/)
     plan_errors => "{errors:lines}",
     tranche_period_start_missing => "{name}: start of the current mortgage period missing",
     property_reference_missing => "{name}: property “{id}” does not exist",

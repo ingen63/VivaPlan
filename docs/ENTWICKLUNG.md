@@ -9,6 +9,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | Ordner | Inhalt |
 |---|---|
 | `crates/engine/` | Bibliothek: Datenmodell, Simulation, Zeitreihen, Steuern, Prüfung, Import alter Konfigurationen; Tests unter `tests/` |
+| `crates/engine/src/sim/` | Monatliche Simulation (#319): `mod.rs` (Simulator, Zustand des Laufs), `compile.rs` (Planung übersetzen), `month.rs` (Monatsschritt in der Reihenfolge der Modulbeschreibung), `property.rs` und `mortgage.rs` (Immobilien, Hypothek, Tragbarkeit), `pillar3a.rs`, `withdrawal.rs` und `buckets.rs` (Entnahme, «3-Topf»), `taxes.rs`, `result.rs` (Ergebnisse), `views.rs` (Ansichten AHV und Säule 3a), Unit-Tests in `tests.rs` |
 | `crates/engine/data/` | Datenbibliothek: ausgelieferte Zeitreihen (`Shiller CHF.csv`, `Shiller USD.csv`, `Welt (JST).csv`), die Steuerdatei `steuern-<Jahr>.json` (#63) sowie in `crates/engine/data/quellen/` SNB-Auszüge und die JST-Tabelle mit Auszug (die Shiller-Originaldatei wird nicht mitgeliefert, siehe `QUELLEN.md`) |
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver) |
@@ -1418,7 +1419,7 @@ Kommentarzeilen, `cognitive_complexity` die Verschachtelung von Verzweigungen un
   und `make clippy` sowie der Job `clippy` machen jede Warnung zum Fehler. Neuer Code kann die Grenzen also nicht
   unbemerkt überschreiten. Nach #320 sinken die Grenzen auf 60 Zeilen und Komplexität 15.
 - **Bestehende Ausnahmen** tragen `#[allow(clippy::too_many_lines, …, reason = "split up in #319")]` mit dem Teil-Issue,
-  das sie abbaut: `sim.rs` → #319, alle übrigen → #320 (`validate.rs` ist seit #317 das Modul `validate/`). `legacy.rs::import` (Lesen alter Formate,
+  das sie abbaut: alle übrigen → #320 (`validate.rs` ist seit #317 das Modul `validate/`, `sim.rs` seit #319 das Modul `sim/`). `legacy.rs::import` (Lesen alter Formate,
   eingefroren) bleibt eine begründete Ausnahme. Eine neue Ausnahme braucht eine Begründung im Issue.
 - **Unit-Tests in eigener Datei:** Ein Modul bindet seine Unit-Tests mit `#[cfg(test)] mod tests;` ein, der Inhalt
   steht in `<modul>/tests.rs` (bei `foo.rs` also `foo/tests.rs`). Die Tests sehen weiter die privaten Funktionen
