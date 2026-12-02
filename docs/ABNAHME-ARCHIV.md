@@ -3573,6 +3573,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #399/AK2 | Die Antwort von `describe` (alle Abschnitte) ist unverändert; ein bestehender oder neuer Test vergleicht sie. | ☑ | **gilt** (Ausgabe vorher/nachher bytegleich, ohne gemessene `performance`) | Vergleich mit `cmp`, `describe/tests.rs` «issue_399_ak2_…», `tests/describe.rs` | 02.12.2026 ok (Vergleich und Tests) |
 | #399/AK3 | Alle Tests grün (`make test-quiet`), `make clippy` ohne Warnungen, Golden-Dateien unverändert. | ☑ | **gilt** | `make test-quiet` (1613 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
 
+### #401 experiment.rs je Abschnitt in Module teilen
+
+[Issue #401](https://github.com/ingen63/VivaPlan/issues/401) · geschlossen · Umsetzung: e6792a5
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #401/AK1 | `experiment.rs` ist je Abschnitt in Module unter `experiment/` geteilt; jede Datei hat höchstens rund 500 Zeilen Code (ohne Tests). | ☑ | **gilt** (`experiment.rs` 236, `format.rs` 153, `result.rs` 93, `check.rs` 314, `space.rs` 124, `evaluate.rs` 493 Zeilen Code) | `experiment/tests.rs` «issue_401_ak1_…» | 02.12.2026 ok (Test grün) |
+| #401/AK2 | Format und Prüfung der Experimente (`evaluate`) sind unverändert, einschliesslich der Fehlermeldungen. | ☑ | **gilt** (Antwort von `evaluate` für 7 ungültige Experimente und `experiment::schema()` vorher/nachher bytegleich) | Vergleich mit `cmp`, `experiment/tests.rs` «issue_401_ak2_…», `tests/experiment.rs` | 02.12.2026 ok (Vergleich und Tests) |
+| #401/AK3 | Alle Tests grün (`make test-quiet`), `make clippy` ohne Warnungen, Golden-Dateien unverändert. | ☑ | **gilt** | `make test-quiet` (1615 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
+
 ### #402 Tabelle der Meldungen aus message.rs auslagern
 
 [Issue #402](https://github.com/ingen63/VivaPlan/issues/402) · geprüft, Abhaken und Schliessen durch die Leitung · Umsetzung: 6c8ed35
