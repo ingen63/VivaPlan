@@ -3373,6 +3373,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #380/AK3 | Der Kommentar in Z. 4536 rechnet richtig. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_266_ak2_counted_income_example` | 01.12.2026 ok (Code, nachgerechnet) |
 | #380/AK4 | `make english` und `make test-quiet` sind grün. | ☑ | **gilt** | `make english`, `make test-quiet` | 01.12.2026 ok (1555 Tests) |
 
+### #382 Versuch: KI-Paket startet die Kommandozeile der installierten App
+
+[Issue #382](https://github.com/ingen63/VivaPlan/issues/382) · geschlossen · Umsetzung: 1fd1474 (Ablauf in [QA.md](QA.md))
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #382/AK1 | Versuchspaket mit Starter startet `vivaplan` aus dem App-Bundle; Werkzeugliste, `describe` antwortet. | ☑ | **gilt** | von Hand in Claude Desktop | 01.12.2026 ok (von Hand) |
+| #382/AK2 | Felder der Installation (Planordner, «Nur lesen», Beta-Token) kommen an. | ☑ | **gilt** | von Hand, `tools/mcpb.py check` | 01.12.2026 ok (von Hand) |
+| #382/AK3 | Kein Gatekeeper; nach App-Update neue Version nach Neustart von Claude. | ☑ | **gilt** (Entscheid: wie #383/AK2) | von Hand nach Update auf 1.0.0-beta.5 | 02.12.2026 ok (von Hand; laufende Sitzung während des Updates nicht beobachtet) |
+| #382/AK4 | Ergebnis im Issue: geht / geht nicht. | ☑ | **gilt** | Kommentar im Issue | 01.12.2026 ok (geht) |
+
 ### #383 KI-Paket startet immer den Rechenkern der installierten App
 
 [Issue #383](https://github.com/ingen63/VivaPlan/issues/383) · geschlossen · Umsetzung: 04cc9c9
