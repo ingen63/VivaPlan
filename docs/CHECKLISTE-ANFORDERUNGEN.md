@@ -1,15 +1,25 @@
 # Checkliste für Anforderungen
 
-Fragen, die ein Issue-Entwurf beantworten muss, bevor die Umsetzung beginnt. Der Agent `requirements-engineer` prüft jeden Entwurf damit (Skill `issue-anlegen`, Schritt «Prüfen»). Nicht jede Frage passt zu jedem Issue. Eine passende Frage, die der Entwurf nicht beantwortet, wird entweder zu einem zusätzlichen Abnahmekriterium oder ausdrücklich als «bewusst ausserhalb» genannt.
+Fragen, die ein Issue-Entwurf beantworten muss, bevor die Umsetzung beginnt. Der Agent `requirements-engineer` prüft jeden Entwurf damit (Skill `issue-anlegen`, Schritt «Prüfen»).
 
-Die Liste wächst mit jedem Fehler aus der Nutzung (`found: usage`): Er bekommt in der Tabelle «Herkunft» eine Zeile mit der Frage, die ihn verhindert hätte. Gibt es diese Frage noch nicht, kommt sie in den passenden Abschnitt.
+**So wird geprüft**
+
+1. Abschnitt A gilt immer: Er prüft die Formulierung des Entwurfs, unabhängig vom Thema.
+2. Von B bis J zählen nur die Abschnitte, die der Entwurf berührt. Eine passende Frage, die der Entwurf nicht beantwortet, wird entweder zu einem zusätzlichen Abnahmekriterium oder ausdrücklich als «bewusst ausserhalb» genannt. Ein Abschnitt, der nicht passt, wird übersprungen und auch nicht als «bewusst ausserhalb» aufgeführt.
+
+**So wächst die Liste**
+
+- Jeder Fehler aus der Nutzung (`found: usage`) bekommt in der Tabelle «Herkunft» eine Zeile mit der Frage, die ihn verhindert hätte. Gibt es diese Frage noch nicht, kommt sie in den passenden Abschnitt.
+- Nummern bleiben fest, weil die Tabelle «Herkunft» und die Berichte des Agenten darauf verweisen. Eine überholte Frage wird gestrichen; ihre Nummer wird nicht neu vergeben. Neue Fragen bekommen die nächste freie Nummer im Abschnitt.
+- Fragen mit *(vorbeugend)* stammen nicht aus einem bekannten Fehler, sondern aus einer Durchsicht der Liste.
 
 ## A Prüfbarkeit
 
 - A1 Lässt sich jedes Kriterium mit einem Test oder einem eindeutigen Handgriff prüfen? Kein «übersichtlicher», «schneller», «korrekt» ohne Massstab.
-- A2 Hat jede Rechenregel ein Beispiel mit erfundenen Zahlen und dem erwarteten Ergebnis?
+- A2 Hat jede Rechenregel ein kleines, von Hand nachrechenbares Beispiel mit erfundenen Zahlen und dem erwarteten Ergebnis?
 - A3 Ist gesagt, was mit bestehenden Planungen geschieht: rechnen sie unverändert (Golden-Dateien gleich), oder ändern sich Zahlen mit Begründung (`Golden: #Nr`)?
 - A4 Sind Hilfe, `docs/BESCHREIBUNG.md` und die Spezifikation als Kriterium genannt, wenn sich Verhalten oder Begriffe ändern?
+- A5 Ist gesagt, wie ältere Projektdateien beim Öffnen übernommen werden (fehlende, umbenannte oder entfallene Felder, Vorgabewerte)? *(vorbeugend)*
 
 ## B Zeit und Kalender
 
@@ -23,7 +33,8 @@ Die Liste wächst mit jedem Fehler aus der Nutzung (`found: usage`): Er bekommt 
 
 - C1 Gilt die Regel bei **einer** und bei **zwei** Personen? Was ist mit «verheiratet», wenn nur eine Person geplant wird?
 - C2 Welche Regeln brauchen zwingend zwei Personen (Plafond, Zweitverdienerabzug, getrennte Kapitalbezüge), und bleiben sie bei einer Person aus?
-- C3 Was gilt nach dem Tod einer Person, bei Vorbezug oder Aufschub?
+- C3 Bleibt die Regel richtig, obwohl der Todesfall einer Person nicht gerechnet wird (die Planung rechnet, als lebten beide bis zum Ende)? Ist die Grenze in der Hilfe genannt, wo sie das Ergebnis verändert?
+- C4 Was gilt bei Vorbezug oder Aufschub von AHV und PK (Kürzung oder Zuschlag, Stichtag, Zusammenspiel mit Einkommen und Steuern)?
 
 ## D Bezugsgrösse und Doppelzählung
 
@@ -33,7 +44,7 @@ Die Liste wächst mit jedem Fehler aus der Nutzung (`found: usage`): Er bekommt 
 
 ## E Nominal, real, Teuerung
 
-- E1 Ist jeder Betrag als nominal oder in heutiger Kaufkraft bezeichnet, in Eingabe, Rechnung und Anzeige?
+- E1 Ist jeder Betrag als nominal oder in heutiger Kaufkraft bezeichnet, in Eingabe, Rechnung, Anzeige, Export und in den Antworten an die KI?
 - E2 Was geschieht bei **negativer Teuerung** (Deflation)? Gibt es eine Schweizer Regel dazu (z. B. AHV-Rente nominal nie tiefer)?
 - E3 Bleiben Ordnungen und Monotonie in beiden Darstellungen erhalten (Perzentile aufsteigend nominal **und** real)? Wonach wird sortiert?
 
@@ -43,32 +54,36 @@ Die Liste wächst mit jedem Fehler aus der Nutzung (`found: usage`): Er bekommt 
 - F2 Was gilt bei leeren, fehlenden oder extremen Eingaben (sehr grosse Beträge, sehr hohes Alter, 0 %, 100 %)?
 - F3 Was gilt bei vielen Läufen (Monte Carlo) mit seltenen Pfaden?
 
-## G Gültigkeit über alle Varianten
+## G Gültigkeit über alle Varianten und Abläufe
 
 - G1 Gilt die Regel für **alle** Varianten, die das Konzept betrifft (alle Entnahmestrategien, alle Renditequellen, Modus «Wohnort» und eigene Tabellen)?
 - G2 Gilt sie überall, wo der Wert erscheint: Simulation, Vergleich, Optimierung, Ergebnisse, Kommandozeile, KI-Server?
 - G3 Haben neue Planung («Neu»), Beispielplanung und `plan_open new: true` dieselben Vorgaben?
 - G4 Machen Kommandozeile und App dieselben Prüfungen (z. B. auf ungültige Zahlen)?
+- G5 Was geschieht beim Abbrechen eines Dialogs und bei Rückgängig/Wiederholen (App, `plan_undo`): Wird die Änderung ganz zurückgenommen und wiederhergestellt, auch abhängige Werte? *(vorbeugend)*
 
 ## H Darstellung
 
 - H1 Passt jedes neue oder geänderte Feld bei der kleinsten Fensterbreite, mit dem grössten sinnvollen Wert (z. B. 99'999'999) und in der längsten Sprache (fr/it)?
-- H2 Wie viele Elemente stehen in einer Zeile, und was bricht um? Ändern sich andere Zeilen, die dieselbe Klasse nutzen?
+- H2 Wie viele Elemente stehen in einer Zeile, und was bricht um? Welche anderen Ansichten nutzen dasselbe Formular- oder Zeilen-Layout (dieselbe Klasse) und müssen mitgeprüft werden?
 - H3 Hat jeder neue Text einen Schlüssel in allen vier Sprachen, auch Schlüssel, die zur Laufzeit zusammengesetzt werden?
 
 ## I KI-Schnittstelle (`vivaplan mcp`, KI-Paket)
 
 - I1 Erscheint jeder Wert, den die KI dem Nutzer weitergibt, in den **Worten der App** (Bezeichnung, Einheit, Meilenstein mit Name und Alter, zusammengesetzte Werte aufgelöst, Hilfsfelder übersetzt)? Gilt das für jede Antwort (`evaluate`, `plan_apply`, `describe`, Fehler), nicht nur für die neue?
-- I2 Wie wird die KI realistisch fragen und was wird sie angeben (Bezeichnungen der App statt interner Werte, geratene Pfade mit `~/` oder absolut, nur Dateinamen)? Nennt jede Fehlermeldung einen Ausweg?
+- I2 Wie wird die KI realistisch fragen und was wird sie angeben (Bezeichnungen der App statt interner Werte, geratene Pfade mit `~/` oder absolut, nur Dateinamen)? In welcher Form werden Pfade zurückgegeben, und nennt jede Fehlermeldung einen Ausweg?
 - I3 Was gilt, wenn noch kein Ordner, keine Datei oder keine Planung besteht?
 - I4 Wie speichert die Host-App (Claude Desktop) Vorgaben und Platzhalter im Manifest? Werden sie dort aufgelöst?
 
-## J Auslieferung und Umgebung
+## J Auslieferung, Umgebung und Sicherheit
 
 - J1 Lässt sich die App aus dem Download auf einem frischen Mac mit aktueller macOS-Version installieren (Quarantäne durch den Browser, Signatur)?
 - J2 Hängt etwas vom Ordner, vom Benutzernamen oder von Einstellungen des Rechners ab?
+- J3 Bleiben Lesen und Schreiben in den erlaubten Ordnern (freigegebene Planordner, Datenordner der App), auch bei Pfaden mit `..`, Verknüpfungen oder fremden Dateien gleichen Namens? Wird nichts unbeabsichtigt überschrieben? *(vorbeugend)*
 
 ## Herkunft
+
+Für Menschen zur Nachvollziehbarkeit; der Agent braucht die Tabelle beim Prüfen nicht.
 
 | Fehler | Frage, die ihn verhindert hätte |
 |---|---|
