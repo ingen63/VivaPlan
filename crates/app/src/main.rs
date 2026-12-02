@@ -5,6 +5,7 @@
 
 mod i18n;
 mod links;
+mod mcpb;
 mod migrate;
 mod recent;
 mod update;
@@ -714,6 +715,26 @@ fn open_link(id: String) -> Result<(), String> {
     })
 }
 
+/// #384: path of the one-click package for Claude Desktop in the bundle (only the macOS bundle has one).
+fn mcpb_package<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
+    app.path().resolve(mcpb::RESOURCE, BaseDirectory::Resource).ok()
+}
+
+/// #384/AK2: whether the package in Claude Desktop is outdated and whether the bundle has one to offer.
+#[tauri::command]
+fn mcpb_status<R: Runtime>(app: AppHandle<R>) -> mcpb::Status {
+    let data = app.path().app_data_dir().ok();
+    mcpb::status(data.as_deref(), mcpb_package(&app).as_deref())
+}
+
+/// #384/AK3: opens the package of the bundle with the default program (Claude Desktop shows its installation dialog).
+#[tauri::command]
+fn mcpb_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    mcpb::install_with(mcpb_package(&app).as_deref(), |p| {
+        tauri_plugin_opener::open_path(p, None::<&str>).map_err(|e| e.to_string())
+    })
+}
+
 /// Computing time per run, for the duration estimate of scenarios and optimization.
 #[tauri::command]
 async fn bench_plan<R: Runtime>(
@@ -1338,6 +1359,8 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             pick_series,
             pick_plan_folder,
             open_link,
+            mcpb_status,
+            mcpb_install,
             beta_status,
             beta_activate
         ])

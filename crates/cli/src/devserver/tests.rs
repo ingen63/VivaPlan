@@ -235,3 +235,16 @@ fn serve_fails_when_the_port_is_taken() {
     let port = l.local_addr().unwrap().port();
     assert!(serve(port, PathBuf::from("."), library().path().to_path_buf()).is_err());
 }
+
+// #384/AK2: the test access passes the recorded number; the decision is that of the app (engine::mcpb).
+#[test]
+fn issue_384_ak2_status_of_the_test_access() {
+    let min = u64::from(engine::mcpb::MCPB_API_MIN);
+    assert_eq!(
+        call_ok("mcpb_status", json!({ "api": min - 1 }))["outdated"],
+        json!(true)
+    );
+    assert_eq!(call_ok("mcpb_status", json!({ "api": min }))["outdated"], json!(false));
+    assert_eq!(call_ok("mcpb_status", json!({}))["outdated"], json!(false));
+    assert_eq!(call_ok("mcpb_install", json!({})), Value::Null);
+}

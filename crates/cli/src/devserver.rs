@@ -95,6 +95,8 @@ fn error_body(e: &engine::message::Message) -> Value {
 fn call(cmd: &str, args: &Value, library: &Path) -> Result<Value, engine::message::Message> {
     match cmd {
         "beta_status" | "beta_activate" => beta(cmd, args),
+        "mcpb_status" => Ok(mcpb_status(args)),
+        "mcpb_install" => Ok(Value::Null),
         _ => engine::dispatch::call(cmd, args, library, &std::env::current_dir().unwrap_or_default()),
     }
 }
@@ -123,6 +125,17 @@ fn beta(cmd: &str, args: &Value) -> Result<Value, engine::message::Message> {
         },
     };
     Ok(serde_json::to_value(status).expect("serialisable"))
+}
+
+/// #384: The development server has no data folder of the app and no bundle: the test access `#mcpb=<n>` of the user
+/// interface passes the recorded number as `api` (absent: no record); the decision is the same as in the app. It
+/// offers a package, and «installing» opens nothing.
+fn mcpb_status(args: &Value) -> Value {
+    let api = args
+        .get("api")
+        .and_then(Value::as_u64)
+        .and_then(|a| u32::try_from(a).ok());
+    json!({ "outdated": engine::mcpb::outdated(api), "bundled": true })
 }
 
 #[cfg(test)]

@@ -11,8 +11,11 @@ const WIN_CLI = "C:\\Program Files\\VivaPlan\\vivaplan.exe";
 
 const PLAN_DIR = "/Users/test/Planungen";
 
-async function openApp(page, cliPath, planDir = PLAN_DIR, picked = null) {
-  await page.addInitScript(([cli, dir, chosen]) => {
+/** #384: what the stand-in of the app says about the package for Claude Desktop (default: none in the bundle). */
+const NO_PACKAGE = { outdated: false, bundled: false };
+
+async function openApp(page, cliPath, planDir = PLAN_DIR, picked = null, pkg = NO_PACKAGE) {
+  await page.addInitScript(([cli, dir, chosen, mcpb]) => {
     window.__calls = []; window.__listeners = {}; window.__copied = [];
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async t => { window.__copied.push(t); } } });
     window.__TAURI__ = {
@@ -25,6 +28,8 @@ async function openApp(page, cliPath, planDir = PLAN_DIR, picked = null) {
           if (cmd === "startup_plan") return { path: "/x/Familie.vplan", plan: await example(), notice: null, first: false };
           if (cmd === "app_info") return { version: "1.2.3", buildEpoch: 1, cliPath: cli, planDir: dir };
           if (cmd === "pick_plan_folder") { window.__picked = args; return chosen; }
+          if (cmd === "mcpb_status") return mcpb;
+          if (cmd === "mcpb_install") return null;
           if (["settings_set", "set_dirty", "quit_app", "set_window_title", "set_menu_language", "open_link"].includes(cmd)) return null;
           const res = await fetch(`/api/${cmd}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(args) });
           const j = await res.json(); if (!res.ok) throw new Error(j.error); return j;
@@ -33,7 +38,7 @@ async function openApp(page, cliPath, planDir = PLAN_DIR, picked = null) {
       event: { listen: (name, cb) => { (window.__listeners[name] ??= []).push(cb); return Promise.resolve(() => {}); } }
     };
     window.__menu = id => { for (const cb of window.__listeners.menu || []) cb({ payload: id }); };
-  }, [cliPath, planDir, picked]);
+  }, [cliPath, planDir, picked, pkg]);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.goto("/#nobench");
@@ -98,8 +103,9 @@ test.describe("Connect to AI (#213)", () => {
     // the dialog stays open while copying; Claude Desktop names the one-click package (macOS) of the version
     await expect(page.locator("#ask")).toHaveAttribute("open", "");
     if (await page.evaluate(() => IS_MAC)) await expect(d.locator('section[data-program="claudeDesktop"]')).toContainText("VivaPlan_1.2.3_aarch64.mcpb");
-    // AK4: nothing set up, nothing loaded: only app_info was asked, no request left the computer
-    expect(calls).toEqual(["app_info"]);
+    // AK4: nothing set up, nothing loaded: only app_info (and #384 whether the bundle has a package) was asked, no
+    // request left the computer
+    expect(calls).toEqual(["app_info", "mcpb_status"]);
     expect(ext).toEqual([]);
     await noErrors(page, errors);
   });
@@ -337,6 +343,89 @@ test.describe("Fields the app does not show, set by an AI (#333)", () => {
     // without such a value no question
     await page.evaluate(async () => { await showNotes(await adopt(await examplePlan())); });
     await expect(page.locator("#ask")).not.toHaveAttribute("open", "");
+    await noErrors(page, errors);
+  });
+});
+
+test.describe("Outdated package for Claude Desktop (#384)", () => {
+  /** Opens the browser with the test access `#mcpb=<n>` and waits for the answer of the development server. */
+  async function start(page, api) {
+    const answer = page.waitForResponse(r => r.url().endsWith("/api/mcpb_status"));
+    const errors = await open(page, `mcpb=${api}`);
+    await answer;
+    return errors;
+  }
+
+  test("AK2: a recorded number below the smallest accepted one shows the hint with the button", async ({ page }) => {
+    const ext = external(page);
+    const errors = await start(page, 0);
+    const d = page.locator("#mcpbOffer");
+    await expect(d).toHaveAttribute("open", "");
+    await expect(page.locator("#mcpbOfferTitle")).toHaveText("Das KI-Paket in Claude Desktop ist veraltet");
+    await expect(page.locator("#mcpbInstall")).toHaveText("KI-Paket aktualisieren");
+    await expect(page.locator("#mcpbInstall")).toBeVisible();
+    // AK3: the button asks the app to open the package of its bundle and closes the hint; nothing is loaded
+    const install = page.waitForRequest(r => r.url().endsWith("/api/mcpb_install"));
+    await page.locator("#mcpbInstall").click();
+    await install;
+    await expect(d).not.toHaveAttribute("open", "");
+    expect(ext).toEqual([]);
+    await noErrors(page, errors);
+  });
+
+  test("AK2: no hint with a matching number or without a record", async ({ context }) => {
+    for (const api of [1, "none"]) {
+      const page = await context.newPage(); // a new page: only the hash would change, and the app would not start anew
+      const errors = await start(page, api);
+      await expect(page.locator("html")).toHaveAttribute("data-ready", "1");
+      await expect(page.locator("#mcpbOffer")).not.toHaveAttribute("open", "");
+      await noErrors(page, errors);
+    }
+  });
+
+  test("AK2: the desktop app shows the hint at the start only for an outdated package, «later» closes it", async ({ page }) => {
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, { outdated: true, bundled: true });
+    await expect(page.locator("#mcpbOffer")).toHaveAttribute("open", "");
+    await page.locator("#mcpbLater").click();
+    await expect(page.locator("#mcpbOffer")).not.toHaveAttribute("open", "");
+    expect(await page.evaluate(() => window.__calls.includes("mcpb_install"))).toBe(false);
+    await noErrors(page, errors);
+  });
+
+  test("AK2: no hint in the desktop app with a matching package", async ({ page }) => {
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, { outdated: false, bundled: true });
+    await expect.poll(() => page.evaluate(() => window.__calls.includes("mcpb_status"))).toBe(true);
+    await expect(page.locator("#mcpbOffer")).not.toHaveAttribute("open", "");
+    await noErrors(page, errors);
+  });
+
+  test("AK4: «connect to AI» offers the button for Claude Desktop also without a hint", async ({ page }) => {
+    const ext = external(page);
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, { outdated: false, bundled: true });
+    await openDialog(page);
+    const claude = page.locator('#connectAi section[data-program="claudeDesktop"]');
+    const button = claude.locator('button[data-action="mcpb-install"]');
+    await expect(button).toHaveText("KI-Paket installieren");
+    await expect(claude).not.toContainText(".mcpb herunter");
+    await button.click();
+    expect(await page.evaluate(() => window.__calls.filter(c => c === "mcpb_install"))).toEqual(["mcpb_install"]);
+    expect(ext).toEqual([]);
+    await noErrors(page, errors);
+  });
+
+  test("AK5: hint and button in all four languages, without unknown texts", async ({ page }) => {
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, { outdated: true, bundled: true });
+    await page.locator("#mcpbLater").click();
+    const want = { de: "veraltet", en: "outdated", fr: "obsolète", it: "obsoleto" };
+    for (const [lang, word] of Object.entries(want)) {
+      await page.evaluate(l => I18n.use(l), lang);
+      await expect(page.locator("#mcpbOfferTitle")).toContainText(word);
+      await expect(page.locator("#mcpbOffer")).not.toContainText(/\bmcpb\.[a-zA-Z]/);
+      await openDialog(page);
+      await expect(page.locator('#connectAi button[data-action="mcpb-install"]')).not.toHaveText(/\./);
+      await expect(page.locator("#connectAi")).not.toContainText(/\bai\.[a-zA-Z]/);
+      await page.evaluate(() => $("#ask").close());
+    }
     await noErrors(page, errors);
   });
 });

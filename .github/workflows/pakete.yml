@@ -116,10 +116,19 @@ jobs:
           else
             echo "::warning::Ohne TAURI_SIGNING_PRIVATE_KEY keine Update-Dateien (#309)"
           fi
+          # #384/AK1: Das Ein-Klick-Paket für Claude Desktop entsteht vor dem Bundle aus der Kommandozeile desselben
+          # Stands und kommt als Ressource ins macOS-Bundle (Contents/Resources/VivaPlan.mcpb); die App bietet es an.
+          mcpb=()
+          if [ "${{ matrix.name }}" = macos ]; then
+            (cd ../.. && cargo build --release -p vivaplan-cli -p vivaplan-mcpb)
+            pkg=$(cd ../.. && python3 tools/mcpb.py build --starter target/release/vivaplan-mcpb \
+              --binary target/release/vivaplan --out target/release/bundle/mcpb)
+            mcpb=(--config "{\"bundle\":{\"resources\":{\"../../$pkg\":\"VivaPlan.mcpb\"}}}")
+          fi
           if [ "${{ matrix.name }}" = linux ] && [[ "$version" == *-* ]]; then
             npx tauri build --config tauri.cli.conf.json "${updater[@]}" --bundles deb,appimage
           else
-            npx tauri build --config tauri.cli.conf.json "${updater[@]}"
+            npx tauri build --config tauri.cli.conf.json "${updater[@]}" "${mcpb[@]}"
           fi
       # #206/AK1: Die Pakete enthalten die Kommandozeile, und sie läuft (macOS im .app, Linux im .deb, Windows im
       # NSIS-Installer; das .msi wird aus denselben Dateien gebaut).
@@ -170,19 +179,19 @@ jobs:
             tar -xzf "$tgz" -C "$dir"
             check "$dir/VivaPlan.app"
           done
-      # #213/AK1: Ein-Klick-Paket für Claude Desktop (.mcpb, nur macOS). #383: Es enthält nur den Starter
-      # `vivaplan-mcpb`, der die `vivaplan` der installierten App startet; die Werkzeugliste kommt aus der Kommandozeile
-      # im .app. Die Prüfung packt es aus, prüft Manifest und Vertrag und startet es wie Claude Desktop gegen das .app:
-      # App gefunden, App fehlt, falscher Ordner, Paket zu alt, App zu alt; ein Fehler bricht den Lauf ab.
+      # #213/AK1: Ein-Klick-Paket für Claude Desktop (.mcpb, nur macOS), gebaut vor dem Bundle (#384). #383: Es enthält
+      # nur den Starter `vivaplan-mcpb`, der die `vivaplan` der installierten App startet. Die Prüfung verlangt dasselbe
+      # Paket im Bundle (#384/AK1), packt es aus, prüft Manifest und Vertrag und startet es wie Claude Desktop gegen das
+      # .app: App gefunden, App fehlt, falscher Ordner, Paket zu alt, App zu alt; ein Fehler bricht den Lauf ab.
       - name: Ein-Klick-Paket für Claude Desktop
         if: matrix.name == 'macos'
         shell: bash
         run: |
           set -euo pipefail
-          cargo build --release -p vivaplan-mcpb
-          mcpb=$(python3 tools/mcpb.py build --starter target/release/vivaplan-mcpb \
-            --binary target/release/bundle/macos/VivaPlan.app/Contents/MacOS/vivaplan --out target/release/bundle/mcpb)
-          python3 tools/mcpb.py check "$mcpb" --app target/release/bundle/macos/VivaPlan.app | tee -a "$GITHUB_STEP_SUMMARY"
+          app=target/release/bundle/macos/VivaPlan.app
+          mcpb=$(ls target/release/bundle/mcpb/*.mcpb)
+          cmp "$mcpb" "$app/Contents/Resources/VivaPlan.mcpb"
+          python3 tools/mcpb.py check "$mcpb" --app "$app" | tee -a "$GITHUB_STEP_SUMMARY"
       # #141: Rauchtest vor dem Release-Entwurf: Die gebaute App öffnet Fenster und Webansicht, rechnet die
       # Beispielplanung und beendet sich (Code 0 = in Ordnung). Unter Linux in einer virtuellen Anzeige (xvfb);
       # unter Windows hat die App keine Konsole, die Meldung steht deshalb in VIVAPLAN_SMOKE_OUT.

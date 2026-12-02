@@ -8,14 +8,8 @@
 
 use std::path::Path;
 
-/// Contract number of this server: what it understands of the packages (arguments, fields of the installation).
-pub(crate) const MCPB_API: u32 = 1;
-
-/// Smallest contract number this server still accepts; raised only when it no longer accepts what older packages send.
-pub(crate) const MCPB_API_MIN: u32 = 1;
-
-/// File in the data folder of the app with the number and the version of the package last started (#384 reads it).
-pub(crate) const RECORD_FILE: &str = "mcpb.json";
+/// Contract numbers and record file, shared with the app (#384): [`engine::mcpb`].
+pub(crate) use engine::mcpb::{MCPB_API, MCPB_API_MIN, RECORD_FILE};
 
 /// Text of every tool call when the package is older than the smallest accepted number (AK3).
 pub(crate) const PACKAGE_OUTDATED: &str = "VivaPlan extension for Claude Desktop outdated: install the current \

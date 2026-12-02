@@ -102,11 +102,16 @@ const CLI_DEFAULT = IS_MAC ? "/Applications/VivaPlan.app/Contents/MacOS/vivaplan
   : IS_WIN ? "%LOCALAPPDATA%\\VivaPlan\\vivaplan.exe" : "/usr/bin/vivaplan";
 let aiLines = [];
 /** #263: what the dialog shows: program path, version, plan folder (--allow-dir) and switch «read only». */
-const aiSetup = { cli: "", version: "…", dir: "", readOnly: false };
+const aiSetup = { cli: "", version: "…", dir: "", readOnly: false, bundled: false };
 /** Arguments of the server: #263/AK4 the plan folder as --allow-dir, AK5 «read only» as --read-only. */
 const aiArgs = (dir, readOnly) => ["mcp", "--allow-dir", dir, ...(readOnly ? ["--read-only"] : [])];
+/** #384/AK4: Claude Desktop: the package of the app bundle with one click, otherwise the download (macOS only). */
+function claudePackage(version, bundled) {
+  if (bundled) return `${tr("ai.claudeDesktop.bundled")} <button type="button" class="btn" data-action="mcpb-install">${tr("ai.claudeDesktop.install")}</button>`;
+  return IS_MAC ? tr("ai.claudeDesktop.mcpb", { file: `VivaPlan_${version}_aarch64.mcpb` }) : "";
+}
 /** Setup per AI program: name (product names, not translated), text key, configuration file, line to copy. */
-function aiPrograms({ cli, version, dir, readOnly }) {
+function aiPrograms({ cli, version, dir, readOnly, bundled }) {
   const home = IS_WIN ? "%USERPROFILE%" : "~";
   const sep = IS_WIN ? "\\" : "/";
   const args = aiArgs(dir, readOnly);
@@ -115,8 +120,7 @@ function aiPrograms({ cli, version, dir, readOnly }) {
   const claudeConfig = IS_MAC ? "~/Library/Application Support/Claude/claude_desktop_config.json"
     : IS_WIN ? "%APPDATA%\\Claude\\claude_desktop_config.json" : "~/.config/Claude/claude_desktop_config.json";
   return [
-    { id: "claudeDesktop", name: "Claude Desktop", config: claudeConfig, line: json,
-      extra: IS_MAC ? tr("ai.claudeDesktop.mcpb", { file: `VivaPlan_${version}_aarch64.mcpb` }) : "" },
+    { id: "claudeDesktop", name: "Claude Desktop", config: claudeConfig, line: json, extra: claudePackage(version, bundled) },
     { id: "claudeCode", name: "Claude Code", config: "", line: `claude mcp add --scope user vivaplan -- ${[cli, ...args].map(shell).join(" ")}` },
     // TOML: the program as a literal string (backslashes stay); the arguments as basic strings, escaped like JSON
     { id: "chatgpt", name: "ChatGPT Desktop", config: `${home}${sep}.codex${sep}config.toml`,
@@ -134,7 +138,9 @@ function aiRender() {
 async function showConnectAi() {
   let info = null;
   try { info = await Engine.call("app_info"); } catch { /* without the engine the usual path */ }
-  Object.assign(aiSetup, { cli: info?.cliPath || CLI_DEFAULT, version: info?.version ?? "…",
+  let pkg = null;
+  try { pkg = await Engine.call("mcpb_status"); } catch { /* without the command no package to offer */ }
+  Object.assign(aiSetup, { cli: info?.cliPath || CLI_DEFAULT, version: info?.version ?? "…", bundled: !!pkg?.bundled,
     dir: info?.planDir || (IS_WIN ? "%USERPROFILE%\\Documents" : "~/Documents"), readOnly: false });
   const programs = aiPrograms(aiSetup);
   aiLines = [aiSetup.cli, ...programs.map(p => p.line)];
@@ -163,6 +169,24 @@ async function aiFolder() {
 document.addEventListener("change", e => {
   if (e.target?.id === "aiReadOnly") { aiSetup.readOnly = e.target.checked; aiRender(); }
 });
+/** #384/AK3: opens the package of the app bundle with the default program (Claude Desktop asks to install it). */
+async function mcpbInstall() {
+  try { await Engine.call("mcpb_install"); } catch (e) { toast(errText(e)); }
+}
+/** #384/AK2: at the start, the hint at a package in Claude Desktop older than the app accepts. In the browser only
+ * with the test access `#mcpb=<n>` (recorded number <n>; `none`: no record). */
+async function mcpbCheck(initial) {
+  const test = initial.find(p => p.startsWith("mcpb="));
+  if (!Engine.inApp && !test) return;
+  const api = test ? Number(test.slice(5)) : NaN;
+  let st = null;
+  try { st = await Engine.call("mcpb_status", Number.isInteger(api) ? { api } : {}); } catch { return; }
+  if (!st?.outdated) return;
+  const d = $("#mcpbOffer"), install = $("#mcpbInstall");
+  install.hidden = !st.bundled;
+  install.onclick = async e => { e.preventDefault(); d.close(); await mcpbInstall(); };
+  d.showModal();
+}
 /** Copies a setup line; the button confirms it, because a toast would lie behind the open dialog. */
 function aiCopy(d, el) {
   const done = ok => { el.textContent = tr(ok ? "ai.copied" : "actions.copyFailed"); setTimeout(() => { el.textContent = tr("ai.copy"); }, 1600); };

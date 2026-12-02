@@ -283,10 +283,10 @@ Argumente (`--allow-dir`, `--read-only=…`, `--beta-token=…`, `--mcpb-api=…
 den Starter) und die Felder bei der Installation (`user_config`) mit Typ und Form der Werte (z. B. `true`/`false`). Die
 Werkzeugliste gehört nicht dazu, die KI fragt sie bei jedem Start ab. Zwei Nummern:
 
-- `mcpb_api` des Pakets (`MCPB_API` in `tools/mcpb.py`, `MCPB_API` in `crates/cli/src/mcp/contract.rs`) steigt, sobald
+- `mcpb_api` des Pakets (`MCPB_API` in `tools/mcpb.py`, `MCPB_API` in `crates/engine/src/mcpb.rs`, gemeinsam für Kommandozeile und App, #384) steigt, sobald
   das Paket etwas Neues schickt (neues Feld, neues Argument, neue Bedeutung). Dann eine neue Datei
   `tools/mcpb-contract/<n>.json` anlegen (die alten bleiben unverändert) und `vivaplan mcp` das Neue annehmen lassen.
-- Die kleinste angenommene Nummer der App (`MCPB_API_MIN` in `contract.rs`) steigt nur, wenn die App etwas nicht mehr
+- Die kleinste angenommene Nummer der App (`MCPB_API_MIN` in `crates/engine/src/mcpb.rs`; die App weist beim Start auf ein Paket darunter hin, #384) steigt nur, wenn die App etwas nicht mehr
   annimmt, das ältere Pakete schicken. Regelfall ist, das alte Argument weiter anzunehmen.
 
 Zwei Tests halten das fest: `tools/test_mcpb.py` (`check_contract`, auch in `tools/mcpb.py build`) vergleicht

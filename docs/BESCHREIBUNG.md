@@ -651,7 +651,12 @@ herunter. Zwischen Paket und App gilt die Vertragsnummer `mcpb_api` (`--mcpb-api
 kleiner, beantwortet es jeden Werkzeugaufruf mit «VivaPlan extension for Claude Desktop outdated …» (aktuelles Paket
 über *Hilfe → Mit KI verbinden …*), ist sie grösser, mit «VivaPlan app outdated …»; Anmelden und Werkzeugliste gehen
 weiter. Nummer und Version des Pakets schreibt `vivaplan mcp` beim Start in den Datenordner der App (`mcpb.json`, für
-den Hinweis in der App, #384); ohne Nummer schreibt es nichts. Beim Installieren fragt
+den Hinweis in der App, #384); ohne Nummer schreibt es nichts. Das macOS-Bundle enthält das zur App passende Paket
+(`Contents/Resources/VivaPlan.mcpb`, #384): Liest die App beim Start aus `mcpb.json` eine Nummer unter ihrer kleinsten
+angenommenen, zeigt sie den Hinweis «Das KI-Paket in Claude Desktop ist veraltet» mit dem Knopf «KI-Paket
+aktualisieren»; *Hilfe → Mit KI verbinden …* bietet für Claude Desktop immer den Knopf «KI-Paket installieren». Beide
+öffnen das Paket des Bundles mit dem Standardprogramm (Claude Desktop zeigt seinen Installationsdialog); die App lädt
+nichts und liest den Erweiterungsordner von Claude nicht. Beim Installieren fragt
 Claude Desktop nach dem Planordner (`user_config` vom Typ Ordner, Pflicht, ohne Vorgabe: der Ordner wird bei der Installation gewählt, weil Claude Desktop einen Platzhalter wie `${DOCUMENTS}` wörtlich speichert, #345) und dem Schalter
 «Nur lesen» (Read only, Standard aus); das Paket übergibt sie als `--allow-dir <ordner>` und `--read-only=true|false`.
 Rückfragen (#346): Ausser `plan_save` sind alle Werkzeuge als «nur lesend» markiert (`readOnlyHint`), auch `plan_set`,

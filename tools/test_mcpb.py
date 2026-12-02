@@ -187,16 +187,32 @@ class McpbTest(unittest.TestCase):
             self.assertTrue(any("server does not start" in e for e in errors), errors)
 
     def test_issue_213_ak1_every_version_builds_and_uploads_the_package_for_macos(self):
-        # the package build (pakete.yml) builds the package from the program in the .app, checks it and uploads it
+        # the package build (pakete.yml) builds the package before the bundle (#384), checks it and uploads it
         flow = (mcpb.ROOT / ".github" / "workflows" / "pakete.yml").read_text()
+        build = flow[flow.index("name: npx tauri build"):]
+        build = build[: build.index("- name:", 1)]
+        self.assertIn('if [ "${{ matrix.name }}" = macos ]; then', build)
+        self.assertIn("cargo build --release -p vivaplan-cli -p vivaplan-mcpb", build)
+        self.assertIn("tools/mcpb.py build --starter target/release/vivaplan-mcpb", build)
+        self.assertIn("--binary target/release/vivaplan --out target/release/bundle/mcpb", build)
         step = flow[flow.index("name: Ein-Klick-Paket für Claude Desktop"):]
         step = step[: step.index("- name:", 1)]
         self.assertIn("if: matrix.name == 'macos'", step)
-        self.assertIn("cargo build --release -p vivaplan-mcpb", step)
-        self.assertIn("tools/mcpb.py build --starter target/release/vivaplan-mcpb", step)
-        self.assertIn("--binary target/release/bundle/macos/VivaPlan.app/Contents/MacOS/vivaplan", step)
-        self.assertIn('tools/mcpb.py check "$mcpb" --app target/release/bundle/macos/VivaPlan.app', step)
+        self.assertIn('tools/mcpb.py check "$mcpb" --app "$app"', step)
         self.assertIn("target/release/bundle/mcpb/*.mcpb", flow[flow.index("upload-artifact"):])
+
+    def test_issue_384_ak1_the_bundle_contains_the_package(self):
+        # #384/AK1: the package goes into the macOS bundle as a resource, and the check demands the same file there
+        flow = (mcpb.ROOT / ".github" / "workflows" / "pakete.yml").read_text()
+        build = flow[flow.index("name: npx tauri build"):]
+        build = build[: build.index("- name:", 1)]
+        self.assertIn('\\"resources\\":{\\"../../$pkg\\":\\"VivaPlan.mcpb\\"}', build)
+        self.assertIn('"${mcpb[@]}"', build)
+        app_rs = (mcpb.ROOT / "crates" / "app" / "src" / "mcpb.rs").read_text()
+        self.assertIn('pub const RESOURCE: &str = "VivaPlan.mcpb";', app_rs)
+        step = flow[flow.index("name: Ein-Klick-Paket für Claude Desktop"):]
+        step = step[: step.index("- name:", 1)]
+        self.assertIn('cmp "$mcpb" "$app/Contents/Resources/VivaPlan.mcpb"', step)
 
     def test_issue_263_ak1_ak5_manifest_asks_for_plan_folder_and_read_only(self):
         # #263/AK1: one folder, required, passed as --allow-dir; AK5: switch «read only», default off, as --read-only=…

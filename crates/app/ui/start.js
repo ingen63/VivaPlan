@@ -85,6 +85,7 @@ Object.assign(ACTIONS, {
   "help-topic": d => Help.show(d.topic),
   "ai-copy": aiCopy,
   "ai-folder": aiFolder,
+  "mcpb-install": mcpbInstall,
   "ai-help": d => { $("#ask").close(); Help.show(d.topic); },
 });
 
@@ -150,6 +151,7 @@ Object.assign(ACTIONS, {
   // then search in the background; test access #updateoffer shows a version found without the app.
   if ((Engine.inApp || initial.includes("updateask")) && !updateAsked()) await updateConsentGate();
   if (Engine.inApp) updateSearch();
+  mcpbCheck(initial);
   if (initial.includes("updateoffer")) showUpdateOffer({ version: "9.9.9", notes: JSON.stringify({ de: "Neu: Test", en: "New: test", fr: "Nouveau : test", it: "Nuovo: test" }) });
   // #70: Welcome dialog at the very first start, after the disclaimer (test access in the browser: #welcome). This is remembered immediately so that it
   // does not come back even if the app is quit without a choice.
