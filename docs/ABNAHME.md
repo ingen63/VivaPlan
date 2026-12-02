@@ -927,7 +927,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 |---|---|---|---|---|---|
 | #384/AK1 | Das App-Bundle enthält das passende `.mcpb` (Release-Ablauf baut es mit). | ☐ | **gilt** | `pakete.yml` (`cmp` im Bundle), `test_mcpb.py` `test_issue_384_ak1_…`, `tools/build-install.sh` | 02.12.2026 teilweise: lokal ok (Bundle enthält `VivaPlan.mcpb`); Lauf von `pakete.yml` offen |
 | #384/AK2 | Hinweis «KI-Paket veraltet» mit Knopf bei zu kleiner Nummer, sonst kein Hinweis. | ☑ | **gilt** | `issue_384_ak2_…` (Rechenkern, App, Devserver), [ui-ki.spec.js](../e2e/ui-ki.spec.js) `(#384)` AK2 | 02.12.2026 ok (Tests) |
-| #384/AK3 | Der Knopf öffnet das `.mcpb` aus dem Bundle mit dem Standardprogramm, kein Netz. | ☐ | **gilt** | `mcpb::tests::issue_384_ak3_…` | 02.12.2026 teilweise: Test ok; offen von Hand: Klick öffnet den Dialog von Claude Desktop |
+| #384/AK3 | Der Knopf öffnet das `.mcpb` aus dem Bundle mit dem Standardprogramm, kein Netz. | ☑ | **gilt** | `mcpb::tests::issue_384_ak3_…`, von Hand in der installierten App | 02.12.2026 ok (Test, von Hand: Dialog von Claude Desktop öffnet sich) |
 | #384/AK4 | *Hilfe → Mit KI verbinden …* bietet den Knopf immer an. | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) `(#384)` AK4 | 02.12.2026 ok (Test) |
 | #384/AK5 | Texte in i18n (de, en, fr, it), Hilfe nachgeführt. | ☑ | **gilt** | `make ui-texts`, [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK5, `hilfe/*/60-referenz.md` | 02.12.2026 ok (Tests, Durchsicht) |
 | #384/AK6 | e2e für Hinweis/kein Hinweis, Rust-Test für das Öffnen. | ☑ | **gilt** | wie AK2, AK3 | 02.12.2026 ok (Tests vorhanden und grün) |
