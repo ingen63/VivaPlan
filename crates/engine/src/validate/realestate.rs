@@ -294,19 +294,19 @@ fn check_tranche(
             i
         }
     };
-    let ahv_of = account.and_then(|i| pillar3a_end_of(cx.plan, &cx.r, i));
-    let max_q = check_periods(cx, v, &tn, t, first, ahv_of);
+    let pillar3a_end = account.and_then(|i| pillar3a_end_of(cx.plan, &cx.r, i));
+    let max_q = check_periods(cx, v, &tn, t, first, pillar3a_end);
     account.map(|i| (i, max_q * 4.0))
 }
 
-/// Periods of a tranche from `first`; returns the highest indirect amortization per quarter before `ahv_of`.
+/// Periods of a tranche from `first`; returns the highest indirect amortization per quarter before `pillar3a_end`.
 fn check_periods(
     cx: &Ctx,
     v: &mut Issues,
     tn: &str,
     t: &Tranche,
     first: Option<YearMonth>,
-    ahv_of: Option<YearMonth>,
+    pillar3a_end: Option<YearMonth>,
 ) -> f64 {
     let mut m = first;
     let mut max_q: f64 = 0.0;
@@ -333,7 +333,7 @@ fn check_periods(
         if d.amort_mode == AmortMode::Indirect
             && d.amort > 0.0
             && period_end.is_some_and(|e| e > cx.start)
-            && !(m.is_some() && ahv_of.is_some() && m >= ahv_of)
+            && !(m.is_some() && pillar3a_end.is_some() && m >= pillar3a_end)
         {
             max_q = max_q.max(d.amort);
         }

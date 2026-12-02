@@ -1296,7 +1296,7 @@ fn monthly_cash_flow_identity_with_returns_and_taxes() {
         let mut f = |a: f64, b: f64| a + (b - a) * rng.uniform();
         let source = ["fixed", "bootstrap", "parametric"][n % 3];
         let strategy = ["standard", "three_buckets", "fixed_rate", "guardrails"][(n / 3) % 4];
-        let (v, savings) = cash_flow_plan(n, source, strategy, &mut f);
+        let CashFlowPlan { plan: v, savings } = cash_flow_plan(n, source, strategy, &mut f);
         if !errors(&v).is_empty() {
             continue;
         }
@@ -1311,9 +1311,16 @@ fn monthly_cash_flow_identity_with_returns_and_taxes() {
     assert!(checked > 20_000, "nur {checked} Monate geprüft");
 }
 
-/// Random plan number `n` of [`monthly_cash_flow_identity_with_returns_and_taxes`] with its monthly savings; `f(a, b)`
-/// draws a number between `a` and `b`.
-fn cash_flow_plan(n: usize, source: &str, strategy: &str, f: &mut dyn FnMut(f64, f64) -> f64) -> (Value, f64) {
+/// Random plan of [`monthly_cash_flow_identity_with_returns_and_taxes`] (#394: named fields instead of a tuple).
+struct CashFlowPlan {
+    plan: Value,
+    /// Monthly savings of the plan.
+    savings: f64,
+}
+
+/// Random plan number `n` of [`monthly_cash_flow_identity_with_returns_and_taxes`]; `f(a, b)` draws a number between
+/// `a` and `b`.
+fn cash_flow_plan(n: usize, source: &str, strategy: &str, f: &mut dyn FnMut(f64, f64) -> f64) -> CashFlowPlan {
     let years = 8 + (f(0.0, 25.0) as usize);
     let end_year = 2030 + years as i32;
     let savings = if f(0.0, 1.0) < 0.5 { f(0.0, 1500.0) } else { 0.0 };
@@ -1355,7 +1362,7 @@ fn cash_flow_plan(n: usize, source: &str, strategy: &str, f: &mut dyn FnMut(f64,
     v["withdrawal"] = random_withdrawal(strategy, f);
     v["taxes"] = json!({ "multiplier": f(0.5, 2.0), "income": [[0, 0.0], [60_000, 0.08], [200_000, 0.2]],
         "wealth": [[0, 0.0], [1_000_000, 0.003], [3_000_000, 0.006]], "capital": [] });
-    (v, savings)
+    CashFlowPlan { plan: v, savings }
 }
 
 /// Withdrawal strategy `strategy` with random parameters.

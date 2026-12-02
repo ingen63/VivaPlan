@@ -20,7 +20,7 @@ fn pillar3a_max_of(lim: &crate::settings::Limits, p: &Person) -> f64 {
 }
 
 /// #152/AK8: Large pillar 3a: the contributions (with the indirect amortization) may not exceed 20 % of the earned
-/// income per year, the same rule as for the deduction. Warning for the first month from `from` until before `ahv`
+/// income per year, the same rule as for the deduction. Warning for the first month from `from` until before `pillar3a_end`
 /// (end of the contributions, at most the month after the end of the plan) in which the earned income of person `i` (per month × 12) is too low.
 #[allow(clippy::too_many_arguments)]
 fn large_pillar3a_over_income(
@@ -28,7 +28,7 @@ fn large_pillar3a_over_income(
     r: &Resolver,
     i: usize,
     from: YearMonth,
-    ahv: YearMonth,
+    pillar3a_end: YearMonth,
     contribution: f64,
     indirect: f64,
     who: &Message,
@@ -40,7 +40,7 @@ fn large_pillar3a_over_income(
     let income = plan.person_inputs(i)?.income;
     let curve = Curve::compile(income, r).ok()?;
     let mut m = from;
-    while m < ahv {
+    while m < pillar3a_end {
         let limit = crate::sim::LARGE_PILLAR3A_SHARE * 12.0 * curve.at(m);
         if total > limit + 0.005 {
             return Some(msg!(
@@ -92,7 +92,7 @@ struct Account<'a> {
     /// Indirect amortization of the person per year.
     indirect: f64,
     /// End of the pillar 3a (#341).
-    ahv: Option<YearMonth>,
+    pillar3a_end: Option<YearMonth>,
     birth: YearMonth,
 }
 
@@ -120,7 +120,7 @@ pub(super) fn check(cx: &Ctx, v: &mut Issues, retire_of: [Option<YearMonth>; 2],
             i,
             who: who_of(plan, i),
             indirect: indirect[i.min(1)],
-            ahv: pillar3a_end_of(plan, &cx.r, i),
+            pillar3a_end: pillar3a_end_of(plan, &cx.r, i),
             birth: plan.household.persons[i].birth,
         };
         check_account(cx, v, &a);
@@ -170,7 +170,7 @@ fn check_account(cx: &Ctx, v: &mut Issues, a: &Account) {
             ),
         );
     } else {
-        let until = a.ahv.unwrap_or(cx.end).min(cx.end.plus(1));
+        let until = a.pillar3a_end.unwrap_or(cx.end).min(cx.end.plus(1));
         let over = large_pillar3a_over_income(plan, &cx.r, a.i, cx.start, until, acc.contribution, a.indirect, who);
         if let Some(text) = over {
             v.warn("pillar3a", text);
@@ -205,7 +205,7 @@ fn check_tranches(v: &mut Issues, a: &Account) {
             msg!(pillar3a_tranches_count, who = who),
         );
     }
-    let (Some(end), true, true) = (a.ahv, ok_age, ok_count) else {
+    let (Some(end), true, true) = (a.pillar3a_end, ok_age, ok_count) else {
         return;
     };
     let (first, last) = (t.month(a.birth, 0), t.month(a.birth, t.count - 1));
@@ -243,7 +243,7 @@ fn check_tranches(v: &mut Issues, a: &Account) {
 /// age), at least 5 years apart.
 fn check_payouts(cx: &Ctx, v: &mut Issues, a: &Account, retire_of: [Option<YearMonth>; 2]) {
     let tranches = a.acc.tranches_on().is_some();
-    let earliest = a.ahv.map(|_| pillar3a_earliest(a.birth));
+    let earliest = a.pillar3a_end.map(|_| pillar3a_earliest(a.birth));
     let mut early: Vec<(YearMonth, String)> = Vec::new();
     for (j, x) in a.acc.payouts.iter().enumerate() {
         // #300: with tranches the payout plan is locked; #301: except early withdrawals.
@@ -319,7 +319,7 @@ struct Payout {
 fn check_payout(cx: &Ctx, v: &mut Issues, a: &Account, x: &Payout, earliest: Option<YearMonth>) {
     let (who, date) = (&a.who, x.date);
     let is_early = x.usage.allows_early() && earliest.is_some_and(|e| date < e);
-    if let (Some(end), Some(earliest)) = (a.ahv, earliest) {
+    if let (Some(end), Some(earliest)) = (a.pillar3a_end, earliest) {
         // #301/AK2: home ownership and repayment of the mortgage at any age.
         if date < earliest && !x.usage.allows_early() {
             v.err_at(
@@ -385,8 +385,9 @@ fn check_indirect_only(cx: &Ctx, v: &mut Issues, indirect: [f64; 2]) {
                 ),
             );
         } else {
-            let ahv = pillar3a_end_of(plan, &cx.r, i).unwrap_or(cx.end).min(cx.end.plus(1));
-            if let Some(text) = large_pillar3a_over_income(plan, &cx.r, i, cx.start, ahv, 0.0, indirect, &who) {
+            let pillar3a_end = pillar3a_end_of(plan, &cx.r, i).unwrap_or(cx.end).min(cx.end.plus(1));
+            if let Some(text) = large_pillar3a_over_income(plan, &cx.r, i, cx.start, pillar3a_end, 0.0, indirect, &who)
+            {
                 v.warn("pillar3a", text);
             }
         }

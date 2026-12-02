@@ -44,7 +44,7 @@ exclude_re = [
     # Mustersuche: Die Schrittweite 0.2 / 2^k ist nie genau 0.01.
     "optimize\\.rs:\\d+:16: replace > with >= in search",
 
-    # --- Simulation (sim.rs), gleichwertig ---
+    # --- Simulation (sim/), gleichwertig ---
     # Folgekauf und Käufe «nach Verkauf»: «attempted» deckt «active» und «done» ab (gekauft oder entfallen heisst immer
     # versucht); die verkaufte Immobilie ist erledigt. Die Teilbedingungen sind redundant.
     "sim/property\\.rs:\\d+:26: replace \\|\\| with && in Run<'a>::follow_up_purchase",
@@ -55,7 +55,7 @@ exclude_re = [
     # Immobilie im Besitz setzt die anschliessende Prüfung im selben Monat die Vormerkung zurück (ohne Folgen).
     # Ausnahme von der offenen Zeile: Spalte und Funktion treffen auch andere Bedingungen in after_sales; verschiebt sich
     # die Zeile, erscheint der Mutant wieder und der Eintrag wird nachgeführt.
-    "sim/property\\.rs:1351:20: delete ! in Run<'a>::after_sales",
+    "sim/property\\.rs:158:20: delete ! in Run<'a>::after_sales",
     # Amortisation 0: Es kommen 0 Franken dazu (Schätzung, laufende Kosten, Quartalszahlung).
     "sim/mortgage\\.rs:\\d+:34: replace > with >= in Run<'a>::running_estimate",
     "sim/property\\.rs:\\d+:26: replace > with >= in Run<'a>::tranche_month",
@@ -84,7 +84,7 @@ exclude_re = [
     # lump / t > 0.
     "sim/month\\.rs:\\d+:17: replace - with [+/] in Run<'a>::pk_payout",
 
-    # --- Simulation (sim.rs), Grenzfälle ---
+    # --- Simulation (sim/), Grenzfälle ---
     # Tragbarkeit bei der Erneuerung: Vermögen nach der Einmalzahlung genau 0 bzw. genau auf dem Notverkaufskriterium.
     "sim/mortgage\\.rs:\\d+:30: replace < with <= in Run<'a>::renewal_obstacle",
     "sim/mortgage\\.rs:\\d+:62: replace < with <= in Run<'a>::renewal_obstacle",

@@ -1063,8 +1063,16 @@ impl Context<'_> {
 /// Ranking, listed variants, variants not listed, evaluations and hints.
 type Outcome = (Vec<Ranked>, Vec<Ranked>, usize, usize, Vec<Message>);
 
-/// A variant found in the search: its values, values on the search paths, fitness and branch.
-type Found = (Vec<(String, Value)>, Values, f64, usize);
+/// A variant found in the search (#394: named fields instead of a tuple).
+struct Found {
+    /// Settings of the variant with their values.
+    settings: Vec<(String, Value)>,
+    /// Values on the paths of the search.
+    values: Values,
+    fitness: f64,
+    /// Index of the branch.
+    branch: usize,
+}
 
 fn invalid(errors: Vec<Message>) -> EvaluateOut {
     EvaluateOut {

@@ -6,8 +6,25 @@ use super::*;
 /// Settings with their value as the result lists them.
 type Settings = Vec<(String, Value)>;
 
-/// A confirmed variant: rank value, settings, values of the search, values of the confirmation, branch.
-type Confirmed = (f64, Settings, Values, Values, usize);
+/// A confirmed variant (#394: named fields instead of a tuple).
+struct Confirmed {
+    /// Rank value on the paths of the confirmation.
+    rank: f64,
+    settings: Settings,
+    /// Values on the paths of the search.
+    search: Values,
+    /// Values on the paths of the confirmation.
+    confirm: Values,
+    /// Index of the branch.
+    branch: usize,
+}
+
+/// Result of stage 1: the best variant of every branch, the number of evaluations and the hints.
+struct SearchResult {
+    found: Vec<Found>,
+    evaluations: usize,
+    hints: Vec<Message>,
+}
 
 /// Like [`evaluate`], as a computation with the id `job` (progress and cancellation).
 pub fn evaluate_as(
@@ -359,24 +376,28 @@ impl<'a> Run<'a> {
     /// Stage 1, and with an objective stage 2 on the paths `check`.
     fn outcome(&self, fit_stage: &Stage, check: Paths<'a>, budget: usize) -> Result<Outcome> {
         let exp = self.ctx.exp;
-        let (mut found, evaluations, mut hints) = self.search(fit_stage)?;
+        let SearchResult {
+            mut found,
+            evaluations,
+            mut hints,
+        } = self.search(fit_stage)?;
         if exp.objective.is_none() {
             let total = found.len();
             let listed = found
                 .iter()
                 .take(MAX_LISTED)
                 .enumerate()
-                .map(|(i, (s, v, _, _))| Ranked {
+                .map(|(i, f)| Ranked {
                     rank: i + 1,
-                    settings: shown(s),
-                    search: self.ctx.evaluation(v, exp.budget.margin),
+                    settings: shown(&f.settings),
+                    search: self.ctx.evaluation(&f.values, exp.budget.margin),
                     confirm: None,
                 })
                 .collect();
             return Ok((vec![], listed, total.saturating_sub(MAX_LISTED), evaluations, hints));
         }
         // Stage 2: the best `top` on independent paths.
-        found.sort_by(|a, b| b.2.total_cmp(&a.2));
+        found.sort_by(|a, b| b.fitness.total_cmp(&a.fitness));
         found.truncate(exp.budget.top);
         let mut budget = budget;
         let check_stage = self.stage(
@@ -386,24 +407,24 @@ impl<'a> Run<'a> {
             &mut budget,
         );
         let ranked = self.confirm(found, &check_stage)?;
-        if let Some((_, s, _, _, bi)) = ranked.first() {
-            grid_edge_hints(&self.branches[*bi], s, &mut hints);
+        if let Some(best) = ranked.first() {
+            grid_edge_hints(&self.branches[best.branch], &best.settings, &mut hints);
         }
         let ranking = ranked
             .into_iter()
             .enumerate()
-            .map(|(i, (_, s, v, c, _))| Ranked {
+            .map(|(i, c)| Ranked {
                 rank: i + 1,
-                settings: shown(&s),
-                search: self.ctx.evaluation(&v, exp.budget.margin),
-                confirm: Some(self.ctx.evaluation(&c, 0.0)),
+                settings: shown(&c.settings),
+                search: self.ctx.evaluation(&c.search, exp.budget.margin),
+                confirm: Some(self.ctx.evaluation(&c.confirm, 0.0)),
             })
             .collect();
         Ok((ranking, vec![], 0, evaluations, hints))
     }
 
     /// Stage 1: the best variant of every branch on the paths of the search, the number of evaluations and the hints.
-    fn search(&self, stage: &Stage) -> Result<(Vec<Found>, usize, Vec<Message>)> {
+    fn search(&self, stage: &Stage) -> Result<SearchResult> {
         let grid = self.ctx.exp.search.method == Method::Grid;
         let mut found: Vec<Found> = vec![];
         let mut evaluations = 0usize;
@@ -413,14 +434,28 @@ impl<'a> Run<'a> {
                 let s = settings_of(b, &[], &self.ctx.exp.set)?;
                 let v = self.ctx.run(&self.ctx.plan(&s)?, stage)?;
                 evaluations += 1;
-                let f = self.ctx.fitness(&v);
-                found.push((s, v, f, bi));
+                let fitness = self.ctx.fitness(&v);
+                found.push(Found {
+                    settings: s,
+                    values: v,
+                    fitness,
+                    branch: bi,
+                });
             } else {
-                let (s, v, f) = self.pattern_search(b, stage, &mut evaluations, &mut hints)?;
-                found.push((s, v, f, bi));
+                let (s, v, fitness) = self.pattern_search(b, stage, &mut evaluations, &mut hints)?;
+                found.push(Found {
+                    settings: s,
+                    values: v,
+                    fitness,
+                    branch: bi,
+                });
             }
         }
-        Ok((found, evaluations, hints))
+        Ok(SearchResult {
+            found,
+            evaluations,
+            hints,
+        })
     }
 
     /// Pattern search in the ranges of the branch `b`; hints for values at the edge of a range.
@@ -465,11 +500,17 @@ impl<'a> Run<'a> {
     /// Stage 2: runs the variants `found` on the paths of the confirmation, the best first.
     fn confirm(&self, found: Vec<Found>, check_stage: &Stage) -> Result<Vec<Confirmed>> {
         let mut ranked = vec![];
-        for (s, v, _, bi) in found {
-            let c = self.ctx.run(&self.ctx.plan(&s)?, check_stage)?;
-            ranked.push((self.ctx.rank(&c), s, v, c, bi));
+        for f in found {
+            let confirm = self.ctx.run(&self.ctx.plan(&f.settings)?, check_stage)?;
+            ranked.push(Confirmed {
+                rank: self.ctx.rank(&confirm),
+                settings: f.settings,
+                search: f.values,
+                confirm,
+                branch: f.branch,
+            });
         }
-        ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
+        ranked.sort_by(|a, b| b.rank.total_cmp(&a.rank));
         Ok(ranked)
     }
 }

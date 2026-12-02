@@ -1,6 +1,157 @@
-//! State of one run: start values and helpers (#319).
+//! State of one run: its types, start values and helpers (#319, #394).
 
 use super::*;
+
+/// State of one property in the run.
+pub(super) struct PropState {
+    pub(super) active: bool,
+    pub(super) done: bool,
+    pub(super) price_paid: f64,
+    /// Purchase month (for the holding period); unknown for owned property without a date.
+    pub(super) bought: Option<YearMonth>,
+    pub(super) balances: Vec<f64>,
+    pub(super) emergency_pending: bool,
+    /// Reason for the emergency sale that was initiated.
+    pub(super) emergency_reason: Option<Message>,
+    /// Periods of a purchase «nach Verkauf».
+    pub(super) sched: Option<Vec<CTranche>>,
+    /// Month of the sale.
+    pub(super) sold: Option<YearMonth>,
+    /// Purchase «nach Verkauf von …» was attempted.
+    pub(super) attempted: bool,
+    /// Accrued mortgage interest not yet paid (due at quarter end).
+    pub(super) int_accr: f64,
+    /// #306/AK3: Rent fixed at moving in (grows with inflation until then, nominal afterwards).
+    pub(super) rent_fixed: Option<f64>,
+}
+
+/// State of one run of the simulation over all months.
+pub(super) struct Run<'a> {
+    pub(super) s: &'a Simulator,
+    pub(super) path: &'a MarketPath,
+    pub(super) record: bool,
+    /// #340: the warning «liquid wealth negative» is logged (once per run).
+    pub(super) liquid_negative_noted: bool,
+    pub(super) cash: f64,
+    pub(super) stocks: f64,
+    pub(super) bonds: f64,
+    pub(super) people: Vec<PersonState>,
+    /// #191: AHV of the household (cap, reduction and supplement as the AHV computes them).
+    pub(super) ahv: crate::ahv::Calc,
+    /// #190: Monthly shares of the 13th AHV pension accrued in the current calendar year, in centimes.
+    pub(super) ahv13_centimes: f64,
+    /// Taxes from the month's events (3a payout, property gain).
+    pub(super) event_tax: f64,
+    pub(super) infl_idx: f64,
+    /// Price index at the last January or the start (basis of the annual adjustments).
+    pub(super) infl_idx_jan: f64,
+    /// Mortgage interest that fell due on a sale in the middle of a quarter.
+    pub(super) interest_settled: f64,
+    /// #367: Mortgage interest of an emergency sale in the look-ahead C, already paid from `cash`; counts as
+    /// housing costs of the same month.
+    pub(super) interest_late: f64,
+    /// Assessed income and wealth tax not yet paid.
+    pub(super) tax_pending: f64,
+    /// Shares of `tax_pending` (income and wealth tax) and of the current month's taxes by kind.
+    pub(super) pending_income: f64,
+    pub(super) pending_wealth: f64,
+    pub(super) month_capital_tax: f64,
+    pub(super) month_gain_tax: f64,
+    pub(super) year_income: f64,
+    /// #149: Taxable yield of the wealth of the calendar year (part of the return, counts to the taxable income).
+    pub(super) year_yield: f64,
+    /// #63: Earned income of the calendar year per person (mode «Wohnort»: deductions).
+    pub(super) year_earned: [f64; 2],
+    /// #131: Deductions of the calendar year (rows, pillar 3a).
+    pub(super) year_ded: YearDeductions,
+    /// Lump sums of the calendar year per taxpayer: one entry for the household, or one per person
+    /// for unmarried couples (#150).
+    pub(super) year_capital: Vec<f64>,
+    pub(super) props: Vec<PropState>,
+    /// Pillar 3a balance per person and whether the remainder has already been paid out (#52).
+    pub(super) p3a: Vec<f64>,
+    pub(super) p3a_done: Vec<bool>,
+    /// Pillar 3a payout plan per account for display (#55), only with `record`.
+    pub(super) p3a_view: Vec<Pillar3aView>,
+    /// #249: taxable wealth per tax year (only with `record`).
+    pub(super) wealth_tax: Vec<WealthTaxYear>,
+    /// Pillar 3a contribution in this month.
+    pub(super) month_p3a_in: f64,
+    /// Month in which, after the sale of the last property, a property is bought or rented.
+    pub(super) after_sale: Option<YearMonth>,
+    pub(super) renting: bool,
+    pub(super) events: Vec<Event>,
+    pub(super) renewals: Vec<Renewal>,
+    pub(super) property_events: Vec<PropertyEvent>,
+    pub(super) bucket_refills: Vec<BucketRefill>,
+    /// Basis of the bucket sizes of the current year (set in January or at trigger A).
+    pub(super) basis: Option<NeedBasis>,
+    /// External inflows of this month that are booked into bucket 3 after the returns (until then in `cash`).
+    pub(super) inflow3: f64,
+    /// Booking journal of this month's inflows (from, to, amount, occasion); 0 = external, 4 = reservation. Written to
+    /// the log by `flush_inflow`.
+    pub(super) inflow_log: Vec<(u8, u8, f64, Message)>,
+    /// One-off expenses of this month outside the events (rest of the equity at a purchase, lump sums and
+    /// mortgage repayments). They belong to the month's expenses and are paid only after the look-ahead.
+    pub(super) month_out: f64,
+    /// #133: Ledger of the current month.
+    pub(super) ledger: Ledger,
+    /// Reasons for special case A in this month.
+    pub(super) a_reasons: Vec<Message>,
+    /// Reserved sale proceeds for a planned purchase; held in `cash`, but belongs to no bucket.
+    pub(super) reserved: f64,
+    /// All buckets empty, no property left: bucket 1 may be negative, buckets 2 and 3 are shut down.
+    pub(super) phase8: bool,
+    /// Stock index at the end of every month (for the return of the last 12 months), starting with the path's lead-in
+    /// (#103): first the level before the first lead-in month, then one per lead-in month; the level at the end of
+    /// month `k` is at `hist_off + k`.
+    pub(super) stock_hist: Vec<f64>,
+    pub(super) hist_off: usize,
+    /// Amortization share of this month's ongoing housing costs (not part of the need).
+    pub(super) month_amort: f64,
+    /// #370: Amortization paid in this month (at quarter end), part of the housing costs paid but not counted against
+    /// floor and ceiling.
+    pub(super) month_amort_paid: f64,
+    /// Occasions on which the withdrawal strategy is applied at once in this month (inflows, sale without a follow-up purchase).
+    pub(super) apply_reasons: Vec<Message>,
+    /// The withdrawal strategy is applied this month in addition to the January application.
+    pub(super) apply_now: bool,
+    /// The strategy started for the first time this month (retirement); this is already in the log.
+    pub(super) strategy_started: bool,
+    /// Month in which sale proceeds were reserved for a purchase in the following month.
+    pub(super) reserved_sale: Option<YearMonth>,
+    /// Reserved sale proceeds of the current month (stay liquid, are not invested).
+    pub(super) reserved_cash: f64,
+    pub(super) records: Vec<MonthRecord>,
+    pub(super) summary: Summary,
+    /// «3-Topf»: buckets are split (from retirement).
+    pub(super) buckets_on: bool,
+    /// Stock return in the current calendar year (factor) and in the previous year.
+    pub(super) stock_year: f64,
+    pub(super) stock_prev_year: f64,
+    pub(super) stock_idx: f64,
+    pub(super) bond_idx: f64,
+    /// Ongoing housing costs of this month (for the living costs of the spending rule in the net need, #6).
+    pub(super) month_running: f64,
+    /// Fixed rate or guardrails: annual withdrawal (nominal), initial rate and whether it applies.
+    pub(super) budget: f64,
+    pub(super) budget_rate0: f64,
+    pub(super) budget_on: bool,
+    /// #361: inflation index at which the budget was last set or adjusted (start of the strategy, then each January).
+    pub(super) budget_infl_idx: f64,
+    /// #218: state for the characteristic curve of the stock share (only if the plan has one).
+    pub(super) share: Option<crate::state::Tracker>,
+}
+
+/// Pension fund and AHV of one person in the run.
+#[derive(Clone, Debug, Default)]
+pub(super) struct PersonState {
+    pub(super) pk: f64,
+    /// Accrued PK interest, credited in December or at payout.
+    pub(super) pk_accrued: f64,
+    pub(super) retired: bool,
+    pub(super) pk_pension: f64,
+}
 
 impl<'a> Run<'a> {
     /// #307: interest environment of this run.

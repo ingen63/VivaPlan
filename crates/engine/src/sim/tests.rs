@@ -73,7 +73,7 @@ mod tests_withdrawal {
 
 mod tests_schedule {
     use crate::model::Tranche;
-    use crate::sim::compile::schedule;
+    use crate::sim::compile_property::schedule;
     use crate::time::YearMonth;
 
     fn tranche(periods: &[(f64, f64)], after: &str) -> Tranche {

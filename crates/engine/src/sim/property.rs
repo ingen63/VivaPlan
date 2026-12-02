@@ -369,8 +369,8 @@ impl<'a> Run<'a> {
     fn amortization_switch(&mut self, c: &TrancheMonth, t: &CTranche, per: Option<&SPeriod>) {
         let s = self.s;
         let m = c.m;
-        let a = t.account.min(s.accounts.len().saturating_sub(1));
-        let Some(acc) = s.accounts.get(a).filter(|acc| acc.end == Some(m)) else {
+        // #373: the account index is already clamped when compiling (compile_properties, purchase_schedule).
+        let Some(acc) = s.accounts.get(t.account).filter(|acc| acc.end == Some(m)) else {
             return;
         };
         let was_indirect = t.periods.iter().any(|x| !x.direct && x.amort_q > 0.0 && x.start < m);
@@ -398,9 +398,11 @@ impl<'a> Run<'a> {
             return;
         }
         // #50, #341: Indirect only until before the end of the person's pillar 3a; direct afterwards.
-        let a = t.account.min(s.accounts.len().saturating_sub(1));
-        let after_ahv = s.accounts.get(a).is_some_and(|acc| acc.end.is_some_and(|h| m >= h));
-        if x.direct || after_ahv || s.accounts.is_empty() {
+        let after_pillar3a_end = s
+            .accounts
+            .get(t.account)
+            .is_some_and(|acc| acc.end.is_some_and(|h| m >= h));
+        if x.direct || after_pillar3a_end || s.accounts.is_empty() {
             let b = self.props[c.i].balances[j];
             let a = x.amort_q.min(b);
             self.props[c.i].balances[j] -= a;
@@ -408,9 +410,9 @@ impl<'a> Run<'a> {
             self.month_amort_paid += a;
             self.ledger.amortization += a;
         } else {
-            self.p3a[a] += x.amort_q;
+            self.p3a[t.account] += x.amort_q;
             // #131: indirect amortization is a pillar 3a contribution
-            if let Some(y) = self.year_ded.pillar3a.get_mut(a) {
+            if let Some(y) = self.year_ded.pillar3a.get_mut(t.account) {
                 *y += x.amort_q;
             }
             h.cost += x.amort_q;

@@ -249,7 +249,7 @@ fn issue_269_ak1_blank_plan_is_empty_and_starts_in_the_given_month() {
     blank_household_and_milestones(&p, &ex);
     blank_amounts_and_pension(&p, &ex);
     blank_flows_and_taxes(&p, &ex);
-    blank_rest(&p, &ex);
+    blank_wealth_properties_returns_and_withdrawal(&p, &ex);
     blank_plan_reads_with_two_errors(&p);
     assert_eq!(
         blank_plan(YearMonth::new(2026, 12))["household"]["persons"][0]["birth"],
@@ -328,7 +328,7 @@ fn blank_flows_and_taxes(p: &Value, ex: &Value) {
 }
 
 /// #269/AK1: wealth, properties, variations, returns and withdrawal of the empty plan.
-fn blank_rest(p: &Value, ex: &Value) {
+fn blank_wealth_properties_returns_and_withdrawal(p: &Value, ex: &Value) {
     assert_eq!(p["wealth"]["stockShare"], ex["wealth"]["stockShare"]);
     assert_eq!(p["realestate"]["properties"], json!([]));
     assert_eq!(p["realestate"]["emergencyMonths"], ex["realestate"]["emergencyMonths"]);

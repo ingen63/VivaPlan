@@ -1,6 +1,6 @@
 //! Affordability of a purchase or a renewal of the mortgage (#319).
 
-use super::compile::schedule;
+use super::compile_property::schedule;
 use super::*;
 
 impl<'a> Run<'a> {

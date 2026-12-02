@@ -9,7 +9,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | Ordner | Inhalt |
 |---|---|
 | `crates/engine/` | Bibliothek: Datenmodell, Simulation, Zeitreihen, Steuern, Prüfung, Import alter Konfigurationen; Tests unter `tests/` |
-| `crates/engine/src/sim/` | Monatliche Simulation (#319): `mod.rs` (Simulator, Zustand des Laufs), `compile.rs` (Planung übersetzen), `month.rs` (Monatsschritt in der Reihenfolge der Modulbeschreibung), `property.rs` und `mortgage.rs` (Immobilien, Hypothek, Tragbarkeit), `pillar3a.rs`, `withdrawal.rs` und `buckets.rs` (Entnahme, «3-Topf»), `taxes.rs`, `result.rs` (Ergebnisse), `views.rs` (Ansichten AHV und Säule 3a), Unit-Tests in `tests.rs` |
+| `crates/engine/src/sim/` | Monatliche Simulation (#319): `mod.rs` (Simulator), `run.rs` (Zustand des Laufs: `Run`, `PersonState`, `PropState`, #394), `compile.rs` (Planung übersetzen), `compile_property.rs` (Liegenschaften übersetzen, #394), `month.rs` (Monatsschritt in der Reihenfolge der Modulbeschreibung), `property.rs` und `mortgage.rs` (Immobilien, Hypothek, Tragbarkeit), `pillar3a.rs`, `withdrawal.rs` und `buckets.rs` (Entnahme, «3-Topf»), `taxes.rs`, `result.rs` (Ergebnisse), `views.rs` (Ansichten AHV und Säule 3a), Unit-Tests in `tests.rs` |
 | `crates/engine/data/` | Datenbibliothek: ausgelieferte Zeitreihen (`Shiller CHF.csv`, `Shiller USD.csv`, `Welt (JST).csv`), die Steuerdatei `steuern-<Jahr>.json` (#63) sowie in `crates/engine/data/quellen/` SNB-Auszüge und die JST-Tabelle mit Auszug (die Shiller-Originaldatei wird nicht mitgeliefert, siehe `QUELLEN.md`) |
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver) |
