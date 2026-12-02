@@ -373,3 +373,46 @@ fn issue_368_ak1_start_gap_counts_pensions_and_care_home() {
     let r = run(&plan(Some(1000.0)));
     assert!(close(share(&r, "2030-01"), 0.4), "{}", share(&r, "2030-01"));
 }
+
+// #389/AK1: care home costs count in the remaining need of `fundedRatio` only from the entry (2045-01, 60 of 240
+// months): 1.2 million / (240 × 4000 + 60 × 1000) = 1.176 → stock share 0.4706. Counted before the entry instead
+// (180 months) the ratio would be 1.053 → 0.4211.
+#[test]
+fn issue_389_ak1_care_home_counts_in_the_remaining_need_from_the_entry() {
+    let points = json!([[1.0, 0.4], [2.0, 0.8]]);
+    let r = run(&with_curve("fundedRatio", points, "yearly", |v| {
+        v["household"]["persons"][0]["careHome"] = json!({ "at": "2045-01", "monthly": 1000 });
+    }));
+    let expected = line(1_200_000.0 / (240.0 * 4000.0 + 60.0 * 1000.0), (1.0, 0.4), (2.0, 0.8));
+    assert!(
+        close(share(&r, "2030-01"), expected),
+        "{} vs {expected}",
+        share(&r, "2030-01")
+    );
+}
+
+// #389/AK2: the withdrawal of the curve adds housing costs and care home costs of the same month: an owned flat
+// (fix costs 800, kept) and the care home (1000) from the start, so every month withdraws 4000 + 800 + 1000.
+#[test]
+fn issue_389_ak2_withdrawal_adds_housing_and_care_home() {
+    let points = json!([[0.0, 1.0], [0.1, 0.0]]);
+    let r = run(&with_curve("withdrawalRate", points, "monthly", |v| {
+        v["realestate"] = json!({ "properties": [ { "id": "w", "name": "Wohnung", "status": "owned",
+            "price": 500_000, "worth": 600_000, "fixCosts": 800, "sell": "never" } ] });
+        v["household"]["persons"][0]["careHome"] = json!({ "at": "2030-01", "monthly": 1000, "sell": false });
+        v["taxes"]["propertyGain"] = json!({ "brackets": [[0, 0]], "reduction": 0.0 });
+    }));
+    let x = month(&r, "2031-06");
+    assert!(
+        close(x.housing, 800.0) && close(x.care, 1000.0),
+        "{} {}",
+        x.housing,
+        x.care
+    );
+    let expected = line(12.0 * 5800.0 / x.liquid, (0.0, 1.0), (0.1, 0.0));
+    assert!(
+        close(share(&r, "2031-06"), expected),
+        "{} vs {expected}",
+        share(&r, "2031-06")
+    );
+}
