@@ -157,3 +157,25 @@ fn issue_171_nested_message_and_month() {
     );
     assert_eq!(render("{x}|{y}", &[("x", Arg::Null), ("y", Arg::Bool(true))]), "|true");
 }
+
+/// Lines of code of a source file: without empty lines and comment lines.
+fn code_lines(source: &str) -> usize {
+    source
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with("//"))
+        .count()
+}
+
+/// #402/AK1: The table of the messages stands in `message/table.rs`; `message.rs` keeps the types, `msg!` and the
+/// rendering with at most about 500 lines of code.
+#[test]
+fn issue_402_ak1_table_in_own_file_and_message_short() {
+    let message = include_str!("../message.rs");
+    let table = include_str!("table.rs");
+    assert!(table.contains("codes! {") && table.contains("macro_rules! codes"));
+    assert!(!message.contains("codes! {"));
+    assert!(message.contains("macro_rules! msg"));
+    let lines = code_lines(message);
+    assert!(lines <= 500, "message.rs has {lines} lines of code");
+}

@@ -107,7 +107,7 @@ Hinweise von `upgrade_plan`, `import_legacy`, `import_shiller`/`import_snb` (`no
 (`Error::Invalid`/`Io` tragen eine Meldung, `Error::message()`; `error` in den Antworten). Als eigenes Objekt
 erscheint eine Meldung als `{ "code", "params", "text" }`.
 
-- **Tabelle:** `crates/engine/src/message.rs`, Makro `codes!` am Ende: Code ⇒ englische Vorlage, dieselbe wie
+- **Tabelle:** `crates/engine/src/message/table.rs` (#402), Makro `codes!`: Code ⇒ englische Vorlage, dieselbe wie
   `engine.<code>` in `en.json` (Enum `Code`, ein
   Tippfehler im Code ist ein Übersetzungsfehler). Aufbau mit `msg!(code, name = wert, …)`. Platzhalter `{name}` oder
   `{name:format}`: ohne Format Text, Zahl, Liste (", ") oder verschachtelte Meldung; `int` gerundet mit `'`
@@ -366,7 +366,7 @@ Befehle der Kommandozeile und der Entwicklungsserver bleiben frei. Das Token ist
   16 Buchstaben, Ziffern oder Bindestriche. `redeem` prüft Format, Signatur und Einlösefrist (einschliesslich, UTC),
   `activate` schreibt `beta-aktivierung.json` (Token und Tag) in den Datenordner der App, `Status::of` liest sie und
   prüft nur die Signatur (die Frist zählt nach der Aktivierung nicht mehr). Leerzeichen und Zeilenumbrüche im Token
-  werden übergangen. Meldungen: Codes `beta_*` in `message.rs`.
+  werden übergangen. Meldungen: Codes `beta_*` in `message/table.rs`.
 - **App:** Befehle `beta_status` und `beta_activate` (nur Desktop-App, `ipc-commands.json`). `app.js` (`betaGate`) zeigt
   vor allem anderen den Dialog `#beta`; solange er offen ist, laden weder Startplanung noch Menü, Tastenkürzel oder
   «Datei öffnen» etwas. Der Rauchtest (`--smoke`) überspringt ihn. «Über VivaPlan» zeigt Kürzel und Tag.
