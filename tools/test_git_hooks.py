@@ -91,10 +91,12 @@ class GitHooksBackgroundTest(unittest.TestCase):
         self.assertIn("dummy: started", text)
         self.assertNotIn("nohup", text)
 
-    @unittest.skipUnless(platform.system() == "Darwin", "post-commit builds only under macOS")
     def test_issue_403_ak1_ak2_ak4_post_commit_starts_build_without_terminal(self):
         seconds = self.commit("crates/app/src/x.rs", "// x\n")
         self.assertLess(seconds, 2.0, "the commit waits for the build")
+        if platform.system() != "Darwin":  # post-commit builds only under macOS: nothing may start elsewhere
+            self.assertFalse(wait_for(self.pidfile, 1.0), "post-commit started a build outside macOS")
+            return
         self.assert_started(self.repo / "target" / "build-install.log")
 
     def test_issue_403_ak3_ak4_pre_push_starts_report_without_terminal(self):
