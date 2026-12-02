@@ -3563,6 +3563,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #397/AK5 | Jede verbleibende `#[allow(clippy::too_many_lines)]`/`cognitive_complexity` nennt im `reason` den inhaltlichen Grund oder die Funktion ist geteilt. | ☑ | **gilt** (`cmd_run` geteilt, übrige mit Grund) | `layout.rs` «issue_397_ak5_…» | 02.12.2026 ok (Test grün) |
 | #397/AK6 | Alle Tests grün, `make clippy` ohne Warnungen. | ☑ | **gilt** | `make test-quiet` (1602 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
 
+### #402 Tabelle der Meldungen aus message.rs auslagern
+
+[Issue #402](https://github.com/ingen63/VivaPlan/issues/402) · geprüft, Abhaken und Schliessen durch die Leitung · Umsetzung: 6c8ed35
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #402/AK1 | Die Tabelle der Meldungen steht in `message/table.rs`; `message.rs` hat höchstens rund 500 Zeilen Code (ohne Tests). | ☐ | **gilt** (`message.rs` 344 Zeilen Code; `table.rs` 571, reine Datentabelle) | `message/tests.rs` «issue_402_ak1_…» | 02.12.2026 ok (Test grün) |
+| #402/AK2 | Codes und Texte aller Meldungen sind unverändert. | ☐ | **gilt** (verschobener Block bitgleich) | Vergleich mit `cmp`, Tests «issue_171_…» | 02.12.2026 ok (Vergleich und Tests) |
+| #402/AK3 | Alle Tests grün (`make test-quiet`), `make clippy` ohne Warnungen, Golden-Dateien unverändert. | ☐ | **gilt** | `make test-quiet` (1611 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
