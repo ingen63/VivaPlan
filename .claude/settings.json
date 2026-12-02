@@ -50,10 +50,10 @@
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
-    "allowUnsandboxedCommands": false,
+    "allowUnsandboxedCommands": true,
     "autoAllowBashIfSandboxed": true,
     "excludedCommands": [
-      "gh issue *",
+      "gh *",
       "git push *",
       "tools/build-install.sh*"
     ],
