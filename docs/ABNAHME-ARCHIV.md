@@ -3613,6 +3613,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #402/AK2 | Codes und Texte aller Meldungen sind unverändert. | ☐ | **gilt** (verschobener Block bitgleich) | Vergleich mit `cmp`, Tests «issue_171_…» | 02.12.2026 ok (Vergleich und Tests) |
 | #402/AK3 | Alle Tests grün (`make test-quiet`), `make clippy` ohne Warnungen, Golden-Dateien unverändert. | ☐ | **gilt** | `make test-quiet` (1611 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
 
+### #403 Bau im Hintergrund nach dem Commit bricht ohne Terminal ab (nohup)
+
+[Issue #403](https://github.com/ingen63/VivaPlan/issues/403) · geschlossen · Umsetzung: 4d8162d, dfcca3d
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #403/AK1 | Ein Commit, der `crates/app/` oder `crates/engine/` ändert, startet den Bau auch ohne Terminal; `target/build-install.log` enthält «… Commit <hash> installiert in /Applications/VivaPlan.app.» und keine Meldung von `nohup`. | ☑ | **gilt** (Helfer `tools/git-hooks/background.sh`, `run_detached` statt `nohup`; echter Start ohne Terminal: «Commit a423ca3 installiert in /Applications/VivaPlan.app.», keine nohup-Meldung) | `tools/test_git_hooks.py` «test_issue_403_ak1_ak2_ak4_…» | 02.12.2026 ok (Test grün, echter Bau ohne Terminal installiert) |
+| #403/AK2 | Der Commit wartet nicht auf den Bau (Hook endet in unter 2 Sekunden). | ☑ | **gilt** (Start 0,02 s) | `tools/test_git_hooks.py` «test_issue_403_ak1_ak2_ak4_…» | 02.12.2026 ok (Test grün) |
+| #403/AK3 | `tools/git-hooks/pre-push` startet `fetch-report.sh` auf dieselbe Art; dessen Protokoll enthält keine Meldung von `nohup`. | ☑ | **gilt** (gleicher Helfer; echter Abruf nach Push nicht geprüft) | `tools/test_git_hooks.py` «test_issue_403_ak3_ak4_…» | 02.12.2026 ok (Test grün, Attrappe) |
+| #403/AK4 | Ein Test oder Prüfskript in `tools/` startet den Hook ohne Terminal (Attrappe) und prüft, dass der Hintergrundprozess läuft. | ☑ | **gilt** (Gegenprobe mit `nohup`: beide Tests scheitern) | `tools/test_git_hooks.py`, `Makefile` `test-quiet` | 02.12.2026 ok (2 Tests grün) |
+| #403/AK5 | `docs/ENTWICKLUNG.md` (Abschnitt Git-Hooks) nennt die Art des Hintergrundstarts. | ☑ | **gilt** | – (Doku) | 02.12.2026 ok (gelesen) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
