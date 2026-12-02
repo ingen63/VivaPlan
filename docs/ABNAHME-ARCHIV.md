@@ -3373,6 +3373,22 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #380/AK3 | Der Kommentar in Z. 4536 rechnet richtig. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_266_ak2_counted_income_example` | 01.12.2026 ok (Code, nachgerechnet) |
 | #380/AK4 | `make english` und `make test-quiet` sind grün. | ☑ | **gilt** | `make english`, `make test-quiet` | 01.12.2026 ok (1555 Tests) |
 
+### #383 KI-Paket startet immer den Rechenkern der installierten App
+
+[Issue #383](https://github.com/ingen63/VivaPlan/issues/383) · geschlossen · Umsetzung: 04cc9c9
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #383/AK1 | Starter statt `server/vivaplan`, Suche Feld → /Applications → ~/Applications, startet `vivaplan mcp`, kein Netz. | ☑ | **gilt** (245 KB statt 3.6 MB) | `crates/mcpb` `issue_383_ak1_…`, `test_mcpb.py` `test_issue_383_ak1_…`, `check-network-free.sh` | 02.12.2026 ok (Tests) |
+| #383/AK2 | Nach App-Update neue Version ohne Neuinstallation; Version der App bei der Anmeldung. | ☑ | **gilt** (Entscheid: Wechsel beta.4 → beta.5 genügt) | `tools/mcpb.py check` (`serverInfo.version`), [QA.md](QA.md) «KI-Paket mit Starter (#383)» | 02.12.2026 ok (von Hand: neues Paket meldet 1.0.0-beta.5 der App) |
+| #383/AK3 | `--mcpb-api`, Bereich der App, Meldungen Paket/App veraltet, Anmelden geht weiter. | ☑ | **gilt** (Texte englisch) | `mcp::contract::tests::issue_383_ak3_…`, `tests/mcpb.rs` `issue_383_ak3_…` | 02.12.2026 ok (Tests) |
+| #383/AK4 | Ohne App: Anmeldung, jeder Aufruf mit Hinweis und Adresse, kein Download. | ☑ | **gilt** | `crates/mcpb` `issue_383_ak4_…` | 02.12.2026 ok (Tests) |
+| #383/AK5 | Feld «Ordner der VivaPlan-App», Vorrang, Meldung bei falschem Ordner. | ☑ | **gilt** | `crates/mcpb` `issue_383_ak5_…`, `test_issue_383_ak5_…` | 02.12.2026 ok (Tests) |
+| #383/AK6 | Nummer und Version im Datenordner, ohne Nummer nichts. | ☑ | **gilt** (`mcpb.json`) | `issue_383_ak6_…` (Unit, stdio), `check_record` | 02.12.2026 ok (Tests) |
+| #383/AK7 | `tools/mcpb.py check` gegen App: fünf Fälle, bisherige Prüfungen, Lauf bricht ab. | ☑ | **gilt** | `test_mcpb.py` `test_issue_383_ak7_…`, `pakete.yml` | 02.12.2026 ok (Test, Release-Lauf v1.0.0-beta.5) |
+| #383/AK8 | Hilfe, README, BESCHREIBUNG, Release Notes. | ☑ | **gilt** | Durchsicht 4 Sprachen, `help.rs` `issue_173_ak3_…`, `CHANGELOG*.md` 1.0.0-beta.5 | 02.12.2026 ok (Durchsicht) |
+| #383/AK9 | Regel in ENTWICKLUNG.md, Test gegen festgehaltene Argumentliste. | ☑ | **gilt** (Präzisierung im Kommentar) | `test_issue_383_ak9_…`, `tests/mcpb.rs` `issue_383_ak9_…` | 02.12.2026 ok (Tests) |
+
 ### #384 App erkennt ein veraltetes KI-Paket und bietet das passende an
 
 [Issue #384](https://github.com/ingen63/VivaPlan/issues/384) · geschlossen · Umsetzung: 6a00c62, e658178
