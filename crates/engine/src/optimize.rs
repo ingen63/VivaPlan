@@ -1231,7 +1231,6 @@ pub fn run_request(
 }
 
 /// [`run_request`] with at most `budget` bytes for paths kept in memory (#215).
-#[allow(clippy::too_many_lines, reason = "split up in #320")]
 fn run_request_within(
     base: &Value,
     base_dir: &std::path::Path,
@@ -1239,24 +1238,10 @@ fn run_request_within(
     req: &Request,
     mut budget: usize,
 ) -> Result<Report> {
-    use crate::batch;
     let t0 = std::time::Instant::now();
     let obj = req.objective();
-    if !(0.0..=1.0).contains(&obj.max_ruin) {
-        return Err(Error::Invalid(msg!(optimize_ruin_range)));
-    }
-    if req.paths == 0 || req.check_paths == 0 {
-        return Err(Error::Invalid(msg!(optimize_paths_positive)));
-    }
     let has_property = has_property(base);
-    if req.goal == Goal::KeepProperty {
-        if !has_property {
-            return Err(Error::Invalid(msg!(optimize_keep_property_without_property)));
-        }
-        if !(0.0..=2.0).contains(&req.min_consumption) {
-            return Err(Error::Invalid(msg!(optimize_min_consumption_range)));
-        }
-    }
+    check_request(req, &obj, has_property)?;
     let strategies = req.strategy_list()?;
     // #197: Without a property of its own, «never sell» changes nothing: only «as planned».
     let property = if has_property {
@@ -1283,82 +1268,28 @@ fn run_request_within(
     let retire = sim
         .retire_at()
         .ok_or_else(|| Error::Invalid(msg!(optimize_no_pk_payout)))?;
-    // #221: Monte Carlo search and check paths within the memory limit of the plan's own paths (#139)
-    if !req.compare
-        && matches!(
-            plan.returns.source,
-            crate::model::ReturnSource::Bootstrap | crate::model::ReturnSource::Parametric
-        )
-    {
-        let months = sim.months().max(1) as u64;
-        let max_paths = crate::validate::MAX_PATH_MONTHS / months;
-        if let Some(&n) = [req.paths, req.check_paths].iter().find(|&&n| n as u64 > max_paths) {
-            return Err(Error::Invalid(msg!(
-                paths_memory,
-                paths = (n as u64).min(i64::MAX as u64),
-                months = months,
-                max = max_paths
-            )));
-        }
+    if !req.compare {
+        check_path_memory(req, &plan, &sim)?;
     }
-    let data = batch::load_series(&plan, base_dir, library)?;
+    let data = crate::batch::load_series(&plan, base_dir, library)?;
     let bases: Vec<(bool, Value)> = variants
         .iter()
         .map(|&never| (never, if never { never_selling(base) } else { base.clone() }))
         .collect();
-    let mut outcomes = Vec::new();
-    let (fit_paths, check_paths, reference);
-    if req.compare {
-        // #197: The plan's own paths, as in `run`; #215: generated once for all strategies.
-        let paths = batch::prepare(batch::path_source(&plan, &sim, data.as_ref())?, &mut budget);
-        crate::progress::set_total(((variants.len() * strategies.len() + 1) * paths.len()) as u64);
-        reference = Reference {
-            strategy: strategy_name(OptStrategy::of(&plan.withdrawal)),
-            metrics: evaluate(&plan, &paths, &obj)?,
-        };
-        for &s in &strategies {
-            for (never, b) in &bases {
-                let mut o = compare_strategy(b, s, retire, &paths, &obj)?;
-                o.never_sell = *never;
-                outcomes.push(o);
-            }
-        }
-        (fit_paths, check_paths) = (paths.len(), paths.len());
+    let run = StrategyRun {
+        strategies: &strategies,
+        bases: &bases,
+        retire,
+        obj: &obj,
+        plan: &plan,
+        sim: &sim,
+        data: data.as_ref(),
+    };
+    let (mut outcomes, reference, fit_paths, check_paths) = if req.compare {
+        run.compare(&mut budget)?
     } else {
-        let p_fit = parse_plan(&with_paths(base, req.paths, 0))?;
-        let p_check = parse_plan(&with_paths(base, req.check_paths, CHECK_SEED_OFFSET))?;
-        // Create the search and check paths once, so that not every candidate recomputes them (#215: within the
-        // memory limit, the search paths first).
-        let fit = batch::prepare(batch::path_source(&p_fit, &sim, data.as_ref())?, &mut budget);
-        let check = batch::prepare(batch::path_source(&p_check, &sim, data.as_ref())?, &mut budget);
-        reference = Reference {
-            strategy: strategy_name(OptStrategy::of(&plan.withdrawal)),
-            metrics: evaluate(&plan, &check, &obj)?,
-        };
-        let settings = Settings {
-            samples: req.samples,
-            seed: req.seed,
-        };
-        for &s in &strategies {
-            for (never, b) in &bases {
-                let mut o = optimize_strategy(
-                    b,
-                    s,
-                    retire,
-                    PathSets {
-                        fit: &fit,
-                        check: &check,
-                    },
-                    &obj,
-                    &settings,
-                    &req.ranges,
-                )?;
-                o.never_sell = *never;
-                outcomes.push(o);
-            }
-        }
-        (fit_paths, check_paths) = (fit.len(), check.len());
-    }
+        run.optimize(base, req, &mut budget)?
+    };
     for o in outcomes.iter_mut().filter(|o| o.never_sell) {
         o.patch["neverSell"] = json!(true);
     }
@@ -1376,6 +1307,116 @@ fn run_request_within(
         outcomes,
         elapsed_ms: t0.elapsed().as_secs_f64() * 1e3,
     })
+}
+
+/// Checks the limits of the request: ruin limit, number of paths and the goal «keep the property».
+fn check_request(req: &Request, obj: &Objective, has_property: bool) -> Result<()> {
+    if !(0.0..=1.0).contains(&obj.max_ruin) {
+        return Err(Error::Invalid(msg!(optimize_ruin_range)));
+    }
+    if req.paths == 0 || req.check_paths == 0 {
+        return Err(Error::Invalid(msg!(optimize_paths_positive)));
+    }
+    if req.goal == Goal::KeepProperty {
+        if !has_property {
+            return Err(Error::Invalid(msg!(optimize_keep_property_without_property)));
+        }
+        if !(0.0..=2.0).contains(&req.min_consumption) {
+            return Err(Error::Invalid(msg!(optimize_min_consumption_range)));
+        }
+    }
+    Ok(())
+}
+
+/// #221: Monte Carlo search and check paths within the memory limit of the plan's own paths (#139).
+fn check_path_memory(req: &Request, plan: &Plan, sim: &Simulator) -> Result<()> {
+    if !matches!(
+        plan.returns.source,
+        crate::model::ReturnSource::Bootstrap | crate::model::ReturnSource::Parametric
+    ) {
+        return Ok(());
+    }
+    let months = sim.months().max(1) as u64;
+    let max_paths = crate::validate::MAX_PATH_MONTHS / months;
+    if let Some(&n) = [req.paths, req.check_paths].iter().find(|&&n| n as u64 > max_paths) {
+        return Err(Error::Invalid(msg!(
+            paths_memory,
+            paths = (n as u64).min(i64::MAX as u64),
+            months = months,
+            max = max_paths
+        )));
+    }
+    Ok(())
+}
+
+/// Outcomes, reference and the numbers of search and check paths.
+type StrategyOutcomes = (Vec<Outcome>, Reference, usize, usize);
+
+/// The strategies on every base (as planned, never selling) of one request.
+struct StrategyRun<'a> {
+    strategies: &'a [OptStrategy],
+    bases: &'a [(bool, Value)],
+    retire: YearMonth,
+    obj: &'a Objective,
+    plan: &'a Plan,
+    sim: &'a Simulator,
+    data: Option<&'a crate::market::DataSet>,
+}
+
+impl StrategyRun<'_> {
+    /// Reference of the plan's own strategy on the paths `paths`.
+    fn reference(&self, paths: &Paths) -> Result<Reference> {
+        Ok(Reference {
+            strategy: strategy_name(OptStrategy::of(&self.plan.withdrawal)),
+            metrics: evaluate(self.plan, paths, self.obj)?,
+        })
+    }
+
+    /// #197: Compares the strategies on the plan's own paths, as in `run`; #215: generated once for all strategies.
+    fn compare(&self, budget: &mut usize) -> Result<StrategyOutcomes> {
+        use crate::batch;
+        let paths = batch::prepare(batch::path_source(self.plan, self.sim, self.data)?, budget);
+        crate::progress::set_total(((self.bases.len() * self.strategies.len() + 1) * paths.len()) as u64);
+        let reference = self.reference(&paths)?;
+        let mut outcomes = Vec::new();
+        for &s in self.strategies {
+            for (never, b) in self.bases {
+                let mut o = compare_strategy(b, s, self.retire, &paths, self.obj)?;
+                o.never_sell = *never;
+                outcomes.push(o);
+            }
+        }
+        Ok((outcomes, reference, paths.len(), paths.len()))
+    }
+
+    /// Optimizes the strategies on the search paths and checks them on independent paths.
+    fn optimize(&self, base: &Value, req: &Request, budget: &mut usize) -> Result<StrategyOutcomes> {
+        use crate::batch;
+        let p_fit = parse_plan(&with_paths(base, req.paths, 0))?;
+        let p_check = parse_plan(&with_paths(base, req.check_paths, CHECK_SEED_OFFSET))?;
+        // Create the search and check paths once, so that not every candidate recomputes them (#215: within the
+        // memory limit, the search paths first).
+        let fit = batch::prepare(batch::path_source(&p_fit, self.sim, self.data)?, budget);
+        let check = batch::prepare(batch::path_source(&p_check, self.sim, self.data)?, budget);
+        let reference = self.reference(&check)?;
+        let settings = Settings {
+            samples: req.samples,
+            seed: req.seed,
+        };
+        let mut outcomes = Vec::new();
+        for &s in self.strategies {
+            for (never, b) in self.bases {
+                let paths = PathSets {
+                    fit: &fit,
+                    check: &check,
+                };
+                let mut o = optimize_strategy(b, s, self.retire, paths, self.obj, &settings, &req.ranges)?;
+                o.never_sell = *never;
+                outcomes.push(o);
+            }
+        }
+        Ok((outcomes, reference, fit.len(), check.len()))
+    }
 }
 
 #[cfg(test)]

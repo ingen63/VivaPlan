@@ -203,36 +203,14 @@ fn years_of(ds: &DataSet) -> (i32, i32) {
 }
 
 /// The series for the strategy and its parts with their own years; the series covers the common years.
-#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub fn dataset_with_parts(s: &Investment, lib: Option<&Path>) -> Result<(DataSet, Vec<SeriesPart>)> {
     if s.stocks == StockIndex::WorldCustom {
         if let Some(e) = weight_issue(&s.weights) {
             return Err(invalid(e));
         }
     }
-    let shipped = match (s.stocks, s.bonds) {
-        (StockIndex::Sp500, BondIndex::Usa) => Some("Shiller CHF.csv"),
-        (StockIndex::Sp500, BondIndex::Ch) => Some(library::CH_BONDS_FILE),
-        _ => None,
-    };
-    if let Some(file) = shipped {
-        let mut ds = builtin_series(file, lib)?;
-        ds.name = label(s).to_string();
-        let own = years_of(&ds);
-        // S&P 500 with Swiss Confederation bonds: the stocks go back further than the SNB yields.
-        let shiller = if s.bonds == BondIndex::Ch {
-            builtin_series("Shiller CHF.csv", lib)?
-        } else {
-            ds.clone()
-        };
-        let stocks = years_of(&shiller);
-        // #100: whole stock series, monthly like the bootstrap of this series
-        ds.stock_series = Some(StockSeries {
-            freq: Freq::Monthly,
-            first: shiller.first,
-            values: shiller.stocks.clone(),
-        });
-        return Ok((ds, parts(s, stocks, own)));
+    if let Some(shipped) = shipped_dataset(s, lib)? {
+        return Ok(shipped);
     }
 
     let jst = JstData::builtin();
@@ -243,60 +221,8 @@ pub fn dataset_with_parts(s: &Investment, lib: Option<&Path>) -> Result<(DataSet
     let shiller = builtin_series("Shiller CHF.csv", lib)?;
 
     let mut sources: Vec<Message> = vec![];
-    let (stocks, inflation) = match s.stocks {
-        StockIndex::Sp500 => {
-            sources.push(shiller.meta.source.clone().unwrap_or_default());
-            (
-                yearly_of(&shiller, &shiller.stocks),
-                yearly_rates(shiller.first, &shiller.inflation, true),
-            )
-        }
-        x => {
-            sources.push(msg!(series_source_jst));
-            let stocks = match x {
-                StockIndex::ChJst => region(&jst, jst::SWITZERLAND.countries)?,
-                StockIndex::WorldJst => {
-                    let all: Vec<&str> = jst::REGIONS.iter().flat_map(|r| r.countries.iter().copied()).collect();
-                    region(&jst, &all)?
-                }
-                _ => custom_world(&jst, &s.weights)?,
-            };
-            let inflation = Yearly {
-                first: jst::FIRST_YEAR,
-                values: (jst::FIRST_YEAR..=jst.last_year())
-                    .map(|y| {
-                        jst.ch_inflation(y)
-                            .ok_or_else(|| invalid(msg!(ch_inflation_missing, year = y)))
-                    })
-                    .collect::<Result<_>>()?,
-            };
-            (stocks, inflation)
-        }
-    };
-    let bonds = match s.bonds {
-        BondIndex::Usa => {
-            sources.push(shiller.meta.source.clone().unwrap_or_default());
-            yearly_of(&shiller, &shiller.bonds)
-        }
-        BondIndex::Ch => {
-            sources.push(msg!(
-                series_source_snb,
-                source = msg!(series_source_jst),
-                cubes = "rendoblim"
-            ));
-            let (first, values) = jst::ch_bonds_yearly(&jst, &snb)?;
-            Yearly { first, values }
-        }
-        BondIndex::ChShort => {
-            sources.push(msg!(
-                series_source_snb,
-                source = msg!(series_source_jst),
-                cubes = "zimoma (SARON)"
-            ));
-            let (first, values) = jst::ch_short_yearly(&jst, &snb)?;
-            Yearly { first, values }
-        }
-    };
+    let (stocks, inflation) = stocks_and_inflation(s, &jst, &shiller, &mut sources)?;
+    let bonds = bond_series(s.bonds, &jst, &snb, &shiller, &mut sources)?;
     let saron = yearly_rates(shiller.first, shiller.saron.as_deref().unwrap_or(&[]), false);
 
     let first = stocks.first.max(bonds.first).max(inflation.first);
@@ -313,6 +239,138 @@ pub fn dataset_with_parts(s: &Investment, lib: Option<&Path>) -> Result<(DataSet
         }
     };
     sources.dedup();
+    let parts = parts(s, (stocks.first, stocks.last()), (bonds.first, bonds.last()));
+    let source = sources
+        .into_iter()
+        .reduce(|a, b| msg!(series_source_list, source = a, other = b));
+    let ds = DataSet {
+        name: label(s).to_string(),
+        meta: Meta {
+            title: Some(label(s)),
+            currency: Some("CHF".into()),
+            source,
+            info: Some(msg!(
+                investment_info,
+                stocks = stock_name(s.stocks),
+                bonds = bond_name(s.bonds),
+                first = first,
+                last = last
+            )),
+            notes: notes(s, &jst),
+        },
+        freq: Freq::Yearly,
+        first: YearMonth::new(first, 1),
+        stocks: years.clone().map(|y| stocks.at(y)).collect(),
+        bonds: years.clone().map(|y| bonds.at(y)).collect(),
+        inflation: years.clone().map(|y| inflation.at(y)).collect(),
+        saron: Some(years.map(saron_at).collect()),
+        yield10: None,
+        stock_series: Some(StockSeries {
+            freq: Freq::Yearly,
+            first: YearMonth::new(stocks.first, 1),
+            values: stocks.values.clone(),
+        }),
+    };
+    Ok((ds, parts))
+}
+
+/// The shipped monthly series for S&P 500 with US or Swiss Confederation bonds; `None` for the other strategies.
+fn shipped_dataset(s: &Investment, lib: Option<&Path>) -> Result<Option<(DataSet, Vec<SeriesPart>)>> {
+    let file = match (s.stocks, s.bonds) {
+        (StockIndex::Sp500, BondIndex::Usa) => "Shiller CHF.csv",
+        (StockIndex::Sp500, BondIndex::Ch) => library::CH_BONDS_FILE,
+        _ => return Ok(None),
+    };
+    let mut ds = builtin_series(file, lib)?;
+    ds.name = label(s).to_string();
+    let own = years_of(&ds);
+    // S&P 500 with Swiss Confederation bonds: the stocks go back further than the SNB yields.
+    let shiller = if s.bonds == BondIndex::Ch {
+        builtin_series("Shiller CHF.csv", lib)?
+    } else {
+        ds.clone()
+    };
+    let stocks = years_of(&shiller);
+    // #100: whole stock series, monthly like the bootstrap of this series
+    ds.stock_series = Some(StockSeries {
+        freq: Freq::Monthly,
+        first: shiller.first,
+        values: shiller.stocks.clone(),
+    });
+    Ok(Some((ds, parts(s, stocks, own))))
+}
+
+/// Yearly stock returns and Swiss inflation of the strategy; adds the source of the stocks.
+fn stocks_and_inflation(
+    s: &Investment,
+    jst: &JstData,
+    shiller: &DataSet,
+    sources: &mut Vec<Message>,
+) -> Result<(Yearly, Yearly)> {
+    if s.stocks == StockIndex::Sp500 {
+        sources.push(shiller.meta.source.clone().unwrap_or_default());
+        return Ok((
+            yearly_of(shiller, &shiller.stocks),
+            yearly_rates(shiller.first, &shiller.inflation, true),
+        ));
+    }
+    sources.push(msg!(series_source_jst));
+    let stocks = match s.stocks {
+        StockIndex::ChJst => region(jst, jst::SWITZERLAND.countries)?,
+        StockIndex::WorldJst => {
+            let all: Vec<&str> = jst::REGIONS.iter().flat_map(|r| r.countries.iter().copied()).collect();
+            region(jst, &all)?
+        }
+        _ => custom_world(jst, &s.weights)?,
+    };
+    let inflation = Yearly {
+        first: jst::FIRST_YEAR,
+        values: (jst::FIRST_YEAR..=jst.last_year())
+            .map(|y| {
+                jst.ch_inflation(y)
+                    .ok_or_else(|| invalid(msg!(ch_inflation_missing, year = y)))
+            })
+            .collect::<Result<_>>()?,
+    };
+    Ok((stocks, inflation))
+}
+
+/// Yearly bond returns of the strategy; adds the source of the bonds.
+fn bond_series(
+    bonds: BondIndex,
+    jst: &JstData,
+    snb: &crate::import::SnbData,
+    shiller: &DataSet,
+    sources: &mut Vec<Message>,
+) -> Result<Yearly> {
+    Ok(match bonds {
+        BondIndex::Usa => {
+            sources.push(shiller.meta.source.clone().unwrap_or_default());
+            yearly_of(shiller, &shiller.bonds)
+        }
+        BondIndex::Ch => {
+            sources.push(msg!(
+                series_source_snb,
+                source = msg!(series_source_jst),
+                cubes = "rendoblim"
+            ));
+            let (first, values) = jst::ch_bonds_yearly(jst, snb)?;
+            Yearly { first, values }
+        }
+        BondIndex::ChShort => {
+            sources.push(msg!(
+                series_source_snb,
+                source = msg!(series_source_jst),
+                cubes = "zimoma (SARON)"
+            ));
+            let (first, values) = jst::ch_short_yearly(jst, snb)?;
+            Yearly { first, values }
+        }
+    })
+}
+
+/// Notes of the composed series: its parts, SARON, the short Confederation bonds and the JST license.
+fn notes(s: &Investment, jst: &JstData) -> Vec<Message> {
     let mut notes = vec![
         msg!(
             investment_note_parts,
@@ -331,39 +389,7 @@ pub fn dataset_with_parts(s: &Investment, lib: Option<&Path>) -> Result<(DataSet
     {
         notes.push(msg!(investment_note_jst_license));
     }
-    let parts = parts(s, (stocks.first, stocks.last()), (bonds.first, bonds.last()));
-    let source = sources
-        .into_iter()
-        .reduce(|a, b| msg!(series_source_list, source = a, other = b));
-    let ds = DataSet {
-        name: label(s).to_string(),
-        meta: Meta {
-            title: Some(label(s)),
-            currency: Some("CHF".into()),
-            source,
-            info: Some(msg!(
-                investment_info,
-                stocks = stock_name(s.stocks),
-                bonds = bond_name(s.bonds),
-                first = first,
-                last = last
-            )),
-            notes,
-        },
-        freq: Freq::Yearly,
-        first: YearMonth::new(first, 1),
-        stocks: years.clone().map(|y| stocks.at(y)).collect(),
-        bonds: years.clone().map(|y| bonds.at(y)).collect(),
-        inflation: years.clone().map(|y| inflation.at(y)).collect(),
-        saron: Some(years.map(saron_at).collect()),
-        yield10: None,
-        stock_series: Some(StockSeries {
-            freq: Freq::Yearly,
-            first: YearMonth::new(stocks.first, 1),
-            values: stocks.values.clone(),
-        }),
-    };
-    Ok((ds, parts))
+    notes
 }
 
 /// Series for a reference `strategy:<JSON>`; `None` if the reference is not a strategy.

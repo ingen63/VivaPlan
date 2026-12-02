@@ -13,7 +13,7 @@ use serde_json::Value;
 use crate::fieldpath::Change;
 use crate::measure::{self, Quantity};
 use crate::model::TaxLocation;
-use crate::sim::{MonthRecord, Summary, WealthBasis};
+use crate::sim::{MonthRecord, Summary, TaxBasis, WealthBasis};
 use crate::time::YearMonth;
 
 /// Yearly values of a run, nominal and in prices of the start month.
@@ -157,144 +157,185 @@ pub fn yearly(run: &StoredRun) -> Yearly {
 /// Values per calendar year. `start_total`: total wealth before the first month (basis of the withdrawal rate in the
 /// first year). The order of the additions is that of the former computation in the user interface, so that the
 /// display stays the same to the last digit (#209/AK3).
-#[allow(clippy::too_many_lines, reason = "split up in #320")]
 fn years(records: &[MonthRecord], start_total: f64, real: bool) -> Vec<YearRow> {
+    let mut out = vec![];
+    let mut prev_last: Option<&MonthRecord> = None;
+    for rs in records.chunk_by(|a, b| a.month.year() == b.month.year()) {
+        out.push(year_row(rs, prev_last, start_total, real));
+        prev_last = Some(&rs[rs.len() - 1]);
+    }
+    out
+}
+
+/// Row of one calendar year (`rs`: its months); `prev_last`: last month of the year before.
+fn year_row(rs: &[MonthRecord], prev_last: Option<&MonthRecord>, start_total: f64, real: bool) -> YearRow {
     let none = Summary::default();
     let q = |quantity: Quantity, r: &MonthRecord| quantity.value(real, r, &none);
     let nominal = |quantity: Quantity, r: &MonthRecord| quantity.value(false, r, &none);
     let at = |x: f64, r: &MonthRecord| measure::in_prices(x, real, r);
-    let sum = |rs: &[MonthRecord], quantity: Quantity| rs.iter().fold(0.0, |a, r| a + q(quantity, r));
-    let avg = |rs: &[MonthRecord], quantity: Quantity| sum(rs, quantity) / rs.len() as f64;
-    let mut out = vec![];
-    let mut prev_last: Option<&MonthRecord> = None;
-    for rs in records.chunk_by(|a, b| a.month.year() == b.month.year()) {
-        let (first, last) = (&rs[0], &rs[rs.len() - 1]);
-        let n = rs.len() as f64;
-        let planned = avg(rs, Quantity::PlannedSpending);
-        let housing = avg(rs, Quantity::Housing);
-        let income = avg(rs, Quantity::Income);
-        let draw = avg(rs, Quantity::Withdrawal);
-        let p3a_in = avg(rs, Quantity::Pillar3aIn);
-        let care = rs.iter().fold(0.0, |a, r| a + at(r.care, r)) / n;
-        // #271: without a care home `care` is 0 and the sum the same as before
-        let spending = planned + housing + care + p3a_in;
-        let receipts = income + draw;
-        let prev_index = prev_last.map_or(1.0, |r| r.price_index);
-        let year_draw = rs.iter().fold(0.0, |a, r| a + nominal(Quantity::Withdrawal, r)) / n * 12.0;
-        let base_total = prev_last.map_or(start_total, |r| r.total);
-        prev_last = Some(last);
-        let (tax_income, tax_wealth) = (sum(rs, Quantity::AssessedIncome), sum(rs, Quantity::AssessedWealth));
-        let (tax_capital, tax_gain) = (sum(rs, Quantity::TaxCapital), sum(rs, Quantity::TaxGain));
-        let tax_yield = rs.iter().fold(0.0, |a, r| a + at(r.assessed_yield, r));
-        let assessed = rs.iter().find(|r| r.tax_basis.is_some());
-        let basis = assessed
-            .and_then(|r| r.tax_basis.as_ref().map(|b| (r, b)))
-            .map(|(r, b)| YearTaxBasis {
-                income: at(b.income, r),
-                proposal_canton: at(b.proposal_canton, r),
-                proposal_federal: at(b.proposal_federal, r),
-                own: at(b.own, r),
-                extra: at(b.extra, r),
-                one_off: at(b.one_off, r),
-                pillar3a: at(b.pillar3a, r),
-                taxable_canton: at(b.taxable_canton, r),
-                taxable_federal: at(b.taxable_federal, r),
-                care: at(b.care, r),
-                care_canton: at(b.care_canton, r),
-                care_federal: at(b.care_federal, r),
-                property_tax_value: b.property_tax_value.map(|v| at(v, r)),
-                wealth: b.wealth.map(|w| WealthBasis {
-                    wealth: at(w.wealth, r),
-                    ongoing: at(w.ongoing, r),
-                    one_off: at(w.one_off, r),
-                    taxable: at(w.taxable, r),
-                }),
-                tax_bill: b.tax_bill,
-            });
-        let residence = assessed.and_then(|r| r.tax_basis.as_ref()?.residence.clone());
-        // #281: results before #281 lack `assessed_taxable`; with an assessment the value of the canton from the basis
-        let assessed_taxable = rs.iter().fold(0.0, |a, r| a + at(r.assessed_taxable, r));
-        let taxable_income = if assessed_taxable == 0.0 {
-            basis.as_ref().map_or(0.0, |b| b.taxable_canton)
-        } else {
-            assessed_taxable
-        };
-        let mut f = YearFlows {
-            earned: 0.0,
-            pk: 0.0,
-            ahv: 0.0,
-            living: 0.0,
-            housing: 0.0,
-            care: 0.0,
-            p3a: 0.0,
-            taxes: 0.0,
-            income: 0.0,
-            spending: 0.0,
-            liquid_start: at(
-                nominal(Quantity::Liquid, first) + nominal(Quantity::Spending, first)
-                    - nominal(Quantity::Income, first)
-                    + nominal(Quantity::Taxes, first),
-                first,
-            ),
-            draw: 0.0,
-            rate: 0.0,
-        };
-        for r in rs {
-            f.earned += q(Quantity::Earned, r);
-            f.pk += q(Quantity::PkPension, r);
-            f.ahv += q(Quantity::Ahv, r);
-            f.housing += q(Quantity::Housing, r);
-            f.p3a += q(Quantity::Pillar3aIn, r);
-            f.care += at(r.care, r);
-            f.living += at(
-                nominal(Quantity::Spending, r)
-                    - nominal(Quantity::Housing, r)
-                    - nominal(Quantity::Pillar3aIn, r)
-                    - r.care,
-                r,
-            );
-            f.taxes += q(Quantity::Taxes, r);
-        }
-        f.income = f.earned + f.pk + f.ahv;
-        f.spending = f.living + f.housing + f.care + f.p3a + f.taxes;
-        f.draw = f.spending - f.earned - f.pk - f.ahv;
-        f.rate = if f.liquid_start > 0.0 {
-            f.draw.max(0.0) / f.liquid_start * 12.0 / n
-        } else {
-            0.0
-        };
-        out.push(YearRow {
-            year: last.month.year(),
-            months: rs.len(),
-            age: last.age,
-            liquid: q(Quantity::Liquid, last),
-            property: q(Quantity::PropertyEquity, last),
-            pension: at(
-                nominal(Quantity::PensionFund, last) + nominal(Quantity::Pillar3a, last),
-                last,
-            ),
-            total: q(Quantity::Total, last),
-            spending,
-            care,
-            draw,
-            receipts,
-            year_draw,
-            rate: (year_draw > 0.0 && base_total > 0.0).then(|| year_draw / base_total),
-            deviation: receipts - spending,
-            inflation: last.price_index / prev_index - 1.0,
-            tax_yield,
-            taxable_income,
-            tax_income,
-            tax_wealth,
-            tax_capital,
-            tax_gain,
-            tax_total: tax_income + tax_wealth + tax_capital + tax_gain,
-            basis,
-            residence,
-            flows: f,
-        });
+    let avg = |quantity: Quantity| rs.iter().fold(0.0, |a, r| a + q(quantity, r)) / rs.len() as f64;
+    let last = &rs[rs.len() - 1];
+    let n = rs.len() as f64;
+    let planned = avg(Quantity::PlannedSpending);
+    let housing = avg(Quantity::Housing);
+    let income = avg(Quantity::Income);
+    let draw = avg(Quantity::Withdrawal);
+    let p3a_in = avg(Quantity::Pillar3aIn);
+    let care = rs.iter().fold(0.0, |a, r| a + at(r.care, r)) / n;
+    // #271: without a care home `care` is 0 and the sum the same as before
+    let spending = planned + housing + care + p3a_in;
+    let receipts = income + draw;
+    let prev_index = prev_last.map_or(1.0, |r| r.price_index);
+    let year_draw = rs.iter().fold(0.0, |a, r| a + nominal(Quantity::Withdrawal, r)) / n * 12.0;
+    let base_total = prev_last.map_or(start_total, |r| r.total);
+    let t = row_taxes(rs, real);
+    YearRow {
+        year: last.month.year(),
+        months: rs.len(),
+        age: last.age,
+        liquid: q(Quantity::Liquid, last),
+        property: q(Quantity::PropertyEquity, last),
+        pension: at(
+            nominal(Quantity::PensionFund, last) + nominal(Quantity::Pillar3a, last),
+            last,
+        ),
+        total: q(Quantity::Total, last),
+        spending,
+        care,
+        draw,
+        receipts,
+        year_draw,
+        rate: (year_draw > 0.0 && base_total > 0.0).then(|| year_draw / base_total),
+        deviation: receipts - spending,
+        inflation: last.price_index / prev_index - 1.0,
+        tax_yield: t.tax_yield,
+        taxable_income: t.taxable_income,
+        tax_income: t.income,
+        tax_wealth: t.wealth,
+        tax_capital: t.capital,
+        tax_gain: t.gain,
+        tax_total: t.income + t.wealth + t.capital + t.gain,
+        basis: t.basis,
+        residence: t.residence,
+        flows: year_flows(rs, real),
     }
-    out
+}
+
+/// Taxes of a calendar year for its row.
+struct RowTaxes {
+    income: f64,
+    wealth: f64,
+    capital: f64,
+    gain: f64,
+    tax_yield: f64,
+    taxable_income: f64,
+    basis: Option<YearTaxBasis>,
+    residence: Option<TaxLocation>,
+}
+
+/// Taxes and assessment of a calendar year (`rs`: its months).
+fn row_taxes(rs: &[MonthRecord], real: bool) -> RowTaxes {
+    let none = Summary::default();
+    let sum = |quantity: Quantity| rs.iter().fold(0.0, |a, r| a + quantity.value(real, r, &none));
+    let at = |x: f64, r: &MonthRecord| measure::in_prices(x, real, r);
+    let tax_yield = rs.iter().fold(0.0, |a, r| a + at(r.assessed_yield, r));
+    let assessed = rs.iter().find(|r| r.tax_basis.is_some());
+    let basis = assessed.and_then(|r| r.tax_basis.as_ref().map(|b| year_tax_basis(r, b, real)));
+    let residence = assessed.and_then(|r| r.tax_basis.as_ref()?.residence.clone());
+    // #281: results before #281 lack `assessed_taxable`; with an assessment the value of the canton from the basis
+    let assessed_taxable = rs.iter().fold(0.0, |a, r| a + at(r.assessed_taxable, r));
+    let taxable_income = if assessed_taxable == 0.0 {
+        basis.as_ref().map_or(0.0, |b| b.taxable_canton)
+    } else {
+        assessed_taxable
+    };
+    RowTaxes {
+        income: sum(Quantity::AssessedIncome),
+        wealth: sum(Quantity::AssessedWealth),
+        capital: sum(Quantity::TaxCapital),
+        gain: sum(Quantity::TaxGain),
+        tax_yield,
+        taxable_income,
+        basis,
+        residence,
+    }
+}
+
+/// Assessment of the month `r` in the prices of the row.
+fn year_tax_basis(r: &MonthRecord, b: &TaxBasis, real: bool) -> YearTaxBasis {
+    let at = |x: f64| measure::in_prices(x, real, r);
+    YearTaxBasis {
+        income: at(b.income),
+        proposal_canton: at(b.proposal_canton),
+        proposal_federal: at(b.proposal_federal),
+        own: at(b.own),
+        extra: at(b.extra),
+        one_off: at(b.one_off),
+        pillar3a: at(b.pillar3a),
+        taxable_canton: at(b.taxable_canton),
+        taxable_federal: at(b.taxable_federal),
+        care: at(b.care),
+        care_canton: at(b.care_canton),
+        care_federal: at(b.care_federal),
+        property_tax_value: b.property_tax_value.map(at),
+        wealth: b.wealth.map(|w| WealthBasis {
+            wealth: at(w.wealth),
+            ongoing: at(w.ongoing),
+            one_off: at(w.one_off),
+            taxable: at(w.taxable),
+        }),
+        tax_bill: b.tax_bill,
+    }
+}
+
+/// Sums of a calendar year for the bar charts (`rs`: its months).
+fn year_flows(rs: &[MonthRecord], real: bool) -> YearFlows {
+    let none = Summary::default();
+    let q = |quantity: Quantity, r: &MonthRecord| quantity.value(real, r, &none);
+    let nominal = |quantity: Quantity, r: &MonthRecord| quantity.value(false, r, &none);
+    let at = |x: f64, r: &MonthRecord| measure::in_prices(x, real, r);
+    let first = &rs[0];
+    let mut f = YearFlows {
+        earned: 0.0,
+        pk: 0.0,
+        ahv: 0.0,
+        living: 0.0,
+        housing: 0.0,
+        care: 0.0,
+        p3a: 0.0,
+        taxes: 0.0,
+        income: 0.0,
+        spending: 0.0,
+        liquid_start: at(
+            nominal(Quantity::Liquid, first) + nominal(Quantity::Spending, first) - nominal(Quantity::Income, first)
+                + nominal(Quantity::Taxes, first),
+            first,
+        ),
+        draw: 0.0,
+        rate: 0.0,
+    };
+    for r in rs {
+        f.earned += q(Quantity::Earned, r);
+        f.pk += q(Quantity::PkPension, r);
+        f.ahv += q(Quantity::Ahv, r);
+        f.housing += q(Quantity::Housing, r);
+        f.p3a += q(Quantity::Pillar3aIn, r);
+        f.care += at(r.care, r);
+        f.living += at(
+            nominal(Quantity::Spending, r) - nominal(Quantity::Housing, r) - nominal(Quantity::Pillar3aIn, r) - r.care,
+            r,
+        );
+        f.taxes += q(Quantity::Taxes, r);
+    }
+    f.income = f.earned + f.pk + f.ahv;
+    f.spending = f.living + f.housing + f.care + f.p3a + f.taxes;
+    f.draw = f.spending - f.earned - f.pk - f.ahv;
+    f.rate = if f.liquid_start > 0.0 {
+        f.draw.max(0.0) / f.liquid_start * 12.0 / rs.len() as f64
+    } else {
+        0.0
+    };
+    f
 }
 
 /// Result in words as a category (#72): for a single run whether the wealth lasts; for several runs the class of the

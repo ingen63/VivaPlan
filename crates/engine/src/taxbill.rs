@@ -222,7 +222,6 @@ pub fn tax_bill(plan: &Value, bill: &Value) -> TaxBillOut {
 }
 
 /// [`tax_bill`] for a parsed plan.
-#[allow(clippy::too_many_lines, reason = "split up in #320")]
 pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
     if plan.taxes.mode != TaxMode::Location {
         return TaxBillOut {
@@ -230,17 +229,7 @@ pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
             ..Default::default()
         };
     }
-    let mut p = plan.clone();
-    p.returns.source = ReturnSource::Fixed;
-    p.taxes.deductions = Some(vec![IncomeDeduction {
-        from: TimeRef::milestone("start"),
-        kind: DeductionKind::Canton,
-        amount: 0.0,
-        rate: 0.0,
-        extra: 0.0,
-        tax_bill: None,
-    }]);
-    let sim = match Simulator::new(&p) {
+    let sim = match simulator(plan) {
         Ok(s) => s,
         Err(e) => {
             let mut out = TaxBillOut {
@@ -269,39 +258,13 @@ pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
     let run = sim.run(&path, true);
     let ys = years(&run.records);
     let indexed = crate::indexation::Indexation::of(plan).taxes;
-    // Retirement: the last pension fund payout; without one (payout «nie») the month after the last earned income.
-    // Without either the household is retired only if it has no earned income at all.
-    let earning_end = run
-        .records
-        .iter()
-        .rev()
-        .find(|r| r.earned > 0.0)
-        .map(|r| r.month.plus(1))
-        .filter(|m| run.records.last().is_some_and(|l| *m <= l.month));
-    let retire = sim.retire_at().or(earning_end);
+    let retire = sim.retire_at().or(earning_end(&run.records));
     let retired_before_start = match retire {
         Some(r) => r <= start,
         None => !ys.iter().any(|y| y.earned > 0.0),
     };
-
-    // standard deduction with earned income: first full year with earned income, else the first year (with earned
-    // income until the retirement the partial first year)
-    let working_year = (!retired_before_start)
-        .then(|| ys.iter().find(|y| y.months == 12 && y.earned > 0.0).or(ys.first()))
-        .flatten();
-    let working = working_year.and_then(|y| proposal_of(y, indexed));
-    let pillar3a = working.map_or_else(
-        || ys.first().and_then(|y| proposal_of(y, indexed)).map_or(0.0, |w| w.1),
-        |w| w.1,
-    );
-    let (deduction, own, rest) = amounts(total, taxable, pillar3a, working.map(|w| w.0));
-    // standard deduction without earned income: first full year from the retirement (as #272/AK3)
-    let retired_year = retire.and_then(|at| {
-        ys.iter()
-            .find(|y| y.months == 12 && YearMonth::new(y.year, 1) >= at && y.earned == 0.0)
-    });
-    let retired = retired_year.and_then(|y| proposal_of(y, indexed)).map(|w| w.0);
-
+    let p = proposals(&ys, indexed, retire, retired_before_start);
+    let (deduction, own, rest) = amounts(total, taxable, p.pillar3a, p.working);
     let row = |from: TimeRef, kind, amount, extra| IncomeDeduction {
         from,
         kind,
@@ -318,36 +281,111 @@ pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
     let residence = sim.residence_of_year(YearMonth::new(start.year(), 12));
     let allowance = residence.map_or(0.0, |r| r.wealth_allowance());
     let wealth = wealth_check(run.wealth_tax.first(), allowance, bill_wealth, start.year());
-    let check = bill.total_tax.filter(|t| *t > 0.0).and_then(|t| {
-        let r = residence?;
-        let estimate = r.income_tax_on(taxable, taxable, 1.0) + r.wealth_tax(bill_wealth + allowance, 1.0);
-        let deviation = estimate / t - 1.0;
-        Some(TaxCheck {
-            estimate,
-            total: t,
-            deviation,
-            hint: deviation.abs() >= DEVIATION_HINT,
-        })
-    });
+    let check = tax_check(bill.total_tax, residence, taxable, bill_wealth + allowance);
     TaxBillOut {
         issues: vec![],
         error: None,
         result: Some(TaxBillResult {
             year,
             deduction,
-            pillar3a,
+            pillar3a: p.pillar3a,
             own,
-            working: working.map(|w| w.0),
-            working_year: working.and(working_year.map(|y| y.year)),
+            working: p.working,
+            working_year: p.working_year,
             rest,
-            retired,
-            retired_year: retired.and(retired_year.map(|y| y.year)),
+            retired: p.retired,
+            retired_year: p.retired_year,
             retired_before_start,
             deductions,
             wealth,
             check,
         }),
     }
+}
+
+/// Simulator of the plan for the proposal: fixed returns and the cantonal standard deduction from the start.
+fn simulator(plan: &Plan) -> crate::Result<Simulator> {
+    let mut p = plan.clone();
+    p.returns.source = ReturnSource::Fixed;
+    p.taxes.deductions = Some(vec![IncomeDeduction {
+        from: TimeRef::milestone("start"),
+        kind: DeductionKind::Canton,
+        amount: 0.0,
+        rate: 0.0,
+        extra: 0.0,
+        tax_bill: None,
+    }]);
+    Simulator::new(&p)
+}
+
+/// Retirement without a pension fund payout (payout «nie»): the month after the last earned income, if the run
+/// goes on after it.
+fn earning_end(records: &[MonthRecord]) -> Option<YearMonth> {
+    records
+        .iter()
+        .rev()
+        .find(|r| r.earned > 0.0)
+        .map(|r| r.month.plus(1))
+        .filter(|m| records.last().is_some_and(|l| *m <= l.month))
+}
+
+/// Standard deductions proposed from the years of the run.
+struct Proposals {
+    /// With earned income: the deduction and its year.
+    working: Option<f64>,
+    working_year: Option<i32>,
+    pillar3a: f64,
+    /// Without earned income, and its year.
+    retired: Option<f64>,
+    retired_year: Option<i32>,
+}
+
+/// Proposals with and without earned income. Retirement: the last pension fund payout; without one the end of the
+/// earned income (`retire`). Without either the household is retired only if it has no earned income at all.
+fn proposals(ys: &[Year], indexed: bool, retire: Option<YearMonth>, retired_before_start: bool) -> Proposals {
+    // standard deduction with earned income: first full year with earned income, else the first year (with earned
+    // income until the retirement the partial first year)
+    let working_year = (!retired_before_start)
+        .then(|| ys.iter().find(|y| y.months == 12 && y.earned > 0.0).or(ys.first()))
+        .flatten();
+    let working = working_year.and_then(|y| proposal_of(y, indexed));
+    let pillar3a = working.map_or_else(
+        || ys.first().and_then(|y| proposal_of(y, indexed)).map_or(0.0, |w| w.1),
+        |w| w.1,
+    );
+    // standard deduction without earned income: first full year from the retirement (as #272/AK3)
+    let retired_year = retire.and_then(|at| {
+        ys.iter()
+            .find(|y| y.months == 12 && YearMonth::new(y.year, 1) >= at && y.earned == 0.0)
+    });
+    let retired = retired_year.and_then(|y| proposal_of(y, indexed)).map(|w| w.0);
+    Proposals {
+        working: working.map(|w| w.0),
+        working_year: working.and(working_year.map(|y| y.year)),
+        pillar3a,
+        retired,
+        retired_year: retired.and(retired_year.map(|y| y.year)),
+    }
+}
+
+/// Estimate of the total tax from the taxable income and the wealth before the social deductions (`wealth`), compared
+/// with the total tax of the bill.
+fn tax_check(
+    total_tax: Option<f64>,
+    residence: Option<&crate::taxdata::Resolved>,
+    taxable: f64,
+    wealth: f64,
+) -> Option<TaxCheck> {
+    let t = total_tax.filter(|t| *t > 0.0)?;
+    let r = residence?;
+    let estimate = r.income_tax_on(taxable, taxable, 1.0) + r.wealth_tax(wealth, 1.0);
+    let deviation = estimate / t - 1.0;
+    Some(TaxCheck {
+        estimate,
+        total: t,
+        deviation,
+        hint: deviation.abs() >= DEVIATION_HINT,
+    })
 }
 
 /// Point in time of the row from the retirement: the milestone «Bezug Pensionskasse» of the person who retires last
