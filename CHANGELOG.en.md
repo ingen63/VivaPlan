@@ -2,6 +2,36 @@
 
 English translation of `CHANGELOG.md` (German, authoritative) from version 1.0.0-beta.1 on.
 
+## Version 1.0.0-beta.5
+
+Fifth pre-release of 1.0. The Windows installer `.msi` carries the version number 1.0.0.5; installers are built for macOS, Windows and Linux. The AI package for Claude Desktop now starts the engine of the installed app: if you have the package of 1.0.0-beta.4 or earlier, install the new package once; after that, restarting Claude Desktop is enough after every update of the app.
+
+### May change results
+
+Corrections from a review of the simulation; most of them only affect plans with the setting named.
+
+- **Wealth tax (#360):** It uses the liquid wealth after the return of December (as of 31 December).
+- **Start of the plan (#368):** The split at the start computes the gap after pensions and care home costs; retirees start with a smaller cash reserve.
+- **Withdrawal (#361, #362, #377, #378):** With Guardrails and Endowment the first January inflation adjustment only counts from the month of retirement. With the withdrawal rate the spending factor only acts on the floor and the ceiling, in the simulation the same as when it is taken over into the plan. The withdrawal rate of the first year only adds the income and wealth tax back to the initial wealth, not the lump-sum tax. The planned consumption counts the contribution to pillar 3a like the key figure consumption.
+- **3-bucket strategy (#364, #367):** The net need counts the 13th AHV pension and the indirect amortization like the tax assessment. With an emergency sale in the look-ahead, tax and interest fall due in the month of the sale and the proceeds go to bucket 3.
+- **Real estate and mortgages (#359, #365, #369, #372, #373, #374):** The affordability of a purchase adjusts the fixed costs for inflation. The estimate of the emergency sale at a renewal includes care home costs, the contribution to pillar 3a and rent. Before the first mortgage period its interest rate applies. Proceeds reserved for a purchase in the following month stay reserved. The repayment from pillar 3a reaches the tranche also without an account of its own. Sales of a month are booked before the purchases, regardless of the order of the properties.
+- **Optimization and comparison (#363, #375):** Courses with milestone rows are cut by their month; a comparison only takes over fixed returns of the base when they run the same.
+- **Small fixes (#379):** Rounding of the 13th AHV pension; the taxable wealth in the preview is never negative.
+
+### New, changed, fixed
+
+- **AI package (#383, #384):** The package only contains a small starter that starts the engine of the installed app; an update of the app needs no new package. If the app is not in “Applications”, the new field “VivaPlan app folder” names its folder. The matching package comes with the app: if the installed package is too old, the app points this out at start and installs the new one with one click; *Help → Connect to AI …* offers the same button.
+- **Warning “liquid wealth negative” (#366)** no longer appears when an emergency sale was triggered.
+- **Mortgage without tranche (#371):** “80 % of the purchase price” without a tranche is reported as an error by the validation instead of computing without debt.
+- **macOS (#358):** The program is signed ad hoc; macOS no longer reports the app from the DMG as damaged.
+- **Security (#381):** Dependency `cookie` updated.
+
+### Tests and development
+
+- Review of the simulation with tests for every correction (#359–#380, #389); the limits of the living expenses are also checked with indirect amortization (#370), the memory needed for many runs stays small (#376).
+- Restructuring for better maintainability without change of behaviour: validation, simulation and user interface split into smaller files, limits for functions and files (#315–#320, #388, #390).
+- Check of the AI package with start of the app (#382); gate against silently weakened tests, checklist for requirements and architecture decisions (#391).
+
 ## Version 1.0.0-beta.4
 
 Fourth pre-release of 1.0. The Windows installer `.msi` carries the version number 1.0.0.4; installers are built for macOS, Windows and Linux. The README links the packages directly.

@@ -1,5 +1,35 @@
 # Changelog
 
+## Version 1.0.0-beta.5
+
+Fünfte Vorabversion von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.5; Installationspakete gibt es für macOS, Windows und Linux. Das KI-Paket für Claude Desktop startet jetzt den Rechenkern der installierten App: Wer das Paket von 1.0.0-beta.4 oder früher hat, installiert das neue Paket einmal, danach genügt nach jedem Update der App ein Neustart von Claude Desktop.
+
+### Kann Ergebnisse ändern
+
+Korrekturen aus einer Durchsicht der Simulation; sie betreffen meist nur Planungen mit der genannten Einstellung.
+
+- **Vermögenssteuer (#360):** Sie rechnet mit dem liquiden Vermögen nach der Rendite des Dezembers (Stand 31. Dezember).
+- **Start der Planung (#368):** Die Aufteilung beim Start rechnet die Lücke nach Renten und Heimkosten; Rentner beginnen mit einer kleineren Cash-Reserve.
+- **Entnahme (#361, #362, #377, #378):** Bei Guardrails und Endowment zählt die erste Januar-Teuerung erst ab dem Monat der Pensionierung. Der Ausgabenfaktor wirkt bei der Entnahmerate nur auf Unter- und Obergrenze, in der Simulation gleich wie bei der Übernahme in die Planung. Die Entnahmerate im ersten Jahr rechnet nur die Einkommens- und Vermögenssteuer zum Startvermögen zurück, nicht die Kapitalbezugssteuer. Der geplante Konsum zählt die Einzahlung in die Säule 3a wie die Kennzahl Konsum.
+- **3-Topf-Strategie (#364, #367):** Der Netto-Bedarf rechnet die 13. AHV-Rente und die indirekte Amortisation wie die Veranlagung. Beim Notverkauf in der Vorausschau fallen Steuer und Zins im Verkaufsmonat an, der Erlös kommt in Topf 3.
+- **Immobilien und Hypotheken (#359, #365, #369, #372, #373, #374):** Die Tragbarkeit beim Kauf rechnet die Nebenkosten mit der Teuerung. Die Schätzung des Notverkaufs bei einer Erneuerung zählt Heimkosten, Einzahlung in die Säule 3a und Miete mit. Vor der ersten Hypothekarperiode gilt deren Zins. Ein Erlös, der für einen Kauf im Folgemonat reserviert ist, bleibt reserviert. Die Rückzahlung aus der Säule 3a erreicht die Tranche auch ohne eigenes Konto. Verkäufe eines Monats werden vor den Käufen gebucht, unabhängig von der Reihenfolge der Immobilien.
+- **Optimierung und Vergleich (#363, #375):** Verläufe mit Meilenstein-Zeilen werden nach ihrem Monat geschnitten; ein Vergleich übernimmt fixe Renditen der Basis nur, wenn sie gleich verlaufen.
+- **Kleinigkeiten (#379):** Rundung der 13. AHV-Rente; das steuerbare Vermögen in der Vorschau ist nie negativ.
+
+### Neu, geändert, behoben
+
+- **KI-Paket (#383, #384):** Das Paket enthält nur noch einen kleinen Starter, der den Rechenkern der installierten App startet; ein Update der App braucht kein neues Paket. Liegt die App nicht unter «Programme», nennt das neue Feld «VivaPlan app folder» ihren Ordner. Das passende Paket ist in der App enthalten: Ist das installierte Paket zu alt, weist die App beim Start darauf hin und installiert das neue mit einem Klick; unter *Hilfe → Mit KI verbinden …* steht derselbe Knopf.
+- **Warnung «liquides Vermögen negativ» (#366)** erscheint nicht mehr, wenn ein Notverkauf ausgelöst wurde.
+- **Hypothek ohne Tranche (#371):** «80 % des Kaufpreises» ohne Tranche meldet die Prüfung als Fehler, statt ohne Schuld zu rechnen.
+- **macOS (#358):** Das Programm ist ad hoc signiert; macOS meldet die App aus der DMG nicht mehr als beschädigt.
+- **Sicherheit (#381):** Abhängigkeit `cookie` aktualisiert.
+
+### Tests und Entwicklung
+
+- Durchsicht der Simulation mit Tests zu jeder Korrektur (#359–#380, #389); die Grenzen der Lebenshaltung sind auch mit indirekter Amortisation geprüft (#370), der Speicherbedarf vieler Läufe bleibt klein (#376).
+- Umbau für bessere Wartbarkeit ohne Verhaltensänderung: Prüfung, Simulation und Oberfläche in kleinere Dateien geteilt, Grenzen für Funktionen und Dateien (#315–#320, #388, #390).
+- Prüfablauf für das KI-Paket mit Start der App (#382); Prüfschranke gegen still abgeschwächte Tests, Checkliste für Anforderungen und Architekturentscheide (#391).
+
 ## Version 1.0.0-beta.4
 
 Vierte Vorabversion von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.4; Installationspakete gibt es für macOS, Windows und Linux. Das README verlinkt die Pakete direkt.

@@ -2,6 +2,36 @@
 
 Traduzione italiana di `CHANGELOG.md` (tedesco, versione di riferimento) a partire dalla versione 1.0.0-beta.1.
 
+## Versione 1.0.0-beta.5
+
+Quinta versione preliminare di 1.0. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.5; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux. Il pacchetto IA per Claude Desktop avvia ora il motore di calcolo dell'app installata: chi ha il pacchetto della versione 1.0.0-beta.4 o precedente installa una volta il nuovo pacchetto; in seguito, dopo ogni aggiornamento dell'app basta riavviare Claude Desktop.
+
+### Può modificare i risultati
+
+Correzioni da una revisione della simulazione; la maggior parte riguarda solo pianificazioni con l'impostazione indicata.
+
+- **Imposta sulla sostanza (#360):** Si calcola sulla sostanza liquida dopo il rendimento di dicembre (stato al 31 dicembre).
+- **Inizio della pianificazione (#368):** La ripartizione all'inizio calcola il fabbisogno restante dopo le rendite e le spese della casa di cura; i pensionati iniziano con una riserva di cash più piccola.
+- **Prelievo (#361, #362, #377, #378):** Con Guardrails ed Endowment il primo adeguamento di gennaio al rincaro conta solo dal mese del pensionamento. Con il tasso di prelievo il fattore di spesa agisce solo sul limite inferiore e superiore, nella simulazione come nella ripresa nella pianificazione. Il tasso di prelievo del primo anno riaggiunge alla sostanza iniziale solo l'imposta sul reddito e l'imposta sulla sostanza, non l'imposta sulle prestazioni in capitale. Il consumo pianificato conta il versamento nel pilastro 3a come l'indicatore consumo.
+- **Strategia a 3 comparti (#364, #367):** Il fabbisogno netto conta la 13a rendita AVS e l'ammortamento indiretto come la tassazione. In una vendita forzata nella previsione, imposta e interessi sono dovuti nel mese della vendita e il ricavo va nel comparto 3.
+- **Immobili e ipoteche (#359, #365, #369, #372, #373, #374):** La sostenibilità all'acquisto adegua le spese accessorie al rincaro. La stima della vendita forzata a un rinnovo include le spese della casa di cura, il versamento nel pilastro 3a e l'affitto. Prima del primo periodo ipotecario vale il suo tasso d'interesse. Un ricavo riservato per un acquisto nel mese successivo resta riservato. Il rimborso dal pilastro 3a raggiunge la tranche anche senza conto proprio. Le vendite di un mese sono contabilizzate prima degli acquisti, indipendentemente dall'ordine degli immobili.
+- **Ottimizzazione e confronto (#363, #375):** Gli andamenti con righe di tappa sono tagliati secondo il loro mese; un confronto riprende i rendimenti fissi della base solo se hanno lo stesso andamento.
+- **Piccole correzioni (#379):** Arrotondamento della 13a rendita AVS; la sostanza imponibile nell'anteprima non è mai negativa.
+
+### Novità, modifiche, correzioni
+
+- **Pacchetto IA (#383, #384):** Il pacchetto contiene ormai solo un piccolo avviatore che avvia il motore di calcolo dell'app installata; un aggiornamento dell'app non richiede un nuovo pacchetto. Se l'app non si trova in «Applicazioni», il nuovo campo «VivaPlan app folder» ne indica la cartella. Il pacchetto adatto è incluso nell'app: se il pacchetto installato è troppo vecchio, l'app lo segnala all'avvio e installa quello nuovo con un clic; *Aiuto → Collegare a un’IA …* offre lo stesso pulsante.
+- **L'avviso «sostanza liquida negativa» (#366)** non appare più quando è stata attivata una vendita forzata.
+- **Ipoteca senza tranche (#371):** «80 % del prezzo d'acquisto» senza tranche è segnalato come errore dalla verifica, invece di calcolare senza debito.
+- **macOS (#358):** Il programma è firmato ad hoc; macOS non segnala più l'app del DMG come danneggiata.
+- **Sicurezza (#381):** Dipendenza `cookie` aggiornata.
+
+### Test e sviluppo
+
+- Revisione della simulazione con test per ogni correzione (#359–#380, #389); i limiti del costo della vita sono verificati anche con l'ammortamento indiretto (#370), la memoria necessaria per molte simulazioni resta ridotta (#376).
+- Ristrutturazione per una migliore manutenibilità senza cambiamento di comportamento: verifica, simulazione e interfaccia suddivise in file più piccoli, limiti per funzioni e file (#315–#320, #388, #390).
+- Verifica del pacchetto IA con avvio dell'app (#382); barriera contro test indeboliti in silenzio, lista di controllo dei requisiti e decisioni d'architettura (#391).
+
 ## Versione 1.0.0-beta.4
 
 Quarta versione preliminare di 1.0. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.4; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux. Il README collega direttamente i pacchetti.

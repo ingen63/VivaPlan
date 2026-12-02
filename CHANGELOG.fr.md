@@ -2,6 +2,36 @@
 
 Traduction française de `CHANGELOG.md` (allemand, version de référence) à partir de la version 1.0.0-beta.1.
 
+## Version 1.0.0-beta.5
+
+Cinquième préversion de 1.0. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.5; les paquets d'installation sont disponibles pour macOS, Windows et Linux. Le paquet IA pour Claude Desktop démarre désormais le moteur de calcul de l'application installée: si vous avez le paquet de la version 1.0.0-beta.4 ou antérieure, installez une fois le nouveau paquet; ensuite, après chaque mise à jour de l'application, il suffit de redémarrer Claude Desktop.
+
+### Peut modifier les résultats
+
+Corrections issues d'une révision de la simulation; la plupart ne concernent que les planifications avec le réglage indiqué.
+
+- **Impôt sur la fortune (#360):** Il se calcule sur la fortune liquide après le rendement de décembre (état au 31 décembre).
+- **Début de la planification (#368):** La répartition au départ calcule le besoin restant après les rentes et les frais d'EMS; les retraités commencent avec une réserve de cash plus petite.
+- **Prélèvement (#361, #362, #377, #378):** Avec Guardrails et Endowment, la première adaptation de janvier au renchérissement ne compte qu'à partir du mois de la retraite. Avec le taux de prélèvement, le facteur de dépenses n'agit que sur le plancher et le plafond, dans la simulation comme lors de la reprise dans la planification. Le taux de prélèvement de la première année ne rajoute à la fortune initiale que l'impôt sur le revenu et l'impôt sur la fortune, pas l'impôt sur les prestations en capital. La consommation planifiée compte le versement au pilier 3a comme l'indicateur consommation.
+- **Stratégie à 3 compartiments (#364, #367):** Le besoin net compte la 13e rente AVS et l'amortissement indirect comme la taxation. Lors d'une vente forcée dans la prévision, l'impôt et les intérêts sont dus le mois de la vente, et le produit va dans le compartiment 3.
+- **Biens immobiliers et hypothèques (#359, #365, #369, #372, #373, #374):** La capacité financière lors d'un achat adapte les frais accessoires au renchérissement. L'estimation de la vente forcée lors d'un renouvellement inclut les frais d'EMS, le versement au pilier 3a et le loyer. Avant la première période hypothécaire, son taux d'intérêt s'applique. Un produit réservé pour un achat le mois suivant reste réservé. Le remboursement depuis le pilier 3a atteint la tranche même sans compte propre. Les ventes d'un mois sont comptabilisées avant les achats, quel que soit l'ordre des biens immobiliers.
+- **Optimisation et comparaison (#363, #375):** Les évolutions avec des lignes de jalon sont coupées selon leur mois; une comparaison ne reprend les rendements fixes de la base que s'ils évoluent de la même façon.
+- **Petites corrections (#379):** Arrondi de la 13e rente AVS; la fortune imposable dans l'aperçu n'est jamais négative.
+
+### Nouveautés, modifications, corrections
+
+- **Paquet IA (#383, #384):** Le paquet ne contient plus qu'un petit lanceur qui démarre le moteur de calcul de l'application installée; une mise à jour de l'application ne demande pas de nouveau paquet. Si l'application ne se trouve pas dans « Applications », le nouveau champ « VivaPlan app folder » indique son dossier. Le paquet adapté est fourni avec l'application: si le paquet installé est trop ancien, l'application le signale au démarrage et installe le nouveau en un clic; *Aide → Connecter à une IA …* propose le même bouton.
+- **L'avertissement « fortune liquide négative » (#366)** n'apparaît plus lorsqu'une vente forcée a été déclenchée.
+- **Hypothèque sans tranche (#371):** « 80 % du prix d'achat » sans tranche est signalé comme erreur par le contrôle, au lieu d'être calculé sans dette.
+- **macOS (#358):** Le programme est signé ad hoc; macOS ne signale plus l'app de la DMG comme endommagée.
+- **Sécurité (#381):** Dépendance `cookie` mise à jour.
+
+### Tests et développement
+
+- Révision de la simulation avec des tests pour chaque correction (#359–#380, #389); les limites du coût de la vie sont aussi vérifiées avec l'amortissement indirect (#370), la mémoire nécessaire pour de nombreuses simulations reste faible (#376).
+- Restructuration pour une meilleure maintenabilité sans changement de comportement: contrôle, simulation et interface divisés en fichiers plus petits, limites pour les fonctions et les fichiers (#315–#320, #388, #390).
+- Contrôle du paquet IA avec démarrage de l'application (#382); barrière contre les tests affaiblis en silence, liste de contrôle des exigences et décisions d'architecture (#391).
+
 ## Version 1.0.0-beta.4
 
 Quatrième préversion de 1.0. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.4; les paquets d'installation sont disponibles pour macOS, Windows et Linux. Le README renvoie directement aux paquets.

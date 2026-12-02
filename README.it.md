@@ -136,15 +136,15 @@ Una pianificazione è un unico file (`.vplan`) che Lei salva, copia e archivia c
 
 ## Installazione
 
-I link scaricano direttamente i pacchetti della versione 1.0.0-beta.4; tutte le versioni si trovano sulla
+I link scaricano direttamente i pacchetti della versione 1.0.0-beta.5; tutte le versioni si trovano sulla
 [pagina delle versioni](https://github.com/ingen63/VivaPlan/releases):
 
 | Sistema | Pacchetto |
 |---|---|
-| macOS (chip Apple) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_aarch64.dmg) |
-| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_x64_de-DE.msi) o [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_x64-setup.exe) |
-| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_amd64.deb) o [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_amd64.AppImage) (`.rpm` solo per versioni senza «beta») |
-| Claude Desktop su macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.4/VivaPlan_1.0.0-beta.4_aarch64.mcpb), il pacchetto con un clic per il collegamento a un’IA |
+| macOS (chip Apple) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_aarch64.dmg) |
+| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_x64_de-DE.msi) o [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_x64-setup.exe) |
+| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_amd64.deb) o [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_amd64.AppImage) (`.rpm` solo per versioni senza «beta») |
+| Claude Desktop su macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_aarch64.mcpb), il pacchetto con un clic per il collegamento a un’IA |
 
 I pacchetti non sono firmati. Al primo avvio il sistema operativo mostra quindi un avviso:
 
