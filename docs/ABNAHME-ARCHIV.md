@@ -3573,6 +3573,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #399/AK2 | Die Antwort von `describe` (alle Abschnitte) ist unverändert; ein bestehender oder neuer Test vergleicht sie. | ☑ | **gilt** (Ausgabe vorher/nachher bytegleich, ohne gemessene `performance`) | Vergleich mit `cmp`, `describe/tests.rs` «issue_399_ak2_…», `tests/describe.rs` | 02.12.2026 ok (Vergleich und Tests) |
 | #399/AK3 | Alle Tests grün (`make test-quiet`), `make clippy` ohne Warnungen, Golden-Dateien unverändert. | ☑ | **gilt** | `make test-quiet` (1613 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
 
+### #400 optimize.rs je Abschnitt in Module teilen
+
+[Issue #400](https://github.com/ingen63/VivaPlan/issues/400) · geschlossen · Umsetzung: ad5ddba
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #400/AK1 | `optimize.rs` ist je Abschnitt in Module unter `optimize/` geteilt; jede Datei hat höchstens rund 500 Zeilen Code (ohne Tests). | ☑ | **gilt** (`optimize.rs` 384, `adjust.rs` 168, `metrics.rs` 71, `search.rs` 190, `request.rs` 394 Zeilen Code) | `optimize/tests.rs` «issue_400_ak1_…» | 02.12.2026 ok (Test grün) |
+| #400/AK2 | Ergebnisse der Optimierung sind unverändert (bestehende Tests der Optimierung grün, Referenzrechnung `make reference-run` höchstens 5 % langsamer). | ☑ | **gilt** (Fingerabdruck der Berichte von `run_request` vorher/nachher gleich; Referenzrechnung Median 1.90 s → 1.95 s, +2.6 %, Ergebnis `1c08c7ccfc2ce5e6` gleich) | `optimize/tests.rs` «issue_400_ak2_…», Tests in `optimize::`, `make reference-run` | 02.12.2026 ok (Tests und Messung; die Referenzrechnung misst `vivaplan run`, nicht die Optimierung) |
+| #400/AK3 | Alle Tests grün (`make test-quiet`), `make clippy` ohne Warnungen, Golden-Dateien unverändert. | ☑ | **gilt** | `make test-quiet` (1617 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
+
 ### #401 experiment.rs je Abschnitt in Module teilen
 
 [Issue #401](https://github.com/ingen63/VivaPlan/issues/401) · geschlossen · Umsetzung: e6792a5
