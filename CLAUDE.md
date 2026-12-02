@@ -27,6 +27,7 @@ Jede Änderung hat ein GitHub-Issue (nur als `#27` nennen). Gibt es keines, zuer
 - Untergrenze 80 % Zeilenabdeckung je Paket; `make coverage-diff`, `make mutants-diff` für den geänderten Code. Der Commit-Hook testet selbst und verlangt `rust-test-agent` nur bei Bedarf.
 - Tests zu einem Kriterium nennen es: `#27/AK2` im Kommentar, `issue_27_ak2_…` im Rust-Testnamen, in `e2e/` `AK2` im Testnamen innerhalb von `test.describe("… (#27)")`.
 - Änderungen am Rechenkern brauchen einen Regressionstest. Golden-Dateien (`crates/engine/tests/golden/`) nur mit Begründung im Issue ändern; ändern sich Zahlen, braucht der Commit die Zeile `Golden: #Nr Begründung`, sonst schlägt der Push-Lauf fehl (Job `golden`, #195).
+- Neue Tests sind frei, bestehende nie still abschwächen: keine Assertion löschen oder auskommentieren, keine Toleranz vergrössern, kein neues `#[ignore]`/`skip`/`only`, keinen Testfall löschen. Ist das fachlich richtig, braucht der Commit die Zeile `Test: #Nr Begründung`; der Hook `.claude/hooks/test_weakening.py` prüft das nach jedem Commit. Scheint ein Test falsch: anhalten und als Haltepunkt ins Issue schreiben, nicht den Code um den Test biegen.
 
 ## Regeln
 

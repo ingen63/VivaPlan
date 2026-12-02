@@ -1,0 +1,14 @@
+{
+  "tests": [
+    "(^|/)tests/",
+    "(^|/)tests\\.rs$",
+    "^e2e/.*\\.(js|mjs|ts)$",
+    "^tools/(.*/)?test_[^/]*\\.py$"
+  ],
+  "golden": [],
+  "exclude": [
+    "^crates/engine/tests/golden/",
+    "(^|/)fixtures/",
+    "\\.(json|csv|txt|md|snap)$"
+  ]
+}

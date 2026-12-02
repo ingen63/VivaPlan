@@ -8,6 +8,11 @@
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/after-commit.sh",
             "timeout": 900
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/test_weakening.py",
+            "timeout": 60
           }
         ]
       }
@@ -41,5 +46,30 @@
   },
   "env": {
     "BASH_MAX_OUTPUT_LENGTH": "15000"
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": [
+      "gh issue *",
+      "git push *",
+      "tools/build-install.sh*"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "~/Library/Application Support/.test-**",
+        "/tmp/pr.diff",
+        "/private/tmp/pr.diff"
+      ],
+      "denyRead": [
+        "~/Documents/Papa/Projekte/VivaPlan-Private"
+      ]
+    },
+    "network": {
+      "allowedDomains": [],
+      "allowLocalBinding": true
+    }
   }
 }

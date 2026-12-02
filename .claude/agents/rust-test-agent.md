@@ -28,6 +28,9 @@ zu prüfen, zählt nicht.
     im Bericht vermerken, dass er im Vollmodus folgt.
   - Fehlschläge nur melden bzw. veraltete Tests anpassen. Sind die Änderungen schon durch Tests im Commit abgedeckt,
     ohne weitere Arbeit mit kurzem Bericht beenden.
+  - Ein veralteter Test darf dabei nicht schwächer werden (Assertion weg, Toleranz grösser, `#[ignore]`, Testfall weg),
+    ausser die beabsichtigte Verhaltensänderung steht im Issue: dann im Commit die Zeile `Test: #Nr Begründung`
+    (der Hook `test_weakening.py` prüft das). Sonst nur melden.
 - **Vollmodus (vor dem Push, `tools/git-hooks/pre-push`):** Alle Schritte unten, inklusive Abdeckung je Paket
   mit `cargo llvm-cov nextest` (schneller als `cargo test`).
 
