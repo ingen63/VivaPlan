@@ -2868,6 +2868,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #317/AK4 | Abdeckung des Pakets nicht unter der Baseline. | ☑ | **gilt** | `cargo llvm-cov nextest --workspace` | 02.12.2026 ok (Rechenkern 98.65 %, Baseline 98.21 %) |
 | #317/AK5 | Unit-Tests in `validate/tests.rs`; Grenze von rund 500 Zeilen für den Code ohne Tests; Ausnahme aus #316/AK5 entfernt. | ☑ | **gilt** | `make test-blocks` | 02.12.2026 ok (Lauf, Durchsicht) |
 
+### #319 Monatsschritt der Simulation (`sim.rs`) zerlegen
+
+[Issue #319](https://github.com/ingen63/VivaPlan/issues/319) · geschlossen · Umsetzung: 5278d51 · Ergebnis als [Kommentar in #319](https://github.com/ingen63/VivaPlan/issues/319#issuecomment-7332414119)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #319/AK1 | Alle Golden-Dateien unverändert (bitgleich), alle Tests grün, ohne geänderte Erwartungen. | ☑ | **gilt** | Golden-Tests, `make test-quiet` | 02.12.2026 ok (Lauf; dazu einmalig alle Simulationsergebnisse der Testsuite vor/nach dem Umbau verglichen, bitgleich) |
+| #319/AK2 | Laufzeit und Spitzenspeicher der Referenzrechnung aus #316 höchstens 5 % schlechter (Median über 5 Läufe), Messung im Kommentar. | ☑ | **gilt** (vorher 2.05 s / 30.8 MiB, nachher 2.02 s / 30.6 MiB, gleicher Fingerabdruck) | `make reference-run` | 02.12.2026 ok (7 Runden abwechselnd alt/neu, Rechner belastet) |
+| #319/AK3 | Keine Funktion in `sim.rs` über 100 Zeilen oder Komplexität 25; die Ausnahmen aus #316 sind entfernt. `sim.rs` ist, wo sinnvoll, in Untermodule geteilt. | ☑ | **gilt** (Modul `sim/`, 12 Dateien, grösste 791 Zeilen) | `make clippy` | 02.12.2026 ok (Lauf, Gegenprobe mit 60 / 15) |
+| #319/AK4 | Keine neuen nicht erkannten Mutanten im geänderten Code (`make mutants-diff`). | ☑ | **gilt** (2 vorbestehende Mutanten → #389) | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_319_ak4_…`; `cargo mutants --in-diff` auf die neuen Zeilen | 02.12.2026 ok (423 Mutanten, Überlebende mit voller Suite nachgeprüft) |
+| #319/AK5 | Die Unit-Tests von `sim.rs` stehen in eigenen Dateien (`sim/tests.rs` bzw. je Untermodul); die Ausnahme aus #316/AK5 ist entfernt. | ☑ | **gilt** | `make test-blocks` | 02.12.2026 ok (Lauf, Durchsicht) |
+
 ### #334 Grenzen der Lebenshaltung auf die Ausgaben inkl. Wohnen beziehen
 
 [Issue #334](https://github.com/ingen63/VivaPlan/issues/334) · geschlossen · Umsetzung: 4919fa7, a91f63e · Fehler aus der Nutzung
