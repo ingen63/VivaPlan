@@ -1,4 +1,4 @@
-// VivaPlan user interface: welcome, first steps and start of the page (loaded last) (#318; order of loading in index.html).
+// VivaPlan user interface: welcome, first steps and start of the page (last script of the user interface, before help.js) (#318; order of loading in index.html).
 "use strict";
 
 // ---------- Welcome (#70) and first steps (#71) ----------
@@ -17,8 +17,7 @@ async function loadExample() {
  */
 async function showWelcome() {
   const d = $("#welcome"); if (d.open) return;
-  d.returnValue = "";
-  const choice = await new Promise(res => { d.onclose = () => res(d.returnValue); d.showModal(); });
+  const choice = await dialogClosed(d);
   if (choice === "blank") return ACTIONS.new();
   if (choice !== "explore" && choice !== "own") return;
   if (!await loadExample()) return;

@@ -15,7 +15,7 @@ const APP_JS: &str = concat!(
     include_str!("../../app/ui/editor.js"),
     include_str!("../../app/ui/editor-optimize.js"),
     include_str!("../../app/ui/editor-taxes.js"),
-    include_str!("../../app/ui/editor-deductions.js"),
+    include_str!("../../app/ui/editor-deductions-realestate-scenarios.js"),
     include_str!("../../app/ui/render.js"),
     include_str!("../../app/ui/commands.js"),
     include_str!("../../app/ui/actions.js"),

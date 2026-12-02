@@ -6,7 +6,7 @@
  * the AI server). Starts in the current month of `now`.
  */
 const blankPlan = (now = new Date()) => Engine.call("blank_plan", { start: i2ym(now.getFullYear() * 12 + now.getMonth()) });
-const ACTIONS = {
+Object.assign(ACTIONS, {
   goto: d => goto(d.sec),
   // #336/AK2, AK3: fold or open the preview; the choice is kept in the settings of the app
   "aside-toggle": () => {
@@ -258,7 +258,7 @@ const ACTIONS = {
   "about-disclaimer": () => { $("#ask").close(); Help.show("disclaimer"); },
   back: () => showResults(false),
   detail: d => showDetail(+d.p),
-  rtab: d => { resultTab = d.tab; renderResults(lastRun); },
+  rtab: d => { setResultTab(d.tab); renderResults(lastRun); },
   // #265: a chosen variation step of several runs needs the runs of the other order
   real: d => { realView = d.v === "1"; if (!compareOpen && variationSel && lastRun?.batch && lastRun.scenarios) pickBatchVariation(variationSel); else redrawResults(); },
   "surv-scale": d => { survFull = d.v === "0"; redrawResults(); },
@@ -287,7 +287,7 @@ const ACTIONS = {
     document.querySelectorAll(`[data-action="mini-zoom"][data-path="${d.path}"]`).forEach(x => x.classList.toggle("on", x.dataset.years === d.years));
     renderDerived();
   }
-};
+});
 /** Takes over an opened plan ({path, plan}) into the editor. */
 async function showOpened(r) {
   if (!r) return;
@@ -357,17 +357,15 @@ async function save(as) {
   } catch (e) { toast(errText(e)); }
 }
 /** Own dialog (instead of prompt/confirm). With `value` there is an input field. */
-function ask(title, html, value = null, okLabel = "OK", discardLabel = null) {
-  return new Promise(res => {
-    const d = $("#ask"), inp = $("#askInput"), dis = d.querySelector('button[value="discard"]');
-    dis.hidden = !discardLabel; if (discardLabel) dis.textContent = discardLabel;
-    d.querySelector('button[value="ok"]').textContent = okLabel;
-    $("#askTitle").textContent = title; $("#askText").innerHTML = html;
-    inp.hidden = value === null; inp.value = value ?? ""; d.returnValue = "";
-    // #111: The event «close» arrives late. If the dialog is already open again (next question), it belongs to the previous one.
-    d.onclose = () => { if (!d.open) res(d.returnValue === "discard" ? "discard" : d.returnValue === "ok" ? (value === null ? true : inp.value.trim()) : null); };
-    d.showModal(); if (value !== null) inp.select();
-  });
+async function ask(title, html, value = null, okLabel = "OK", discardLabel = null) {
+  const d = $("#ask"), inp = $("#askInput"), dis = d.querySelector('button[value="discard"]');
+  dis.hidden = !discardLabel; if (discardLabel) dis.textContent = discardLabel;
+  d.querySelector('button[value="ok"]').textContent = okLabel;
+  $("#askTitle").textContent = title; $("#askText").innerHTML = html;
+  inp.hidden = value === null; inp.value = value ?? "";
+  const closed = dialogClosed(d); if (value !== null) inp.select();
+  const v = await closed;
+  return v === "discard" ? "discard" : v === "ok" ? (value === null ? true : inp.value.trim()) : null;
 }
 function download() {
   const a = document.createElement("a");
@@ -375,7 +373,7 @@ function download() {
   a.download = (state.project.name || tr("file.defaultName")).replace(/[^\w\-äöüÄÖÜ ]/g, "") + ".vplan"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-Object.assign(ACTIONS, OPT_ACTIONS, { "job-cancel": jobCancel });
+Object.assign(ACTIONS, { "job-cancel": jobCancel });
 document.addEventListener("change", e => { if (/^opt(S)?-/.test(e.target.id || "")) readOptCfg(); });
 document.addEventListener("click", e => {
   // A click outside closes open info popups; inside the popup text stays selectable and copyable.

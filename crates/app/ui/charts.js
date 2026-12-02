@@ -256,7 +256,7 @@ const Charts = (() => {
     const lo = hist.edges[0], hi = hist.edges[n], ys = scale(0, Math.max(...hist.counts) / total * 100);
     f.x = v => f.L + (v - lo) / ((hi - lo) || 1) * (f.W - f.L - f.R);
     f.y = v => f.T + (1 - v / ys.hi) * (f.H - f.T - f.B);
-    let h = grid(f, ys, v => `${v.toLocaleString("de-CH", { maximumFractionDigits: 1 })} %`);
+    let h = grid(f, ys, v => `${fmtNum(v, 1)} %`);
     for (let i = 0; i < n; i++) {
       const p = hist.counts[i] / total * 100, x0 = f.x(hist.edges[i]), x1 = f.x(hist.edges[i + 1]);
       h += `<rect x="${(x0 + 0.5).toFixed(1)}" y="${f.y(p).toFixed(1)}" width="${Math.max(0.5, x1 - x0 - 1).toFixed(1)}" height="${(f.y(0) - f.y(p)).toFixed(1)}" fill="${color(o.color || "--c1")}" fill-opacity=".75"/>`;
@@ -276,7 +276,7 @@ const Charts = (() => {
       const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * f.W / r.width;
       const v = lo + (px - f.L) / (f.W - f.L - f.R) * (hi - lo), i = Math.max(0, Math.min(n - 1, Math.floor((v - lo) / ((hi - lo) / n))));
       const hov = svg.querySelector(".hov"); hov.setAttribute("x", f.x(hist.edges[i])); hov.setAttribute("width", f.x(hist.edges[i + 1]) - f.x(hist.edges[i])); hov.setAttribute("visibility", "visible");
-      tipAt(svg, tip, f, f.x(hist.edges[i + 1]), tr("chart.histTip", { xFmt: o.xFmt(hist.edges[i]), xFmt2: o.xFmt(hist.edges[i + 1]), v: (hist.counts[i] / total * 100).toLocaleString("de-CH", { maximumFractionDigits: 1 }), v2: hist.counts[i].toLocaleString("de-CH") }));
+      tipAt(svg, tip, f, f.x(hist.edges[i + 1]), tr("chart.histTip", { xFmt: o.xFmt(hist.edges[i]), xFmt2: o.xFmt(hist.edges[i + 1]), v: fmtNum(hist.counts[i] / total * 100, 1), v2: fmtInt(hist.counts[i]) }));
     };
     svg.onmouseleave = () => hideTip(svg, tip);
   }

@@ -29,7 +29,7 @@ const COMPUTED = {
   p3aat: a => {
     const [k, j] = a.split(".").map(Number), acc = state.pillar3a[k], x = acc?.payouts[j];
     const m = x ? payoutMonth(x, acc.person) : NaN;
-    return Number.isFinite(m) ? `<span data-p3a="at">${tr("computed.msAge", { ymShow: ymShow(i2ym(m)), m: ageAt(m, acc.person).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}</span>` : `<span data-p3a="at">${tr("computed.invalid")}</span>`;
+    return Number.isFinite(m) ? `<span data-p3a="at">${tr("computed.msAge", { ymShow: ymShow(i2ym(m)), m: fmtNum(ageAt(m, acc.person), 1, 1) })}</span>` : `<span data-p3a="at">${tr("computed.invalid")}</span>`;
   },
   p3apay: a => {
     const [k, j] = a.split(".").map(Number), pv = p3aViewOf(state.pillar3a[k]?.person)?.payouts.find(o => o.index === j);
@@ -49,13 +49,13 @@ const COMPUTED = {
   ahvEff: arg => {
     const v = lastAhv.find(x => x.person === Number(arg));
     if (!v || !v.start) return "";
-    const money = x => `${x.toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur()}`;
+    const money = x => `${fmtNum(x, 2, 2)} ${cur()}`;
     const rate = `${v.rate < 0 ? "−" : "+"}${fmtPct(Math.abs(v.rate))}`;
     const eff = v.rate === 0 ? tr("computed.ahvEffective", { money: money(v.monthly) }) : tr("computed.ahvEffectiveRate", { rate, money: money(v.monthly) });
     return eff + (v.capped != null && v.cappedFrom ? tr("computed.ahvCapped", { ym: ymShow(v.cappedFrom), money: money(v.capped) }) : "");
   },
   ms: id => { const m = msMonth(id); return Number.isFinite(m) ? tr("computed.msAge", { ymShow: ymShow(i2ym(m)), m: ageStr(m) }) : tr("computed.invalid"); },
-  age1: () => { const s = startM(); return Number.isFinite(s) && state.household.persons[1] ? tr("computed.ageAtStart", { s: ageAt(s, state.household.persons[1].id).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }) : ""; },
+  age1: () => { const s = startM(); return Number.isFinite(s) && state.household.persons[1] ? tr("computed.ageAtStart", { s: fmtNum(ageAt(s, state.household.persons[1].id), 1, 1) }) : ""; },
   wdinit: () => { const e = lastSim?.events.find(x => x.kind === "withdrawal"); return e ? tr("computed.preview", { label: esc(e.label), ymShow: ymShow(i2ym(e.m)) }) : tr("computed.previewNone"); },
   age0: () => { const s = startM(); return Number.isFinite(s) ? tr("computed.ageAtStart", { s: ageStr(s) }) : ""; },
   pkresult: () => lastSim ? `${state.partner ? tr("computed.householdAtRetire") : tr("computed.atRetire")}${tr("computed.pkAtRetire", { lumpNet: fmtMoney(lastSim.lumpNet), lumpTax: `${fmtTax(lastSim.lumpTax)} ${cur()}`, pkPension: fmtMoney(lastSim.pkPension) })} ${tr("taxes.checkBeforeDecision")}` : "", // #143/AK2, AK6
@@ -80,7 +80,7 @@ const COMPUTED = {
     const i = seriesInfo;
     if (!i) return "";
     if (i.error) return ["weights_range", "weights_sum"].includes(i.code) ? "" : `<span style="color:var(--err)">${esc(i.error)}</span>`; // weights: message at the field
-    const p = v => v == null || Number.isNaN(v) ? "–" : `${(v * 100).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+    const p = v => v == null || Number.isNaN(v) ? "–" : `${fmtNum(v * 100, 1, 1)} %`;
     // #69/AK8: The means apply to the common period; a longer index is cut to it.
     const from = +String(i.first).slice(0, 4), to = +String(i.last).slice(0, 4), span = `${from}–${to}`;
     const cut = (i.parts || []).filter(x => x.first < from || x.last > to);
@@ -120,8 +120,8 @@ const COMPUTED = {
     const j = paramJoint();
     if (!seriesInfo) return "";
     if (!j) return tr("computed.noSeries");
-    const p = v => `${(v * 100).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
-    const c = v => v.toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace("-", "−");
+    const p = v => `${fmtNum(v * 100, 1, 1)} %`;
+    const c = v => fmtNum(v, 2, 2).replace("-", "−");
     const names = [tr("wealth.stocks"), tr("wealth.bonds"), tr("returns.inflation")];
     return `<table class="tbl num"><thead><tr><th>${tr("computed.correlation")}</th>${names.map(n => `<th>${n}</th>`).join("")}<th>${tr("computed.mean")}</th><th>${tr("computed.spread")}</th></tr></thead><tbody>
       ${names.map((n, a) => `<tr><td>${n}</td>${names.map((_, b) => `<td>${a === b ? "1" : c(j.corr[a][b])}</td>`).join("")}<td>${a === 1 ? p(j.bondsMean) : a === 2 ? p(j.inflationMean) : tr("computed.model")}</td><td>${a === 1 ? p(j.bondsSd) : a === 2 ? p(j.inflationSd) : tr("computed.model")}</td></tr>`).join("")}</tbody></table>
@@ -155,13 +155,13 @@ const COMPUTED = {
       if (cur) {
         interest += cur.a0 * cur.rate / 12; if (cur.direct) direct += cur.q; else indirect += cur.q;
         let s = `${multi ? `${esc(t.name)}: ` : ""}${p.status === "owned" ? tr("computed.currentPeriod") : tr("computed.firstPeriod")} ${tr("computed.until", { ymShow: ymShow(i2ym(cur.end)) })}`;
-        if (p.status === "owned") s += ` ${tr("computed.remaining", { v: ((cur.end - cur.from) / 12).toLocaleString("de-CH", { maximumFractionDigits: 1 }) })}`;
+        if (p.status === "owned") s += ` ${tr("computed.remaining", { v: fmtNum((cur.end - cur.from) / 12, 1) })}`;
         if (last && t.after === "repay" && last.end <= endM()) s += tr("computed.thenRepay", { money: fmtMoney(last.a1 ?? t.amount) });
         else if (last?.renewal) s += tr("computed.thenExtend");
         parts.push(s);
       }
     }
-    return `${tr("computed.mortgageTotal", { total: fmtMoney(total), v: (total / base * 100).toLocaleString("de-CH", { maximumFractionDigits: 1 }) })} ${p.status === "owned" ? tr("computed.today") : tr("computed.atPurchase")} ${tr("computed.interestMonth", { interest: fmtMoney(interest), direct: fmtMoney(direct) })}${indirect ? `, ${tr("computed.indirect", { amount: fmtMoney(indirect) })}` : ""}<br>${parts.join("<br>")}`;
+    return `${tr("computed.mortgageTotal", { total: fmtMoney(total), v: fmtNum(total / base * 100, 1) })} ${p.status === "owned" ? tr("computed.today") : tr("computed.atPurchase")} ${tr("computed.interestMonth", { interest: fmtMoney(interest), direct: fmtMoney(direct) })}${indirect ? `, ${tr("computed.indirect", { amount: fmtMoney(indirect) })}` : ""}<br>${parts.join("<br>")}`;
   },
   sweep: i => fmtInt(sweepCount(state.scenarios.sweeps[i])),
   runs: () => {

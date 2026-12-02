@@ -57,7 +57,7 @@ function affordProblems(a) {
   return [...AFFORD_FIELDS, ...MARGIN_FIELDS].filter(([k]) => !Number.isFinite(a[k])).map(([, what]) => tr("settings.affordInvalid", { what }));
 }
 /** Short text of the values («33.3 % des Einkommens, Zins 5 %, …»), one decimal at most. */
-const affordPct = v => (Math.round(v * 1000) / 10).toLocaleString("de-CH", { maximumFractionDigits: 1 });
+const affordPct = v => fmtNum(Math.round(v * 1000) / 10, 1);
 const affordText = a => tr("realestate.affordabilityValues", { income: affordPct(a.sustainability), rate: affordPct(a.imputedRate), costs: affordPct(a.fixCosts), ltv: affordPct(a.maxLoanToValue), ltvRetired: affordPct(a.maxLoanToValueRetired ?? AFFORD_DEFAULTS.maxLoanToValueRetired) })
   + (a.wealthDrawdown ? tr("realestate.affordabilityDrawdown", { drawdown: affordPct(a.wealthDrawdownRate ?? AFFORD_DEFAULTS.wealthDrawdownRate) }) : "");
 /** Copy of the plan with the affordability it is calculated with (saved results, #233/AK5). */

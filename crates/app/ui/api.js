@@ -8,9 +8,9 @@ window.addEventListener("error", e => noteError(e.message));
 window.addEventListener("unhandledrejection", e => noteError(e.reason?.message || e.reason));
 const Engine = {
   inApp: !!(window.__TAURI__ && window.__TAURI__.core),
-  /** #25: Limits from the settings (set by app.js); they are sent with the plan on every call. */
+  /** #25: Limits from the settings (set by settings.js); they are sent with the plan on every call. */
   limits: () => null,
-  /** #233: Affordability from the settings (set by app.js); it fills `realestate.affordability` of a plan without it. */
+  /** #233: Affordability from the settings (set by settings.js); it fills `realestate.affordability` of a plan without it. */
   affordability: () => null,
   async call(cmd, args = {}) {
     // The limits do not belong to the plan: never save them with it.

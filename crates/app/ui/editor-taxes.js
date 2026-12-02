@@ -36,7 +36,7 @@ function gainCard() {
     <p class="hint gaincheck">${tr("gain.title")}: ${tr("taxes.checkBeforeDecision")}</p>
     <div style="margin-top:10px">${btns(true)}</div></div>`;
 }
-Object.assign(OPT_ACTIONS, {
+Object.assign(ACTIONS, {
   "gain-zh": () => { state.taxes.propertyGain = { ...GAIN_ZH(), useMultiplier: !!state.taxes.propertyGain?.useMultiplier }; markDirty(); renderSection(); },
   "gain-ag": () => { state.taxes.propertyGain = { ...GAIN_AG(), useMultiplier: !!state.taxes.propertyGain?.useMultiplier }; markDirty(); renderSection(); },
   "gain-own": () => { state.taxes.propertyGain = { ...GAIN_AG(), durationRates: [[0, 0.2]] }; markDirty(); renderSection(); },
@@ -256,7 +256,7 @@ function taxBillResult() {
     : `<p class="hint" id="taxbill-wealth-none">${tr(w.difference >= 1000 ? "taxBill.wealthHigher" : "taxBill.wealthSmall")}</p>`;
   rows.push(`<div id="taxbill-wealth-block" style="margin-top:12px"><b>${tr("taxBill.wealthTitle")}</b><p>${wealthText}</p>${proposal}</div>`);
   const c = r.check;
-  if (c) rows.push(`<div id="taxbill-check" style="margin-top:12px"><b>${tr("taxBill.checkTitle")}</b><p>${tr("taxBill.check", { estimate: k(c.estimate), total: k(c.total), deviation: (c.deviation > 0 ? "+" : "") + (c.deviation * 100).toLocaleString("de-CH", { maximumFractionDigits: 1 }) })}</p>
+  if (c) rows.push(`<div id="taxbill-check" style="margin-top:12px"><b>${tr("taxBill.checkTitle")}</b><p>${tr("taxBill.check", { estimate: k(c.estimate), total: k(c.total), deviation: (c.deviation > 0 ? "+" : "") + fmtNum(c.deviation * 100, 1) })}</p>
     ${c.hint ? `<p class="hint warn" id="taxbill-check-hint">⚠ ${tr("taxBill.checkHint")}</p>` : ""}</div>`);
   return rows.join("");
 }
@@ -292,9 +292,8 @@ function taxBillOpen() {
     <div id="taxbill-result" aria-live="polite"></div>
     <p class="hint">${tr("taxBill.replaceNote")}</p>
     <div class="askbtns"><button class="btn primary" id="taxbill-apply" value="ok" disabled>${tr("taxBill.apply")}</button><button class="btn" value="cancel">${tr("job.cancel")}</button></div>`;
-  d.returnValue = ""; taxBill.wealth = false;
-  d.onclose = () => { if (d.returnValue === "ok") taxBillApply(); };
-  d.showModal();
+  taxBill.wealth = false;
+  dialogClosed(d).then(v => { if (v === "ok") taxBillApply(); });
   taxBill.out = null; taxBillRender(); taxBillCompute();
 }
 /** #274: takes over the rows of the deductions from income and, if ticked, the proposal for the taxable wealth. */

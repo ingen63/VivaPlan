@@ -436,7 +436,7 @@ test.describe("Start and navigation", () => {
     await expect(page.locator("#toast")).toContainText("Die Planung hat 1 Fehler");
     await expect(page.locator("#toast")).toContainText("Haushalt");
     // Optimization blocked
-    await page.evaluate(() => { state.returns.source = "bootstrap"; return OPT_ACTIONS["opt-run"](); });
+    await page.evaluate(() => { state.returns.source = "bootstrap"; return ACTIONS["opt-run"](); });
     await expect(page.locator("#toast")).toContainText("Die Planung hat 1 Fehler");
     await page.evaluate(() => goto("general"));
     // Everything valid: the simulation starts

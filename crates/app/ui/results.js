@@ -2,46 +2,12 @@
 "use strict";
 
 // ---------- Results view ----------
-/**
- * Persistent settings of the user interface. In the desktop app they are a file in the data directory (commands
- * `settings_get`/`settings_set`), in the browser development mode in browser storage. Not readable: the defaults apply.
- */
-const Pref = {
-  cache: {},
-  async load() {
-    try { this.cache = (Engine.inApp ? await Engine.call("settings_get") : JSON.parse(localStorage.getItem("rp.settings") || "{}")) || {}; }
-    catch { this.cache = {}; }
-  },
-  get(key, fallback) { return key in this.cache ? this.cache[key] : fallback; },
-  set(key, value) {
-    this.cache[key] = value;
-    if (Engine.inApp) Engine.call("settings_set", { key, value }).catch(() => { /* then applies only to this session */ });
-    else try { localStorage.setItem("rp.settings", JSON.stringify(this.cache)); } catch { /* as above */ }
-  },
-};
-/**
- * #220: Theme of the user interface (setting «Darstellung»): "system" follows `prefers-color-scheme`, also when the
- * system theme changes while the app runs; "light" and "dark" apply always. Sets `data-theme` on the root element,
- * the CSS variables (and with them the charts) follow it.
- */
-const Theme = {
-  CHOICES: ["system", "light", "dark"],
-  media: matchMedia("(prefers-color-scheme: dark)"),
-  choice() { const c = Pref.get("theme", "system"); return this.CHOICES.includes(c) ? c : "system"; },
-  effective(choice = this.choice()) { return choice === "system" ? (this.media.matches ? "dark" : "light") : choice; },
-  apply() {
-    const t = this.effective();
-    if (document.documentElement.dataset.theme === t) return;
-    document.documentElement.dataset.theme = t;
-    if (state) { renderDerived(); if (lastRun) renderResults(lastRun); } // before the start nothing is drawn yet
-  },
-};
-Theme.media.addEventListener("change", () => Theme.apply());
-Theme.apply(); // system theme until the settings are loaded
 let showTaxCols = false;
 /** Years whose 3-bucket derivation is expanded in the yearly values. */
 const bucketOpen = new Set();
 let resultTab = "overview", realView = true, compPercent = false, detailP = 50, mktPct = false, mktLog = false, resultZoom = null, compareOpen = false;
+/** #395/AK4: Sets the tab of the results; the only place that assigns `resultTab`. */
+function setResultTab(tab) { resultTab = tab; }
 function showResults(on) {
   if (!on) unpark();
   savedOpt = null;
@@ -85,7 +51,7 @@ async function runSimulation(tab = "overview", { noConfirm = false } = {}) {
   if (await blockedByErrors()) return;
   if (!await confirmSaveBeforeRun()) return;
   if (!noConfirm && !await confirmLongRun()) return;
-  unpark(); showResults(true); resultTab = tab; detailP = 50; resetVariation(); lastRunName = null;
+  unpark(); showResults(true); setResultTab(tab); detailP = 50; resetVariation(); lastRunName = null;
   plainTitle(tr("run.running")); $("#resultsInfo").textContent = ""; $("#resultsTabs").innerHTML = "";
   $("#resultsBody").innerHTML = jobCard(tr("run.running"), tr("run.local"));
   try {
@@ -132,7 +98,7 @@ function propertyEvents(res) {
     if (e.reason) p.push(part(tr("propEvents.mortgage"), `<span class="bad">${tr("propEvents.notRenewed")}</span> ${tr("propEvents.emergencyReason", { debtBefore: n(e.debtBefore), reason: esc(msgText(e.reason)) })}`));
     else p.push(part(tr("propEvents.debtBeforeAfter"), `${n(e.debtBefore)} / ${n(e.debtAfter)}`));
     if (e.lumpSum > 0) p.push(part(tr("propEvents.oneOffAffordability"), `<b>${n(e.lumpSum)}</b>`));
-    if (e.rate != null) p.push(part(tr("propEvents.rate"), `${(e.rate * 100).toLocaleString("de-CH", { maximumFractionDigits: 2 })} %`));
+    if (e.rate != null) p.push(part(tr("propEvents.rate"), `${fmtNum(e.rate * 100, 2)} %`));
     return p;
   };
   const body = evs.length
@@ -149,7 +115,7 @@ function propertyEvents(res) {
  */
 function bucketDerivation(rs) {
   const n = v => fmtInt(v);
-  const pct = v => `${(v * 100).toLocaleString("de-CH", { maximumFractionDigits: 1 })} %`;
+  const pct = v => `${fmtNum(v * 100, 1)} %`;
   const CASE = { Januar: tr("buckets.januaryRefill"), A: tr("buckets.triggerA"), B: tr("buckets.triggerB"), C1: tr("buckets.triggerC1"), C2: tr("buckets.triggerC2") };
   const side = x => (x === 0 ? tr("buckets.external") : x === 4 ? tr("buckets.reservation") : tr("buckets.bucketN", { x }));
   const rows = rs.map(r => {
@@ -208,7 +174,7 @@ const zoomAbs = (a, b) => setCustomZoom(a - startM(), b - startM());
 /** Zoom buttons of the result charts; the same state in all charts. After a mouse selection no button is active. */
 const resultZoomBar = () => {
   const custom = resultZoom && resultZoom.years == null, v = resultView();
-  const note = custom ? tr("results.customZoom", { v: ((v[0] - startM()) / 12).toLocaleString("de-CH", { maximumFractionDigits: 1 }), v2: ((v[1] - startM()) / 12).toLocaleString("de-CH", { maximumFractionDigits: 1 }) }) : tr("results.zoomHint");
+  const note = custom ? tr("results.customZoom", { v: fmtNum((v[0] - startM()) / 12, 1), v2: fmtNum((v[1] - startM()) / 12, 1) }) : tr("results.zoomHint");
   return `<div class="minizoom">${zoomButtons("res-zoom", resultZoom ? (resultZoom.years ?? -1) : 0)}<span>${note}</span></div>`;
 };
 const chartBox = (id, h = 300, zoom = false) => `${zoom ? resultZoomBar() : ""}<div class="chartwrap"><svg id="${id}" class="bigchart" style="height:${h}px"></svg><div id="${id}-tip" class="tip"></div></div>`;
@@ -216,7 +182,6 @@ let FAN_LEGEND;
 onLanguage(() => FAN_LEGEND = legend([["--c1", tr("fan.p5to95"), ".25"], ["--c1", tr("fan.p25to75"), ".5"], ["--c1", tr("fan.median"), null, "solid"], ["--warn", tr("fan.p1p99"), null, "dashed"], ["--err", tr("fan.worst"), null, "solid"]])
   + `<p class="hint">${tr("fan.worstHint")}</p>`);
 const pName = p => p === 0 ? tr("fan.worstRun") : tr("fan.percentile", { p });
-const pctTxt = v => `${(v * 100).toLocaleString("de-CH", { maximumFractionDigits: 1 })} %`;
 
 /**
  * #209: Yearly values and digest come from the engine (`yearly`, `digest`); the user interface keeps them per run and
@@ -250,7 +215,7 @@ const yearValues = run => DERIVED.get(run)?.[realView ? "real" : "nominal"] || [
 const yearFlows = run => yearValues(run).map(v => ({ y: v.y, months: v.months, ...v.flows }));
 /** Digest of a result or run (key figures and verdict of the engine). */
 const digestOf = x => DERIVED.get(x)?.digest;
-const rateTxt = r => r == null ? "" : Number.isNaN(r) ? "–" : `${(r * 100).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+const rateTxt = r => r == null ? "" : Number.isNaN(r) ? "–" : `${fmtNum(r * 100, 1, 1)} %`;
 function yearTable(run, refills = []) {
   const cell = (v, bold) => `<td>${Math.abs(v) < 0.5 ? "" : bold ? `<b>${fmtInt(v)}</b>` : fmtInt(v)}</td>`;
   // #143/AK2: taxes rounded to 100 francs (an amount below 50 shows as empty)
@@ -303,7 +268,7 @@ function yearTable(run, refills = []) {
     const rf = refillsOf(y), open = bucketOpen.has(y);
     const toggle = rf.length ? `<button class="btn ghost small bkbtn" data-action="bk-toggle" data-y="${y}" aria-expanded="${open}" title="${tr("yearTable.bucketTitle", { v: open ? tr("yearTable.bucketHide") : tr("yearTable.bucketShow") })}">${open ? "▾" : "▸"}</button>` : "";
     return `<tr><td>${toggle}${y}${part}</td><td>${v.age.toFixed(1)}</td><td>${fmtInt(v.liquid)}</td><td>${fmtInt(v.property)}</td><td>${fmtInt(v.pension)}</td><td><b>${fmtInt(v.total)}</b></td>
-      ${cell(v.spending, true)}${cx ? `<td data-care>${Math.abs(v.care ?? 0) < 0.5 ? "" : fmtInt(v.care)}</td>` : ""}${cell(v.draw)}${cell(v.receipts, true)}<td>${rateTxt(v.rate)}</td>${cell(v.deviation)}<td>${(v.inflation * 100).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %</td>
+      ${cell(v.spending, true)}${cx ? `<td data-care>${Math.abs(v.care ?? 0) < 0.5 ? "" : fmtInt(v.care)}</td>` : ""}${cell(v.draw)}${cell(v.receipts, true)}<td>${rateTxt(v.rate)}</td>${cell(v.deviation)}<td>${fmtNum(v.inflation * 100, 1, 1)} %</td>
       ${yx ? `<td data-tax-yield>${Math.abs(v.taxYield ?? 0) < 0.5 ? "" : fmtInt(v.taxYield)}</td>` : ""}${tx ? `${taxableCell(v)}${taxCell(v.taxIncome)}${taxCell(v.taxWealth)}${taxCell(v.taxCapital)}${taxCell(v.taxGain)}${taxCell(v.taxTotal, true)}` : ""}${bx ? basisCells(v.basis) : ""}${px ? `<td data-property-tax-value>${v.basis?.propertyTaxValue != null ? fmtInt(v.basis.propertyTaxValue) : ""}</td>` : ""}${wx ? wealthCells(v.basis?.wealth) : ""}${lx ? `<td class="l" data-residence>${v.residence ? esc(locationText(v.residence)) : ""}</td>` : ""}</tr>`
       + (rf.length && open ? `<tr class="bk"><td colspan="${cols}" class="l">${bucketDerivation(rf)}</td></tr>` : "");
   }).join("");
@@ -383,7 +348,7 @@ function drawRunCharts(res, p) {
   Charts.time($(`#${p}-mkt`), $(`#${p}-mkt-tip`), { x, xFmt: xLabel, view: resultView(), onZoom: zoomAbs, marks, log: mktLog && !mktPct,
     // #114: Reference line at start = 100 or at 0 % change
     ref: mktPct ? 0 : 100,
-    yFmt: mktPct ? v => `${v.toLocaleString("de-CH", { maximumFractionDigits: 1 })} %` : v => v.toLocaleString("de-CH", { maximumFractionDigits: 0 }),
+    yFmt: mktPct ? v => `${fmtNum(v, 1)} %` : v => fmtNum(v, 0),
     lines: mktPct
       ? [{ color: "--c1", values: all.map(i => pct12("stockIndex", i)) }, { color: "--c2", values: all.map(i => pct12("bondIndex", i)) }, { color: "--muted", dash: "5 3", width: 1.5, values: all.map(i => 100 * infl12(i)) }]
       : [{ color: "--c1", values: all.map(i => idx("stockIndex", i)) }, { color: "--c2", values: all.map(i => idx("bondIndex", i)) }, { color: "--muted", dash: "5 3", width: 1.5, values: all.map(priceIdx) }],
@@ -408,7 +373,7 @@ let survFull = false;
 const survRange = () => [survFull ? 0 : SURV_LO, 100];
 const survSwitch = () => `<div class="seg" style="margin-bottom:8px"><button class="${survFull ? "" : "on"}" data-action="surv-scale" data-v="80">80–100 %</button><button class="${survFull ? "on" : ""}" data-action="surv-scale" data-v="0">0–100 %</button></div>`;
 const survClipNote = min => !survFull && min < SURV_LO
-  ? `<p class="hint survclip">${tr("batch.survClip", { survLo: SURV_LO, toLocaleString: min.toLocaleString("de-CH", { maximumFractionDigits: 1 }) })}</p>` : "";
+  ? `<p class="hint survclip">${tr("batch.survClip", { survLo: SURV_LO, toLocaleString: fmtNum(min, 1) })}</p>` : "";
 /** #122: Switches of the chart «Aktien, Obligationen und Inflation», the same in the single result and in the comparison. */
 const mktSwitch = () => `<div class="seg" style="margin-bottom:8px"><button class="${mktPct ? "" : "on"}" data-action="mkt" data-v="idx">${tr("batch.index")}</button><button class="${mktPct ? "on" : ""}" data-action="mkt" data-v="pct">${tr("batch.change")}</button></div>`
   + (mktPct ? "" : ` <div class="seg" style="margin-bottom:8px"><button class="${mktLog ? "" : "on"}" data-action="mkt-log" data-v="0">${tr("batch.linear")}</button><button class="${mktLog ? "on" : ""}" data-action="mkt-log" data-v="1">${tr("batch.log")}</button></div>`);
@@ -430,7 +395,7 @@ function drawBatchCharts(b) {
   const surv = st.survival.map(v => v * 100);
   Charts.time($("#mc-surv"), $("#mc-surv-tip"), { x, xFmt: xLabel, view: resultView(), onZoom: zoomAbs, yFmt: v => `${v} %`, range: survRange(),
     lines: [{ color: "--ok", values: surv }],
-    tip: i => tr("batch.survivalTip", { ymShow: ymShow(bands.months[i]), ageStr: ageStr(x[i]), v: surv[i].toLocaleString("de-CH", { maximumFractionDigits: 1 }) }) });
+    tip: i => tr("batch.survivalTip", { ymShow: ymShow(bands.months[i]), ageStr: ageStr(x[i]), v: fmtNum(surv[i], 1) }) });
   const h = realView ? st.endTotalReal : st.endTotal;
   const marks = [[0.01, "1."], [0.05, "5."], [0.5, tr("fan.median")], [0.95, "95."], [0.99, "99."]].map(([q, l]) => ({ value: histQuantile(h, q), label: l }));
   Charts.histogram($("#mc-end"), $("#mc-end-tip"), h, { xFmt: fmtMio, marks });

@@ -1,4 +1,4 @@
-// VivaPlan user interface: section «Steuern» (deductions, assumptions, drawing) and sections «Immobilien», «Szenarien» (#318; order of loading in index.html).
+// VivaPlan user interface: deductions and assumptions of the section «Steuern», sections «Immobilien» and «Szenarien» (#318, #395; order of loading in index.html).
 "use strict";
 
 /** #131: rows of the deductions from income; without `taxes.deductions` as before: in the mode «Wohnort» the proposal

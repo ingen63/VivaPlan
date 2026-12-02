@@ -234,7 +234,7 @@ function renderResults(r) {
   if (r.batch) tabs.push(["runs", tr("results.runs")]);
   if (r.scenarios) tabs.push(["scenarios", tr("scen.title")]);
   tabs.push(["table", tr("results.yearValues")], ["params", tr("optRanges.params")]);
-  if (!tabs.some(([k]) => k === resultTab)) resultTab = "overview";
+  if (!tabs.some(([k]) => k === resultTab)) setResultTab("overview");
   // Single run with variations: chosen step (otherwise the plan run)
   const sg = r.single ? singleOf(r) : null;
   setResultsTitle(sg ? [tr("results.single"), runInfo(sg.label), r.scenarios ? selectedVariationText() : ""].filter(Boolean).join(" · ") : tr("results.runsN", { runs: fmtInt(r.batch.summary.runs) }));

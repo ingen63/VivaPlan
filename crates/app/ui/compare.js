@@ -7,7 +7,7 @@ let savedView = null, parkedState = null, savedOpt = null;
 /** #120: Maximum number of results in the comparison; each has its own color (--r1 … --r10 in index.html). */
 const CMP_MAX = 10;
 const runsSel = new Set(), RUN_COLORS = Array.from({ length: CMP_MAX }, (_, i) => `--r${i + 1}`);
-const runDate = iso => new Date(iso).toLocaleString("de-CH", { dateStyle: "short", timeStyle: "short" });
+const runDate = iso => fmtDateTime(new Date(iso), "short", "short");
 const stratName = id => id === "three_buckets_guardrails" ? tr("opt.bucketsGuardrails") : STRATS.find(x => x[0] === id)?.[1] || id;
 const sourceName = id => SOURCES.find(x => x[0] === id)?.[1] || id;
 /** Name of a new result: plan · source (for scenarios «Szenarien») · strategy · date, time. */
@@ -150,7 +150,7 @@ async function viewRun(id) {
   resetVariation();
   if (!parkedState) parkedState = state;
   state = normalize(JSON.parse(JSON.stringify(data.plan))); sortDated();
-  savedView = meta; lastRun = data.result; lastRunPlan = state; resultTab = "overview"; detailP = 50;
+  savedView = meta; lastRun = data.result; lastRunPlan = state; setResultTab("overview"); detailP = 50;
   showResults(true); renderResults(lastRun);
   document.documentElement.dataset.rendered = "saved";
 }
@@ -210,7 +210,7 @@ const cmpTaxLines = runs => [...new Set(runs.map(it => taxLine(it.plan)))].map(t
 const cmpPad = (n, v) => Array.from({ length: n }, (_, k) => k < v.length ? v[k] : NaN);
 const cmpX = n => Array.from({ length: n }, (_, k) => k);
 const cmpTime = (id, n, lines, tip, extra = {}) => Charts.time($(`#${id}`), $(`#${id}-tip`), { x: cmpX(n), xFmt: m => `${m / 12} ${tr("unit.yearsShort")}`,
-  view: resultZoom ? [resultZoom.from, resultZoom.to] : null, onZoom: setCustomZoom, lines, tip: k => tr("cmp.yearTip", { v: (k / 12).toLocaleString("de-CH", { maximumFractionDigits: 1 }), k: tip(k) }), ...extra });
+  view: resultZoom ? [resultZoom.from, resultZoom.to] : null, onZoom: setCustomZoom, lines, tip: k => tr("cmp.yearTip", { v: fmtNum(k / 12, 1), k: tip(k) }), ...extra });
 const cmpRow = (it, v, f) => Number.isFinite(v) ? `<br><span style="color:var(${it.color})">■</span> ${esc(it.name)}: ${f(v)}` : "";
 /** Calendar years equal: year number; otherwise «n. Jahr» since start (the year number is in the tooltip of the cell). */
 function cmpYears(items, valuesOf) {
@@ -313,10 +313,10 @@ function cmpOverview(body, items, cmp) {
       ages.length ? chartBox("cmp-dep", 220) + cmpLegend(batches) : `<p class="hint" style="margin:0">${tr("cmp.noDepletion")}</p>`) : "");
   if (fanLines.length) cmpTime("cmp-wealth", n, fanLines, k => fan.map((f, j) => f ? cmpRow(items[j], cmpPad(n, f.med)[k], fmtMoney) : "").join(""), { yFmt: fmtMio });
   if (batches.length) cmpTime("cmp-surv", ns, surv.map((v, j) => v && { color: items[j].color, values: cmpPad(ns, v) }).filter(Boolean),
-    k => surv.map((v, j) => v ? cmpRow(items[j], cmpPad(ns, v)[k], x => `${x.toLocaleString("de-CH", { maximumFractionDigits: 1 })} %`) : "").join(""), { yFmt: v => `${v} %`, range: survRange() });
+    k => surv.map((v, j) => v ? cmpRow(items[j], cmpPad(ns, v)[k], x => `${fmtNum(x, 1)} %`) : "").join(""), { yFmt: v => `${v} %`, range: survRange() });
   if (ages.length) {
     const shares = batches.map(it => kf(it).depletionShares);
-    Charts.bars($("#cmp-dep"), $("#cmp-dep-tip"), { cats: ages.map(String), minBar: 3, yFmt: v => `${(v * 100).toLocaleString("de-CH", { maximumFractionDigits: 1 })} %`,
+    Charts.bars($("#cmp-dep"), $("#cmp-dep-tip"), { cats: ages.map(String), minBar: 3, yFmt: v => `${fmtNum(v * 100, 1)} %`,
       series: batches.map((it, j) => ({ group: String(j), color: it.color, values: shares[j] })),
       tip: k => tr("cmp.ageTip", { v: ages[k] }) + batches.map((it, j) => cmpRow(it, shares[j][k], pctTxt)).join("") });
   }
@@ -364,10 +364,10 @@ function cmpCharts(body, items) {
   const mser = runs.map(it => mktPct ? { s: chg(it, "stockIndex"), b: chg(it, "bondIndex"), p: infl(it) } : { s: idx(it, "stockIndex"), b: idx(it, "bondIndex"), p: price(it) });
   const mk = [];
   runs.forEach((it, j) => mk.push({ color: it.color, values: mser[j].s }, { color: it.color, dash: "6 3", width: 1.5, values: mser[j].b }, { color: it.color, dash: "2 3", width: 1.2, values: mser[j].p }));
-  const f1 = v => Number.isFinite(v) ? v.toLocaleString("de-CH", { maximumFractionDigits: 1 }) + (mktPct ? " %" : "") : "–";
+  const f1 = v => Number.isFinite(v) ? fmtNum(v, 1) + (mktPct ? " %" : "") : "–";
   cmpTime("cmp-mkt", n, mk, k => runs.map((it, j) => cmpRow(it, mser[j].s[k], () => mktPct ? tr("cmp.returnsTipChange", { f1: f1(mser[j].s[k]), f12: f1(mser[j].b[k]), f13: f1(mser[j].p[k]) })
     : tr("cmp.returnsTipIndex", { f1: f1(mser[j].s[k]), f12: f1(mser[j].b[k]), f13: f1(mser[j].p[k]) }))).join(""),
-    { ref: mktPct ? 0 : 100, log: mktLog && !mktPct, yFmt: mktPct ? v => `${v.toLocaleString("de-CH", { maximumFractionDigits: 1 })} %` : v => v.toLocaleString("de-CH", { maximumFractionDigits: 0 }) });
+    { ref: mktPct ? 0 : 100, log: mktLog && !mktPct, yFmt: mktPct ? v => `${fmtNum(v, 1)} %` : v => fmtNum(v, 0) });
 }
 function cmpTable(body, items) {
   const runs = items.filter(it => it.run);

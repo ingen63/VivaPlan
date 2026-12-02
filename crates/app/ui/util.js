@@ -37,7 +37,13 @@ const ambiguousThousands = s => /\d\.\d{3}(?!\d)/.test(String(s).replace(/[’'\
 /** Amount (CHF) or integer (e.g. number of paths): like `parseNum`, but ambiguous inputs yield null. */
 function parseAmount(s) { return ambiguousThousands(s) ? null : parseNum(s); }
 const ambiguousText = () => tr("input.ambiguous");
+// #395/AK3: numbers and dates are formatted only here (Swiss format); the test in e2e/unit/util.test.js reports
+// `toLocaleString` in the other scripts of the user interface.
 const fmtInt = v => Math.round(v).toLocaleString("de-CH");
+/** Number with at most `max` and at least `min` decimal places (1234.5 → «1’234,5»). */
+const fmtNum = (v, max = 2, min = 0) => v.toLocaleString("de-CH", { minimumFractionDigits: min, maximumFractionDigits: max });
+/** Date and time with the styles of `Intl.DateTimeFormat` («short», «medium»). */
+const fmtDateTime = (d, dateStyle, timeStyle) => d.toLocaleString("de-CH", { dateStyle, timeStyle });
 /** #143/AK2: Taxes are estimates; the user interface shows them rounded to 100 francs (the engine computes exactly). */
 const roundTax = v => Math.round(v / 100) * 100 || 0;
 const fmtTax = v => fmtInt(roundTax(v));
@@ -54,9 +60,11 @@ function incomeYearly(m) {
 }
 const taxRounded = m => m && typeof m === "object" && m.params && typeof m.params.tax === "number"
   ? { ...m, params: { ...m.params, tax: roundTax(m.params.tax) } } : m;
-function fmtMio(v) { return Math.abs(v) >= 1e6 ? tr("fmt.mio", { v: (v / 1e6).toLocaleString("de-CH", { maximumFractionDigits: 2 }) }) : `${fmtInt(v / 1000)}k`; }
+function fmtMio(v) { return Math.abs(v) >= 1e6 ? tr("fmt.mio", { v: fmtNum(v / 1e6, 2) }) : `${fmtInt(v / 1000)}k`; }
 /** Share as a percentage without sign (0.05 → «5»). */
-const fmtPct = v => `${(v * 100).toLocaleString("de-CH", { maximumFractionDigits: 3 })}`;
+const fmtPct = v => fmtNum(v * 100, 3);
+/** Share as a percentage with at most one decimal place and the sign (0.05 → «5 %»). */
+const pctTxt = v => `${fmtNum(v * 100, 1)} %`;
 /** Number from a field of the optimization; otherwise the default `d`. */
 const optNum = (v, d) => { const x = parseNum(v); return x === null ? d : x; }; // #140: like parseNum (no «1e5», «0x10»)
 const optRound = x => Math.round(x * 1e6) / 1e6;
@@ -107,7 +115,7 @@ function fmtShort(sec) {
   if (sec < 1) return tr("fmt.underOneSecond");
   if (sec < 90) return `${Math.round(sec)} s`;
   if (sec < 5400) return `${Math.round(sec / 60)} min`;
-  return `${(sec / 3600).toLocaleString("de-CH", { maximumFractionDigits: 1 })} h`;
+  return `${fmtNum(sec / 3600, 1)} h`;
 }
 /** «ca. 12 s (7 s bis 20 s)»: rough estimate with a range, because the search steps of the optimization depend on the case. */
 const fmtEstimate = (sec, spread = [0.6, 1.6]) => sec < 1 ? tr("fmt.underOneSecondLong") : `${tr("fmt.approx")} <b>${fmtShort(sec)}</b> <span class="computed">${tr("fmt.estimateRange", { short: fmtShort(sec * spread[0]), short2: fmtShort(sec * spread[1]) })}</span>`;
@@ -217,7 +225,7 @@ function localizeExample(plan, lookup) {
 if (typeof module !== "undefined") {
   module.exports = {
     localizeExample,
-    esc, clamp, isYM, ym2i, i2ym, ymShow, parseShow, quarterEnds, parseNum, fmtInt, roundTax, fmtTax, taxRounded, fmtMio, fmtPct, optNum, optRound,
+    esc, clamp, isYM, ym2i, i2ym, ymShow, parseShow, quarterEnds, parseNum, fmtInt, roundTax, fmtTax, taxRounded, fmtMio, fmtPct, fmtNum, fmtDateTime, pctTxt, optNum, optRound,
     rateAt, round2, taxAt, getPath, setPath, baseName, seriesShort, fmtShort, fmtEstimate, optSecondsFor, sweepSteps, sortBy,
     KNOWN_FORMATS, unknownFormatText, ambiguousThousands, parseAmount, ambiguousText, engineText, groupInt, fixedEven, incomeYearly,
   };

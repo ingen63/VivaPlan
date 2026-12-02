@@ -49,7 +49,7 @@ const Help = (() => {
   const inline = s => esc(s)
     .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
     .replace(/\[([^\]]+)\]\(#([\w-]+)\)/g, '<a data-topic="$2">$1</a>')
-    // #240: [text](video:2min) opens the introductory video in the language set (fixed list of addresses, app.js)
+    // #240: [text](video:2min) opens the introductory video in the language set (fixed list of addresses, commands.js)
     .replace(/\[([^\]]+)\]\(video:(2min|10min)\)/g, '<a href="#" data-action="video" data-video="$2">$1</a>');
   function render(md) {
     const out = [], lines = md.split("\n");

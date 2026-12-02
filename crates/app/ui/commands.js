@@ -202,7 +202,7 @@ async function showAbout() {
   let beta = betaInfo;
   if (!beta) try { beta = await Engine.call("beta_status"); } catch { /* without the engine no activation shown */ }
   const betaDate = beta?.activated ? beta.activated.split("-").reverse().join(".") : "";
-  const built = info?.buildEpoch ? new Date(info.buildEpoch * 1000).toLocaleString("de-CH", { dateStyle: "medium", timeStyle: "medium" }) : tr("about.unknownBuild");
+  const built = info?.buildEpoch ? fmtDateTime(new Date(info.buildEpoch * 1000), "medium", "medium") : tr("about.unknownBuild");
   ask(tr("about.title"), `<p style="margin-top:0">${tr("about.tagline")}</p>
     <table class="tbl" id="aboutTbl"><tr><td class="l">${tr("about.version")}</td><td class="l"><b>${esc(info?.version ?? tr("about.unknownVersion"))}</b></td></tr>
     <tr><td class="l">${tr("about.built")}</td><td class="l"><b>${esc(built)}</b></td></tr>

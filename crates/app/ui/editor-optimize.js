@@ -1,12 +1,11 @@
 // VivaPlan user interface: section «Optimierung», duration estimate and progress of calculations (#318; order of loading in index.html).
 "use strict";
 
-// ---------- Optimization ----------
+// ---------- Settings of the optimization ----------
 let OPT_STRATS;
 onLanguage(() => OPT_STRATS = [["standard", tr("strat.standard")], ["three_buckets", tr("strat.bucketsShort")], ["three_buckets_guardrails", tr("opt.bucketsGuardrails")], ["guardrails", tr("strat.guardrails")], ["fixed_rate", tr("strat.fixedRateShort")], ["vpw", "VPW"], ["endowment", tr("strat.endowmentShort")]]);
 const OPT_DEFAULT = { goal: "consumption", minConsumption: 90, maxRuin: 5, ruinAge: "", weightMedian: 50, volWeight: 1, maxVol: "", paths: 5000, checkPaths: 10000, samples: 30, strategies: OPT_STRATS.map(x => x[0]).filter(k => k !== "three_buckets_guardrails"), ranges: {}, property: "planned" };
 let optCfg = { ...OPT_DEFAULT };
-const OPT_ACTIONS = {};
 let lastOpt = null, optBusy = false, optError = null;
 // The settings are stored in the plan (`optimization`, shares as decimals) and are saved with it.
 function optFromPlan() {
@@ -38,11 +37,7 @@ document.addEventListener("change", e => {
 document.addEventListener("input", e => { if (e.target?.id && /^opt-/.test(e.target.id) && e.target.closest("#main")) updateEstimates(); });
 document.addEventListener("change", e => { if (e.target?.id && /^optS-/.test(e.target.id) && e.target.closest("#main")) updateEstimates(); });
 
-// ---------- Duration estimate ----------
-// We measure the time of one run of this plan on this computer (command bench_plan). From it we extrapolate the runs
-// that scenarios and optimization need. The search steps per strategy come from measurements with 30 starting points.
-const OPT_SEARCH_EVALS = { standard: 22, fixed_rate: 14, three_buckets: 46, three_buckets_guardrails: 110, endowment: 40, vpw: 74, guardrails: 90 };
-// ----- Progress and cancelling of running calculations -----
+// ---------- Progress and cancelling of running calculations ----------
 let job = null;
 /** Id of the next calculation; starts from the time so that after a reload it does not coincide with an old one. */
 let jobSeq = Date.now();
@@ -69,6 +64,11 @@ const jobCancel = async () => {
   const b = document.getElementById("jobCancel"); if (b) b.disabled = true;
   try { await Engine.call("cancel_job", { jobId: job?.id }); } catch (e) { toast(errText(e)); }
 };
+
+// ---------- Duration estimate ----------
+// We measure the time of one run of this plan on this computer (command bench_plan). From it we extrapolate the runs
+// that scenarios and optimization need. The search steps per strategy come from measurements with 30 starting points.
+const OPT_SEARCH_EVALS = { standard: 22, fixed_rate: 14, three_buckets: 46, three_buckets_guardrails: 110, endowment: 40, vpw: 74, guardrails: 90 };
 // `off`: test access #nobench (#111). Without a measurement the app shows «Dauer wird geschätzt…» and calculates without asking.
 const bench = { key: "", us: null, gen: 0, fixedPaths: null, cores: 0, busy: false, error: null, off: false };
 const benchKey = () => JSON.stringify({ ...state, optimization: undefined, scenarios: undefined });
@@ -126,7 +126,7 @@ function scheduleBench() { if (bench.off) return; clearTimeout(scheduleBench.t);
 function optInput(id, label, unit, hint = "") {
   return `<label class="field"><span>${label}</span><div class="inp"><input class="num" id="opt-${id}" value="${esc(optCfg[id])}">${unit ? `<span class="unit">${unit}</span>` : ""}</div>${hint ? `<span class="computed">${hint}</span>` : ""}</label>`;
 }
-// ----- Parameters of the strategies: fixed or varied within a range -----
+// ---------- Parameters of the strategies: fixed or varied within a range ----------
 // The catalog (command opt_params) lists per strategy the parameters with unit, default range and value of the plan.
 const optCat = { key: "", data: null, busy: false };
 const optCatKey = () => JSON.stringify([state.withdrawal, state.wealth.stockShare, state.wealth.reserveMonths]);
@@ -143,7 +143,6 @@ const rangeOf = (s, d) => {
   const r = optCfg.ranges?.[s]?.[d.key] ?? {};
   return { fixed: r.fixed ?? d.fixed, lo: r.lo ?? d.lo, hi: r.hi ?? d.hi };
 };
-const fmtNum = v => v.toLocaleString("de-CH", { maximumFractionDigits: 2 });
 const rangeShow = (d, v) => d.percent ? optRound(v * 100) : v;
 const rangeUnit = d => msgText(d.unit);
 const variedParams = s => s.params.filter(d => !rangeOf(s.key, d).fixed);
@@ -178,9 +177,9 @@ function onRangeInput(e) {
   if (sum) { const n = variedParams(s).length; sum.textContent = (n === 0 ? tr("optRanges.allFixed") : tr("optRanges.varied", { n, length: s.params.length })) + (optCfg.strategies.includes(sk) ? "" : tr("optRanges.notChosen")); }
 }
 document.addEventListener("change", e => { if (/^optR-/.test(e.target.id || "") && e.target.closest("#main")) onRangeInput(e); });
-OPT_ACTIONS["opt-range-reset"] = d => {
-  const r = { ...(optCfg.ranges ?? {}) }; delete r[d.s]; optCfg.ranges = r; saveOptCfg(); renderSection();
-};
+// ---------- Results of the optimization ----------
+/** Value of an optimization parameter as text (percent or number). */
+const optVal = ([, , v, pc]) => pc ? fmtNum(v * 100, 1) + " %" : fmtNum(v, 1);
 const optParam = p => `${esc(msgText(p[1]))} ${optVal(p)}`;
 /** #197: Nominal end wealth at these percentiles (engine: `END_PERCENTS`). */
 const OPT_END_P = [1, 5, 50, 95, 99];
@@ -275,6 +274,7 @@ R.optimize = () => {
     <p class="hint est" id="est-opt" style="margin:8px 0 0"></p></div>
   ${res}${o && !optBusy && !optError ? `<footer class="rfoot" id="optFoot">${esc(DISCLAIMER_FOOT)}</footer>` : ""}`;
 };
+// ---------- Start, saving and restoring ----------
 /** #140: Integer of the optimization; «50.000» is ambiguous and is not taken as 50 (the previous value stays). */
 function optInt(text, prev) {
   if (ambiguousThousands(text)) { toast(ambiguousText()); return prev; }
@@ -316,8 +316,6 @@ function textHash(s) {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
-/** Value of an optimization parameter as text (percent or number). */
-const optVal = ([, , v, pc]) => pc ? (v * 100).toLocaleString("de-CH", { maximumFractionDigits: 1 }) + " %" : v.toLocaleString("de-CH", { maximumFractionDigits: 1 });
 /** #201: Header data of a saved optimization: best strategy (first outcome) with its ruin and goal value. */
 function optMeta(o, plan) {
   const r = o.report, best = r.outcomes[0], v = best?.validated || {};
@@ -355,25 +353,30 @@ async function restoreOpt() {
   } catch { /* without the list there is nothing to show; no message (#201/AK8) */ }
   finally { document.documentElement.dataset.optRestored = (+document.documentElement.dataset.optRestored || 0) + 1; }
 }
-OPT_ACTIONS["opt-run"] = () => optStart(false);
-OPT_ACTIONS["opt-compare"] = () => optStart(true);
-OPT_ACTIONS["opt-apply"] = async d => {
-  // #201: from a saved optimization; the plan of that time must match the open plan, otherwise ask first
-  if (savedOpt) {
-    const o = savedOpt, x = o.opt.report.outcomes[+d.i]; if (!x) return;
-    const same = optKey() === o.opt.planJson;
-    if (!same && !await ask(tr("savedOpt.otherTitle"), tr("savedOpt.otherText"), null, tr("optResult.adopt"))) return;
-    optPatch(x.patch); markDirty();
-    if (same) lastOpt = { ...o.opt, planJson: optKey() };
-    showResults(false); goto("optimize");
-    toast(o.opt.report.compare ? tr("optimize.appliedCompare", { strategy: msgText(x.strategy) }) : tr("optimize.applied", { strategy: msgText(x.strategy) }));
-    return;
-  }
-  const x = lastOpt?.report.outcomes[+d.i]; if (!x) return;
-  optPatch(x.patch);
-  markDirty(); lastOpt.planJson = optKey(); renderSection();
-  toast(lastOpt.report.compare ? tr("optimize.appliedCompare", { strategy: msgText(x.strategy) }) : tr("optimize.applied", { strategy: msgText(x.strategy) }));
-};
+Object.assign(ACTIONS, {
+  "opt-range-reset": d => {
+    const r = { ...(optCfg.ranges ?? {}) }; delete r[d.s]; optCfg.ranges = r; saveOptCfg(); renderSection();
+  },
+  "opt-run": () => optStart(false),
+  "opt-compare": () => optStart(true),
+  "opt-apply": async d => {
+    // #201: from a saved optimization; the plan of that time must match the open plan, otherwise ask first
+    if (savedOpt) {
+      const o = savedOpt, x = o.opt.report.outcomes[+d.i]; if (!x) return;
+      const same = optKey() === o.opt.planJson;
+      if (!same && !await ask(tr("savedOpt.otherTitle"), tr("savedOpt.otherText"), null, tr("optResult.adopt"))) return;
+      optPatch(x.patch); markDirty();
+      if (same) lastOpt = { ...o.opt, planJson: optKey() };
+      showResults(false); goto("optimize");
+      toast(o.opt.report.compare ? tr("optimize.appliedCompare", { strategy: msgText(x.strategy) }) : tr("optimize.applied", { strategy: msgText(x.strategy) }));
+      return;
+    }
+    const x = lastOpt?.report.outcomes[+d.i]; if (!x) return;
+    optPatch(x.patch);
+    markDirty(); lastOpt.planJson = optKey(); renderSection();
+    toast(lastOpt.report.compare ? tr("optimize.appliedCompare", { strategy: msgText(x.strategy) }) : tr("optimize.applied", { strategy: msgText(x.strategy) }));
+  },
+});
 /** Takes the parameters of an optimization result over into the open plan. */
 function optPatch(pt) {
   state.withdrawal = { ...state.withdrawal, ...pt.withdrawal };

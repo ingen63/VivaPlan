@@ -1,4 +1,4 @@
-// VivaPlan user interface: basic structure (constants, state, helpers, time, engine); the other scripts follow in index.html (#318).
+// VivaPlan user interface: basic structure (constants, state, actions, settings and theme, dialogs, helpers, time, engine); the other scripts follow in index.html (#318, #395).
 "use strict";
 /** Technical upper limit of the combinations of the variations (as in the engine, memory protection). */
 const MAX_COMBINATIONS = 1_000_000;
@@ -33,6 +33,47 @@ let previewBasis = null;
 let state = null, currentPath = null, dirty = false, seriesInfo = null, lastRun = null, library = null;
 /** Plan with which `lastRun` was calculated (state of the run, not of the editor); `null`: not known. */
 let lastRunPlan = null;
+/**
+ * Actions of the elements with `data-action` (#395/AK1): created here, every script adds its own with
+ * `Object.assign(ACTIONS, …)`; the click handler in actions.js calls them.
+ */
+const ACTIONS = {};
+/**
+ * Persistent settings of the user interface. In the desktop app they are a file in the data directory (commands
+ * `settings_get`/`settings_set`), in the browser development mode in browser storage. Not readable: the defaults apply.
+ */
+const Pref = {
+  cache: {},
+  async load() {
+    try { this.cache = (Engine.inApp ? await Engine.call("settings_get") : JSON.parse(localStorage.getItem("rp.settings") || "{}")) || {}; }
+    catch { this.cache = {}; }
+  },
+  get(key, fallback) { return key in this.cache ? this.cache[key] : fallback; },
+  set(key, value) {
+    this.cache[key] = value;
+    if (Engine.inApp) Engine.call("settings_set", { key, value }).catch(() => { /* then applies only to this session */ });
+    else try { localStorage.setItem("rp.settings", JSON.stringify(this.cache)); } catch { /* as above */ }
+  },
+};
+/**
+ * #220: Theme of the user interface (setting «Darstellung»): "system" follows `prefers-color-scheme`, also when the
+ * system theme changes while the app runs; "light" and "dark" apply always. Sets `data-theme` on the root element,
+ * the CSS variables (and with them the charts) follow it.
+ */
+const Theme = {
+  CHOICES: ["system", "light", "dark"],
+  media: matchMedia("(prefers-color-scheme: dark)"),
+  choice() { const c = Pref.get("theme", "system"); return this.CHOICES.includes(c) ? c : "system"; },
+  effective(choice = this.choice()) { return choice === "system" ? (this.media.matches ? "dark" : "light") : choice; },
+  apply() {
+    const t = this.effective();
+    if (document.documentElement.dataset.theme === t) return;
+    document.documentElement.dataset.theme = t;
+    if (state) { renderDerived(); if (lastRun) renderResults(lastRun); } // before the start nothing is drawn yet
+  },
+};
+Theme.media.addEventListener("change", () => Theme.apply());
+Theme.apply(); // system theme until the settings are loaded
 let current = "general";
 let flashId = null;
 let lastSim = null;
@@ -83,7 +124,7 @@ function refMonth(ref) { if (ref === "never" || ref === "afterSale" || saleOf(re
 const startM = () => msMonth("start");
 const endM = () => msMonth("end");
 function ageAt(m, pid) { return (m - ym2i(person(pid ?? state.household.persons[0].id).birth)) / 12; }
-const ageStr = m => ageAt(m).toLocaleString("de-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const ageStr = m => fmtNum(ageAt(m), 1, 1);
 /** #170/AK8: the fixed milestones store no name; it comes from the text table by the id. */
 const FIXED_MS_IDS = ["start", "end", "retire", "ahv", "retire2", "ahv2"];
 const msLabel = ms => (ms && FIXED_MS_IDS.includes(ms.id) ? tr(`milestone.${ms.id}`) : ms?.name);
@@ -147,7 +188,6 @@ function seriesValues(ser) {
   if (ser.mode === "curve") return (ser.points || []).map(p => p?.[1]);
   return (ser.rows || []).map(x => x.value);
 }
-const tax = (table, x) => taxAt(table, x, state.taxes.multiplier); // #156: like the engine (multiplier 0 → no tax)
 
 // Mortgage: one or more tranches, each with a sequence of periods. The first period starts at the
 // start date (or at the purchase), each further one at the end of the previous one. Amortization as a fixed amount per quarter,
@@ -300,6 +340,22 @@ function reserveDiffers(p) {
  * settings (not in the plan) with the version of the text. If the text changes, increase the version: then the user is
  * asked again. The full text is in the help (`hilfe/de/00-einstieg.md`, section «@disclaimer»).
  */
+/**
+ * #395/AK4: Opens the dialog `d` modally and resolves with its `returnValue` once it is closed. As long as
+ * `reopen(returnValue)` is true, the dialog opens again instead (disclaimer until it is confirmed). #111: the event
+ * «close» arrives late; if the dialog is already open again (next question), the event belongs to the previous one.
+ */
+function dialogClosed(d, reopen = () => false) {
+  d.returnValue = "";
+  return new Promise(res => {
+    d.onclose = () => {
+      if (d.open) return;
+      if (reopen(d.returnValue)) { d.returnValue = ""; d.showModal(); return; }
+      res(d.returnValue);
+    };
+    d.showModal();
+  });
+}
 const DISCLAIMER_VERSION = 2, DISCLAIMER_KEY = "disclaimerAccepted"; // #143/AK7: version 2 names tax and investment advice
 let DISCLAIMER_SHORT;
 onLanguage(() => DISCLAIMER_SHORT = tr("disclaimer.short"));
@@ -313,13 +369,7 @@ function disclaimerGate() {
   check.checked = false; ok.disabled = true;
   check.onchange = () => { ok.disabled = !check.checked; };
   d.oncancel = e => e.preventDefault();
-  return new Promise(res => {
-    d.onclose = () => {
-      if (d.returnValue !== "ok" || !check.checked) { d.returnValue = ""; d.showModal(); return; }
-      Pref.set(DISCLAIMER_KEY, DISCLAIMER_VERSION); res();
-    };
-    d.returnValue = ""; d.showModal();
-  });
+  return dialogClosed(d, v => v !== "ok" || !check.checked).then(() => Pref.set(DISCLAIMER_KEY, DISCLAIMER_VERSION));
 }
 /** #270: Beta token. Without an activation only this dialog is reachable: no opening, creating or calculating of a plan.
  *  The engine checks the token and saves the activation. The development server needs no activation; its test access
@@ -352,18 +402,13 @@ async function betaGate(asIfLocked = false) {
 const UPDATE_KEY = "updateCheck";
 const updateAsked = () => typeof Pref.get(UPDATE_KEY, null) === "boolean";
 /** Asks once; Esc counts as «Nein». The answer is written before the search starts, which reads it from the file. */
-function updateConsentGate() {
-  const d = $("#updateAsk");
-  return new Promise(res => {
-    d.onclose = async () => {
-      const yes = d.returnValue === "yes";
-      Pref.cache[UPDATE_KEY] = yes;
-      if (Engine.inApp) await Engine.call("settings_set", { key: UPDATE_KEY, value: yes }).catch(e => noteError(errText(e)));
-      else Pref.set(UPDATE_KEY, yes);
-      res(yes);
-    };
-    d.returnValue = ""; d.showModal(); $("#updateYes").focus();
-  });
+async function updateConsentGate() {
+  const closed = dialogClosed($("#updateAsk")); $("#updateYes").focus();
+  const yes = await closed === "yes";
+  Pref.cache[UPDATE_KEY] = yes;
+  if (Engine.inApp) await Engine.call("settings_set", { key: UPDATE_KEY, value: yes }).catch(e => noteError(errText(e)));
+  else Pref.set(UPDATE_KEY, yes);
+  return yes;
 }
 /** Changes of the version: the release writes a JSON object per language; otherwise the text as it is. */
 function updateNotes(notes) {
@@ -488,7 +533,7 @@ let hiddenFound = [];
 async function offerHiddenReset() {
   const found = hiddenFound; hiddenFound = [];
   if (!found.length || !state) return;
-  const show = h => typeof h.value === "number" ? h.value.toLocaleString("de-CH", { maximumFractionDigits: 4 }) : esc(JSON.stringify(h.value));
+  const show = h => typeof h.value === "number" ? fmtNum(h.value, 4) : esc(JSON.stringify(h.value));
   const list = found.map(h => `<li data-hidden="${esc(h.path)}"><b>${esc(tr(`hidden.${h.path}`))}</b> = ${show(h)}</li>`).join("");
   const reset = await ask(tr("hidden.title"), `<p>${tr("hidden.intro")}</p><ul>${list}</ul>`, null, tr("hidden.reset"), tr("hidden.keep"));
   if (reset !== true) return;
@@ -510,7 +555,7 @@ function seriesRef() {
 // #100: Parameters of the stock model with suggested values per stock index (field → display)
 const PARAM_KEYS = { mu: "pct", sigma: "pct", df: "num", jumpLambda: "num", jumpMu: "pct", jumpSigma: "pct" };
 const paramSuggestion = () => seriesInfo && !seriesInfo.error ? seriesInfo.parametric?.stocks ?? null : null;
-const fmtParam = (k, v) => PARAM_KEYS[k] === "pct" ? `${fmtPct(v)} %` : (+v).toLocaleString("de-CH", { maximumFractionDigits: 2 });
+const fmtParam = (k, v) => PARAM_KEYS[k] === "pct" ? `${fmtPct(v)} %` : fmtNum(+v, 2);
 /** #100: If the parameters follow the index (`auto`), take over the suggested values of the chosen index. Without
  *  change mark and without a step of its own in the history (the current step gets the same values): the engine
  *  calculates with the suggested values anyway when `auto` is set. */
