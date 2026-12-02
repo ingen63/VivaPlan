@@ -3373,6 +3373,15 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #380/AK3 | Der Kommentar in Z. 4536 rechnet richtig. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_266_ak2_counted_income_example` | 01.12.2026 ok (Code, nachgerechnet) |
 | #380/AK4 | `make english` und `make test-quiet` sind grün. | ☑ | **gilt** | `make english`, `make test-quiet` | 01.12.2026 ok (1555 Tests) |
 
+### #388 Oberflächentest «Anzeige der Beispielplanung unverändert» (#209/AK3) schlägt fehl
+
+[Issue #388](https://github.com/ingen63/VivaPlan/issues/388) · geschlossen · Umsetzung: d42b3b7
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #388/AK1 | Ursache benannt (Datum, veraltete Referenz oder Rechenänderung). | ☑ | **gilt** | Gegenprobe mit Rechenkern `46f8273` | 02.12.2026 ok (veraltete Referenz, nicht das Datum) |
+| #388/AK2 | Der Test ist unabhängig vom heutigen Datum und läuft auf `main` grün. | ☑ | **gilt** | [ui-kurzfassung.spec.js](../e2e/ui-kurzfassung.spec.js) `(#209)` AK3 | 02.12.2026 ok (Test) |
+
 ### #389 Tests für Pflegeheimkosten im Restbedarf und für die Entnahme der Kennlinie
 
 [Issue #389](https://github.com/ingen63/VivaPlan/issues/389) · geschlossen · Umsetzung: 71ce8fd
@@ -3382,6 +3391,15 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #389/AK1 | Ein Test zeigt, dass Pflegeheimkosten erst ab dem Eintritt in `need_rest` zählen (Kennlinie über `fundedRatio`). | ☑ | **gilt** | [state_curves.rs](../crates/engine/tests/state_curves.rs) `issue_389_ak1_…` | 02.12.2026 ok (Test) |
 | #389/AK2 | Ein Test zeigt die Entnahme der Kennlinie mit Wohnkosten und Pflegeheimkosten im selben Monat. | ☑ | **gilt** | [state_curves.rs](../crates/engine/tests/state_curves.rs) `issue_389_ak2_…` | 02.12.2026 ok (Test) |
 | #389/AK3 | Beide Mutanten werden erkannt (`cargo mutants` gezielt auf die zwei Stellen). | ☑ | **gilt** | `cargo mutants` auf `care_at` und `month.rs:446` | 02.12.2026 ok (15 von 15 erkannt) |
+
+### #390 Tote Links in docs/ABNAHME.md und Archiv nach Zerlegung von validate.rs und sim.rs
+
+[Issue #390](https://github.com/ingen63/VivaPlan/issues/390) · geschlossen · Umsetzung: 9c57af3
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #390/AK1 | Die Links zeigen auf die neuen Dateien (`validate/…`, `sim/…`) mit passender Zeile oder ohne. | ☑ | **gilt** | Suche nach `validate.rs`/`sim.rs`, Zeilenangaben nachgesehen | 02.12.2026 ok (Durchsicht) |
+| #390/AK2 | `make ui-unit` ist grün (Test `#48/AK7`). | ☑ | **gilt** | `e2e/unit/docs.test.js` `#48/AK7` | 02.12.2026 ok (45 Tests grün) |
 
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
