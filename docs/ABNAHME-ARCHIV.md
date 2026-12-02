@@ -138,7 +138,7 @@ Keine Kriterien im Issue; der Entscheid zum Verhalten steht im Issue-Text.
 | #14/AK3 | Jede Zeile der Pflichtliste hat einen Test, der den Fehler auslöst und die Meldung prüft. | ☑ | **gilt** | [tests/mandatory_inputs.rs:1](../crates/engine/tests/mandatory_inputs.rs#L1) | 15.11.2026 ok |
 | #14/AK4 | Sind alle Pflichtfelder gültig, startet die Simulation wie bisher. | ☑ | **gilt** | [ui-start.spec.js:397](../e2e/ui-start.spec.js#L397) | 15.11.2026 ok |
 | #14/AK5 | Beim Blockieren führt der Verweis in den ersten Abschnitt mit Fehler. | ☑ | **gilt** | [ui-start.spec.js:397](../e2e/ui-start.spec.js#L397) | 15.11.2026 ok (Meldung nennt «Haushalt») |
-| #14/AK6 | Verkaufsdatum vor dem Simulationsstart: Warnung im Abschnitt Immobilien. | ☑ | **gilt** | [src/validate.rs:731](../crates/engine/src/validate.rs#L731) | 15.11.2026 ok (Warnung «Verkaufszeitpunkt liegt vor dem Simulationsstart» (Test in validate.rs:1295)) |
+| #14/AK6 | Verkaufsdatum vor dem Simulationsstart: Warnung im Abschnitt Immobilien. | ☑ | **gilt** | [src/validate/realestate.rs:163](../crates/engine/src/validate/realestate.rs#L163) | 15.11.2026 ok (Warnung «Verkaufszeitpunkt liegt vor dem Simulationsstart» (Test in validate.rs:1295)) |
 | #14/AK7 | Die Liste in der Spezifikation stimmt mit den Prüfungen in der Engine überein. | ☑ | **gilt** | [tests/mandatory_inputs.rs:1](../crates/engine/tests/mandatory_inputs.rs#L1) | 15.11.2026 ok (jede Zeile der Liste hat einen Test) |
 
 ### #16 «Altersguthaben heute» → «per Simulationsstart»
@@ -690,7 +690,7 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #124/AK4 | `progress::cancel` bricht eine Berechnung ab. | ☑ | **gilt** | [cancel.rs](../crates/engine/tests/cancel.rs) «issue_124_ak4_cancel_stops_every_running_job» | 17.11.2026 ok |
 | #124/AK5 | Kalibrierung: `corr`, `fit_moments`, `joint`. | ☑ | **gilt** | [calibrate.rs](../crates/engine/src/calibrate.rs) «issue_124_ak5_…»; `corr` begründet ausgeschlossen (gleichwertig) | 17.11.2026 ok (Abweichung begründet) |
 | #124/AK6 | Import alter Dateien: Standardalter 3a (`upgrade.rs`). | ☑ | **gilt** | [upgrade.rs](../crates/engine/src/upgrade.rs) «issue_124_ak6_…»; unerreichbarer Zweig begründet ausgeschlossen | 17.11.2026 ok (Abweichung begründet) |
-| #124/AK7 | Prüfung der Planung: Warnungen 3a, `PayoutAt::is_date`. | ☑ | **gilt** | [validate.rs](../crates/engine/src/validate.rs) «issue_124_ak7_…» | 17.11.2026 ok |
+| #124/AK7 | Prüfung der Planung: Warnungen 3a, `PayoutAt::is_date`. | ☑ | **gilt** | [validate/tests.rs](../crates/engine/src/validate/tests.rs) «issue_124_ak7_…» | 17.11.2026 ok |
 | #124/AK8 | Übrige Mutanten getötet oder begründet ausgeschlossen. | ☑ | **gilt** | `issue_124_ak8_…`, `.cargo/mutants.toml`, `docs/TESTS.md` | 17.11.2026 ok |
 | #124/AK9 | Voller Lauf ohne unbegründete nicht erkannte Mutanten. | ☑ | **gilt** | kein Test (voller Lauf vom 16.11.2026: 0 nicht erkannt) | 17.11.2026 ok (Lauf nicht wiederholt) |
 
@@ -1222,7 +1222,7 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #171/AK1 | Jede Meldung trägt `code` (stabil, englisch, z. B. `pillar3a_over_max`) und `params` (Zahlen und Namen als Werte, nicht als formatierter Text). | ☑ | **gilt** | [message.rs](../crates/engine/src/message.rs) «issue_171_codes_and_templates_are_valid», «issue_171_message_serializes_code_params_text», [validate.rs](../crates/engine/src/validate.rs) «issue_171_ak1_issue_serializes_code_and_params», [devserver.rs](../crates/cli/src/devserver.rs) | 19.11.2026 ok: 339 Codes; Prüfmeldungen, Ereignisse, Gründe, Laufbezeichnungen, Vorschau-Basis, Hinweise von upgrade/Import, Fehler (auch Befehle der App). Beschreibungen der Zeitreihen und Katalog der Optimierung bewusst ohne Code (keine Meldungen) |
+| #171/AK1 | Jede Meldung trägt `code` (stabil, englisch, z. B. `pillar3a_over_max`) und `params` (Zahlen und Namen als Werte, nicht als formatierter Text). | ☑ | **gilt** | [message.rs](../crates/engine/src/message.rs) «issue_171_codes_and_templates_are_valid», «issue_171_message_serializes_code_params_text», [validate/tests.rs](../crates/engine/src/validate/tests.rs) «issue_171_ak1_issue_serializes_code_and_params», [devserver.rs](../crates/cli/src/devserver.rs) | 19.11.2026 ok: 339 Codes; Prüfmeldungen, Ereignisse, Gründe, Laufbezeichnungen, Vorschau-Basis, Hinweise von upgrade/Import, Fehler (auch Befehle der App). Beschreibungen der Zeitreihen und Katalog der Optimierung bewusst ohne Code (keine Meldungen) |
 | #171/AK2 | Die Oberfläche zeigt Meldungen aus der Texttabelle anhand von `code` und `params`, formatiert Zahlen im Schweizer Format; ein unbekannter Code zeigt den mitgelieferten `text`. | ☑ | **gilt** | [ui-sprache.spec.js](../e2e/ui-sprache.spec.js) «Messages of the engine (#171)» «AK2», [engine-messages.test.js](../e2e/unit/engine-messages.test.js) «#171/AK2» | 19.11.2026 ok (Pseudo-Sprache); Desktop-App nicht von Hand geprüft |
 | #171/AK3 | Test: Für jeden Code ergibt die deutsche Tabelle mit den Parametern genau den deutschen `text` des Rechenkerns (Beispiele je Code). | ☑ | **gilt** | [message.rs](../crates/engine/src/message.rs) «issue_171_ak3_examples_file_is_current», [i18n.rs](../crates/app/src/i18n.rs) «issue_171_ak3_engine_codes_render_the_engine_text», [engine-messages.test.js](../e2e/unit/engine-messages.test.js) «#171/AK3» | 19.11.2026 ok |
 | #171/AK4 | Die Berechnung ist unverändert: Golden-Dateien unverändert (der Golden-Vergleich ignoriert `code`/`params`), Rust-Tests je Meldungsart. | ☑ | **gilt** | [golden.rs](../crates/engine/tests/golden.rs) «golden_masters» (`without_codes`), bestehende Texttests je Meldungsart | 19.11.2026 ok: Golden-Dateien ohne Änderung, 762 Rust-Tests grün; Laufzeit gleich oder schneller |
@@ -1934,7 +1934,7 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #230/AK1 | Eine Zeile «Vorschlag des Kantons» hat das Feld «zusätzlich … pro Jahr» (Betrag in Preisen des Simulationsstarts, … | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_230_ak1_…`, [sim.rs](../crates/engine/src/sim.rs) `issue_230_ak1_extra_hand_value`, [ui-steuern.spec.js](../e2e/ui-steuern.spec.js) `AK1` | 23.11.2026 ok (Handwert 20'000 + 3'000 = 23'000; Kanton und Bund; Teuerung; Sichtprüfung hell und dunkel, abgeschnittene Beschriftung in 04ce32d behoben) |
+| #230/AK1 | Eine Zeile «Vorschlag des Kantons» hat das Feld «zusätzlich … pro Jahr» (Betrag in Preisen des Simulationsstarts, … | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_230_ak1_…`, [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_230_ak1_extra_hand_value`, [ui-steuern.spec.js](../e2e/ui-steuern.spec.js) `AK1` | 23.11.2026 ok (Handwert 20'000 + 3'000 = 23'000; Kanton und Bund; Teuerung; Sichtprüfung hell und dunkel, abgeschnittene Beschriftung in 04ce32d behoben) |
 | #230/AK2 | Die Liste «Einmalige Abzüge» hat je Eintrag Steuerjahr, Beschreibung und Betrag (nominal). Der Betrag zählt in … | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_230_ak2_…`, [ui-steuern.spec.js](../e2e/ui-steuern.spec.js) `AK2` | 23.11.2026 ok (Handwert 2027: 40'000, übrige Jahre 90'000; mit Vorschlag und eigenen Tabellen) |
 | #230/AK3 | Das steuerbare Einkommen wird nicht negativ. | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_230_ak3_…` | 23.11.2026 ok (beide Modi) |
 | #230/AK4 | Die Steuerzerlegung zeigt «zusätzlich» und «einmalig» als eigene Zeilen mit Herkunft. | ☑ | **gilt** | [income_deductions.rs](../crates/engine/tests/income_deductions.rs) `issue_230_ak4_…`, [ui-steuern.spec.js](../e2e/ui-steuern.spec.js) `AK4` | 23.11.2026 ok (Herkunft im Tooltip der Abzüge, `extra` und `oneOff` im Ergebnis) |
@@ -3281,7 +3281,7 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #371/AK1 | Die Validierung meldet «Hypothek ohne Tranche» als Fehler; Test. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_371_ak1_…` | 01.12.2026 ok (Test) |
-| #371/AK2 | `try_buy` bucht ohne Tranche keine Hypothek; Test. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_371_ak2_…` | 01.12.2026 ok (Test) |
+| #371/AK2 | `try_buy` bucht ohne Tranche keine Hypothek; Test. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_371_ak2_…` | 01.12.2026 ok (Test) |
 
 ### #372 Rest der Reservierung nimmt eine neue Reservierung desselben Monats mit
 
@@ -3340,7 +3340,7 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #378/AK1 | Zähler und Nenner rechnen auf derselben Basis; Test. | ☑ | **gilt** (geplanter Konsum mit 3a-Einzahlung) | [measure.rs](../crates/engine/src/measure.rs) `issue_378_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
-| #378/AK2 | Der Doku-Kommentar von `MonthRecord.spending` nennt 3a-Einzahlung und Pflegeheim. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) Doku-Kommentar | 01.12.2026 ok (gelesen) |
+| #378/AK2 | Der Doku-Kommentar von `MonthRecord.spending` nennt 3a-Einzahlung und Pflegeheim. | ☑ | **gilt** | [sim/result.rs](../crates/engine/src/sim/result.rs) Doku-Kommentar | 01.12.2026 ok (gelesen) |
 
 ### #379 Kleinigkeiten: Rundung der 13. AHV, negatives steuerbares Vermögen in der Vorschau
 
@@ -3348,8 +3348,8 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #379/AK1 | Die 13. Rente rundet erst auf ganze Rappen und teilt dann ganzzahlig mit «half away from zero»; Test mit 1'024.86 und 1'536.54. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_379_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
-| #379/AK2 | Das steuerbare Vermögen in der Vorschau ist nie negativ; Test. | ☑ | **gilt** | [property_tax_value.rs](../crates/engine/tests/property_tax_value.rs) `issue_379_ak2_…`, [sim.rs](../crates/engine/src/sim.rs) `issue_379_ak2_…` | 01.12.2026 ok (Test, Mutanten) |
+| #379/AK1 | Die 13. Rente rundet erst auf ganze Rappen und teilt dann ganzzahlig mit «half away from zero»; Test mit 1'024.86 und 1'536.54. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_379_ak1_…` | 01.12.2026 ok (Test, Mutanten) |
+| #379/AK2 | Das steuerbare Vermögen in der Vorschau ist nie negativ; Test. | ☑ | **gilt** | [property_tax_value.rs](../crates/engine/tests/property_tax_value.rs) `issue_379_ak2_…`, [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_379_ak2_…` | 01.12.2026 ok (Test, Mutanten) |
 
 ### #380 sim.rs: Namen nach Glossar, Testname und Testkommentar
 
@@ -3357,9 +3357,9 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #380/AK1 | `tax_worth` und `dwelling` sind nach `docs/GLOSSAR.md` umbenannt, Doku-Kommentare inklusive. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) (Code) | 01.12.2026 ok (Code, `git grep`) |
-| #380/AK2 | Der Testname nennt beide Kriterien, oder AK2 hat einen eigenen Test. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_230_ak1_ak2_extra_hand_value` | 01.12.2026 ok (Test) |
-| #380/AK3 | Der Kommentar in Z. 4536 rechnet richtig. | ☑ | **gilt** | [sim.rs](../crates/engine/src/sim.rs) `issue_266_ak2_counted_income_example` | 01.12.2026 ok (Code, nachgerechnet) |
+| #380/AK1 | `tax_worth` und `dwelling` sind nach `docs/GLOSSAR.md` umbenannt, Doku-Kommentare inklusive. | ☑ | **gilt** | [sim/](../crates/engine/src/sim/mod.rs) (Code) | 01.12.2026 ok (Code, `git grep`) |
+| #380/AK2 | Der Testname nennt beide Kriterien, oder AK2 hat einen eigenen Test. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_230_ak1_ak2_extra_hand_value` | 01.12.2026 ok (Test) |
+| #380/AK3 | Der Kommentar in Z. 4536 rechnet richtig. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_266_ak2_counted_income_example` | 01.12.2026 ok (Code, nachgerechnet) |
 | #380/AK4 | `make english` und `make test-quiet` sind grün. | ☑ | **gilt** | `make english`, `make test-quiet` | 01.12.2026 ok (1555 Tests) |
 
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
