@@ -4,8 +4,9 @@
 //! Made-up plan that can be recomputed by hand: start 2030-01, end 2032-12, person «A» born 1966-01 with payout at 65
 //! (2031-01), no returns, no inflation, own tables with a flat capital tax of 10 %, no income or wealth tax.
 
+use crate::common::{close, run};
 use engine::model::Plan;
-use engine::sim::{SimResult, Simulator};
+use engine::sim::SimResult;
 use engine::time::YearMonth;
 use engine::validate::validate;
 use serde_json::{json, Value};
@@ -33,17 +34,6 @@ fn plan(lumpsum: f64, contribution: f64, off: bool) -> Value {
     })
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let s = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} instead of {b}");
-}
-
 /// Sum of the pension fund contributions over all months.
 fn contributions(r: &SimResult) -> f64 {
     r.records.iter().map(|x| x.ledger.pk_contributions).sum()
@@ -53,13 +43,13 @@ fn contributions(r: &SimResult) -> f64 {
 /// 2'083.33 per month as before; switch on: pension 0 and no lump sum.
 #[test]
 fn issue_253_ak3_pension_zero_with_switch() {
-    let on = run(&plan(0.0, 0.0, false));
+    let on = run(plan(0.0, 0.0, false));
     close(
         on.summary.pension_fund_monthly,
         500_000.0 * 0.05 / 12.0,
         "pension without switch",
     );
-    let off = run(&plan(0.0, 0.0, true));
+    let off = run(plan(0.0, 0.0, true));
     close(off.summary.pension_fund_monthly, 0.0, "pension with switch");
     close(off.summary.lumpsum_net, 0.0, "lump sum with switch");
     let jan = off.records.iter().find(|x| x.month == YearMonth::new(2030, 1)).unwrap();
@@ -72,7 +62,7 @@ fn issue_253_ak3_pension_zero_with_switch() {
 /// no contributions, no lump sum, no capital tax and no pension.
 #[test]
 fn issue_253_ak3_no_contributions_lump_sum_or_capital_tax() {
-    let on = run(&plan(0.5, 1000.0, false));
+    let on = run(plan(0.5, 1000.0, false));
     close(contributions(&on), 12_000.0, "contributions without switch");
     close(on.summary.lumpsum_tax, 25_600.0, "capital tax without switch");
     close(
@@ -85,7 +75,7 @@ fn issue_253_ak3_no_contributions_lump_sum_or_capital_tax() {
         256_000.0 * 0.05 / 12.0,
         "pension without switch",
     );
-    let off = run(&plan(0.5, 1000.0, true));
+    let off = run(plan(0.5, 1000.0, true));
     close(contributions(&off), 0.0, "contributions with switch");
     close(off.summary.lumpsum_tax, 0.0, "capital tax with switch");
     close(off.summary.lumpsum_net, 0.0, "net lump sum with switch");
@@ -104,7 +94,7 @@ fn issue_253_ak3_values_stay_in_the_file() {
     assert_eq!(out["pension"]["pk"]["lumpsum"], json!(0.5));
     let mut again = out.clone();
     again["household"]["persons"][0]["noPensionFund"] = json!(false);
-    let (a, b) = (run(&again), run(&plan(0.5, 1000.0, false)));
+    let (a, b) = (run(&again), run(plan(0.5, 1000.0, false)));
     assert_eq!(a.summary.pension_fund_monthly, b.summary.pension_fund_monthly);
     assert_eq!(a.summary.lumpsum_tax, b.summary.lumpsum_tax);
 }

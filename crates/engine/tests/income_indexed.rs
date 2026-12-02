@@ -3,11 +3,15 @@
 //! Made-up plan: birth 1980-01, start 2040-01, pension fund payout and AHV payout at 65 (2045-01), no
 //! returns, no taxes; inflation where noted.
 
+use crate::common::{run, Tol};
 use engine::api;
 use engine::model::Plan;
 use engine::sim::{MonthRecord, SimResult, Simulator};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
+
+/// #392/AK3: absolute as before, stricter than `DEFAULT` for amounts above 1 franc.
+const TOL: Tol = Tol::abs(1e-6);
 
 fn base(inflation: f64) -> Value {
     json!({
@@ -32,21 +36,11 @@ fn sim(v: &Value) -> Simulator {
     Simulator::new(&plan).expect("Planung gültig")
 }
 
-fn run(v: &Value) -> SimResult {
-    let s = sim(v);
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records
         .iter()
         .find(|x| x.month == YearMonth::new(y, m))
         .expect("Monat im Zeitraum")
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6, "{what}: {a} statt {b}");
 }
 
 /// #58/AK1, AK3: 8'000 per month, inflation 2 %: with «ja» 8'160 after 12 months, 8'832.64 after 5 years; with «nein»
@@ -55,18 +49,18 @@ fn close(a: f64, b: f64, what: &str) {
 fn issue_58_ak1_ak3_income_follows_inflation() {
     let mut v = base(0.02);
     let r = run(&v);
-    close(rec(&r, 2041, 1).earned, 8000.0, "ohne Angabe: nominal gleich");
-    close(rec(&r, 2045, 1).earned, 8000.0, "ohne Angabe nach 5 Jahren");
+    TOL.close(rec(&r, 2041, 1).earned, 8000.0, "ohne Angabe: nominal gleich");
+    TOL.close(rec(&r, 2045, 1).earned, 8000.0, "ohne Angabe nach 5 Jahren");
 
     v["flows"]["incomeIndexed"] = json!(true);
     let r = run(&v);
-    close(rec(&r, 2040, 1).earned, 8000.0, "Startmonat");
-    close(rec(&r, 2041, 1).earned, 8160.0, "nach 12 Monaten");
-    close(rec(&r, 2045, 1).earned, 8000.0 * 1.02f64.powi(5), "nach 5 Jahren");
+    TOL.close(rec(&r, 2040, 1).earned, 8000.0, "Startmonat");
+    TOL.close(rec(&r, 2041, 1).earned, 8160.0, "nach 12 Monaten");
+    TOL.close(rec(&r, 2045, 1).earned, 8000.0 * 1.02f64.powi(5), "nach 5 Jahren");
     assert!((rec(&r, 2045, 1).earned - 8830.0).abs() < 5.0, "rund 8'830");
 
     v["flows"]["incomeIndexed"] = json!(false);
-    close(rec(&run(&v), 2045, 1).earned, 8000.0, "«nein»");
+    TOL.close(rec(&run(&v), 2045, 1).earned, 8000.0, "«nein»");
 }
 
 /// #58/AK2: Every row of a time-dependent income is in prices of the start.
@@ -76,8 +70,8 @@ fn issue_58_ak2_timed_rows_are_in_start_prices() {
     v["flows"]["income"] = json!({ "mode": "timed", "rows": [ { "from": "start", "value": 8000 }, { "from": "2043-01", "value": 10_000 } ] });
     v["flows"]["incomeIndexed"] = json!(true);
     let r = run(&v);
-    close(rec(&r, 2042, 1).earned, 8000.0 * 1.02f64.powi(2), "erste Zeile");
-    close(
+    TOL.close(rec(&r, 2042, 1).earned, 8000.0 * 1.02f64.powi(2), "erste Zeile");
+    TOL.close(
         rec(&r, 2043, 1).earned,
         10_000.0 * 1.02f64.powi(3),
         "zweite Zeile ab 2043, Teuerung seit dem Start",
@@ -122,14 +116,14 @@ fn issue_58_one_choice_per_person() {
     ]);
     v["partner"] = json!({ "income": 3000, "incomeIndexed": true,
         "pk": { "capital": 0, "at": "retire2", "lumpsum": 0, "conversion": 0 }, "ahv": { "monthly": 0, "at": "ahv2" } });
-    close(
+    TOL.close(
         rec(&run(&v), 2041, 1).earned,
         8000.0 + 3060.0,
         "nur Person 2 mit der Teuerung",
     );
     v["flows"]["incomeIndexed"] = json!(true);
     v["partner"]["incomeIndexed"] = json!(false);
-    close(
+    TOL.close(
         rec(&run(&v), 2041, 1).earned,
         8160.0 + 3000.0,
         "nur Person 1 mit der Teuerung",

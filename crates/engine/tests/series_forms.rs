@@ -2,12 +2,16 @@
 //!
 //! Made-up plan: one person born 1975-01, start 2030-01, end 2060-12, no returns and no taxes.
 
+use crate::common::{plan, run, Tol};
 use engine::api;
 use engine::model::{Plan, Series};
 use engine::resolve::{Curve, Resolver};
-use engine::sim::{SimResult, Simulator};
+use engine::sim::Simulator;
 use engine::time::YearMonth;
 use serde_json::{json, Value};
+
+/// #392/AK3: exact apart from floating-point rounding.
+const TOL: Tol = Tol::abs(1e-9);
 
 fn base() -> Value {
     json!({
@@ -28,10 +32,6 @@ fn base() -> Value {
     })
 }
 
-fn plan(v: &Value) -> Plan {
-    serde_json::from_value(v.clone()).expect("plan readable")
-}
-
 /// The monthly values of a course of the plan `v` (the series at `ptr`, a JSON pointer).
 fn curve(v: &Value, ptr: &str) -> Curve {
     let p = plan(v);
@@ -49,22 +49,12 @@ fn with(f: impl FnOnce(&mut Value)) -> Value {
     v
 }
 
-fn run(v: &Value) -> SimResult {
-    let s = Simulator::new(&plan(v)).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn errors(v: &Value) -> Vec<String> {
     api::validate(v)
         .into_iter()
         .filter(|i| i.severity == engine::validate::Severity::Error)
         .map(|i| i.message.to_string())
         .collect()
-}
-
-fn close(a: f64, b: f64) -> bool {
-    (a - b).abs() < 1e-9
 }
 
 // #217/AK5: stock share linear from 0.9 at 55 to 0.5 at 65 gives 0.7 at 60.
@@ -76,7 +66,7 @@ fn issue_217_ak5_stock_share_linear_from_55_to_65_is_0_7_at_60() {
     });
     let c = curve(&v, "/wealth/stockShare");
     // Born 1975-01: 55 in 2030-01, 60 in 2035-01, 65 in 2040-01.
-    assert!(close(at(&c, "2035-01"), 0.7), "{}", at(&c, "2035-01"));
+    assert!(TOL.holds(at(&c, "2035-01"), 0.7), "{}", at(&c, "2035-01"));
     assert!(errors(&v).is_empty(), "{:?}", errors(&v));
     // The simulation computes with it: in 2035-01 the stock share of the invested wealth is 0.7 after rebalancing.
     let r = run(&v);
@@ -111,8 +101,8 @@ fn issue_217_ak1_linear_before_between_after_with_date_age_and_milestone() {
         let c = curve(&v, "/flows/income");
         assert_eq!(at(&c, "1990-01"), 1000.0);
         assert_eq!(at(&c, "2030-01"), 1000.0);
-        assert!(close(at(&c, "2030-02"), 1050.0), "{}", at(&c, "2030-02"));
-        assert!(close(at(&c, "2032-07"), 2500.0));
+        assert!(TOL.holds(at(&c, "2030-02"), 1050.0), "{}", at(&c, "2030-02"));
+        assert!(TOL.holds(at(&c, "2032-07"), 2500.0));
         assert_eq!(at(&c, "2035-01"), 4000.0);
         assert_eq!(at(&c, "2099-12"), 4000.0);
         assert!(errors(&v).is_empty(), "{:?}", errors(&v));
@@ -212,9 +202,9 @@ fn issue_217_ak2_table_linear_and_steps_by_age_and_date() {
     let c = curve(&v, "/flows/spending");
     assert_eq!(at(&c, "2000-01"), 5000.0);
     assert_eq!(at(&c, "2030-01"), 5000.0);
-    assert!(close(at(&c, "2032-07"), 4000.0));
+    assert!(TOL.holds(at(&c, "2032-07"), 4000.0));
     assert_eq!(at(&c, "2035-01"), 3000.0);
-    assert!(close(at(&c, "2040-01"), 4500.0));
+    assert!(TOL.holds(at(&c, "2040-01"), 4500.0));
     assert_eq!(at(&c, "2045-01"), 6000.0);
     assert_eq!(at(&c, "2090-01"), 6000.0);
     assert!(errors(&v).is_empty(), "{:?}", errors(&v));
@@ -257,7 +247,7 @@ fn issue_217_ak3_factor_spending_100_percent_up_to_80_then_80_percent() {
     });
     let c = curve(&factor, "/flows/spending");
     assert_eq!(at(&c, "2054-12"), 6000.0);
-    assert!(close(at(&c, "2055-01"), 4800.0));
+    assert!(TOL.holds(at(&c, "2055-01"), 4800.0));
     assert!(errors(&factor).is_empty(), "{:?}", errors(&factor));
 
     let steps = with(
@@ -267,7 +257,7 @@ fn issue_217_ak3_factor_spending_100_percent_up_to_80_then_80_percent() {
     assert_eq!(a.records.len(), b.records.len());
     for (x, y) in a.records.iter().zip(&b.records) {
         assert!(
-            close(x.spending, y.spending) && close(x.total, y.total),
+            TOL.holds(x.spending, y.spending) && TOL.holds(x.total, y.total),
             "{:?}",
             x.month
         );
@@ -275,7 +265,7 @@ fn issue_217_ak3_factor_spending_100_percent_up_to_80_then_80_percent() {
     assert!(a
         .records
         .iter()
-        .any(|m| m.month == YearMonth::new(2055, 1) && close(m.spending, 4800.0)));
+        .any(|m| m.month == YearMonth::new(2055, 1) && TOL.holds(m.spending, 4800.0)));
 }
 
 // #217/AK3: a factor of steps without a value from the start warns like steps; a constant factor scales.

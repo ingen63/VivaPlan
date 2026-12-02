@@ -5,9 +5,10 @@
 //! Base plan (made up, as in `sim_rules.rs`): start 2026-11, retirement and AHV January 2027; without taxes,
 //! inflation and returns; income 10'000 + PK pension 1'000 + AHV 1'500 per month; wealth as cash.
 
+use crate::common::run_any_age as run;
 use engine::api;
 use engine::model::Plan;
-use engine::sim::{EventKind, SimResult, Simulator};
+use engine::sim::{EventKind, SimResult};
 use engine::time::YearMonth;
 use engine::validate::Severity;
 use serde_json::{json, Value};
@@ -65,13 +66,6 @@ fn with(props: Value, never_sell: bool) -> Value {
     v
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(crate::any_age(v.clone())).unwrap();
-    let sim = Simulator::new(&plan).unwrap();
-    let path = engine::market::fixed_path(&sim.fixed, sim.start, sim.months());
-    sim.run(&path, true)
-}
-
 fn sales(r: &SimResult) -> usize {
     r.events
         .iter()
@@ -110,10 +104,10 @@ fn issue_196_ak1_field_defaults_to_off_and_is_saved() {
 // #196/AK3: no planned sale; interest, amortization and costs run until the end of the plan.
 #[test]
 fn issue_196_ak3_no_planned_sale_and_costs_continue() {
-    let sold = run(&with(json!([house("2030-01", 300_000.0)]), false));
+    let sold = run(with(json!([house("2030-01", 300_000.0)]), false));
     assert_eq!(sales(&sold), 1);
     assert_eq!(sold.records.last().unwrap().mortgage, 0.0);
-    let kept = run(&with(json!([house("2030-01", 300_000.0)]), true));
+    let kept = run(with(json!([house("2030-01", 300_000.0)]), true));
     assert_eq!(sales(&kept), 0);
     let last = kept.records.last().unwrap();
     assert_eq!(last.mortgage, 300_000.0);
@@ -205,9 +199,9 @@ fn issue_196_ak4_purchase_with_date_takes_place() {
         planned("folge", "afterSale:alt"),
         rent("afterSale")
     ]);
-    let off = run(&with(props.clone(), false));
+    let off = run(with(props.clone(), false));
     assert_eq!(purchases(&off).len(), 2, "{:?}", purchases(&off));
-    let on = run(&with(props, true));
+    let on = run(with(props, true));
     let bought = purchases(&on);
     assert_eq!(bought.len(), 1, "{bought:?}");
     assert!(bought[0].contains("datiert"), "{bought:?}");
@@ -325,7 +319,7 @@ fn kept_events(r: &SimResult) -> usize {
 // lump sum is not, it stays a lump sum.
 #[test]
 fn issue_199_ak1_counts_renewals_kept_by_never_sell() {
-    let kept = run(&unaffordable(30_000.0, true));
+    let kept = run(unaffordable(30_000.0, true));
     assert!(kept.summary.unaffordable_renewals >= 1);
     assert_eq!(kept.summary.unaffordable_renewals, kept_events(&kept));
     assert_eq!(
@@ -336,7 +330,7 @@ fn issue_199_ak1_counts_renewals_kept_by_never_sell() {
             .count()
     );
     assert_eq!(kept.summary.lump_sums, 0);
-    let paid = run(&unaffordable(1_000_000.0, true));
+    let paid = run(unaffordable(1_000_000.0, true));
     assert!(paid.renewals[0].lump_sum > 0.0);
     assert_eq!(paid.summary.unaffordable_renewals, kept_events(&paid));
     assert_eq!(paid.summary.unaffordable_renewals, 0);
@@ -346,12 +340,12 @@ fn issue_199_ak1_counts_renewals_kept_by_never_sell() {
 // #199/AK5: without the switch the count is always 0 (here an emergency sale instead), and the field is missing.
 #[test]
 fn issue_199_ak5_zero_without_switch_and_missing_in_json() {
-    let off = run(&unaffordable(30_000.0, false));
+    let off = run(unaffordable(30_000.0, false));
     assert_eq!(off.summary.unaffordable_renewals, 0);
     assert_eq!(off.summary.affordability_sales, 1);
     let json = serde_json::to_value(&off.summary).unwrap();
     assert!(json.get("unaffordableRenewals").is_none(), "{json}");
-    let kept = serde_json::to_value(&run(&unaffordable(30_000.0, true)).summary).unwrap();
+    let kept = serde_json::to_value(&run(unaffordable(30_000.0, true)).summary).unwrap();
     assert!(kept["unaffordableRenewals"].as_u64().unwrap() >= 1, "{kept}");
 }
 

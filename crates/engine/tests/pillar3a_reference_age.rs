@@ -1,8 +1,8 @@
 //! #341: The pillar 3a follows the reference age (BVV 3 Art. 3), not the AHV payout: earliest ordinary payout 5 years
 //! before it, the remainder at the reference age, with earned income up to 5 years later.
 
-use engine::model::Plan;
-use engine::sim::{EventKind, SimResult, Simulator};
+use crate::common::{plan_any_age as plan, run_any_age as run};
+use engine::sim::{EventKind, SimResult};
 use engine::time::YearMonth;
 use engine::validate::{validate, Severity};
 use serde_json::{json, Value};
@@ -32,16 +32,6 @@ fn base() -> Value {
 
 fn ym(y: i32, m: u32) -> YearMonth {
     YearMonth::new(y, m)
-}
-
-fn plan(v: &Value) -> Plan {
-    serde_json::from_value(crate::any_age(v.clone())).expect("plan readable")
-}
-
-fn run(v: &Value) -> SimResult {
-    let s = Simulator::new(&plan(v)).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
 }
 
 fn errors(v: &Value) -> Vec<String> {

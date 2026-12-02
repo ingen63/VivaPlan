@@ -215,14 +215,14 @@ fn plan(p: &Params) -> Value {
 }
 
 /// Runs all paths of the plan; `None` if the input validation reports an error.
-fn run(v: &Value) -> Option<(Simulator, Vec<SimResult>)> {
-    let p: Plan = serde_json::from_value(v.clone()).expect("erzeugte Planung ist lesbar");
+fn run_sampled(v: &Value) -> Option<(Simulator, Vec<SimResult>)> {
+    let p: Plan = serde_json::from_value(v.clone()).expect("generated plan readable");
     if validate::validate(&p).iter().any(|i| i.severity == Severity::Error) {
         return None;
     }
-    let sim = Simulator::new(&p).expect("ohne Prüffehler muss der Simulator starten");
-    let data = batch::load_series(&p, Path::new("/"), Some(&library())).expect("Zeitreihe ist lesbar");
-    let paths = batch::path_source(&p, &sim, data.as_ref()).expect("Pfade entstehen");
+    let sim = Simulator::new(&p).expect("without validation errors the simulator starts");
+    let data = batch::load_series(&p, Path::new("/"), Some(&library())).expect("series readable");
+    let paths = batch::path_source(&p, &sim, data.as_ref()).expect("paths created");
     // Rolling time windows have one path per historical start month (hundreds); of these 20 evenly spaced ones.
     let step = paths.len().div_ceil(20).max(1);
     let picked: Vec<usize> = (0..paths.len()).step_by(step).collect();
@@ -233,7 +233,7 @@ fn run(v: &Value) -> Option<(Simulator, Vec<SimResult>)> {
 /// The balance invariants from `invariants.rs` for every path.
 #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn check(v: &Value, repeat: bool) -> Result<(), TestCaseError> {
-    let Some((sim, results)) = run(v) else {
+    let Some((sim, results)) = run_sampled(v) else {
         // The generator should create valid plans; skip rare validation errors (for example affordability).
         return Err(TestCaseError::reject("Prüffehler"));
     };
@@ -303,7 +303,7 @@ fn check(v: &Value, repeat: bool) -> Result<(), TestCaseError> {
     if !repeat {
         return Ok(());
     }
-    let (_, again) = run(v).unwrap();
+    let (_, again) = run_sampled(v).unwrap();
     for (a, b) in results.iter().zip(&again) {
         prop_assert_eq!(a.summary.end_total.to_bits(), b.summary.end_total.to_bits());
     }

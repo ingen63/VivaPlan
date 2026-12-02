@@ -9,8 +9,8 @@
 //! (`tax_cantonal_calculators.rs`). For the cantons without a calculator of their own (BE, SO, BL, SH, FR, OW, UR, GL,
 //! AR) these cases are the only comparison with a calculation outside VivaPlan.
 
+use crate::common::run;
 use engine::model::{Church, Plan, TaxLocation};
-use engine::sim::{SimResult, Simulator};
 use engine::tax;
 use engine::taxdata;
 use engine::time::YearMonth;
@@ -219,13 +219,6 @@ fn plan(location: bool, second: Option<bool>, b_lump: f64) -> Value {
                                "ahv": { "monthly": 0, "at": "ahv" } });
     }
     v
-}
-
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).unwrap();
-    let s = Simulator::new(&plan).unwrap();
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
 }
 
 fn capital_tax_2040(v: &Value) -> f64 {

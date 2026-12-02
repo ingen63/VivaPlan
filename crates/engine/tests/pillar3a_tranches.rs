@@ -4,12 +4,16 @@
 //! Made-up plan that can be recomputed by hand: birth 1980-01 (age = year − 1980, birth month January), start 2043-01
 //! (age 63), AHV payout at 65 in January 2045; no returns, no inflation, no taxes (except where noted).
 
+use crate::common::{run, Tol};
 use engine::api;
 use engine::model::Plan;
-use engine::sim::{EventKind, MonthRecord, SimResult, Simulator};
+use engine::sim::{EventKind, MonthRecord, SimResult};
 use engine::time::YearMonth;
 use engine::validate::Severity;
 use serde_json::{json, Value};
+
+/// #392/AK3: absolute as before, stricter than `DEFAULT` for amounts above 1 franc.
+const TOL: Tol = Tol::abs(1e-6);
 
 fn base(tranches: Value) -> Value {
     json!({
@@ -41,22 +45,11 @@ fn ym(y: i32, m: u32) -> YearMonth {
     YearMonth::new(y, m)
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let sim = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&sim.fixed, sim.start, sim.months());
-    sim.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records
         .iter()
         .find(|x| x.month == ym(y, m))
         .expect("month in the period")
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6, "{what}: {a} instead of {b}");
 }
 
 fn payouts(r: &SimResult) -> Vec<(YearMonth, String)> {
@@ -96,11 +89,11 @@ fn issue_300_ak1_switch_and_values_in_the_plan() {
 /// each in the birth month (January); the last one is the remainder, nothing is left at the AHV payout.
 #[test]
 fn issue_300_ak2_three_tranches_of_50000() {
-    let r = run(&base(on(63, 3)));
-    close(rec(&r, 2043, 1).pillar3a, 100_000.0, "after tranche 1");
-    close(rec(&r, 2043, 12).pillar3a, 100_000.0, "until tranche 2");
-    close(rec(&r, 2044, 1).pillar3a, 50_000.0, "after tranche 2");
-    close(rec(&r, 2045, 1).pillar3a, 0.0, "after tranche 3");
+    let r = run(base(on(63, 3)));
+    TOL.close(rec(&r, 2043, 1).pillar3a, 100_000.0, "after tranche 1");
+    TOL.close(rec(&r, 2043, 12).pillar3a, 100_000.0, "until tranche 2");
+    TOL.close(rec(&r, 2044, 1).pillar3a, 50_000.0, "after tranche 2");
+    TOL.close(rec(&r, 2045, 1).pillar3a, 0.0, "after tranche 3");
     let p = payouts(&r);
     assert_eq!(
         p.iter().map(|x| x.0).collect::<Vec<_>>(),
@@ -111,7 +104,7 @@ fn issue_300_ak2_three_tranches_of_50000() {
     assert!(p[1].1.contains("Tranche 2 of 3 50000 CHF"), "{}", p[1].1);
     assert!(p[2].1.contains("Tranche 3 of 3 50000 CHF"), "{}", p[2].1);
     // into wealth: January 2044 + 50'000 − 1'000 spending
-    close(
+    TOL.close(
         rec(&r, 2044, 1).liquid - rec(&r, 2043, 12).liquid,
         49_000.0,
         "inflow 2044",
@@ -122,7 +115,7 @@ fn issue_300_ak2_three_tranches_of_50000() {
 /// and 65 divide the balance by 3, 2 and 1 tranches left (150'000 → 50'000 each).
 #[test]
 fn issue_300_ak2_tranches_before_the_start_are_past() {
-    let r = run(&base(on(60, 6)));
+    let r = run(base(on(60, 6)));
     let p = payouts(&r);
     assert_eq!(p.len(), 3, "{p:?}");
     assert!(p[0].1.contains("Tranche 4 of 6 50000 CHF"), "{}", p[0].1);
@@ -142,7 +135,7 @@ fn issue_300_ak3_tranches_follow_contributions() {
     assert!(p[0].1.contains("Tranche 1 of 3 50167 CHF"), "{}", p[0].1);
     assert!(p[1].1.contains("Tranche 2 of 3 53167 CHF"), "{}", p[1].1);
     assert!(p[2].1.contains("Tranche 3 of 3 58667 CHF"), "{}", p[2].1);
-    close(rec(&r, 2045, 1).pillar3a, 0.0, "empty after the last tranche");
+    TOL.close(rec(&r, 2045, 1).pillar3a, 0.0, "empty after the last tranche");
 }
 
 /// #300/AK3: The tranches depend on the path: with inflation 2 % the indexed contribution (#306) grows and the second
@@ -240,7 +233,7 @@ fn issue_300_ak7_capital_tax_per_tranche_and_yearly_values() {
     v["taxes"]["capital"] = json!([[0, 0.0], [200_000, 0.10]]);
     let r = run(&v);
     for y in [2043, 2044, 2045] {
-        close(rec(&r, y, 1).tax_capital, 1_250.0, "tax of the tranche");
+        TOL.close(rec(&r, y, 1).tax_capital, 1_250.0, "tax of the tranche");
     }
     assert!(payouts(&r)[0].1.contains("tax 1250 CHF"));
     let rows = api::yearly(&serde_json::to_value(&r).unwrap())
@@ -248,9 +241,9 @@ fn issue_300_ak7_capital_tax_per_tranche_and_yearly_values() {
         .nominal;
     let tax = |y: i32| rows.iter().find(|x| x.year == y).unwrap().tax_capital;
     for y in [2043, 2044, 2045] {
-        close(tax(y), 1_250.0, "yearly lump-sum tax");
+        TOL.close(tax(y), 1_250.0, "yearly lump-sum tax");
     }
-    close(tax(2046), 0.0, "nothing after the AHV payout");
+    TOL.close(tax(2046), 0.0, "nothing after the AHV payout");
     // PK lump sum 100'000 in the year of the second tranche: added together (150'000 at 7.5 % = 11'250 − 5'000 PK).
     v["milestones"][1]["years"] = json!(64);
     v["pension"]["pk"] = json!({ "capital": 100_000, "at": "retire", "lumpsum": 1, "conversion": 0 });
@@ -261,7 +254,7 @@ fn issue_300_ak7_capital_tax_per_tranche_and_yearly_values() {
         .filter(|x| x.month.year() == 2044)
         .map(|x| x.tax_capital)
         .sum();
-    close(year, 11_250.0, "tranche and PK lump sum together");
+    TOL.close(year, 11_250.0, "tranche and PK lump sum together");
 }
 
 /// #300/AK8: Without the switch (missing or off) the result is the same as before; a missing switch is not written.

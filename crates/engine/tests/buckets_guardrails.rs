@@ -4,10 +4,10 @@
 //! Base plan (made up, like `sim_rules`): start 2026-11, birth 1966-11, retirement and AHV 2031-11, end
 //! 2061-11; without taxes, inflation and returns, spending 1000 per month, wealth 1'000'000 as cash.
 
-use engine::market::MarketPath;
+use crate::common::{close, run};
 use engine::model::Plan;
 use engine::optimize::{param_defs, with_params, OptStrategy};
-use engine::sim::{BucketRefill, EventKind, MonthRecord, SimResult, Simulator};
+use engine::sim::{BucketRefill, EventKind, MonthRecord, SimResult};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
 
@@ -57,18 +57,6 @@ fn ym(y: i32, m: u32) -> YearMonth {
     YearMonth::new(y, m)
 }
 
-fn run_with(v: &Value, f: impl FnOnce(&mut MarketPath, YearMonth)) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).unwrap();
-    let sim = Simulator::new(&plan).unwrap();
-    let mut path = engine::market::fixed_path(&sim.fixed, sim.start, sim.months());
-    f(&mut path, sim.start);
-    sim.run(&path, true)
-}
-
-fn run(v: &Value) -> SimResult {
-    run_with(v, |_, _| {})
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == ym(y, m)).unwrap()
 }
@@ -78,10 +66,6 @@ fn refill<'a>(r: &'a SimResult, trigger: &str, y: i32, m: u32) -> &'a BucketRefi
         .iter()
         .find(|x| x.month == ym(y, m) && x.trigger == trigger)
         .unwrap_or_else(|| panic!("kein Eintrag {trigger} {m}.{y}"))
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} != {b}");
 }
 
 fn withdrawal_events(r: &SimResult) -> Vec<(YearMonth, &str)> {
@@ -100,7 +84,7 @@ fn withdrawal_events(r: &SimResult) -> Vec<(YearMonth, &str)> {
 /// a cut by the guardrail.
 #[test]
 fn issue_6_ak2_combined_spends_like_pure_guardrails() {
-    let (p, c) = (run(&pure(base())), run(&combined(base())));
+    let (p, c) = (run(pure(base())), run(combined(base())));
     for (a, b) in p.records.iter().zip(&c.records) {
         close(b.spending, a.spending, &format!("Ausgaben {:?}", a.month));
         close(b.liquid, a.liquid, &format!("Vermögen {:?}", a.month));
@@ -140,7 +124,7 @@ fn issue_6_ak3_guardrails_start_with_the_first_retirement() {
         );
     }
     // Combined: buckets and guardrails start in the same month; the net need uses the guardrails.
-    let r = run(&combined(couple()));
+    let r = run(combined(couple()));
     let a = refill(&r, "A", 2031, 11);
     assert_eq!(a.basis.living_source, "Guardrails");
     // Living costs in the net need with earned income, PK pension and AHV (November and December, extrapolated to 12 months)
@@ -194,7 +178,7 @@ fn issue_6_ak5_inflow_recomputes_the_withdrawal_and_keeps_the_targets() {
         v["flows"]["extras"] = json!([{"date": "2032-05", "amount": 400_000, "label": "Erbe"}]);
         v
     };
-    let (p, c) = (run(&inflow(pure(base()))), run(&inflow(combined(base()))));
+    let (p, c) = (run(inflow(pure(base()))), run(inflow(combined(base()))));
     for r in [&p, &c] {
         // Rate after the inflow below 3.44 % (lower guardrail): 10 % more from May
         close(
@@ -231,7 +215,7 @@ fn issue_6_ak5_inflow_recomputes_the_withdrawal_and_keeps_the_targets() {
 /// housing costs it equals the withdrawal.
 #[test]
 fn issue_6_ak6_need_uses_the_guardrails_living() {
-    let r = run(&combined(base()));
+    let r = run(combined(base()));
     let b0 = rec(&r, 2031, 11).withdrawal * 12.0;
     let a = refill(&r, "A", 2031, 11);
     assert_eq!(a.basis.living_source, "Guardrails");
@@ -278,7 +262,7 @@ fn issue_6_ak6_need_uses_the_guardrails_living() {
 /// #6/AK7: After a cut by the guardrail the targets fall by the cut at the next January refill.
 #[test]
 fn issue_6_ak7_targets_follow_a_cut() {
-    let r = run(&combined(base()));
+    let r = run(combined(base()));
     let (cut, _) = withdrawal_events(&r)
         .into_iter()
         .find(|(_, t)| t.contains("cut by"))

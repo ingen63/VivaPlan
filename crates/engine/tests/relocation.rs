@@ -3,8 +3,9 @@
 //! Art. 4b para. 1, Art. 17 para. 1), the lump-sum tax the place in the month of the payout, the property gain tax of a
 //! property without its own canton the canton of residence in the month of the sale.
 
+use crate::common::run;
 use engine::model::{Church, Plan, TaxLocation};
-use engine::sim::{SimResult, Simulator};
+use engine::sim::SimResult;
 use engine::tax::{self, property_gain_tax_full};
 use engine::taxdata;
 use engine::time::YearMonth;
@@ -50,13 +51,6 @@ fn plan() -> Value {
     })
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).unwrap();
-    let s = Simulator::new(&plan).unwrap();
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn december(r: &SimResult, year: i32) -> &engine::sim::MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(year, 12)).unwrap()
 }
@@ -86,7 +80,7 @@ fn issue_151_ak2_ak9_move_in_june_whole_year_at_new_place() {
     moved["taxes"]["relocations"] = json!([zug_from("2041-06")]);
     let mut zug = plan();
     zug["taxes"]["location"] = json!({ "canton": "ZG", "municipality": 1711, "church": "none" });
-    let (rm, rz, rzh) = (run(&moved), run(&zug), run(&plan()));
+    let (rm, rz, rzh) = (run(&moved), run(&zug), run(plan()));
     // 2040: as with Zurich throughout (also the wealth tax), differs from Zug.
     let (m40, zh40, zg40) = (december(&rm, 2040), december(&rzh, 2040), december(&rz, 2040));
     assert_eq!(m40.assessed_income, zh40.assessed_income);
@@ -140,7 +134,7 @@ fn issue_151_ak3_ak9_lump_sum_before_and_after_the_move() {
     assert!((capital_tax(&r, 2040) - zg).abs() < 0.02);
     assert_eq!(
         december(&r, 2040).assessed_income,
-        december(&run(&plan()), 2040).assessed_income
+        december(&run(plan()), 2040).assessed_income
     );
 }
 
@@ -210,7 +204,7 @@ fn issue_151_ak5_deductions_follow_residence_own_value_stays() {
     zug["taxes"]["location"] = json!({ "canton": "ZG", "municipality": 1711, "church": "none" });
     let b = december(&run(&moved), 2041).tax_basis.clone().unwrap();
     let z = december(&run(&zug), 2041).tax_basis.clone().unwrap();
-    let zh = december(&run(&plan()), 2041).tax_basis.clone().unwrap();
+    let zh = december(&run(plan()), 2041).tax_basis.clone().unwrap();
     assert_eq!(b.parts_canton, z.parts_canton);
     assert_eq!(b.proposal_canton, z.proposal_canton);
     assert_ne!(b.proposal_canton, zh.proposal_canton);
@@ -306,7 +300,7 @@ fn issue_151_ak7_result_names_residence_per_year() {
     assert_eq!(place(2040), loc("ZH", 261));
     assert_eq!(place(2041), loc("ZG", 1711));
     assert_eq!(place(2042), loc("ZG", 1711));
-    let single = run(&plan());
+    let single = run(plan());
     let b = december(&single, 2041).tax_basis.clone().unwrap();
     assert!(b.residence.is_none());
     assert!(!serde_json::to_string(&b).unwrap().contains("residence"));
@@ -316,7 +310,7 @@ fn issue_151_ak7_result_names_residence_per_year() {
 /// empty rows and a row «never» change nothing, a further row with the same place only adds the place to the result.
 #[test]
 fn issue_151_ak8_single_residence_unchanged() {
-    let base = run(&plan());
+    let base = run(plan());
     let parsed: Plan = serde_json::from_value(plan()).unwrap();
     assert!(parsed.taxes.relocations.is_empty());
     let written = serde_json::to_value(&parsed.taxes).unwrap();

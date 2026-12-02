@@ -4,9 +4,9 @@
 //! Base plan (made up): start 2026-11, birth 1966-11, retirement and AHV 2031-11 (age 65), end 2061-11;
 //! without taxes, inflation, real wage growth and returns, spending 1000 per month, wealth 1'000'000 as cash.
 
+use crate::common::{close, plan_any_age, run_any_age as run, run_with};
 use engine::market::MarketPath;
-use engine::model::Plan;
-use engine::sim::{EventKind, MonthRecord, SimResult, Simulator};
+use engine::sim::{EventKind, MonthRecord, SimResult};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
 
@@ -29,25 +29,8 @@ fn ym(y: i32, m: u32) -> YearMonth {
     YearMonth::new(y, m)
 }
 
-/// Runs the plan with the fixed values; `f` may adjust the return path.
-fn run_with(v: &Value, f: impl FnOnce(&mut MarketPath, YearMonth)) -> SimResult {
-    let plan: Plan = serde_json::from_value(crate::any_age(v.clone())).unwrap();
-    let sim = Simulator::new(&plan).unwrap();
-    let mut path = engine::market::fixed_path(&sim.fixed, sim.start, sim.months());
-    f(&mut path, sim.start);
-    sim.run(&path, true)
-}
-
-fn run(v: &Value) -> SimResult {
-    run_with(v, |_, _| {})
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == ym(y, m)).unwrap()
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} != {b}");
 }
 
 /// Annuity factor: share that uses up wealth in `n` years at return `r`.
@@ -100,7 +83,9 @@ fn guardrails(december: f64) -> (f64, f64, f64) {
     v["wealth"]["stockShare"] = json!(1);
     v["withdrawal"]["strategy"] = json!("guardrails");
     v["withdrawal"]["guardrails"] = json!({"initialRate": 0.04, "upper": 0.2, "lower": 0.2, "adjust": 0.1});
-    let r = run_with(&v, |p, start| p.stocks[index(start, ym(2031, 12))] = december);
+    let r = run_with(&plan_any_age(&v), |p, start| {
+        p.stocks[index(start, ym(2031, 12))] = december
+    });
     let b0 = 0.04 * rec(&r, 2031, 10).liquid;
     close(rec(&r, 2031, 11).spending, b0 / 12.0, "Nov 2031");
     // #361: inflation since the start month of the withdrawal
@@ -204,7 +189,9 @@ fn guardrails_events() {
     v["wealth"]["stockShare"] = json!(1);
     v["withdrawal"]["strategy"] = json!("guardrails");
     v["withdrawal"]["guardrails"] = json!({"initialRate": 0.04, "upper": 0.2, "lower": 0.2, "adjust": 0.1});
-    let r = run_with(&v, |p, start| p.stocks[index(start, ym(2031, 12))] = -0.3);
+    let r = run_with(&plan_any_age(&v), |p, start| {
+        p.stocks[index(start, ym(2031, 12))] = -0.3
+    });
     assert!(r
         .events
         .iter()
@@ -258,7 +245,7 @@ fn couple() -> Value {
 /// #198/AK4: The need counts the capped household AHV with the 13th pension, without a second cap.
 #[test]
 fn issue_198_ak4_need_counts_pensions_that_start_later_in_the_year() {
-    let r = run(&couple());
+    let r = run(couple());
     let a = refill(&r, "A", 2031, 11);
     // November and December, extrapolated to 12 months (× 6)
     assert_eq!(a.basis.months, 2);
@@ -328,7 +315,7 @@ fn stock_return_over_the_last_twelve_months() {
     v["wealth"]["stockShare"] = json!(1);
     buckets(&mut v, 1.0, 1.0, -1.0);
     // Stocks +1 % per month 2032, +2 % per month 2031
-    let r = run_with(&v, |p, start| {
+    let r = run_with(&plan_any_age(&v), |p, start| {
         for (k, x) in p.stocks.iter_mut().enumerate() {
             let m = start.plus(k as i32);
             *x = if m.year() == 2032 {
@@ -360,7 +347,7 @@ fn issue_103_the_pre_run_supplies_the_months_before_the_start() {
         p.stocks[2] = 0.05; // January 2027
     };
     // Lead-in February to October 2026 +1 % each, before that (Nov 2025 to Jan 2026) −50 %: no longer counts
-    let r = run_with(&v, |p, _| {
+    let r = run_with(&plan_any_age(&v), |p, _| {
         set(p);
         p.pre_stocks = [vec![-0.5; 3], vec![0.01; 9]].concat();
     });
@@ -373,7 +360,7 @@ fn issue_103_the_pre_run_supplies_the_months_before_the_start() {
     );
 
     // Without a lead-in (series starts at the start): return since the start
-    let r = run_with(&v, |p, _| {
+    let r = run_with(&plan_any_age(&v), |p, _| {
         set(p);
         p.pre_stocks.clear();
     });
@@ -382,7 +369,7 @@ fn issue_103_the_pre_run_supplies_the_months_before_the_start() {
     close(a.stock_return, 1.1 * 1.2 * 1.05 - 1.0, "Nov 2026 bis Jan 2027");
 
     // Partial lead-in (two months): since the earliest known level
-    let r = run_with(&v, |p, _| {
+    let r = run_with(&plan_any_age(&v), |p, _| {
         set(p);
         p.pre_stocks = vec![0.03, -0.02];
     });
@@ -429,14 +416,14 @@ fn two_periods() -> Value {
 #[test]
 fn renewal_needs_a_lump_sum_of_fifty_rappen() {
     // affordable (0.25 × 12'500 × 12 − 1'200) / 0.0625 = 580'800; 0.50 is missing
-    let r = run(&renewal_plan(580_800.5, two_periods()));
+    let r = run(renewal_plan(580_800.5, two_periods()));
     let n = &r.renewals[0];
     assert_eq!(n.month, ym(2027, 11));
     assert!(!n.affordable);
     assert_eq!((n.lump_sum, n.debt_before, n.debt_after), (0.5, 580_800.5, 580_800.0));
     assert_eq!(r.summary.lump_sums, 1);
     // With 0.50 less debt it is affordable.
-    let r = run(&renewal_plan(580_800.0, two_periods()));
+    let r = run(renewal_plan(580_800.0, two_periods()));
     assert!(r.renewals[0].affordable && r.renewals[0].lump_sum == 0.0);
     assert_eq!(r.summary.lump_sums, 0);
 }
@@ -519,7 +506,7 @@ fn criterion_plan(emergency_months: f64) -> Value {
 #[test]
 fn renewal_checks_the_emergency_criterion_after_the_payment() {
     // First run without criterion: measure wealth before the renewal, inflation and debt.
-    let r = run(&criterion_plan(0.0));
+    let r = run(criterion_plan(0.0));
     let n = &r.renewals[0];
     let pi = rec(&r, 2027, 11).price_index;
     assert!(pi > 1.05);
@@ -532,10 +519,10 @@ fn renewal_checks_the_emergency_criterion_after_the_payment() {
     let shortfall = 20_000.0 * pi + 100.0 * pi + max * 0.03 / 12.0 + 100.0 - 12_500.0;
     let critical = (liquid - lump) / shortfall;
     assert!(critical > 1.0, "{critical}");
-    let below = run(&criterion_plan(critical * (1.0 - 1e-7)));
+    let below = run(criterion_plan(critical * (1.0 - 1e-7)));
     assert_eq!(below.renewals[0].emergency_sale, None);
     assert!(below.renewals[0].lump_sum > 0.0);
-    let above = run(&criterion_plan(critical * (1.0 + 1e-7)));
+    let above = run(criterion_plan(critical * (1.0 + 1e-7)));
     assert_eq!(
         above.renewals[0].emergency_sale.as_deref(),
         Some("Emergency sale criterion")
@@ -564,10 +551,10 @@ fn paid_off_tranche_does_not_count_in_the_emergency_criterion() {
             .push(paid_tranche());
         v
     };
-    let r = run(&plan(0.0));
+    let r = run(plan(0.0));
     assert_eq!(
         rec(&r, 2027, 6).mortgage,
-        rec(&run(&criterion_plan(0.0)), 2027, 6).mortgage,
+        rec(&run(criterion_plan(0.0)), 2027, 6).mortgage,
         "T0 ist abbezahlt"
     );
     let n = &r.renewals[0];
@@ -579,11 +566,9 @@ fn paid_off_tranche_does_not_count_in_the_emergency_criterion() {
     // Only the amortization of T1 (100 per month), not that of T0
     let shortfall = 20_000.0 * pi + 100.0 * pi + max * 0.03 / 12.0 + 100.0 - 12_500.0;
     let critical = (liquid - lump) / shortfall;
-    assert_eq!(run(&plan(critical * (1.0 - 1e-7))).renewals[0].emergency_sale, None);
+    assert_eq!(run(plan(critical * (1.0 - 1e-7))).renewals[0].emergency_sale, None);
     assert_eq!(
-        run(&plan(critical * (1.0 + 1e-7))).renewals[0]
-            .emergency_sale
-            .as_deref(),
+        run(plan(critical * (1.0 + 1e-7))).renewals[0].emergency_sale.as_deref(),
         Some("Emergency sale criterion")
     );
 }
@@ -592,8 +577,8 @@ fn paid_off_tranche_does_not_count_in_the_emergency_criterion() {
 /// in spending to `criterion_plan` in November 2027): just below the critical number of months the lump sum is paid,
 /// just above the renewal fails with the emergency sale criterion.
 fn assert_estimate_counts(plan: impl Fn(f64) -> Value) {
-    let r = run(&plan(0.0));
-    let base = run(&criterion_plan(0.0));
+    let r = run(plan(0.0));
+    let base = run(criterion_plan(0.0));
     let extra = rec(&r, 2027, 11).spending - rec(&base, 2027, 11).spending;
     assert!(extra > 1000.0, "{extra}");
     let n = &r.renewals[0];
@@ -605,19 +590,19 @@ fn assert_estimate_counts(plan: impl Fn(f64) -> Value) {
     let shortfall = 20_000.0 * pi + 100.0 * pi + max * 0.03 / 12.0 + 100.0 + extra - 12_500.0;
     let critical = (liquid - lump) / shortfall;
     assert!(critical > 1.0, "{critical}");
-    let below = run(&plan(critical * (1.0 - 1e-7)));
+    let below = run(plan(critical * (1.0 - 1e-7)));
     assert_eq!(below.renewals[0].emergency_sale, None);
     assert!(below.renewals[0].lump_sum > 0.0);
     // Without the extra cost (estimate before #365) the lump sum would also be paid above the critical number.
     assert!((liquid - lump) / (shortfall - extra) > critical * 1.1);
-    let above = run(&plan(critical * (1.0 + 1e-7)));
+    let above = run(plan(critical * (1.0 + 1e-7)));
     assert_eq!(
         above.renewals[0].emergency_sale.as_deref(),
         Some("Emergency sale criterion")
     );
     assert_eq!(above.renewals[0].lump_sum, 0.0);
     // Paid with a margin of one and a half months: the check in the month does not trigger an emergency sale.
-    let paid = run(&plan(critical - 1.5));
+    let paid = run(plan(critical - 1.5));
     assert!(paid.renewals[0].lump_sum > 0.0);
     assert!(!paid
         .events
@@ -695,7 +680,7 @@ fn restart_after_phase_eight_does_not_count_the_reserved_proceeds() {
     // In March 2030 B is sold in an emergency sale (wealth negative); the proceeds of 100'000 are reserved for C. Bucket 1 is
     // positive with the proceeds and negative without them: phase 8 only ends in April, when the purchase of C is dropped and the
     // reservation is released.
-    let r = run(&phase8_chain());
+    let r = run(phase8_chain());
     let phase8: Vec<_> = r
         .events
         .iter()
@@ -757,7 +742,7 @@ fn purchase_with_highest_loan_is_limited_by_affordability() {
     let half = json!({"name": "A", "amount": 0, "periods": [{"type": "fixed", "term": 10, "rate": 0.02}]});
     let mut b = half.clone();
     b["name"] = json!("B");
-    let r = run(&estate(json!([planned(
+    let r = run(estate(json!([planned(
         800_000.0,
         "2030-01",
         json!({"amountMode": "maxLoan", "tranches": [half, b]})
@@ -921,7 +906,7 @@ fn sale_followed_by_a_purchase_keeps_the_proceeds_liquid() {
 }
 
 fn note_after_sale(props: Value) -> Option<String> {
-    sale(&run(&estate(props))).note.as_ref().map(ToString::to_string)
+    sale(&run(estate(props))).note.as_ref().map(ToString::to_string)
 }
 
 #[test]
@@ -987,7 +972,7 @@ fn purchase_after_an_emergency_sale_follows_in_the_next_month() {
 #[test]
 fn failed_purchase_after_sale_starts_the_rent() {
     let rent = json!({"name": "Wohnung", "status": "rent", "price": 0, "fixCosts": 0, "inflation": false, "from": "afterSale", "rent": 1500});
-    let r = run(&estate(json!([
+    let r = run(estate(json!([
         owned("alt", "2030-01", json!({})),
         planned(9_000_000.0, "afterSale:alt", json!(null)),
         rent
@@ -1009,7 +994,7 @@ fn failed_purchase_does_not_start_the_rent_while_another_property_is_owned() {
         planned(9_000_000.0, "afterSale:alt", json!(null)),
         rent
     ]);
-    let r = run(&estate(props));
+    let r = run(estate(props));
     assert!(r
         .events
         .iter()
@@ -1052,7 +1037,7 @@ fn sale_without_proceeds_does_not_apply_the_strategy() {
 #[test]
 fn rent_ends_before_the_until_month() {
     let rent = json!({"name": "Miete", "status": "rent", "price": 0, "fixCosts": 0, "inflation": false, "from": "start", "until": "2030-01", "rent": 2000});
-    let r = run(&estate(json!([rent])));
+    let r = run(estate(json!([rent])));
     assert_eq!(rec(&r, 2029, 12).housing, 2000.0);
     assert_eq!(rec(&r, 2030, 1).housing, 0.0);
 }
@@ -1074,7 +1059,7 @@ fn amortized() -> Value {
 
 #[test]
 fn running_costs_include_amortization_only_while_there_is_debt() {
-    let r = run(&amortized());
+    let r = run(amortized());
     // Reserve = spending 1000 + fix costs 50 + amortization 100 per month, as long as debt exists
     close(rec(&r, 2026, 12).cash, 1150.0, "mit Amortisation");
     assert_eq!(rec(&r, 2027, 6).mortgage, 0.0);
@@ -1139,7 +1124,7 @@ fn initial_split_reserves_the_running_costs() {
         later
     ]);
     // Stocks +10 % in the first month: only the invested part grows.
-    let r = run_with(&v, |p, _| p.stocks[0] = 0.10);
+    let r = run_with(&plan_any_age(&v), |p, _| p.stocks[0] = 0.10);
     let expected = (1_000_000.0 - 33_600.0) * 1.1 + 33_600.0 + 500.0 - 2000.0 - 1000.0;
     close(rec(&r, 2026, 11).liquid, expected, "Ende November 2026");
 }
@@ -1183,7 +1168,7 @@ fn dynamic_living_adds_savings_and_subtracts_housing() {
 fn indices_lowest_liquidity_and_depletion() {
     let mut v = base();
     v["flows"]["spending"] = json!(0);
-    let r = run_with(&v, |p, _| p.bonds.iter_mut().for_each(|x| *x = 0.01));
+    let r = run_with(&plan_any_age(&v), |p, _| p.bonds.iter_mut().for_each(|x| *x = 0.01));
     close(rec(&r, 2027, 1).bond_index, 1.01f64.powi(3), "Obligationenindex");
     // Constant cash: lowest level in the first month
     assert_eq!(r.summary.min_liquid_month, Some(ym(2026, 11)));
@@ -1213,7 +1198,7 @@ fn lump_sum_after_tax_goes_to_pot_three() {
     );
     assert!(refill(&r, "A", 2032, 6).reason.contains("PK lump sum"));
     // Without a lump sum no occasion «PK-Kapitalbezug»
-    let r = run(&couple());
+    let r = run(couple());
     assert!(!r.bucket_refills.iter().any(|x| x.reason.contains("PK lump sum")));
 }
 
@@ -1435,7 +1420,7 @@ fn c_moves(r: &SimResult, m: YearMonth) -> Moves {
 #[test]
 fn reservation_does_not_change_the_pots() {
     // With a sale (proceeds reserved) and purchase in the following month as without properties: the same transfers of look-ahead C.
-    let plain = run(&lean_buckets());
+    let plain = run(lean_buckets());
     let mut v = lean_buckets();
     v["realestate"]["properties"] = json!([
         owned("alt", "2033-03", json!({})),
@@ -1558,7 +1543,7 @@ fn indirect_amortization_is_paid_from_the_wealth() {
 #[test]
 fn renewal_details() {
     // Single tranche: event without a tranche name
-    let r = run(&renewal_plan(300_000.0, two_periods()));
+    let r = run(renewal_plan(300_000.0, two_periods()));
     assert!(r
         .events
         .iter()
@@ -1576,7 +1561,7 @@ fn renewal_details() {
     assert!(!r.events.iter().any(|e| e.kind == EventKind::MortgageRenewal));
     // Purchase with a date: the first period is not a renewal
     let fixed = json!({"tranches": [{"name": "A", "amount": 400_000, "periods": [{"type": "fixed", "term": 10, "rate": 0.02}]}]});
-    let r = run(&estate(json!([planned(800_000.0, "2030-01", fixed)])));
+    let r = run(estate(json!([planned(800_000.0, "2030-01", fixed)])));
     assert!(!r
         .events
         .iter()
@@ -1611,12 +1596,12 @@ fn drawdown_plan(debt: f64, drawdown: bool) -> Value {
 #[test]
 fn issue_266_ak2_renewal_affordable_with_wealth_drawdown() {
     // Income only: 580'800 affordable, 680'000 needs a lump sum of 99'200.
-    let r = run(&drawdown_plan(680_000.0, false));
+    let r = run(drawdown_plan(680_000.0, false));
     let n = &r.renewals[0];
     assert!(!n.affordable);
     assert_eq!((n.lump_sum, n.debt_after), (99_200.0, 580_800.0));
     // With 3 % of about 3 million free wealth (about 90'000 more income) it is affordable without a lump sum.
-    let r = run(&drawdown_plan(680_000.0, true));
+    let r = run(drawdown_plan(680_000.0, true));
     let n = &r.renewals[0];
     assert!(n.affordable, "{n:?}");
     assert_eq!((n.lump_sum, n.debt_after), (0.0, 680_000.0));
@@ -1627,8 +1612,8 @@ fn issue_266_ak2_renewal_affordable_with_wealth_drawdown() {
 fn issue_266_ak2_renewal_counts_exactly_the_rate_of_the_free_wealth() {
     // The affordable mortgage grows by sustainability × rate × free wealth / imputed rate.
     let debt = 2_000_000.0;
-    let without = run(&drawdown_plan(debt, false)).renewals[0].debt_after;
-    let r = run(&drawdown_plan(debt, true));
+    let without = run(drawdown_plan(debt, false)).renewals[0].debt_after;
+    let r = run(drawdown_plan(debt, true));
     let with = r.renewals[0].debt_after;
     assert_eq!(r.renewals[0].month, ym(2027, 11));
     let before = rec(&r, 2027, 10);
@@ -1746,7 +1731,7 @@ fn issue_367_sale(r: &SimResult) -> &engine::sim::PropertyEvent {
 /// #367/AK1: Gain tax and interest of the emergency sale belong to the month of the sale.
 #[test]
 fn issue_367_ak1_gain_tax_and_interest_in_the_month_of_the_sale() {
-    let r = run(&issue_367_plan(false, "2061-11"));
+    let r = run(issue_367_plan(false, "2061-11"));
     let sale = issue_367_sale(&r);
     assert_eq!(
         (sale.kind, sale.month),
@@ -1767,7 +1752,7 @@ fn issue_367_ak1_gain_tax_and_interest_in_the_month_of_the_sale() {
 /// #367/AK1: Emergency sale in the last month of the plan: the gain tax is part of the total taxes.
 #[test]
 fn issue_367_ak1_gain_tax_in_the_last_month() {
-    let r = run(&issue_367_plan(false, "2030-05"));
+    let r = run(issue_367_plan(false, "2030-05"));
     assert_eq!(r.records.last().unwrap().month, ym(2030, 5));
     assert_eq!(issue_367_sale(&r).month, ym(2030, 5));
     close(rec(&r, 2030, 5).taxes, 60_000.0, "Steuern im letzten Monat");
@@ -1778,7 +1763,7 @@ fn issue_367_ak1_gain_tax_in_the_last_month() {
 /// and log say so.
 #[test]
 fn issue_367_ak2_proceeds_go_into_bucket_3_despite_a_follow_up_purchase() {
-    let r = run(&issue_367_plan(true, "2061-11"));
+    let r = run(issue_367_plan(true, "2061-11"));
     let sale = issue_367_sale(&r);
     assert_eq!(sale.month, ym(2030, 5));
     let net = sale.net.unwrap();
@@ -1827,7 +1812,7 @@ fn issue_369_plan(first: Value) -> Value {
 /// amortization.
 #[test]
 fn issue_369_ak1_rate_of_the_first_period_before_its_start() {
-    let r = run(&issue_369_plan(
+    let r = run(issue_369_plan(
         json!({"type": "fixed", "term": 5, "rate": 0.01, "amort": 1_000}),
     ));
     // December 2026: November and December, 2 × 500'000 × 1 % / 12; March 2027: one quarter

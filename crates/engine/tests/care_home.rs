@@ -4,11 +4,14 @@
 //! Made-up plan: person A born 1960-01, start 2044-01, end 2047-12, entry into the care home at 85 (2045-01) with
 //! 9'000 per month, no returns, no inflation (except where noted), no taxes (except where noted).
 
-use engine::model::Plan;
-use engine::sim::{EventKind, MonthRecord, PropertyEventKind, SimResult, Simulator};
+use crate::common::{plan_any_age as plan, run_any_age as run, Tol};
+use engine::sim::{EventKind, MonthRecord, PropertyEventKind, SimResult};
 use engine::time::YearMonth;
 use engine::validate::{validate, Severity};
 use serde_json::{json, Value};
+
+/// #392/AK3: absolute as before, stricter than `DEFAULT` for amounts above 1 franc.
+const TOL: Tol = Tol::abs(1e-6);
 
 fn base() -> Value {
     json!({
@@ -40,26 +43,8 @@ fn flat() -> Value {
     json!({ "id": "w", "name": "Wohnung", "status": "owned", "price": 500_000, "worth": 600_000, "fixCosts": 800, "sell": "never" })
 }
 
-fn plan(v: &Value) -> Plan {
-    serde_json::from_value(any_age(v.clone())).expect("plan readable")
-}
-
-fn any_age(v: Value) -> Value {
-    crate::any_age(v)
-}
-
-fn run(v: &Value) -> SimResult {
-    let s = Simulator::new(&plan(v)).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(y, m)).unwrap()
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6, "{what}: {a} instead of {b}");
 }
 
 fn codes(v: &Value) -> Vec<(Severity, String)> {
@@ -81,9 +66,9 @@ fn issue_271_ak1_entry_age_or_date_and_costs_with_inflation() {
     v["household"]["persons"][0]["careHome"] = care(85.0, 9000.0, false);
     v["returns"]["fixed"]["inflation"] = json!(0.02);
     let r = run(&v);
-    close(rec(&r, 2044, 12).care, 0.0, "before the entry");
+    TOL.close(rec(&r, 2044, 12).care, 0.0, "before the entry");
     let jan = rec(&r, 2045, 1);
-    close(jan.care, 9000.0 * jan.price_index, "costs with inflation");
+    TOL.close(jan.care, 9000.0 * jan.price_index, "costs with inflation");
     assert!(jan.price_index > 1.0);
     let event = r.events.iter().find(|e| e.kind == EventKind::CareHome).expect("event");
     assert_eq!(event.month, YearMonth::new(2045, 1));
@@ -91,10 +76,10 @@ fn issue_271_ak1_entry_age_or_date_and_costs_with_inflation() {
     // the same entry as a date
     v["household"]["persons"][0]["careHome"] = json!({ "at": "2045-01", "monthly": 9000 });
     let d = run(&v);
-    close(rec(&d, 2045, 1).care, jan.care, "entry as a date");
+    TOL.close(rec(&d, 2045, 1).care, jan.care, "entry as a date");
     // without an entry: no field `careHome`, no field `care` in the records
-    let r0 = run(&base());
-    let text = serde_json::to_string(&plan(&base())).unwrap();
+    let r0 = run(base());
+    let text = serde_json::to_string(&plan(base())).unwrap();
     assert!(!text.contains("careHome"));
     assert!(r0.records.iter().all(|x| x.care == 0.0));
     assert!(!serde_json::to_string(&r0.records[0]).unwrap().contains("\"care\""));
@@ -125,22 +110,22 @@ fn issue_271_ak2_rent_ends_at_the_entry() {
     v["household"]["persons"][0]["careHome"] = care(85.0, 9000.0, false);
     let r = run(&v);
     let dec = rec(&r, 2044, 12);
-    close(dec.housing, 2000.0, "rent before the entry");
-    close(dec.care, 0.0, "no care home before the entry");
+    TOL.close(dec.housing, 2000.0, "rent before the entry");
+    TOL.close(dec.care, 0.0, "no care home before the entry");
     let jan = rec(&r, 2045, 1);
-    close(jan.housing, 0.0, "no rent in the care home");
-    close(jan.care, 9000.0, "care home costs");
+    TOL.close(jan.housing, 0.0, "no rent in the care home");
+    TOL.close(jan.care, 9000.0, "care home costs");
     // living costs 6'000 include the rent 2'000: 4'000 + 9'000
-    close(jan.spending, 4000.0 + 9000.0, "spending");
+    TOL.close(jan.spending, 4000.0 + 9000.0, "spending");
     let yearly = engine::digest::yearly(&engine::digest::StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
     });
     let y45 = yearly.nominal.iter().find(|y| y.year == 2045).unwrap();
-    close(y45.care, 9000.0, "column care home (monthly average)");
-    close(y45.flows.care, 108_000.0, "care home in the bars");
+    TOL.close(y45.care, 9000.0, "column care home (monthly average)");
+    TOL.close(y45.flows.care, 108_000.0, "care home in the bars");
     let y44 = yearly.nominal.iter().find(|y| y.year == 2044).unwrap();
-    close(y44.care, 0.0, "no care home in 2044");
+    TOL.close(y44.care, 0.0, "no care home in 2044");
     let row = serde_json::to_value(y44).unwrap();
     assert!(row.get("care").is_none(), "no column without costs");
 }
@@ -153,7 +138,7 @@ fn issue_271_ak3_sale_at_the_entry_without_rent() {
     v["realestate"] = json!({ "properties": [flat(), rent("afterSale")] });
     v["household"]["persons"][0]["careHome"] = care(85.0, 9000.0, true);
     let r = run(&v);
-    close(rec(&r, 2044, 12).housing, 800.0, "fix costs before");
+    TOL.close(rec(&r, 2044, 12).housing, 800.0, "fix costs before");
     let sale = r
         .property_events
         .iter()
@@ -163,10 +148,10 @@ fn issue_271_ak3_sale_at_the_entry_without_rent() {
     assert!(!r.events.iter().any(|e| e.kind == EventKind::RentStart), "no rent");
     for m in [2, 6, 12] {
         let x = rec(&r, 2045, m);
-        close(x.housing, 0.0, "no housing costs after the sale");
-        close(x.property_value, 0.0, "property sold");
-        close(x.mortgage, 0.0, "no mortgage");
-        close(x.care, 9000.0, "care home costs");
+        TOL.close(x.housing, 0.0, "no housing costs after the sale");
+        TOL.close(x.property_value, 0.0, "property sold");
+        TOL.close(x.mortgage, 0.0, "no mortgage");
+        TOL.close(x.care, 9000.0, "care home costs");
     }
     // without a care home the rent «nach Verkauf» starts after a planned sale as before
     let mut w = base();
@@ -175,7 +160,7 @@ fn issue_271_ak3_sale_at_the_entry_without_rent() {
     w["realestate"] = json!({ "properties": [f, rent("afterSale")] });
     let r = run(&w);
     assert!(r.events.iter().any(|e| e.kind == EventKind::RentStart));
-    close(rec(&r, 2045, 3).housing, 2000.0, "rent after the sale");
+    TOL.close(rec(&r, 2045, 3).housing, 2000.0, "rent after the sale");
 }
 
 /// #271/AK3: a mortgage ends with the sale at the entry.
@@ -188,9 +173,9 @@ fn issue_271_ak3_mortgage_ends() {
     v["realestate"] = json!({ "properties": [f] });
     v["household"]["persons"][0]["careHome"] = care(85.0, 9000.0, true);
     let r = run(&v);
-    close(rec(&r, 2044, 12).mortgage, 200_000.0, "mortgage before");
-    close(rec(&r, 2045, 2).mortgage, 0.0, "mortgage repaid with the sale");
-    close(rec(&r, 2045, 2).housing, 0.0, "no interest after the sale");
+    TOL.close(rec(&r, 2044, 12).mortgage, 200_000.0, "mortgage before");
+    TOL.close(rec(&r, 2045, 2).mortgage, 0.0, "mortgage repaid with the sale");
+    TOL.close(rec(&r, 2045, 2).housing, 0.0, "no interest after the sale");
 }
 
 /// #271/AK4: «verkaufen nein»: the property stays with its costs, the care home costs come on top; an emergency
@@ -203,8 +188,8 @@ fn issue_271_ak4_keep_the_property() {
     let r = run(&v);
     assert!(r.property_events.is_empty());
     let x = rec(&r, 2046, 6);
-    close(x.housing, 800.0, "property costs stay");
-    close(x.care, 9000.0, "care home costs on top");
+    TOL.close(x.housing, 800.0, "property costs stay");
+    TOL.close(x.care, 9000.0, "care home costs on top");
     assert!(x.property_value > 0.0);
     // little wealth: emergency sale; the rent «nach Verkauf» does not start
     v["wealth"]["cash"] = json!(60_000);
@@ -252,8 +237,8 @@ fn issue_271_ak5_couple_sells_once_both_are_in_the_care_home() {
         "{texts:?}"
     );
     let x = rec(&r, 2046, 6);
-    close(x.housing, 800.0, "housing of the household goes on");
-    close(x.care, 9000.0, "costs of A");
+    TOL.close(x.housing, 800.0, "housing of the household goes on");
+    TOL.close(x.care, 9000.0, "costs of A");
     assert!(x.property_value > 0.0, "no sale while B lives at home");
     let sale = r
         .property_events
@@ -262,14 +247,14 @@ fn issue_271_ak5_couple_sells_once_both_are_in_the_care_home() {
         .expect("sale");
     assert_eq!(sale.month, YearMonth::new(2047, 1));
     let y = rec(&r, 2047, 3);
-    close(y.housing, 0.0, "no housing costs once both live in a care home");
-    close(y.care, 17_000.0, "costs of both");
+    TOL.close(y.housing, 0.0, "no housing costs once both live in a care home");
+    TOL.close(y.care, 17_000.0, "costs of both");
     assert!(!r.events.iter().any(|e| e.kind == EventKind::RentStart));
     // a rent of the household also goes on until both live in a care home
     v["realestate"] = json!({ "properties": [rent("start")] });
     let r = run(&v);
-    close(rec(&r, 2046, 6).housing, 2000.0, "rent while B lives at home");
-    close(rec(&r, 2047, 1).housing, 0.0, "no rent once both live in a care home");
+    TOL.close(rec(&r, 2046, 6).housing, 2000.0, "rent while B lives at home");
+    TOL.close(rec(&r, 2047, 1).housing, 0.0, "no rent once both live in a care home");
 }
 
 /// #271/AK6: note when after the sale of the last property neither a rent nor a care home follows.
@@ -379,8 +364,8 @@ fn issue_271_ak7_never_sell_has_priority() {
     let r = run(&v);
     assert!(r.property_events.is_empty(), "no sale");
     let x = rec(&r, 2046, 1);
-    close(x.housing, 800.0, "property costs stay");
-    close(x.care, 9000.0, "care home costs on top");
+    TOL.close(x.housing, 800.0, "property costs stay");
+    TOL.close(x.care, 9000.0, "care home costs on top");
     v["realestate"]["neverSell"] = json!(false);
     assert!(!has_code(&v, "care_home_never_sell"));
 }
@@ -389,10 +374,10 @@ fn issue_271_ak7_never_sell_has_priority() {
 /// taxable income not below 0.
 #[test]
 fn issue_271_ak9_deduction_above_five_percent() {
-    close(engine::sim::care_deduction(108_000.0, 60_000.0), 105_000.0, "example");
-    close(engine::sim::care_deduction(2_000.0, 60_000.0), 0.0, "below the share");
-    close(engine::sim::care_deduction(3_500.0, 60_000.0), 500.0, "above the share");
-    close(
+    TOL.close(engine::sim::care_deduction(108_000.0, 60_000.0), 105_000.0, "example");
+    TOL.close(engine::sim::care_deduction(2_000.0, 60_000.0), 0.0, "below the share");
+    TOL.close(engine::sim::care_deduction(3_500.0, 60_000.0), 500.0, "above the share");
+    TOL.close(
         engine::sim::care_deduction(1_000.0, -10_000.0),
         1_000.0,
         "negative net income",
@@ -403,22 +388,22 @@ fn issue_271_ak9_deduction_above_five_percent() {
     v["flows"]["income"] = json!(5000);
     v["taxes"]["income"] = json!([[0, 0.1]]);
     let without = run(&v);
-    close(rec(&without, 2045, 12).assessed_income, 6000.0, "without a care home");
+    TOL.close(rec(&without, 2045, 12).assessed_income, 6000.0, "without a care home");
     v["household"]["persons"][0]["careHome"] = care(85.0, 9000.0, false);
     let with = run(&v);
     let dec = rec(&with, 2045, 12);
-    close(dec.assessed_income, 0.0, "taxable income 0");
+    TOL.close(dec.assessed_income, 0.0, "taxable income 0");
     let b = dec.tax_basis.as_ref().expect("basis");
-    close(b.care, 108_000.0, "costs of the year");
-    close(b.care_canton, 105_000.0, "deduction");
-    close(b.taxable_canton, 0.0, "not below 0");
+    TOL.close(b.care, 108_000.0, "costs of the year");
+    TOL.close(b.care_canton, 105_000.0, "deduction");
+    TOL.close(b.taxable_canton, 0.0, "not below 0");
     // a year with lower costs: 3'000 a month from 2046 (36'000 − 3'000 = 33'000 deduction)
     v["household"]["persons"][0]["careHome"] = care(86.0, 3000.0, false);
     let low = run(&v);
     let b = rec(&low, 2046, 12).tax_basis.clone().expect("basis");
-    close(b.care_canton, 33_000.0, "deduction");
-    close(b.taxable_canton, 27_000.0, "taxable income");
-    close(rec(&low, 2046, 12).assessed_income, 2700.0, "tax");
+    TOL.close(b.care_canton, 33_000.0, "deduction");
+    TOL.close(b.taxable_canton, 27_000.0, "taxable income");
+    TOL.close(rec(&low, 2046, 12).assessed_income, 2700.0, "tax");
 }
 
 /// #271/AK9: the 5 % refer to the net income after the other deductions (own tables, own deduction 20'000).
@@ -433,9 +418,9 @@ fn issue_271_ak9_share_of_the_net_income_after_other_deductions() {
     let r = run(&v);
     let b = rec(&r, 2045, 12).tax_basis.clone().expect("basis");
     // net income 60'000 − 20'000 = 40'000; deduction 36'000 − 2'000 = 34'000; taxable 6'000
-    close(b.care_canton, 34_000.0, "deduction");
-    close(b.taxable_canton, 6000.0, "taxable income");
-    close(rec(&r, 2045, 12).assessed_income, 600.0, "tax");
+    TOL.close(b.care_canton, 34_000.0, "deduction");
+    TOL.close(b.taxable_canton, 6000.0, "taxable income");
+    TOL.close(rec(&r, 2045, 12).assessed_income, 600.0, "tax");
 }
 
 /// #271/AK9: mode «Wohnort»: the deduction applies to canton and federal tax with their own net income.
@@ -453,14 +438,14 @@ fn issue_271_ak9_deduction_in_the_mode_residence() {
     let b = rec(&with, 2045, 12).tax_basis.clone().expect("basis");
     let canton = 36_000.0 - 0.05 * b0.taxable_canton;
     let federal = 36_000.0 - 0.05 * b0.taxable_federal;
-    close(b.care_canton, canton, "deduction canton");
-    close(b.care_federal, federal, "deduction federal tax");
-    close(
+    TOL.close(b.care_canton, canton, "deduction canton");
+    TOL.close(b.care_federal, federal, "deduction federal tax");
+    TOL.close(
         b.taxable_canton,
         (b0.taxable_canton - canton).max(0.0),
         "taxable canton",
     );
-    close(
+    TOL.close(
         b.taxable_federal,
         (b0.taxable_federal - federal).max(0.0),
         "taxable federal",
@@ -477,7 +462,7 @@ fn issue_271_ledger_balances() {
     v["returns"]["fixed"]["inflation"] = json!(0.01);
     let r = run(&v);
     for w in r.records.windows(2) {
-        close(w[1].total - w[0].total, w[1].ledger.sum(), "ledger");
+        TOL.close(w[1].total - w[0].total, w[1].ledger.sum(), "ledger");
     }
     assert!(r.records.iter().any(|x| x.ledger.care > 0.0));
 }
@@ -513,43 +498,43 @@ fn issue_271_ak2_yearly_values_add_the_care_home() {
     let year = |y: i32| yearly.nominal.iter().find(|x| x.year == y).unwrap();
     let (y44, y45) = (year(2044), year(2045));
     // 2044: living costs 4'000 + rent 2'000 + 3a 100
-    close(y44.spending, 6100.0, "spending 2044");
-    close(y44.flows.living, 48_000.0, "living 2044");
-    close(y44.flows.housing, 24_000.0, "housing 2044");
-    close(y44.flows.p3a, 1200.0, "3a 2044");
-    close(y44.flows.care, 0.0, "care 2044");
+    TOL.close(y44.spending, 6100.0, "spending 2044");
+    TOL.close(y44.flows.living, 48_000.0, "living 2044");
+    TOL.close(y44.flows.housing, 24_000.0, "housing 2044");
+    TOL.close(y44.flows.p3a, 1200.0, "3a 2044");
+    TOL.close(y44.flows.care, 0.0, "care 2044");
     // 2045: living costs 4'000 + care home 9'000 + 3a 100, no rent
-    close(y45.spending, 13_100.0, "spending 2045");
-    close(y45.care, 9000.0, "care 2045");
-    close(y45.flows.living, 48_000.0, "living 2045");
-    close(y45.flows.housing, 0.0, "housing 2045");
-    close(y45.flows.care, 108_000.0, "care bars 2045");
-    close(y45.flows.p3a, 1200.0, "3a 2045");
-    close(
+    TOL.close(y45.spending, 13_100.0, "spending 2045");
+    TOL.close(y45.care, 9000.0, "care 2045");
+    TOL.close(y45.flows.living, 48_000.0, "living 2045");
+    TOL.close(y45.flows.housing, 0.0, "housing 2045");
+    TOL.close(y45.flows.care, 108_000.0, "care bars 2045");
+    TOL.close(y45.flows.p3a, 1200.0, "3a 2045");
+    TOL.close(
         y45.flows.spending,
         y45.flows.living + y45.flows.housing + y45.flows.care + y45.flows.p3a + y45.flows.taxes,
         "spending bars 2045",
     );
-    close(
+    TOL.close(
         y45.flows.spending - y45.flows.taxes,
         48_000.0 + 108_000.0 + 1200.0,
         "spending bars without taxes",
     );
-    close(y44.flows.spending, 48_000.0 + 24_000.0 + 1200.0, "spending bars 2044");
+    TOL.close(y44.flows.spending, 48_000.0 + 24_000.0 + 1200.0, "spending bars 2044");
     assert!(y45.flows.taxes > 0.0);
     let y47 = year(2047);
     assert!(y47.flows.earned > 0.0 && y47.flows.pk > 0.0 && y47.flows.ahv > 0.0);
-    close(
+    TOL.close(
         y47.flows.income,
         y47.flows.earned + y47.flows.pk + y47.flows.ahv,
         "income bars",
     );
-    close(
+    TOL.close(
         y47.flows.earned + y47.flows.pk,
         12_000.0 + 6000.0,
         "earned and pension fund",
     );
-    close(
+    TOL.close(
         y47.flows.draw,
         y47.flows.spending - y47.flows.earned - y47.flows.pk - y47.flows.ahv,
         "withdrawal bars",
@@ -561,7 +546,7 @@ fn issue_271_ak2_yearly_values_add_the_care_home() {
     assert!(row44.get("care").is_none() && row44["flows"].get("care").is_none());
     // real values: the same without inflation
     let real = yearly.real.iter().find(|x| x.year == 2045).unwrap();
-    close(real.care, 9000.0, "care real");
+    TOL.close(real.care, 9000.0, "care real");
 }
 
 /// #271: the care home costs are part of the records as written for the user interface and of the net need of the
@@ -581,15 +566,15 @@ fn issue_271_records_and_net_need_of_the_buckets() {
             .expect("refill in January")
     };
     let b44 = &jan(2044).basis;
-    close(b44.care, 0.0, "no care home in 2044");
+    TOL.close(b44.care, 0.0, "no care home in 2044");
     let b = &jan(2045).basis;
-    close(b.care, 108_000.0, "care home costs of the year");
-    close(
+    TOL.close(b.care, 108_000.0, "care home costs of the year");
+    TOL.close(
         b.expenses(),
         b.living + b.housing + b.care + b.income_tax + b.pillar3a,
         "expenses with the care home",
     );
-    close(
+    TOL.close(
         b.expenses() - b44.expenses(),
         108_000.0,
         "the care home raises the need",
@@ -637,10 +622,10 @@ fn issue_271_net_need_mid_year_with_inflation_taxes_and_guardrails() {
     let b = &refill.basis;
     assert_eq!(b.months, 6);
     let jul = rec(&r, 2045, 7);
-    close(b.care, 12.0 * 9000.0 * jul.price_index, "care home costs of the year");
+    TOL.close(b.care, 12.0 * 9000.0 * jul.price_index, "care home costs of the year");
     // income about 3'000 × 13 + 2'000 × 12 = 63'000 < care home costs: no income tax
     assert!(b.ahv + b.pk > 60_000.0, "{} {}", b.ahv, b.pk);
-    close(b.income_tax, 0.0, "estimated income tax");
+    TOL.close(b.income_tax, 0.0, "estimated income tax");
     // the spending rule: living costs of the month after the care home costs, the same in every month of the year;
     // #364: plus the 13th AHV pension in December (6 shares of July to December, extrapolated × 2 = one monthly pension)
     let living = jul.spending - jul.housing - jul.care - jul.pillar3a_in;
@@ -657,10 +642,10 @@ fn issue_271_cash_reserve_covers_the_care_home() {
     let without = run(&v);
     let x = rec(&without, 2045, 3);
     // uncovered: living costs 6'000 − AHV (with the supplement for the deferral)
-    close(x.cash, 3.0 * (6000.0 - x.ahv), "reserve without a care home");
+    TOL.close(x.cash, 3.0 * (6000.0 - x.ahv), "reserve without a care home");
     v["household"]["persons"][0]["careHome"] = care(85.0, 9000.0, false);
     let with = run(&v);
-    close(
+    TOL.close(
         rec(&with, 2045, 3).cash,
         3.0 * (6000.0 + 9000.0 - x.ahv),
         "reserve with the care home",
@@ -678,11 +663,11 @@ fn issue_271_withdrawal_includes_care_and_housing() {
     v["withdrawal"] = json!({ "strategy": "three_buckets" });
     let r = run(&v);
     let jan = rec(&r, 2045, 1);
-    close(jan.housing, 0.0, "no rent in the care home");
+    TOL.close(jan.housing, 0.0, "no rent in the care home");
     let dec = rec(&r, 2044, 12);
-    close(dec.withdrawal, dec.spending - dec.income, "withdrawal 2044");
-    close(jan.withdrawal, jan.spending - jan.income, "withdrawal 2045");
-    close(jan.spending, 6000.0 + 9000.0, "spending 2045");
+    TOL.close(dec.withdrawal, dec.spending - dec.income, "withdrawal 2044");
+    TOL.close(jan.withdrawal, jan.spending - jan.income, "withdrawal 2045");
+    TOL.close(jan.spending, 6000.0 + 9000.0, "spending 2045");
     // payment of the month in the refill of January (no taxes, no one-off amounts)
     let payment = |y: i32| {
         r.bucket_refills
@@ -691,8 +676,8 @@ fn issue_271_withdrawal_includes_care_and_housing() {
             .expect("refill")
             .payment
     };
-    close(payment(2044), rec(&r, 2044, 1).spending, "payment 2044 with the rent");
-    close(payment(2045), jan.spending, "payment 2045 with the care home");
+    TOL.close(payment(2044), rec(&r, 2044, 1).spending, "payment 2044 with the rent");
+    TOL.close(payment(2045), jan.spending, "payment 2045 with the care home");
 
     // stock share as a curve over the withdrawal rate: more expenses, lower share
     let share_at = |v: &Value, y: i32, m: u32| {
@@ -740,6 +725,6 @@ fn issue_271_bucket_payment_with_taxes() {
     );
     for b in with_tax {
         let x = rec(&r, b.month.year(), b.month.month());
-        close(b.payment, x.spending + x.taxes, "payment with taxes");
+        TOL.close(b.payment, x.spending + x.taxes, "payment with taxes");
     }
 }

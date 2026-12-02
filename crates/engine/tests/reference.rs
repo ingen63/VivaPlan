@@ -1,6 +1,7 @@
 //! Reference cases: small plans whose result is recomputed by hand (computation in the comment).
 //! They check the domain rules independently of the implementation.
 
+use crate::common::{close, plan_any_age as plan, run_first_path_any_age as run};
 use engine::batch;
 use engine::model::Plan;
 use engine::sim::{EventKind, SimResult, Simulator};
@@ -28,21 +29,6 @@ fn base() -> Value {
         "returns": { "source": "fixed", "fixed": { "stocks": 0, "bonds": 0, "inflation": 0 } },
         "taxes": { "income": [], "wealth": [], "capital": [], "propertyGain": { "brackets": [], "reduction": 0.0 } }
     })
-}
-
-fn plan(v: Value) -> Plan {
-    serde_json::from_value(crate::any_age(v)).expect("Planung gültig")
-}
-
-fn run(v: Value) -> SimResult {
-    let p = plan(v);
-    let sim = Simulator::new(&p).unwrap();
-    let paths = batch::market_paths(&p, &sim, None).unwrap();
-    sim.run(&paths[0], true)
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} statt {b}");
 }
 
 fn month(res: &SimResult, y: i32, m: u32) -> &engine::sim::MonthRecord {

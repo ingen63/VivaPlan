@@ -4,8 +4,9 @@
 //! Made-up plan that can be recomputed by hand: start 2030-01, end 2031-12, no returns, no inflation, own tables with a
 //! flat income tax of 10 %, no wealth tax.
 
+use crate::common::{close, run};
 use engine::model::Plan;
-use engine::sim::{MonthRecord, SimResult, Simulator};
+use engine::sim::{MonthRecord, SimResult};
 use engine::time::YearMonth;
 use engine::validate::{validate, Severity};
 use serde_json::{json, Value};
@@ -65,13 +66,6 @@ fn indirect(v: &mut Value, person: &str, per_year: f64) {
         "amortMode": "indirect" } ] } ] } } ] });
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let s = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn december(r: &SimResult, y: i32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(y, 12)).unwrap()
 }
@@ -79,10 +73,6 @@ fn december(r: &SimResult, y: i32) -> &MonthRecord {
 /// Deducted pillar 3a contributions of year `y`.
 fn deduction(r: &SimResult, y: i32) -> f64 {
     december(r, y).tax_basis.as_ref().expect("basis").pillar3a
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} instead of {b}");
 }
 
 /// Messages of the validation as (severity, code, field).
@@ -113,7 +103,7 @@ fn issue_152_ak1_entry_per_person() {
 /// deduction equal to the maximum of the large pillar 3a. Tax 10 % of the rest.
 #[test]
 fn issue_152_ak6_twenty_percent_at_most_the_maximum() {
-    let r = run(&base(100_000.0, 25_000.0, true));
+    let r = run(base(100_000.0, 25_000.0, true));
     close(deduction(&r, 2030), 20_000.0, "20 % of 100'000");
     close(december(&r, 2030).assessed_income, 8_000.0, "tax on 80'000");
     let mut v = base(300_000.0, 30_000.0, true);
@@ -123,7 +113,7 @@ fn issue_152_ak6_twenty_percent_at_most_the_maximum() {
     close(december(&r, 2030).assessed_income, (300_000.0 - LARGE) * 0.1, "tax");
     // Below both limits the whole contribution.
     close(
-        deduction(&run(&base(300_000.0, 30_000.0, true)), 2030),
+        deduction(&run(base(300_000.0, 30_000.0, true)), 2030),
         30_000.0,
         "whole contribution",
     );

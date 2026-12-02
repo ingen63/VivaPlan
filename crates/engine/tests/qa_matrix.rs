@@ -14,6 +14,7 @@ use engine::time::YearMonth;
 use engine::validate::Severity;
 use serde_json::{json, Value};
 
+use crate::common::{plan_any_age as plan, run_first_path_any_age as run};
 use crate::plan_builder::PlanBuilder;
 
 fn builder() -> PlanBuilder {
@@ -25,17 +26,6 @@ fn builder() -> PlanBuilder {
 
 fn base() -> Value {
     builder().build()
-}
-
-fn plan(v: &Value) -> Plan {
-    serde_json::from_value(crate::any_age(v.clone())).expect("Planung gültig")
-}
-
-fn run(v: &Value) -> SimResult {
-    let p = plan(v);
-    let sim = Simulator::new(&p).unwrap();
-    let paths = batch::market_paths(&p, &sim, None).unwrap();
-    sim.run(&paths[0], true)
 }
 
 fn errors(v: &Value) -> Vec<String> {
@@ -267,8 +257,8 @@ fn moving_retirement_moves_all_dependent_values() {
         v["pension"]["pk"] = json!({ "capital": 600_000, "at": "retire", "lumpsum": 0, "conversion": 0.05 });
         v
     };
-    let early = run(&make("2028-01"));
-    let late = run(&make("2030-01"));
+    let early = run(make("2028-01"));
+    let late = run(make("2030-01"));
     assert_eq!(
         event_month(&early, EventKind::Retirement),
         Some(YearMonth::new(2028, 1))
@@ -374,7 +364,7 @@ fn pillar_3a_payout_variants() {
         ("retire", YearMonth::new(2032, 1)),
         ("2035-03", YearMonth::new(2035, 3)),
     ] {
-        let res = run(&make(payout));
+        let res = run(make(payout));
         assert_eq!(event_month(&res, EventKind::Pillar3aPayout), Some(month), "{payout}");
         let before = res.records.iter().find(|r| r.month == month.plus(-1));
         if let Some(b) = before {
@@ -401,12 +391,12 @@ fn ahv_fixed_and_indexed() {
     };
     // #190: the monthly pension outside December; the December contains the 13th pension (2'000 with a full year).
     let monthly = |r: &engine::sim::MonthRecord| if r.month.is_december() { r.ahv / 2.0 } else { r.ahv };
-    let fixed = run(&make(false, 0.03));
+    let fixed = run(make(false, 0.03));
     assert!(
         fixed.records.iter().all(|r| (monthly(r) - 2000.0).abs() < 1e-9),
         "feste AHV darf sich nicht ändern"
     );
-    let idx = run(&make(true, 0.03));
+    let idx = run(make(true, 0.03));
     assert!((idx.records[0].ahv - 2000.0).abs() < 1e-9);
     assert!(idx.records[12].ahv > idx.records[10].ahv, "Teuerung wirkt im Januar");
     // #284: 01.2031 by the mixed index (1.03 + 1.03 × 1.005) / 2 with the default real wage growth 0.5 %

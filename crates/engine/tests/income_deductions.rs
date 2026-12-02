@@ -3,8 +3,9 @@
 //! Made-up plan that can be recomputed by hand: start 2030-01, end 2031-12, no returns, no inflation, earned income
 //! 100'000 per year, own tables with a flat income tax of 10 % (tax = 10 % of the taxable income), no wealth tax.
 
+use crate::common::{close, run};
 use engine::model::Plan;
-use engine::sim::{MonthRecord, SimResult, Simulator, TaxBasis};
+use engine::sim::{MonthRecord, SimResult, TaxBasis};
 use engine::taxdata;
 use engine::time::YearMonth;
 use engine::validate::{validate, Severity};
@@ -39,13 +40,6 @@ fn location(canton: &str, bfs: u32, income: f64) -> Value {
     v
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let s = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn december(r: &SimResult, y: i32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(y, 12)).unwrap()
 }
@@ -57,10 +51,6 @@ fn tax(r: &SimResult, y: i32) -> f64 {
 
 fn basis(r: &SimResult, y: i32) -> &TaxBasis {
     december(r, y).tax_basis.as_ref().expect("basis of the income tax")
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} instead of {b}");
 }
 
 fn own(amount: f64, rate: f64) -> Value {
@@ -298,7 +288,7 @@ fn issue_131_ak13_existing_plans_unchanged() {
         assert_eq!(a.assessed_income, b.assessed_income, "{}", a.month);
     }
 
-    let r = run(&base());
+    let r = run(base());
     assert!(r.records.iter().all(|x| x.tax_basis.is_none()));
     let plan: Plan = serde_json::from_value(base()).unwrap();
     let out = serde_json::to_value(&plan).unwrap();
@@ -380,7 +370,7 @@ fn issue_131_net_need_uses_the_same_deductions() {
         "withdrawal": { "strategy": "three_buckets", "buckets": { "cashYears": 2, "bondYears": 1, "refillThreshold": -1 } }
     });
     let need = |v: &Value, y: i32, m: u32| {
-        let r = run(&crate::any_age(v.clone()));
+        let r = run(crate::any_age(v.clone()));
         r.bucket_refills
             .iter()
             .find(|x| x.month == YearMonth::new(y, m))
@@ -612,7 +602,7 @@ fn issue_230_ak5_net_need_ongoing_only() {
         "withdrawal": { "strategy": "three_buckets", "buckets": { "cashYears": 2, "bondYears": 1, "refillThreshold": -1 } }
     });
     let need = |v: &Value| {
-        let r = run(&crate::any_age(v.clone()));
+        let r = run(crate::any_age(v.clone()));
         r.bucket_refills
             .iter()
             .find(|x| x.month == YearMonth::new(2031, 1))
@@ -624,7 +614,7 @@ fn issue_230_ak5_net_need_ongoing_only() {
     v["taxes"]["oneOffDeductions"] = json!([{ "year": 2031, "label": "", "amount": 50_000 }]);
     assert_eq!(need(&v), without, "one-off: not in the estimate");
     // the one-off counts in the assessment of its tax year
-    let r = run(&crate::any_age(v.clone()));
+    let r = run(crate::any_age(v.clone()));
     close(basis(&r, 2031).one_off, 50_000.0, "assessment 2031");
     v["taxes"]["deductions"][0]["extra"] = json!(10_000);
     assert!(need(&v) < without - 1.0, "extra lowers the estimated income tax");

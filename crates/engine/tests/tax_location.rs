@@ -10,6 +10,7 @@
 //! (`tax_cantonal_calculators.rs`). For the cantons without a calculator of their own (BE, SO, BL, SH, FR, OW, UR, GL,
 //! AR) these cases are the only comparison with a calculation outside VivaPlan.
 
+use crate::common::run;
 use engine::model::{Church, ManualMultipliers, Plan, TaxLocation, TaxMode};
 use engine::sim::{MonthRecord, SimResult, Simulator};
 use engine::tax;
@@ -458,13 +459,6 @@ fn base(married: bool) -> Value {
     v
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let s = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(y, m)).unwrap()
 }
@@ -476,7 +470,7 @@ fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
 fn issue_63_ak5_simulation_uses_location_and_married_tariffs() {
     let data = taxdata::builtin();
     for married in [false, true] {
-        let r = run(&base(married));
+        let r = run(base(married));
         let year: f64 = r
             .records
             .iter()
@@ -495,7 +489,7 @@ fn issue_63_ak5_simulation_uses_location_and_married_tariffs() {
         let wealth = rec(&r, 2041, 5).tax_wealth;
         assert!(wealth > 0.0 && wealth < 10_000.0, "wealth tax {wealth}");
     }
-    let (s, m) = (run(&base(false)), run(&base(true)));
+    let (s, m) = (run(base(false)), run(base(true)));
     assert!(
         rec(&m, 2041, 5).tax_income < rec(&s, 2041, 5).tax_income,
         "tariff for married couples is lower"

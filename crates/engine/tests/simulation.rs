@@ -17,16 +17,6 @@ fn base() -> Value {
     PlanBuilder::new("Test").dates("2030-01", "2040-01", "2031-12").build()
 }
 
-fn plan(v: Value) -> Plan {
-    serde_json::from_value(crate::any_age(v)).expect("Planung gültig")
-}
-
-fn run(p: &Plan) -> engine::sim::SimResult {
-    let sim = Simulator::new(p).unwrap();
-    let paths = batch::market_paths(p, &sim, None).unwrap();
-    sim.run(&paths[0], true)
-}
-
 #[test]
 fn money_runs_out_after_twelve_months() {
     let mut v = base();
@@ -835,6 +825,7 @@ fn one_variation_step_can_be_selected_for_a_single_run() {
 
 // ---------- Property events (purchase, sale, emergency sale, renewal) in one list ----------
 
+use crate::common::{plan_any_age as plan, run_first_path as run};
 use engine::sim::{PropertyEvent, PropertyEventKind};
 
 fn of_kind(res: &engine::sim::SimResult, kind: PropertyEventKind) -> Vec<&PropertyEvent> {

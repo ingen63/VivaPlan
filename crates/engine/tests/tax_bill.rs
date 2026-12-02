@@ -4,11 +4,15 @@
 
 use std::path::Path;
 
+use crate::common::Tol;
 use engine::api;
 use engine::digest::{self, StoredRun};
 use engine::taxbill::{self, TaxBill, TaxBillOut, TaxBillResult};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
+
+/// #392/AK3: absolute as before: tax amounts to the centime.
+const TOL: Tol = Tol::abs(0.01);
 
 fn ym(s: &str) -> YearMonth {
     s.parse().unwrap()
@@ -46,10 +50,6 @@ fn result(v: &Value, b: &Value) -> TaxBillResult {
         out.error
     );
     out.result.expect("result")
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 0.01, "{what}: {a} ≠ {b}");
 }
 
 /// Yearly values (nominal) of the preview of `v`.
@@ -103,7 +103,7 @@ fn issue_274_ak2_ak3_rows_until_and_from_the_retirement() {
     let working = r.working.expect("standard deduction with earned income");
     assert_eq!(r.working_year, Some(2026));
     assert!(working > 2_000.0 && working < 25_000.0, "{working}");
-    close(r.rest, 25_000.0 - working, "rest");
+    TOL.close(r.rest, 25_000.0 - working, "rest");
     assert_eq!(r.retired_year, Some(2031));
     let retired = r.retired.expect("standard deduction without earned income");
     assert!(retired > 0.0 && retired < working, "{retired} {working}");
@@ -129,17 +129,17 @@ fn issue_274_ak2_ak3_rows_until_and_from_the_retirement() {
     assert_eq!((b.proposal_canton, b.extra, b.tax_bill), (0.0, 0.0, Some(2025)));
     assert!(b.own > 25_000.0, "own value grows with the prices: {}", b.own);
     let index = price(2027);
-    close(b.taxable_canton, b.income - 25_000.0 * index, "until the retirement");
+    TOL.close(b.taxable_canton, b.income - 25_000.0 * index, "until the retirement");
     let b = at(2033).basis.as_ref().expect("basis 2033");
     assert_eq!((b.own, b.tax_bill), (0.0, Some(2025)));
     assert!(b.proposal_canton > 0.0 && b.extra > 0.0, "{b:?}");
     // retired standard deduction and rest of the prices of the start grow with the same index
-    close(
+    TOL.close(
         b.extra / b.proposal_canton,
         r.rest / retired,
         "rest and standard deduction in the same prices",
     );
-    close(
+    TOL.close(
         b.taxable_canton,
         b.income - b.proposal_canton - b.extra,
         "from the retirement",
@@ -154,8 +154,8 @@ fn issue_274_ak2_pillar3a_counts_once() {
     v["pillar3a"] = json!([{ "person": "A", "balance": 50_000, "rate": 0.01, "contribution": 7_000 }]);
     let r = result(&v, &bill(2025, 120_000.0, 95_000.0, 600_000.0, None));
     assert!(r.pillar3a > 6_000.0 && r.pillar3a <= 7_258.0, "{}", r.pillar3a);
-    close(r.own + r.pillar3a, 25_000.0, "own value + pillar 3a");
-    close(r.rest, (r.own - r.working.unwrap()).max(0.0), "rest without pillar 3a");
+    TOL.close(r.own + r.pillar3a, 25_000.0, "own value + pillar 3a");
+    TOL.close(r.rest, (r.own - r.working.unwrap()).max(0.0), "rest without pillar 3a");
 }
 
 /// #274/AK4: retirement before the start: one row from the start with the deduction, no rest.
@@ -281,7 +281,7 @@ fn issue_274_ak6_check_with_the_total_of_the_taxes() {
         .check
         .expect("check");
     assert!(c.estimate > 5_000.0 && c.estimate < 40_000.0, "{}", c.estimate);
-    close(c.deviation, c.estimate / 10_000.0 - 1.0, "deviation");
+    TOL.close(c.deviation, c.estimate / 10_000.0 - 1.0, "deviation");
     let at = |total: f64| {
         result(&v, &bill(2025, 120_000.0, 95_000.0, 600_000.0, Some(total)))
             .check
@@ -296,7 +296,7 @@ fn issue_274_ak6_check_with_the_total_of_the_taxes() {
     let c2 = result(&other, &bill(2025, 120_000.0, 95_000.0, 600_000.0, Some(10_000.0)))
         .check
         .expect("check");
-    close(c2.estimate, c.estimate, "same taxable values, same estimate");
+    TOL.close(c2.estimate, c.estimate, "same taxable values, same estimate");
     // a higher taxable wealth raises the estimate (wealth tax)
     let c3 = result(&v, &bill(2025, 120_000.0, 95_000.0, 900_000.0, Some(10_000.0)))
         .check
@@ -319,7 +319,7 @@ fn issue_274_ak5_wealth_without_properties() {
     );
     assert!(w.plan > 500_000.0, "{}", w.plan);
     let lower = result(&v, &bill(2025, 1.0, 1.0, w.plan - 100_000.0, None)).wealth;
-    close(lower.difference, -100_000.0, "difference");
+    TOL.close(lower.difference, -100_000.0, "difference");
     assert_eq!(
         serde_json::to_value(&lower.proposal).unwrap(),
         json!({ "kind": "wealthDeduction", "amount": 100_000.0 })
@@ -386,7 +386,7 @@ fn issue_274_ak5_wealth_allowance_from_the_curve() {
         (100_000.0, 0.001),
         (150_000.0, 0.002),
     ]);
-    close(r.wealth_allowance(), 75_000.0, "traced back");
+    TOL.close(r.wealth_allowance(), 75_000.0, "traced back");
     // never below the last grid point without a rate
     let r = resolved(vec![
         (0.0, 0.0),
@@ -394,17 +394,17 @@ fn issue_274_ak5_wealth_allowance_from_the_curve() {
         (100_000.0, 0.001),
         (150_000.0, 0.002),
     ]);
-    close(r.wealth_allowance(), 90_000.0, "clamped");
+    TOL.close(r.wealth_allowance(), 90_000.0, "clamped");
     // without a next grid point: the last without a rate
     let r = resolved(vec![(0.0, 0.0), (50_000.0, 0.0), (100_000.0, 0.001)]);
-    close(r.wealth_allowance(), 50_000.0, "no marginal rate");
+    TOL.close(r.wealth_allowance(), 50_000.0, "no marginal rate");
     // a rate from the first grid point: none; no rate at all: the whole curve
-    close(
+    TOL.close(
         resolved(vec![(0.0, 0.001), (1.0, 0.001)]).wealth_allowance(),
         0.0,
         "rate from 0",
     );
-    close(
+    TOL.close(
         resolved(vec![(0.0, 0.0), (80_000.0, 0.0)]).wealth_allowance(),
         80_000.0,
         "no rate",
@@ -439,12 +439,12 @@ fn issue_274_ak3_working_year_and_prices() {
     assert_eq!(r.working_year, Some(2027), "first full year");
     let y = yearly_both(&v);
     let real = y.real.iter().find(|r| r.year == 2027).unwrap().basis.clone().unwrap();
-    close(
+    TOL.close(
         r.working.unwrap(),
         real.proposal_canton,
         "standard deduction in prices of the start",
     );
-    close(r.pillar3a, real.pillar3a, "pillar 3a in prices of the start");
+    TOL.close(r.pillar3a, real.pillar3a, "pillar 3a in prices of the start");
     // without «tariffs with inflation» the amounts of the year
     v["taxes"]["indexed"] = json!(false);
     let r = result(&v, &bill(2025, 120_000.0, 95_000.0, 600_000.0, None));
@@ -455,7 +455,7 @@ fn issue_274_ak3_working_year_and_prices() {
         .unwrap()
         .basis
         .unwrap();
-    close(r.working.unwrap(), nominal.proposal_canton, "nominal");
+    TOL.close(r.working.unwrap(), nominal.proposal_canton, "nominal");
     assert!(
         nominal.proposal_canton > real.proposal_canton,
         "the earned income grows with the prices"
@@ -475,17 +475,17 @@ fn issue_274_ak5_ak6_values_by_hand() {
     let v = plan("2026-01");
     let out = api::preview(&v, Path::new("."), None);
     let r = result(&v, &bill(2025, 120_000.0, 95_000.0, 450_000.0, Some(10_000.0)));
-    close(
+    TOL.close(
         r.wealth.plan,
         out.wealth_tax[0].taxable - r.wealth.allowance,
         "plan after the social deductions",
     );
-    close(r.wealth.difference, 450_000.0 - r.wealth.plan, "difference");
+    TOL.close(r.wealth.difference, 450_000.0 - r.wealth.plan, "difference");
     let loc: engine::model::TaxLocation =
         serde_json::from_value(json!({ "canton": "ZH", "municipality": 261, "church": "none" })).unwrap();
     let z = engine::taxdata::builtin().resolve(&loc, false).unwrap();
     let expected = z.income_tax_on(95_000.0, 95_000.0, 1.0) + z.wealth_tax(450_000.0 + r.wealth.allowance, 1.0);
-    close(r.check.unwrap().estimate, expected, "estimate");
+    TOL.close(r.check.unwrap().estimate, expected, "estimate");
     assert!(result(&v, &bill(2025, 120_000.0, 95_000.0, 450_000.0, Some(0.0)))
         .check
         .is_none());
@@ -519,7 +519,7 @@ fn issue_274_ak2_no_pension_fund_payout_but_earned_income() {
     let r = result(&v, &bill(2025, 120_000.0, 95_000.0, 600_000.0, None));
     assert!(!r.retired_before_start);
     let working = r.working.expect("standard deduction with earned income");
-    close(r.rest, 25_000.0 - working, "rest");
+    TOL.close(r.rest, 25_000.0 - working, "rest");
     let rows = serde_json::to_value(&r.deductions).unwrap();
     assert_eq!(rows.as_array().unwrap().len(), 2, "{rows}");
     assert_eq!(rows[1]["from"], "2031-01");

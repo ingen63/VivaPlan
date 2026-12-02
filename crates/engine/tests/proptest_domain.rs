@@ -291,19 +291,19 @@ fn plan(h: &Household) -> Value {
 }
 
 /// The single path with fixed returns; `None` if the input validation reports an error.
-fn run(v: &Value) -> Option<(Simulator, SimResult)> {
-    let p: Plan = serde_json::from_value(v.clone()).expect("erzeugte Planung ist lesbar");
+fn run_valid(v: &Value) -> Option<(Simulator, SimResult)> {
+    let p: Plan = serde_json::from_value(v.clone()).expect("generated plan readable");
     if validate::validate(&p).iter().any(|i| i.severity == Severity::Error) {
         return None;
     }
-    let sim = Simulator::new(&p).expect("ohne Prüffehler muss der Simulator starten");
+    let sim = Simulator::new(&p).expect("without validation errors the simulator starts");
     let path = engine::market::fixed_path(&sim.fixed, sim.start, sim.months());
     let res = sim.run(&path, true);
     Some((sim, res))
 }
 
 fn run_or_reject(v: &Value) -> Result<(Simulator, SimResult), TestCaseError> {
-    run(v).ok_or_else(|| TestCaseError::reject("Prüffehler"))
+    run_valid(v).ok_or_else(|| TestCaseError::reject("Prüffehler"))
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -588,7 +588,7 @@ fn household_340() -> Household {
 #[test]
 fn issue_340_ak2_negative_liquid_wealth_with_home_is_warned() {
     let h = household_340();
-    let (_, res) = run(&plan(&h)).expect("Plan ohne Prüffehler");
+    let (_, res) = run_valid(&plan(&h)).expect("Plan ohne Prüffehler");
     let first = res
         .records
         .iter()
@@ -617,7 +617,7 @@ fn issue_366_ak1_no_warning_when_emergency_sale_is_triggered() {
     };
     let mut v = plan(&h);
     v["realestate"]["emergencyMonths"] = json!(1);
-    let (_, res) = run(&v).expect("Plan ohne Prüffehler");
+    let (_, res) = run_valid(&v).expect("Plan ohne Prüffehler");
     let first = res
         .records
         .iter()
@@ -647,8 +647,8 @@ fn issue_366_ak1_no_warning_when_emergency_sale_is_triggered() {
 #[test]
 fn issue_352_ak3_more_income_less_forced_repayment() {
     let h = household_352();
-    let (_, base) = run(&plan(&h)).expect("Plan ohne Prüffehler");
-    let (_, richer) = run(&plan(&Household {
+    let (_, base) = run_valid(&plan(&h)).expect("Plan ohne Prüffehler");
+    let (_, richer) = run_valid(&plan(&Household {
         income: h.income * 1.1,
         ..h.clone()
     }))
@@ -673,8 +673,8 @@ fn issue_352_ak3_more_income_less_forced_repayment() {
         ..h.clone()
     };
     assert!(!debt_costs_more(&h0));
-    let (_, b0) = run(&plan(&h0)).expect("Plan ohne Prüffehler");
-    let (_, r0) = run(&plan(&Household {
+    let (_, b0) = run_valid(&plan(&h0)).expect("Plan ohne Prüffehler");
+    let (_, r0) = run_valid(&plan(&Household {
         income: h0.income * 1.1,
         ..h0.clone()
     }))
@@ -711,9 +711,9 @@ fn household_352() -> Household {
 fn issue_353_ak3_more_spending_without_exception() {
     let h = household_352();
     assert!(debt_costs_more(&h));
-    let (_, base) = run(&plan(&h)).expect("Plan ohne Prüffehler");
+    let (_, base) = run_valid(&plan(&h)).expect("Plan ohne Prüffehler");
     assert!(forced_repayment(&base) > 0.0, "Pflicht-Amortisation bei der Erneuerung");
-    let (_, spender) = run(&plan(&Household {
+    let (_, spender) = run_valid(&plan(&Household {
         spending: h.spending * 1.1,
         ..h.clone()
     }))
@@ -734,8 +734,8 @@ fn issue_353_ak3_higher_returns_without_exception() {
         ..h.clone()
     };
     assert!(debt_costs_more(&h) && debt_costs_more(&better_h));
-    let (_, base) = run(&plan(&h)).expect("Plan ohne Prüffehler");
-    let (_, better) = run(&plan(&better_h)).expect("Plan ohne Prüffehler");
+    let (_, base) = run_valid(&plan(&h)).expect("Plan ohne Prüffehler");
+    let (_, better) = run_valid(&plan(&better_h)).expect("Plan ohne Prüffehler");
     assert!(forced_repayment(&base) > 0.0, "Pflicht-Amortisation bei der Erneuerung");
     assert!(emergency_sales(&base) == emergency_sales(&better));
     assert!(not_less(&better, &base, false, "höhere Rendite").is_ok());

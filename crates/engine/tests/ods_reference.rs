@@ -5,11 +5,15 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::common::Tol;
 use calamine::{open_workbook_auto, Data, Reader};
 use engine::batch;
 use engine::model::Plan;
 use engine::sim::Simulator;
 use serde_json::{json, Value};
+
+/// #392/AK3: the spreadsheet rounds to the centime; for large sums a relative part of 1e-9.
+const TOL: Tol = Tol::new(0.01, 1e-9);
 
 fn ods() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/Test Retirement.ods")
@@ -130,13 +134,6 @@ fn engine_liquid_without_13th_ahv(v: &Value) -> Vec<f64> {
         .collect()
 }
 
-fn close(a: f64, b: f64, what: &str) {
-    assert!(
-        (a - b).abs() <= 0.01 + 1e-9 * b.abs(),
-        "{what}: Programm {a} statt Tabelle {b}"
-    );
-}
-
 /// Sheet 1 (without return): all 604 months match to the centime, also after amortization and the house sale
 /// (the spreadsheet no longer cuts wealth off at 0 and sells the house only once).
 #[test]
@@ -148,7 +145,7 @@ fn sheet1_matches_month_by_month_over_the_whole_horizon() {
     assert!(early < legal && legal < amort && amort < sale);
     assert_eq!(liquid.len(), s.rows() - 2);
     for (k, &l) in liquid.iter().enumerate() {
-        close(l, s.num('E', k + 3), &format!("Monat {} (Zeile {})", month(k), k + 3));
+        TOL.close(l, s.num('E', k + 3), &format!("Monat {} (Zeile {})", month(k), k + 3));
     }
     // At the amortization wealth is briefly negative (mortgage 500'000 > wealth); the sale covers it.
     assert!(s.num('E', amort + 3) < 0.0 && liquid[amort] < 0.0);
@@ -185,7 +182,7 @@ fn sheet2_matches_until_early_retirement() {
     let (v, early, _, _, _) = plan_of(&s, s.num('J', 2));
     let liquid = engine_liquid(&v);
     for (k, &l) in liquid.iter().enumerate().take(early) {
-        close(l, s.num('E', k + 3), &format!("Monat {}", month(k)));
+        TOL.close(l, s.num('E', k + 3), &format!("Monat {}", month(k)));
     }
 }
 

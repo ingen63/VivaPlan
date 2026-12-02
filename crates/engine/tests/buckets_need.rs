@@ -5,6 +5,7 @@
 //! included: one-off expenses, amortization, property purchases, special taxes. Target buckets 1 and 2 = years × net need.
 //! The balances in `before`/`after` of the logs apply before the month's expenses.
 
+use crate::common::{close, run_first_path_any_age as run};
 use engine::batch;
 use engine::model::Plan;
 use engine::sim::{BucketRefill, EventKind, SimResult, Simulator};
@@ -36,13 +37,6 @@ fn base() -> Value {
 /// #198/AK2: Net need of [`base`]: 100'000 + 24'000 + 4'119.05 − 32'500 − 54'000.
 const NEED: f64 = 41_619.05;
 
-fn run(v: Value) -> SimResult {
-    let p: Plan = serde_json::from_value(crate::any_age(v)).expect("Planung gültig");
-    let sim = Simulator::new(&p).unwrap();
-    let paths = batch::market_paths(&p, &sim, None).unwrap();
-    sim.run(&paths[0], true)
-}
-
 fn find<'a>(res: &'a SimResult, trigger: &str, y: i32, m: u32) -> &'a BucketRefill {
     res.bucket_refills
         .iter()
@@ -52,10 +46,6 @@ fn find<'a>(res: &'a SimResult, trigger: &str, y: i32, m: u32) -> &'a BucketRefi
 
 fn january(res: &SimResult, y: i32) -> &BucketRefill {
     find(res, "Januar", y, 1)
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} statt {b}");
 }
 
 /// No bucket ever falls below 0 (at the end of the month and in all logs).

@@ -139,6 +139,12 @@ den Rechenkern) und die Darstellung der Grafiken im Detail (Sichtkontrolle mit B
 Alle Dateien in `crates/engine/tests/` sind Module der einen Testdatei `all.rs` (#43); eine neue Datei muss dort
 eingetragen werden, sonst schlägt ein Test fehl.
 
+**Gemeinsame Hilfsfunktionen (#392):** `crates/engine/tests/common/mod.rs` rechnet eine Planung mit festen Renditen
+(`run`, `run_plan`, `run_with` mit geändertem Pfad, `run_first_path` für den ersten Pfad der Renditequelle, je mit
+`*_any_age` für offene Altersgrenzen) und vergleicht mit Toleranz (`close` relativ 1e-6, `close_abs`, `Tol::abs`,
+`Tol::rel`, `Tol::new`). Eine Datei, die bewusst anders vergleicht, legt `const TOL: Tol` mit dem Grund im
+Doku-Kommentar an. Eigene Funktionen `run` oder `close` in einer Testdatei meldet ein Test (`common::issue_392_ak2_…`).
+
 **Temporäre Dateien:** Rust-Tests legen Ordner und Dateien nur über `tempfile` an
 (`tempfile::Builder::new().prefix("vivaplan-…-").tempdir()`), nie selbst unter `std::env::temp_dir()`. Der Ordner wird
 gelöscht, sobald der zurückgegebene `TempDir` endet, auch wenn der Test fehlschlägt. Die Hilfen `tmp(…)` geben deshalb

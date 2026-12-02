@@ -1,16 +1,16 @@
 //! #307: Mortgage rates follow the interest and inflation environment of the path.
 
-use engine::batch;
 use engine::calibrate::{self, corr};
 use engine::market::{self, DataSet, FixedCurves};
 use engine::model::{Investment, ParametricParams, Plan};
 use engine::montecarlo::{Bootstrap, Parametric};
 use engine::rates::RateHistory;
 use engine::resolve::Curve;
-use engine::sim::{EventKind, PropertyEventKind, SimResult, Simulator};
+use engine::sim::{EventKind, PropertyEventKind, SimResult};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
 
+use crate::common::run_first_path as run;
 use crate::plan_builder::PlanBuilder;
 
 /// The series of the default investment strategy (world stocks, federal bonds 10 years), as the simulation uses it.
@@ -46,12 +46,6 @@ fn plan(period: Value, income: f64, affordability: Option<Value>) -> Plan {
         v["realestate"]["affordability"] = a;
     }
     serde_json::from_value(crate::any_age(v)).unwrap()
-}
-
-fn run(p: &Plan) -> SimResult {
-    let sim = Simulator::new(p).unwrap();
-    let paths = batch::market_paths(p, &sim, None).unwrap();
-    sim.run(&paths[0], true)
 }
 
 fn renewal_text(r: &SimResult) -> String {

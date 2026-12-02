@@ -4,11 +4,15 @@
 //! months 1.02^(n/12)), no returns, no taxes (except where noted). Hand values with 2 %: after 12 months × 1.02,
 //! after 5 years × 1.104081 (40 000 → 44 163.23, 2 500 → 2 760.20).
 
+use crate::common::{plan_any_age as plan, run_any_age as run, Tol};
 use engine::api;
 use engine::model::Plan;
-use engine::sim::{MonthRecord, SimResult, Simulator};
+use engine::sim::{MonthRecord, SimResult};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
+
+/// #392/AK3: absolute as before: the expected amounts are given to the centime.
+const TOL: Tol = Tol::abs(0.01);
 
 fn base() -> Value {
     json!({
@@ -30,22 +34,8 @@ fn base() -> Value {
     })
 }
 
-fn plan(v: &Value) -> Plan {
-    serde_json::from_value(crate::any_age(v.clone())).expect("plan readable")
-}
-
-fn run(v: &Value) -> SimResult {
-    let s = Simulator::new(&plan(v)).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(y, m)).unwrap()
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 0.01, "{what}: {a} instead of {b}");
 }
 
 fn rent(from: &str) -> Value {
@@ -59,28 +49,28 @@ fn issue_306_ak1_amounts_grow_with_inflation() {
     v["household"]["persons"][0]["careHome"] = json!({ "at": "2032-01", "monthly": 9000 });
     let r = run(&v);
     let jan31 = rec(&r, 2031, 1);
-    close(jan31.price_index, 1.02, "price index after 12 months");
-    close(jan31.ledger.living, 5100.0, "living costs");
-    close(jan31.earned, 6120.0, "earned income");
-    close(jan31.ledger.pk_contributions, 1020.0, "pension fund contributions");
-    close(jan31.pillar3a_in, 510.0, "pillar 3a contribution");
+    TOL.close(jan31.price_index, 1.02, "price index after 12 months");
+    TOL.close(jan31.ledger.living, 5100.0, "living costs");
+    TOL.close(jan31.earned, 6120.0, "earned income");
+    TOL.close(jan31.ledger.pk_contributions, 1020.0, "pension fund contributions");
+    TOL.close(jan31.pillar3a_in, 510.0, "pillar 3a contribution");
     // #284: the AHV follows the mixed index (real wage growth 0.5 % by default) in odd years, also before the payout
     let mix = |n: i32| (1.02_f64.powi(n) + (1.02_f64 * 1.005).powi(n)) / 2.0;
     // early payout at 58 (birth 1975-01): reduced by 13.6 %, in whole francs
     let paid = |b: f64| b + (b * -0.136).round();
-    close(rec(&r, 2033, 1).ahv, paid(2000.0 * mix(3)), "AHV pension at the payout");
-    close(
+    TOL.close(rec(&r, 2033, 1).ahv, paid(2000.0 * mix(3)), "AHV pension at the payout");
+    TOL.close(
         rec(&r, 2034, 1).ahv,
         rec(&r, 2033, 6).ahv,
         "AHV pension unchanged in an even year",
     );
-    close(
+    TOL.close(
         rec(&r, 2035, 1).ahv,
         paid(2000.0 * mix(5)),
         "AHV pension adjusted in an odd year",
     );
-    close(rec(&r, 2032, 1).care, 9363.6, "care home");
-    close(rec(&r, 2035, 1).ledger.extras, -44_163.23, "one-off amount");
+    TOL.close(rec(&r, 2032, 1).care, 9363.6, "care home");
+    TOL.close(rec(&r, 2035, 1).ledger.extras, -44_163.23, "one-off amount");
 }
 
 /// #306/AK1: One-off deductions from income and wealth grow until their tax year (index of December 2035
@@ -92,8 +82,8 @@ fn issue_306_ak1_one_off_deductions_grow_with_inflation() {
     v["taxes"]["oneOffWealthDeductions"] = json!([{ "year": 2035, "label": "Schuld", "amount": 20_000 }]);
     let r = run(&v);
     let b = rec(&r, 2035, 12).tax_basis.as_ref().expect("basis of the income tax");
-    close(b.one_off, 11_243.06, "one-off deduction from income");
-    close(
+    TOL.close(b.one_off, 11_243.06, "one-off deduction from income");
+    TOL.close(
         b.wealth.as_ref().expect("basis of the wealth").one_off,
         22_486.11,
         "one-off deduction from wealth",
@@ -102,8 +92,8 @@ fn issue_306_ak1_one_off_deductions_grow_with_inflation() {
     v["taxes"]["oneOffWealthIndexed"] = json!(false);
     let r = run(&v);
     let b = rec(&r, 2035, 12).tax_basis.as_ref().unwrap();
-    close(b.one_off, 10_000.0, "exception nominal (income)");
-    close(
+    TOL.close(b.one_off, 10_000.0, "exception nominal (income)");
+    TOL.close(
         b.wealth.as_ref().unwrap().one_off,
         20_000.0,
         "exception nominal (wealth)",
@@ -116,8 +106,8 @@ fn issue_306_ak2_pension_fund_pension_stays_nominal() {
     let mut v = base();
     v["pension"]["pk"] = json!({ "capital": 600_000, "at": "start", "lumpsum": 0, "conversion": 0.05 });
     let r = run(&v);
-    close(rec(&r, 2030, 6).pk_pension, 2500.0, "pension 2030");
-    close(rec(&r, 2038, 6).pk_pension, 2500.0, "pension 2038");
+    TOL.close(rec(&r, 2030, 6).pk_pension, 2500.0, "pension 2030");
+    TOL.close(rec(&r, 2038, 6).pk_pension, 2500.0, "pension 2038");
 }
 
 /// #306/AK3: A rent in today's prices grows until moving in (2 500 → 2 760.20 after 5 years) and then stays nominal;
@@ -127,12 +117,12 @@ fn issue_306_ak3_rent_grows_until_moving_in() {
     let mut v = base();
     v["realestate"] = json!({ "properties": [rent("2035-01")] });
     let r = run(&v);
-    close(rec(&r, 2035, 1).housing, 2760.20, "rent at moving in");
-    close(rec(&r, 2038, 6).housing, 2760.20, "rent after moving in");
+    TOL.close(rec(&r, 2035, 1).housing, 2760.20, "rent at moving in");
+    TOL.close(rec(&r, 2038, 6).housing, 2760.20, "rent after moving in");
     v["realestate"] = json!({ "properties": [rent("start")] });
     let r = run(&v);
-    close(rec(&r, 2030, 1).housing, 2500.0, "running rent at the start");
-    close(rec(&r, 2036, 1).housing, 2500.0, "running rent later");
+    TOL.close(rec(&r, 2030, 1).housing, 2500.0, "running rent at the start");
+    TOL.close(rec(&r, 2036, 1).housing, 2500.0, "running rent later");
 }
 
 /// #306/AK4: Every amount of AK1 can be set to «nominal, without inflation»; the rent «nominal» stays at the entered
@@ -149,22 +139,22 @@ fn issue_306_ak4_exceptions_keep_amounts_nominal() {
     v["pillar3a"][0]["contributionIndexed"] = json!(false);
     let r = run(&v);
     let jan31 = rec(&r, 2031, 1);
-    close(jan31.ledger.living, 5000.0, "living costs");
-    close(jan31.earned, 6000.0, "earned income");
-    close(jan31.ledger.pk_contributions, 1000.0, "pension fund contributions");
-    close(jan31.pillar3a_in, 500.0, "pillar 3a contribution");
-    close(rec(&r, 2034, 1).ahv / rec(&r, 2033, 6).ahv, 1.0, "AHV pension");
-    close(rec(&r, 2032, 1).care, 9000.0, "care home");
-    close(rec(&r, 2035, 1).ledger.extras, -40_000.0, "one-off amount");
+    TOL.close(jan31.ledger.living, 5000.0, "living costs");
+    TOL.close(jan31.earned, 6000.0, "earned income");
+    TOL.close(jan31.ledger.pk_contributions, 1000.0, "pension fund contributions");
+    TOL.close(jan31.pillar3a_in, 500.0, "pillar 3a contribution");
+    TOL.close(rec(&r, 2034, 1).ahv / rec(&r, 2033, 6).ahv, 1.0, "AHV pension");
+    TOL.close(rec(&r, 2032, 1).care, 9000.0, "care home");
+    TOL.close(rec(&r, 2035, 1).ledger.extras, -40_000.0, "one-off amount");
 
     let mut v = base();
     let mut p = rent("2035-01");
     p["inflationRent"] = json!(false);
     v["realestate"] = json!({ "properties": [p.clone()] });
-    close(rec(&run(&v), 2036, 1).housing, 2500.0, "rent nominal");
+    TOL.close(rec(&run(&v), 2036, 1).housing, 2500.0, "rent nominal");
     p["inflationRent"] = json!(true);
     v["realestate"] = json!({ "properties": [p] });
-    close(
+    TOL.close(
         rec(&run(&v), 2036, 1).housing,
         2500.0 * 1.02f64.powi(6),
         "rent throughout",
@@ -179,14 +169,14 @@ fn issue_306_ak4_property_value_and_fix_costs() {
         "fixCosts": 800, "sell": "never" });
     v["realestate"] = json!({ "properties": [flat.clone()] });
     let r = run(&v);
-    close(rec(&r, 2031, 1).property_value, 612_000.0, "value with inflation");
-    close(rec(&r, 2031, 1).housing, 816.0, "fix costs with inflation");
+    TOL.close(rec(&r, 2031, 1).property_value, 612_000.0, "value with inflation");
+    TOL.close(rec(&r, 2031, 1).housing, 816.0, "fix costs with inflation");
     flat["inflationValue"] = json!(false);
     flat["inflationFixCosts"] = json!(false);
     v["realestate"] = json!({ "properties": [flat] });
     let r = run(&v);
-    close(rec(&r, 2031, 1).property_value, 600_000.0, "value nominal");
-    close(rec(&r, 2031, 1).housing, 800.0, "fix costs nominal");
+    TOL.close(rec(&r, 2031, 1).property_value, 600_000.0, "value nominal");
+    TOL.close(rec(&r, 2031, 1).housing, 800.0, "fix costs nominal");
 }
 
 /// Older plan without the marker with every kind of amount: earned income, contributions, one-off amounts and
@@ -290,13 +280,13 @@ fn issue_306_ak7_pillar3a_contribution_at_most_the_maximum() {
     let mut v = base();
     v["pillar3a"][0]["contribution"] = json!(7258);
     let r = run(&v);
-    close(rec(&r, 2031, 6).pillar3a_in, 616.93, "maximum 2031 = 7 258 × 1.02 / 12");
+    TOL.close(rec(&r, 2031, 6).pillar3a_in, 616.93, "maximum 2031 = 7 258 × 1.02 / 12");
     assert!(
         rec(&r, 2031, 6).price_index > 1.02 + 1e-6,
         "the contribution alone would be higher"
     );
     v["taxes"]["pillar3aMaxIndexed"] = json!(false);
-    close(rec(&run(&v), 2031, 6).pillar3a_in, 604.83, "maximum nominal");
+    TOL.close(rec(&run(&v), 2031, 6).pillar3a_in, 604.83, "maximum nominal");
     v["pillar3a"][0]["contribution"] = json!(7258);
     let errors = |v: &Value| {
         engine::validate::validate(&plan(v))

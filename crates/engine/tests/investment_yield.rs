@@ -5,8 +5,8 @@
 //! Made-up plan: person A born 1965-01, start 2030-01, end 2032-12, stocks 500 000, bonds 300 000, no cash (cash has
 //! no yield, #149 decision of 25.11.2026), no returns and no inflation (except where noted), income tax 10 % flat, no wealth tax.
 
-use engine::model::Plan;
-use engine::sim::{MonthRecord, SimResult, Simulator};
+use crate::common::{close, plan_any_age as plan, run_any_age as run};
+use engine::sim::{MonthRecord, SimResult};
 use engine::time::YearMonth;
 use engine::validate::{validate, Severity};
 use serde_json::{json, Value};
@@ -35,32 +35,18 @@ fn with_yield(mut v: Value) -> Value {
     v
 }
 
-fn plan(v: &Value) -> Plan {
-    serde_json::from_value(crate::any_age(v.clone())).expect("plan readable")
-}
-
-fn run(v: &Value) -> SimResult {
-    let s = Simulator::new(&plan(v)).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(y, m)).unwrap()
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} instead of {b}");
 }
 
 /// #149/AK1: the rates are fields of the section taxes; missing they are 0 (existing plans compute unchanged), and the
 /// file writes them only if one is set.
 #[test]
 fn issue_149_ak1_rates_per_asset_class() {
-    let p = plan(&with_yield(base()));
+    let p = plan(with_yield(base()));
     close(p.taxes.investment_yield.stocks, 0.02, "stocks");
     close(p.taxes.investment_yield.bonds, 0.01, "bonds");
-    let old = plan(&base());
+    let old = plan(base());
     assert!(old.taxes.investment_yield.is_zero());
     let written = serde_json::to_value(&old).unwrap();
     assert!(written["taxes"].get("investmentYield").is_none());
@@ -87,14 +73,14 @@ fn issue_149_ak1_rates_per_asset_class() {
 /// taxed with the income: 10 % = 1 300.
 #[test]
 fn issue_149_ak2_example_by_hand() {
-    let r = run(&with_yield(base()));
+    let r = run(with_yield(base()));
     let dec = rec(&r, 2030, 12);
     close(dec.assessed_yield, 13_000.0, "taxable yield");
     close(dec.assessed_income, 1_300.0, "income tax");
     // only in the month of the assessment
     assert_eq!(rec(&r, 2030, 11).assessed_yield, 0.0);
     // without the rates: no yield, no income tax (as before #149)
-    let r0 = run(&base());
+    let r0 = run(base());
     assert_eq!(rec(&r0, 2030, 12).assessed_yield, 0.0);
     assert_eq!(rec(&r0, 2030, 12).assessed_income, 0.0);
 }
@@ -111,7 +97,7 @@ fn issue_149_ak2_partial_year_counts_its_months() {
 /// #149/AK2, AK6: the yearly values show the yield of the tax year (column «Steuerbarer Ertrag»), nominal and real.
 #[test]
 fn issue_149_ak6_yearly_values_show_the_yield() {
-    let r = run(&with_yield(base()));
+    let r = run(with_yield(base()));
     let stored = engine::digest::StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
@@ -123,7 +109,7 @@ fn issue_149_ak6_yearly_values_show_the_yield() {
     let json = serde_json::to_value(&y.nominal[0]).unwrap();
     close(json["taxYield"].as_f64().unwrap(), 13_000.0, "field taxYield");
     // without a yield the field is missing
-    let r0 = run(&base());
+    let r0 = run(base());
     let y0 = engine::digest::yearly(&engine::digest::StoredRun {
         summary: r0.summary.clone(),
         records: r0.records.clone(),
@@ -139,7 +125,7 @@ fn issue_149_ak3_return_stays_the_same() {
     let mut v = base();
     v["returns"]["fixed"] = json!({ "stocks": 0.06, "bonds": 0.02, "inflation": 0, "saron": 0 });
     let without = run(&v);
-    let with = run(&with_yield(v));
+    let with = run(with_yield(v));
     for (a, b) in without.records.iter().zip(&with.records) {
         if b.month >= YearMonth::new(2031, 5) {
             break;
@@ -163,7 +149,7 @@ fn issue_149_ak4_capital_gains_are_not_taxable() {
     v["returns"]["fixed"] = json!({ "stocks": 0.1, "bonds": 0.05, "inflation": 0, "saron": 0 });
     let r = run(&v);
     assert_eq!(rec(&r, 2030, 12).assessed_income, 0.0);
-    let r = run(&with_yield(v));
+    let r = run(with_yield(v));
     // balances before the return of month k: those at the end of month k − 1 (no flows, no rebalancing differences)
     let mut expected = (500_000.0 * 0.02 + 300_000.0 * 0.01) / 12.0;
     for m in 1..12 {
@@ -177,7 +163,7 @@ fn issue_149_ak4_capital_gains_are_not_taxable() {
 /// #149/AK8: rates below 0 % or above 100 % are errors in the section taxes with the field path.
 #[test]
 fn issue_149_ak8_invalid_rates_are_errors() {
-    let ok = validate(&plan(&with_yield(base())));
+    let ok = validate(&plan(with_yield(base())));
     assert!(!ok.iter().any(|i| i.severity == Severity::Error), "{ok:?}");
     for (stocks, bonds, field) in [
         (-0.01, 0.01, "taxes.investmentYield.stocks"),
@@ -207,7 +193,7 @@ fn issue_149_care_home_self_share_includes_the_yield() {
     v["household"]["persons"][0]["birth"] = json!("1945-01");
     v["household"]["persons"][0]["careHome"] = json!({ "age": 85, "monthly": 2000, "sell": false });
     v["flows"] = json!({ "income": 5000, "spending": 3000, "spendingIncludesHousing": true });
-    let r = run(&with_yield(v.clone()));
+    let r = run(with_yield(v.clone()));
     let dec = rec(&r, 2030, 12);
     close(dec.assessed_yield, 13_000.0, "yield");
     close(dec.assessed_income, 5_265.0, "tax with the yield in the net income");
@@ -225,7 +211,7 @@ fn issue_149_location_mode_counts_the_yield_before_the_deductions() {
     v["pension"]["ahv"] = json!({ "monthly": 3000, "at": "start" });
     v["flows"] = json!({ "spending": 3000, "spendingIncludesHousing": true });
     let without = run(&v);
-    let with = run(&with_yield(v));
+    let with = run(with_yield(v));
     let (a, b) = (rec(&without, 2030, 12), rec(&with, 2030, 12));
     let (ba, bb) = (a.tax_basis.as_ref().unwrap(), b.tax_basis.as_ref().unwrap());
     close(b.assessed_yield, 13_000.0, "yield");
@@ -253,7 +239,7 @@ fn issue_149_ak7_net_need_of_the_buckets() {
     v["withdrawal"] =
         json!({ "strategy": "three_buckets", "buckets": { "cashYears": 1, "bondYears": 1, "refillThreshold": -1 } });
     let without = run(&v);
-    let with = run(&with_yield(v));
+    let with = run(with_yield(v));
     let jan = |r: &SimResult| {
         r.bucket_refills
             .iter()

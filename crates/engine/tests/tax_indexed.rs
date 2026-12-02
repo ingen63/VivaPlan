@@ -5,9 +5,10 @@
 
 use std::path::Path;
 
+use crate::common::{close_abs, run};
 use engine::legacy;
 use engine::model::Plan;
-use engine::sim::{MonthRecord, SimResult, Simulator};
+use engine::sim::{MonthRecord, SimResult};
 use engine::tax;
 use engine::time::YearMonth;
 use serde_json::{json, Value};
@@ -38,22 +39,11 @@ fn base(inflation: f64, indexed: Option<bool>) -> Value {
     v
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let s = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records
         .iter()
         .find(|x| x.month == YearMonth::new(y, m))
         .expect("month in range")
-}
-
-fn close(a: f64, b: f64, tol: f64, what: &str) {
-    assert!((a - b).abs() <= tol, "{what}: {a} instead of {b}");
 }
 
 /// Linear rate of the table `[[0, 0], [top, max]]` below the upper bracket.
@@ -67,32 +57,32 @@ fn linear(x: f64, top: f64, max: f64) -> f64 {
 fn issue_66_ak2_example_from_issue() {
     let t = [(0.0, 0.0), (200_000.0, 0.10)];
     let idx = 1.02f64.powi(10);
-    close(200_000.0 * idx, 243_799.0, 0.5, "bracket in year 10");
+    close_abs(200_000.0 * idx, 243_799.0, 0.5, "bracket in year 10");
     let x = 100_000.0 * idx;
-    close(x, 121_899.0, 0.5, "income in year 10");
-    close(
+    close_abs(x, 121_899.0, 0.5, "income in year 10");
+    close_abs(
         tax::tax_indexed(&t, x, 1.0, idx),
         x * 0.05,
         0.01,
         "rate 5 % with inflation",
     );
-    close(tax::rate_at(&t, x), 0.0609, 0.0001, "rate without adjustment");
-    close(
+    close_abs(tax::rate_at(&t, x), 0.0609, 0.0001, "rate without adjustment");
+    close_abs(
         tax::tax_indexed(&t, x, 1.0, 1.0),
         tax::tax(&t, x, 1.0),
         1e-9,
         "index 1 = unadjusted tax",
     );
     // At the shifted bracket the top rate applies, and it stays above.
-    close(
+    close_abs(
         tax::tax_indexed(&t, 200_000.0 * idx, 1.0, idx),
         200_000.0 * idx * 0.10,
         0.01,
         "at the bracket",
     );
-    close(tax::tax_indexed(&t, 1e7, 1.0, idx), 1e6, 0.01, "rate stays 10 %");
+    close_abs(tax::tax_indexed(&t, 1e7, 1.0, idx), 1e6, 0.01, "rate stays 10 %");
     // The multiplier applies as before.
-    close(tax::tax_indexed(&t, x, 2.0, idx), x * 0.10, 0.01, "multiplier 2");
+    close_abs(tax::tax_indexed(&t, x, 2.0, idx), x * 0.10, 0.01, "multiplier 2");
     assert_eq!(tax::tax_indexed(&t, -1.0, 1.0, idx), 0.0);
 }
 
@@ -101,7 +91,7 @@ fn issue_66_ak2_example_from_issue() {
 fn issue_66_nonpositive_index_falls_back_to_unadjusted_tax() {
     let t = [(0.0, 0.0), (200_000.0, 0.10)];
     for idx in [0.0, -1.5] {
-        close(
+        close_abs(
             tax::tax_indexed(&t, 100_000.0, 1.0, idx),
             tax::tax(&t, 100_000.0, 1.0),
             1e-9,
@@ -114,7 +104,7 @@ fn issue_66_nonpositive_index_falls_back_to_unadjusted_tax() {
 /// stay the same.
 #[test]
 fn issue_66_ak1_income_and_capital_follow_inflation() {
-    let r = run(&base(0.02, Some(true)));
+    let r = run(base(0.02, Some(true)));
     // Income tax of 2043, paid in May 2044: income of the year, rate at the index of December 2043.
     let year: f64 = r
         .records
@@ -125,11 +115,11 @@ fn issue_66_ak1_income_and_capital_follow_inflation() {
     let idx = rec(&r, 2043, 12).price_index;
     assert!(idx > 1.07, "index after four years: {idx}");
     let expected = year * linear(year / idx, 200_000.0, 0.10);
-    close(rec(&r, 2044, 5).tax_income, expected, 0.02, "income tax 2043");
+    close_abs(rec(&r, 2044, 5).tax_income, expected, 0.02, "income tax 2043");
     // The real income is the same every year, so the rate stays near 6 % (120 000 of 200 000 × 10 %; slightly
     // below, because the income rises during the year and the December index applies).
-    close(expected / year, 0.06, 0.001, "rate as in the start year");
-    let off = run(&base(0.02, Some(false)));
+    close_abs(expected / year, 0.06, 0.001, "rate as in the start year");
+    let off = run(base(0.02, Some(false)));
     assert!(
         rec(&off, 2044, 5).tax_income / year > 0.064,
         "without adjustment the rate rises"
@@ -138,7 +128,7 @@ fn issue_66_ak1_income_and_capital_follow_inflation() {
     // Lump sum 2045-01: rate at the index of the month of the payout.
     let m = rec(&r, 2045, 1);
     let expected = 500_000.0 * linear(500_000.0 / m.price_index, 1_000_000.0, 0.10);
-    close(m.tax_capital, expected, 0.02, "lump-sum tax");
+    close_abs(m.tax_capital, expected, 0.02, "lump-sum tax");
     assert!(m.tax_capital < 25_000.0, "lower than without adjustment (25 000)");
 }
 
@@ -146,14 +136,14 @@ fn issue_66_ak1_income_and_capital_follow_inflation() {
 /// inflation it is the same.
 #[test]
 fn issue_66_ak1_wealth_follows_inflation() {
-    let on = run(&base(0.02, Some(true)));
-    let off = run(&base(0.02, Some(false)));
+    let on = run(base(0.02, Some(true)));
+    let off = run(base(0.02, Some(false)));
     let (w_on, w_off) = (rec(&on, 2044, 5).tax_wealth, rec(&off, 2044, 5).tax_wealth);
     assert!(w_on > 0.0 && w_on < w_off, "wealth tax with {w_on}, without {w_off}");
-    for (a, b) in run(&base(0.0, Some(true)))
+    for (a, b) in run(base(0.0, Some(true)))
         .records
         .iter()
-        .zip(&run(&base(0.0, Some(false))).records)
+        .zip(&run(base(0.0, Some(false))).records)
     {
         assert_eq!(a.taxes, b.taxes, "no difference without inflation ({})", a.month);
     }
@@ -182,29 +172,29 @@ fn issue_66_ak1_bucket_need_income_tax_follows_inflation() {
     let (on, off) = (with_buckets(true), with_buckets(false));
     let (b_on, b_off) = (january(&on, 2047), january(&off, 2047));
     let income = b_on.earned + b_on.ahv + b_on.pk;
-    close(income, 120_000.0, 0.01, "pension fund pension");
+    close_abs(income, 120_000.0, 0.01, "pension fund pension");
     let idx = rec(&on, 2047, 1).price_index;
     assert!(idx > 1.13, "index after seven years: {idx}");
-    close(
+    close_abs(
         b_on.income_tax,
         income * linear(income / idx, 200_000.0, 0.10),
         0.01,
         "with the option",
     );
-    close(b_off.income_tax, income * 0.06, 0.01, "without the option");
+    close_abs(b_off.income_tax, income * 0.06, 0.01, "without the option");
 }
 
 /// #66/AK4: Existing plans without the field compute like with the option off, i.e. unchanged in nominal francs;
 /// the field is written only if set. New plans have the option on.
 #[test]
 fn issue_66_ak4_default_off_for_existing_plans_on_for_new() {
-    let missing = run(&base(0.02, None));
-    let off = run(&base(0.02, Some(false)));
+    let missing = run(base(0.02, None));
+    let off = run(base(0.02, Some(false)));
     for (a, b) in missing.records.iter().zip(&off.records) {
         assert_eq!(a.taxes, b.taxes, "{}", a.month);
     }
     // Without the field the nominal brackets apply (lump sum 500 000 → 5 % = 25 000).
-    close(
+    close_abs(
         rec(&missing, 2045, 1).tax_capital,
         25_000.0,
         0.01,
@@ -256,8 +246,8 @@ fn issue_66_ak3_couple_tables_follow_inflation() {
     let (on, off) = (married(true), married(false));
     let m = rec(&on, 2045, 1);
     let expected = 500_000.0 * linear(500_000.0 / m.price_index, 2_000_000.0, 0.10);
-    close(m.tax_capital, expected, 0.02, "lump sum with the couple table");
-    close(
+    close_abs(m.tax_capital, expected, 0.02, "lump sum with the couple table");
+    close_abs(
         rec(&off, 2045, 1).tax_capital,
         12_500.0,
         0.01,
@@ -271,7 +261,7 @@ fn issue_66_ak3_couple_tables_follow_inflation() {
         .map(|x| x.earned)
         .sum();
     let idx = rec(&on, 2043, 12).price_index;
-    close(
+    close_abs(
         rec(&on, 2044, 5).tax_income,
         year * linear(year / idx, 400_000.0, 0.10),
         0.02,

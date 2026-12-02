@@ -170,12 +170,12 @@ impl Gen {
     }
 }
 
-fn run(v: &Value) -> Option<(Simulator, SimResult)> {
-    let p: Plan = serde_json::from_value(v.clone()).expect("erzeugte Planung ist lesbar");
+fn run_valid(v: &Value) -> Option<(Simulator, SimResult)> {
+    let p: Plan = serde_json::from_value(v.clone()).expect("generated plan readable");
     if validate::validate(&p).iter().any(|i| i.severity == Severity::Error) {
         return None;
     }
-    let sim = Simulator::new(&p).expect("ohne Prüffehler muss der Simulator starten");
+    let sim = Simulator::new(&p).expect("without validation errors the simulator starts");
     let path = batch::market_paths(&p, &sim, None).unwrap().swap_remove(0);
     let res = sim.run(&path, true);
     Some((sim, res))
@@ -193,7 +193,7 @@ fn random_plans_keep_books_balanced() {
     let mut ran = 0;
     for n in 0..PLANS {
         let v = g.plan(false);
-        let Some((sim, res)) = run(&v) else { continue };
+        let Some((sim, res)) = run_valid(&v) else { continue };
         ran += 1;
         let ctx = || format!("Planung {n}: {}", serde_json::to_string(&v).unwrap());
         assert_eq!(res.records.len(), sim.months(), "{}", ctx());
@@ -252,7 +252,7 @@ fn random_plans_keep_books_balanced() {
             assert!(d >= sim.start && d <= sim.end);
         }
         // Equal inputs ⇒ equal results.
-        let (_, again) = run(&v).unwrap();
+        let (_, again) = run_valid(&v).unwrap();
         assert_eq!(again.summary.end_total.to_bits(), s.end_total.to_bits(), "{}", ctx());
     }
     assert!(ran > PLANS / 2, "nur {ran} von {PLANS} Planungen ohne Prüffehler");
@@ -267,7 +267,7 @@ fn cash_flows_are_conserved_without_returns() {
     let mut ran = 0;
     for n in 0..PLANS {
         let v = g.plan(true);
-        let Some((sim, res)) = run(&v) else { continue };
+        let Some((sim, res)) = run_valid(&v) else { continue };
         ran += 1;
         let p: Plan = serde_json::from_value(v.clone()).unwrap();
         let r = engine::resolve::Resolver::new(&p).unwrap();
@@ -320,7 +320,7 @@ fn buying_and_selling_at_book_value_keeps_total() {
             "price": price, "worth": price,
             "mortgage": { "tranches": [ { "amount": price * 0.6, "periods": [ { "term": 20, "rate": 0.0 } ] } ] }
         } ] });
-        let Some((_, res)) = run(&v) else { continue };
+        let Some((_, res)) = run_valid(&v) else { continue };
         ran += 1;
         for rec in &res.records {
             assert!((rec.total - 2_000_000.0).abs() < 1e-6, "{}: {}", rec.month, rec.total);

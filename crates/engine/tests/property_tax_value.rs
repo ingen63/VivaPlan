@@ -10,7 +10,11 @@ use engine::sim::{MonthRecord, SimResult, Simulator};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
 
+use crate::common::{run, Tol};
 use crate::plan_builder::PlanBuilder;
+
+/// #392/AK3: absolute as before, stricter than `DEFAULT` for amounts above 1 franc.
+const TOL: Tol = Tol::abs(1e-6);
 
 /// Owned house: market value 1'000'000, price paid 800'000, mortgage 400'000 at 0 % without amortization, no fix
 /// costs, never sold; `extra` sets further fields (for example `taxValue`).
@@ -40,22 +44,11 @@ fn plan(property: Value) -> Value {
         .build()
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let s = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records
         .iter()
         .find(|x| x.month == YearMonth::new(y, m))
         .expect("month in range")
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6, "{what}: {a} instead of {b}");
 }
 
 fn errors(v: &Value) -> Vec<(String, Option<String>)> {
@@ -70,30 +63,30 @@ fn errors(v: &Value) -> Vec<(String, Option<String>)> {
 /// 600'000; with the cash of 100'000 at 1 % a wealth tax of 3'500 instead of 7'000 (hand value).
 #[test]
 fn issue_229_ak2_tax_value_minus_mortgage() {
-    let r = run(&plan(house(
+    let r = run(plan(house(
         json!({ "taxValue": { "kind": "amount", "value": 650_000 } }),
     )));
     let dec = rec(&r, 2030, 12);
-    close(dec.liquid, 100_000.0, "cash");
-    close(dec.assessed_wealth, 3_500.0, "1 % of 100'000 + 250'000");
+    TOL.close(dec.liquid, 100_000.0, "cash");
+    TOL.close(dec.assessed_wealth, 3_500.0, "1 % of 100'000 + 250'000");
     let basis = dec.tax_basis.as_ref().expect("tax basis with a tax value");
-    close(
+    TOL.close(
         basis.property_tax_value.expect("tax value of the properties"),
         650_000.0,
         "tax value",
     );
     // The same as a share of the market value
-    let r = run(&plan(house(json!({ "taxValue": { "kind": "rate", "value": 0.65 } }))));
-    close(rec(&r, 2030, 12).assessed_wealth, 3_500.0, "65 % of the market value");
+    let r = run(plan(house(json!({ "taxValue": { "kind": "rate", "value": 0.65 } }))));
+    TOL.close(rec(&r, 2030, 12).assessed_wealth, 3_500.0, "65 % of the market value");
 }
 
 /// #229/AK4, AK8: Without a tax value the market value applies as before: 1 % of 700'000, and no tax basis (the
 /// plan has no deductions); a rental ignores a tax value.
 #[test]
 fn issue_229_ak4_without_tax_value_unchanged() {
-    let r = run(&plan(house(json!({}))));
+    let r = run(plan(house(json!({}))));
     let dec = rec(&r, 2030, 12);
-    close(dec.assessed_wealth, 7_000.0, "1 % of 100'000 + 600'000");
+    TOL.close(dec.assessed_wealth, 7_000.0, "1 % of 100'000 + 600'000");
     assert!(dec.tax_basis.is_none(), "no tax basis without a tax value");
     let rent = json!({ "name": "Miete", "status": "rent", "from": "start", "rent": 0,
         "taxValue": { "kind": "amount", "value": -1 } });
@@ -122,7 +115,7 @@ fn issue_229_ak3_ratio_follows_market_value() {
             .as_ref()
             .and_then(|b| b.property_tax_value)
             .expect("tax value");
-        close(tv / dec.property_value, 0.65, "ratio stays 65 %");
+        TOL.close(tv / dec.property_value, 0.65, "ratio stays 65 %");
     }
     // Planned purchase in 2031-01 at 1'000'000 without a mortgage: an amount of 500'000 is 50 % of the price.
     let planned = json!({ "id": "p", "name": "Kauf", "status": "planned", "price": 1_000_000, "buy": "2031-01",
@@ -132,7 +125,7 @@ fn issue_229_ak3_ratio_follows_market_value() {
     v["returns"]["fixed"]["inflation"] = json!(0.02);
     let r = run(&v);
     let dec = rec(&r, 2030, 12);
-    close(
+    TOL.close(
         dec.tax_basis
             .as_ref()
             .and_then(|b| b.property_tax_value)
@@ -146,7 +139,7 @@ fn issue_229_ak3_ratio_follows_market_value() {
         .as_ref()
         .and_then(|b| b.property_tax_value)
         .expect("tax value");
-    close(tv / dec.property_value, 0.5, "50 % of the purchase price");
+    TOL.close(tv / dec.property_value, 0.5, "50 % of the purchase price");
 }
 
 /// #229/AK5: Wealth, results and the property gain tax keep the market value; only the wealth tax changes.
@@ -155,23 +148,23 @@ fn issue_229_ak5_only_wealth_tax_uses_tax_value() {
     let sold = |extra: Value| {
         let mut h = house(extra);
         h["sell"] = json!("2033-01");
-        run(&plan(h))
+        run(plan(h))
     };
     let (with, without) = (
         sold(json!({ "taxValue": { "kind": "rate", "value": 0.5 } })),
         sold(json!({})),
     );
     let (a, b) = (rec(&with, 2030, 12), rec(&without, 2030, 12));
-    close(a.property_value, 1_000_000.0, "market value");
-    close(a.property_value, b.property_value, "property value");
-    close(a.property_equity, b.property_equity, "property equity");
-    close(a.property_equity, 600_000.0, "equity with the market value");
-    close(a.assessed_wealth, 2_000.0, "1 % of 100'000 + 500'000 - 400'000");
-    close(b.assessed_wealth, 7_000.0, "1 % of 100'000 + 600'000");
+    TOL.close(a.property_value, 1_000_000.0, "market value");
+    TOL.close(a.property_value, b.property_value, "property value");
+    TOL.close(a.property_equity, b.property_equity, "property equity");
+    TOL.close(a.property_equity, 600_000.0, "equity with the market value");
+    TOL.close(a.assessed_wealth, 2_000.0, "1 % of 100'000 + 500'000 - 400'000");
+    TOL.close(b.assessed_wealth, 7_000.0, "1 % of 100'000 + 600'000");
     // Property gain tax at the sale: 20 % of the gain on the market value (1'000'000 - 800'000)
     let (a, b) = (rec(&with, 2033, 1), rec(&without, 2033, 1));
-    close(a.tax_gain, 40_000.0, "gain tax with the market value");
-    close(a.tax_gain, b.tax_gain, "gain tax unchanged");
+    TOL.close(a.tax_gain, 40_000.0, "gain tax with the market value");
+    TOL.close(a.tax_gain, b.tax_gain, "gain tax unchanged");
 }
 
 /// #229/AK6: A negative amount and a share outside 0–100 % are errors at the field of the property; 0 and 100 %
@@ -203,14 +196,14 @@ fn issue_229_ak3_ratio_of_amount_and_share() {
         kind: TaxValueKind::Amount,
         value: 650_000.0,
     };
-    close(amount.ratio(1_000_000.0), 0.65, "amount / market value");
-    close(amount.ratio(0.0), 1.0, "base 0: market value");
-    close(amount.ratio(-1.0), 1.0, "negative base: market value");
+    TOL.close(amount.ratio(1_000_000.0), 0.65, "amount / market value");
+    TOL.close(amount.ratio(0.0), 1.0, "base 0: market value");
+    TOL.close(amount.ratio(-1.0), 1.0, "negative base: market value");
     let rate = TaxValue {
         kind: TaxValueKind::Rate,
         value: 0.7,
     };
-    close(rate.ratio(0.0), 0.7, "share independent of the base");
+    TOL.close(rate.ratio(0.0), 0.7, "share independent of the base");
 }
 
 /// #249/AK2: Plan of AK2: wealth without properties 300'000, tax value 650'000, mortgage 400'000, deduction 50'000.
@@ -233,22 +226,22 @@ fn issue_249_ak2_composition_matches_taxable_wealth() {
     let out = engine::api::preview(&issue_249_plan(true), std::path::Path::new("."), None);
     assert!(out.error.is_none(), "{:?}", out.error);
     let y = out.wealth_tax.iter().find(|y| y.year == 2030).expect("tax year 2030");
-    close(y.liquid, 300_000.0, "wealth without properties");
+    TOL.close(y.liquid, 300_000.0, "wealth without properties");
     assert_eq!(y.properties.len(), 1);
     let p = &y.properties[0];
     assert_eq!((p.index, p.name.as_str(), p.has_tax_value), (0, "Haus", true));
-    close(p.worth, 1_000_000.0, "market value");
-    close(p.tax_value, 650_000.0, "tax value");
-    close(p.mortgage, 400_000.0, "mortgage");
-    close(y.ongoing, 50_000.0, "deduction");
-    close(y.one_off, 0.0, "one-off");
-    close(y.taxable, 500_000.0, "taxable wealth");
+    TOL.close(p.worth, 1_000_000.0, "market value");
+    TOL.close(p.tax_value, 650_000.0, "tax value");
+    TOL.close(p.mortgage, 400_000.0, "mortgage");
+    TOL.close(y.ongoing, 50_000.0, "deduction");
+    TOL.close(y.one_off, 0.0, "one-off");
+    TOL.close(y.taxable, 500_000.0, "taxable wealth");
     let sum = y.liquid + y.properties.iter().map(|p| p.tax_value - p.mortgage).sum::<f64>() - y.ongoing - y.one_off;
-    close(sum, y.taxable, "the rows add up");
+    TOL.close(sum, y.taxable, "the rows add up");
     // the same as the basis of the wealth tax: 1 % of 500'000
     let dec = rec(out.result.as_ref().expect("result"), 2030, 12);
-    close(dec.assessed_wealth, 5_000.0, "wealth tax on the taxable wealth");
-    close(
+    TOL.close(dec.assessed_wealth, 5_000.0, "wealth tax on the taxable wealth");
+    TOL.close(
         dec.tax_basis
             .as_ref()
             .and_then(|b| b.wealth)
@@ -262,12 +255,12 @@ fn issue_249_ak2_composition_matches_taxable_wealth() {
     let out = engine::api::preview(&issue_249_plan(false), std::path::Path::new("."), None);
     let y = out.wealth_tax.iter().find(|y| y.year == 2030).expect("tax year 2030");
     assert!(!y.properties[0].has_tax_value);
-    close(
+    TOL.close(
         y.properties[0].tax_value,
         1_000_000.0,
         "market value without a tax value",
     );
-    close(y.taxable, 850_000.0, "taxable wealth with the market value");
+    TOL.close(y.taxable, 850_000.0, "taxable wealth with the market value");
 }
 
 /// #379/AK2: Without deductions from wealth the taxable wealth of the preview is never negative: cash 80'000, tax
@@ -279,14 +272,14 @@ fn issue_379_ak2_preview_taxable_wealth_never_negative() {
     let out = engine::api::preview(&v, std::path::Path::new("."), None);
     assert!(out.error.is_none(), "{:?}", out.error);
     let y = out.wealth_tax.iter().find(|y| y.year == 2030).expect("tax year 2030");
-    close(
+    TOL.close(
         y.liquid + y.properties[0].tax_value - y.properties[0].mortgage,
         -20_000.0,
         "rows below zero",
     );
-    close(y.taxable, 0.0, "taxable wealth clamped to 0");
+    TOL.close(y.taxable, 0.0, "taxable wealth clamped to 0");
     assert!(out.wealth_tax.iter().all(|y| y.taxable >= 0.0), "never negative");
-    close(
+    TOL.close(
         rec(out.result.as_ref().expect("result"), 2030, 12).assessed_wealth,
         0.0,
         "no wealth tax",
@@ -306,8 +299,8 @@ fn issue_249_ak4_without_properties_and_not_in_run() {
     let out = engine::api::preview(&v, std::path::Path::new("."), None);
     let y = out.wealth_tax.first().expect("first tax year");
     assert!(y.properties.is_empty());
-    close(y.liquid, 100_000.0, "wealth");
-    close(y.taxable, 100_000.0, "taxable wealth without deductions");
+    TOL.close(y.liquid, 100_000.0, "wealth");
+    TOL.close(y.taxable, 100_000.0, "taxable wealth without deductions");
     let run = serde_json::to_value(engine::api::run(&issue_249_plan(true), std::path::Path::new("."), None)).unwrap();
     assert!(!run.to_string().contains("wealthTax"), "not in the saved results");
 }
@@ -329,20 +322,20 @@ fn issue_273_ak1_default_share_for_owned_and_planned() {
         if let Some(c) = canton {
             h["canton"] = json!(c);
         }
-        let r = run(&with_default(plan(h)));
+        let r = run(with_default(plan(h)));
         let dec = rec(&r, 2030, 12);
         let tv = dec
             .tax_basis
             .as_ref()
             .and_then(|b| b.property_tax_value)
             .expect("tax value");
-        close(tv, 500_000.0, "50 % of the market value");
+        TOL.close(tv, 500_000.0, "50 % of the market value");
     }
     // own tax value: 65 %
-    let r = run(&with_default(plan(house(
+    let r = run(with_default(plan(house(
         json!({ "taxValue": { "kind": "rate", "value": 0.65 } }),
     ))));
-    close(
+    TOL.close(
         rec(&r, 2030, 12).assessed_wealth,
         3_500.0,
         "own share instead of the default",
@@ -360,7 +353,7 @@ fn issue_273_ak1_default_share_for_owned_and_planned() {
         .as_ref()
         .and_then(|b| b.property_tax_value)
         .expect("tax value");
-    close(tv / dec.property_value, 0.5, "50 % of the market value of the purchase");
+    TOL.close(tv / dec.property_value, 0.5, "50 % of the market value of the purchase");
     // a rental has no tax value, also with the flag
     let rent = json!({ "name": "Miete", "status": "rent", "from": "start", "rent": 0 });
     let v = with_default(PlanBuilder::new("Miete").property(rent).build());
@@ -376,7 +369,7 @@ fn issue_273_ak1_default_share_for_owned_and_planned() {
 fn issue_273_ak3_existing_plans_keep_the_market_value() {
     let v = plan(house(json!({})));
     let r = run(&v);
-    close(rec(&r, 2030, 12).assessed_wealth, 7_000.0, "1 % of 100'000 + 600'000");
+    TOL.close(rec(&r, 2030, 12).assessed_wealth, 7_000.0, "1 % of 100'000 + 600'000");
     let p: Plan = serde_json::from_value(v).expect("plan readable");
     assert!(!p.realestate.default_tax_value);
     let back = serde_json::to_value(&p).expect("plan writable");
@@ -395,10 +388,10 @@ fn issue_273_ak3_existing_plans_keep_the_market_value() {
 /// wealth tax of 2'000 or 4'000 (hand values).
 #[test]
 fn issue_273_ak4_example_by_hand() {
-    let r = run(&with_default(plan(house(json!({})))));
-    close(rec(&r, 2030, 12).assessed_wealth, 2_000.0, "1 % of 100'000 + 100'000");
-    let r = run(&plan(house(json!({ "taxValue": { "kind": "rate", "value": 0.7 } }))));
-    close(rec(&r, 2030, 12).assessed_wealth, 4_000.0, "1 % of 100'000 + 300'000");
+    let r = run(with_default(plan(house(json!({})))));
+    TOL.close(rec(&r, 2030, 12).assessed_wealth, 2_000.0, "1 % of 100'000 + 100'000");
+    let r = run(plan(house(json!({ "taxValue": { "kind": "rate", "value": 0.7 } }))));
+    TOL.close(rec(&r, 2030, 12).assessed_wealth, 4_000.0, "1 % of 100'000 + 300'000");
 }
 
 /// #273/AK5: The composition of the taxable wealth (#249) marks the default as the origin; an own tax value and the
@@ -410,8 +403,8 @@ fn issue_273_ak5_composition_names_the_default() {
     let y = out.wealth_tax.iter().find(|y| y.year == 2030).expect("tax year 2030");
     let p = &y.properties[0];
     assert!(p.has_tax_value && p.default_tax_value, "{p:?}");
-    close(p.tax_value, 500_000.0, "default 50 %");
-    close(y.taxable, 350_000.0, "300'000 + 500'000 − 400'000 − 50'000");
+    TOL.close(p.tax_value, 500_000.0, "default 50 %");
+    TOL.close(y.taxable, 350_000.0, "300'000 + 500'000 − 400'000 − 50'000");
     let json = serde_json::to_value(&out.wealth_tax).expect("serializable");
     assert_eq!(json[0]["properties"][0]["defaultTaxValue"], json!(true));
     for v in [with_default(issue_249_plan(true)), issue_249_plan(false)] {
@@ -452,7 +445,7 @@ fn issue_360_ak1_taxable_wealth_after_december_return() {
     for (december, liquid) in [(0.03, 1_133_000.0), (-0.03, 1_067_000.0)] {
         let r = issue_360_run(december);
         let dec = rec(&r, 2030, 12);
-        close(
+        TOL.close(
             dec.assessed_wealth,
             liquid * 0.01,
             "wealth tax on the wealth of 31 December",
@@ -466,7 +459,7 @@ fn issue_360_ak2_preview_shows_wealth_after_december_return() {
     for (december, liquid) in [(0.03, 1_133_000.0), (-0.03, 1_067_000.0)] {
         let r = issue_360_run(december);
         let y = r.wealth_tax.iter().find(|y| y.year == 2030).expect("tax year 2030");
-        close(y.liquid, liquid, "liquid wealth of 31 December");
-        close(y.taxable, liquid, "taxable wealth");
+        TOL.close(y.liquid, liquid, "liquid wealth of 31 December");
+        TOL.close(y.taxable, liquid, "taxable wealth");
     }
 }

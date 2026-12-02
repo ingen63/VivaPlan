@@ -3,9 +3,8 @@
 //! Made-up plan that can be recomputed by hand: start 2030-01, end 2032-06 (the last year without a December), no
 //! returns, earned income 100'000 per year, own tables with a flat income tax of 10 %, no wealth tax.
 
+use crate::common::{close, run};
 use engine::digest::{yearly, StoredRun, Yearly};
-use engine::model::Plan;
-use engine::sim::{SimResult, Simulator};
 use serde_json::{json, Value};
 
 fn base() -> Value {
@@ -28,23 +27,12 @@ fn base() -> Value {
     })
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let s = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn years(v: &Value) -> Yearly {
     let r = run(v);
     yearly(&StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
     })
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} instead of {b}");
 }
 
 /// #281/AK1, AK2: the yearly values carry the taxable income of the tax year (canton), separate from the income:
@@ -133,7 +121,7 @@ fn issue_281_ak2_older_results_take_the_basis() {
     });
     close(y.nominal[0].taxable_income, 90_000.0, "from the basis");
     // without a basis (plan without deductions) it stays 0
-    let mut r = run(&base());
+    let mut r = run(base());
     for m in &mut r.records {
         m.assessed_taxable = 0.0;
     }

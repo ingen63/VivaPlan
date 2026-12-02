@@ -11,6 +11,7 @@
 #[global_allocator]
 static TEST_ALLOC: engine::test_alloc::Limited = engine::test_alloc::Limited;
 
+// #392: shared helpers (`run`, `close`, `Tol`); a directory, not a test file of its own.
 mod bench;
 mod buckets_guardrails;
 mod buckets_need;
@@ -18,6 +19,7 @@ mod cancel;
 mod care_home;
 mod cash_housing;
 mod command_sweep;
+pub mod common;
 mod compare_strategies;
 mod data;
 mod describe;

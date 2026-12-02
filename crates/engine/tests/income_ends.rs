@@ -2,8 +2,9 @@
 //!
 //! Made-up plans that can be recomputed by hand: no returns, no inflation; earned income per month.
 
+use crate::common::{close, plan, run};
 use engine::model::Plan;
-use engine::sim::{MonthRecord, SimResult, Simulator, TaxBasis};
+use engine::sim::{MonthRecord, SimResult, TaxBasis};
 use engine::taxdata;
 use engine::time::YearMonth;
 use engine::validate::{validate, Severity};
@@ -43,16 +44,6 @@ fn couple() -> Value {
     v
 }
 
-fn plan(v: &Value) -> Plan {
-    serde_json::from_value(v.clone()).expect("plan readable")
-}
-
-fn run(v: &Value) -> SimResult {
-    let s = Simulator::new(&plan(v)).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records
         .iter()
@@ -62,10 +53,6 @@ fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
 
 fn earned(v: &Value, y: i32, m: u32) -> f64 {
     rec(&run(v), y, m).earned
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} instead of {b}");
 }
 
 fn warns_income_after_pk(v: &Value) -> bool {
@@ -142,7 +129,7 @@ fn issue_236_ak3_per_person_own_milestone() {
 /// #236/AK4: Older plans without the switch read it as off and do not write it; the result stays as before.
 #[test]
 fn issue_236_ak4_older_plans_open_with_the_switch_off() {
-    let p = plan(&couple());
+    let p = plan(couple());
     assert!(!p.flows.income_ends_at_retirement);
     assert!(!p.partner.as_ref().unwrap().income_ends_at_retirement);
     let out = serde_json::to_value(&p).unwrap();

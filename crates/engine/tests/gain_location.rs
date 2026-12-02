@@ -2,7 +2,6 @@
 //! possible with `taxes.propertyGainOwn`; the validation then does not require own rules.
 
 use engine::model::{Plan, PropertyGainTax, TaxLocation};
-use engine::sim::Simulator;
 use engine::tax::property_gain_tax_full;
 use engine::taxdata;
 use engine::time::YearMonth;
@@ -36,10 +35,7 @@ fn plan(property_canton: Option<&str>) -> Value {
 }
 
 fn sale_tax(v: &Value) -> f64 {
-    let plan: Plan = serde_json::from_value(v.clone()).unwrap();
-    let s = Simulator::new(&plan).unwrap();
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    let r = s.run(&path, true);
+    let r = crate::common::run(v);
     r.records
         .iter()
         .find(|x| x.month == YearMonth::new(2041, 6))

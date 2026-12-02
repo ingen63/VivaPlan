@@ -4,8 +4,9 @@
 //! spending, cash 800'000, own tables without income tax and with a wealth tax of 0 % (wealth stays exactly 800'000)
 //! or of a flat 1 % (tax = 1 % of the taxable wealth).
 
+use crate::common::{close, run};
 use engine::model::Plan;
-use engine::sim::{MonthRecord, SimResult, Simulator, WealthBasis};
+use engine::sim::{MonthRecord, SimResult, WealthBasis};
 use engine::time::YearMonth;
 use engine::validate::{validate, Severity};
 use serde_json::{json, Value};
@@ -38,13 +39,6 @@ fn example(wealth_rate: f64) -> Value {
     v
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let s = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&s.fixed, s.start, s.months());
-    s.run(&path, true)
-}
-
 fn december(r: &SimResult, y: i32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(y, 12)).unwrap()
 }
@@ -55,10 +49,6 @@ fn wealth(r: &SimResult, y: i32) -> WealthBasis {
         .as_ref()
         .and_then(|b| b.wealth)
         .expect("basis of the wealth tax")
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} instead of {b}");
 }
 
 fn errors(v: &Value) -> Vec<(String, String)> {
@@ -74,7 +64,7 @@ fn errors(v: &Value) -> Vec<(String, String)> {
 /// 750'000; the basis shows the deductions by origin.
 #[test]
 fn issue_231_ak4_hand_value_example() {
-    let r = run(&example(0.0));
+    let r = run(example(0.0));
     for (y, one_off, taxable) in [
         (2026, 0.0, 750_000.0),
         (2027, 100_000.0, 650_000.0),
@@ -92,11 +82,11 @@ fn issue_231_ak4_hand_value_example() {
 /// deductions 8'000), in 2027 on 650'000 = 6'500 minus 1 % of the tax paid in May (7'500 → 75).
 #[test]
 fn issue_231_ak3_own_tables_whole_deduction() {
-    let r = run(&example(0.01));
+    let r = run(example(0.01));
     close(december(&r, 2026).assessed_wealth, 7500.0, "tax 2026");
     close(december(&r, 2027).assessed_wealth, 6500.0 - 75.0, "tax 2027");
     close(
-        december(&run(&base(0.01)), 2026).assessed_wealth,
+        december(&run(base(0.01)), 2026).assessed_wealth,
         8000.0,
         "without deductions",
     );

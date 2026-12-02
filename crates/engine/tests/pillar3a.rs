@@ -3,10 +3,13 @@
 //! Made-up plan that can be recomputed by hand: birth 2000-01 (age = year − 2000), start 2040-01, no returns,
 //! no inflation, no taxes (except where noted). AHV payout at 65 in January 2045.
 
-use engine::model::Plan;
-use engine::sim::{EventKind, MonthRecord, SimResult, Simulator};
+use crate::common::{run, Tol};
+use engine::sim::{EventKind, MonthRecord, SimResult};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
+
+/// #392/AK3: absolute as before, stricter than `DEFAULT` for amounts above 1 franc.
+const TOL: Tol = Tol::abs(1e-6);
 
 fn base() -> Value {
     json!({
@@ -33,22 +36,11 @@ fn ym(y: i32, m: u32) -> YearMonth {
     YearMonth::new(y, m)
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("Planung lesbar");
-    let sim = Simulator::new(&plan).expect("Planung gültig");
-    let path = engine::market::fixed_path(&sim.fixed, sim.start, sim.months());
-    sim.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records
         .iter()
         .find(|x| x.month == ym(y, m))
         .expect("Monat im Zeitraum")
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6, "{what}: {a} statt {b}");
 }
 
 fn payouts(r: &SimResult) -> Vec<(YearMonth, String)> {
@@ -66,12 +58,12 @@ fn issue_52_ak3_payout_plan_and_rest_at_ahv() {
     v["pillar3a"] = json!([{ "person": "A", "balance": 120_000, "rate": 0, "payouts": [
         { "date": "2041-01", "amount": 50_000 }, { "date": "2042-01", "amount": 50_000 } ] }]);
     let r = run(&v);
-    close(rec(&r, 2040, 12).pillar3a, 120_000.0, "vor der ersten Auszahlung");
-    close(rec(&r, 2041, 1).pillar3a, 70_000.0, "nach 2041");
-    close(rec(&r, 2042, 1).pillar3a, 20_000.0, "nach 2042");
-    close(rec(&r, 2044, 12).pillar3a, 20_000.0, "bis zum AHV-Bezug");
-    close(rec(&r, 2045, 1).pillar3a, 0.0, "Rest im AHV-Bezug");
-    close(rec(&r, 2047, 12).pillar3a, 0.0, "danach leer");
+    TOL.close(rec(&r, 2040, 12).pillar3a, 120_000.0, "vor der ersten Auszahlung");
+    TOL.close(rec(&r, 2041, 1).pillar3a, 70_000.0, "nach 2041");
+    TOL.close(rec(&r, 2042, 1).pillar3a, 20_000.0, "nach 2042");
+    TOL.close(rec(&r, 2044, 12).pillar3a, 20_000.0, "bis zum AHV-Bezug");
+    TOL.close(rec(&r, 2045, 1).pillar3a, 0.0, "Rest im AHV-Bezug");
+    TOL.close(rec(&r, 2047, 12).pillar3a, 0.0, "danach leer");
     let p = payouts(&r);
     assert_eq!(
         p.iter().map(|x| x.0).collect::<Vec<_>>(),
@@ -84,7 +76,7 @@ fn issue_52_ak3_payout_plan_and_rest_at_ahv() {
         p[2].1
     );
     // The money flows into wealth (no taxes): January 2041 + 50'000 − 1'000 spending.
-    close(
+    TOL.close(
         rec(&r, 2041, 1).liquid - rec(&r, 2040, 12).liquid,
         49_000.0,
         "Zufluss 2041",
@@ -106,7 +98,7 @@ fn issue_52_ak3_payout_plan_and_rest_at_ahv() {
         payouts(&r).iter().map(|x| x.0).collect::<Vec<_>>(),
         vec![ym(2041, 1), ym(2042, 1), ym(2046, 6)]
     );
-    close(rec(&r, 2046, 5).pillar3a, 20_000.0, "bis Ende Erwerb");
+    TOL.close(rec(&r, 2046, 5).pillar3a, 20_000.0, "bis Ende Erwerb");
 }
 
 /// #52/AK5: An amount larger than the balance only pays out the balance, with a note in the events.
@@ -116,7 +108,7 @@ fn issue_52_ak5_amount_larger_than_balance() {
     v["pillar3a"] =
         json!([{ "person": "A", "balance": 30_000, "rate": 0, "payouts": [{ "date": "2041-06", "amount": 50_000 }] }]);
     let r = run(&v);
-    close(rec(&r, 2041, 6).pillar3a, 0.0, "empty");
+    TOL.close(rec(&r, 2041, 6).pillar3a, 0.0, "empty");
     let p = payouts(&r);
     assert!(
         p.iter()
@@ -131,7 +123,7 @@ fn issue_52_ak5_amount_larger_than_balance() {
     // Without an amount: the whole balance
     v["pillar3a"][0]["payouts"] = json!([{ "date": "2041-06" }]);
     let r = run(&v);
-    close(rec(&r, 2041, 6).pillar3a, 0.0, "ganzes Guthaben");
+    TOL.close(rec(&r, 2041, 6).pillar3a, 0.0, "ganzes Guthaben");
 }
 
 /// #52/AK6: Every payout is a lump sum; added together with the PK lump sum in the same year.
@@ -144,8 +136,8 @@ fn issue_52_ak6_capital_tax_with_pk_lump_sum_in_the_same_year() {
     v["pension"]["pk"] = json!({ "capital": 100_000, "at": "retire", "lumpsum": 1, "conversion": 0 });
     v["pillar3a"] = json!([{ "person": "A", "balance": 100_000, "rate": 0, "payouts": [{ "date": "2041-06" }] }]);
     let r = run(&v);
-    close(rec(&r, 2041, 1).tax_capital, 5_000.0, "PK allein: 100'000 zu 5 %");
-    close(
+    TOL.close(rec(&r, 2041, 1).tax_capital, 5_000.0, "PK allein: 100'000 zu 5 %");
+    TOL.close(
         rec(&r, 2041, 6).tax_capital,
         15_000.0,
         "3a mit PK zusammen: 200'000 zu 10 % = 20'000, abzüglich der 5'000 der PK",
@@ -160,19 +152,19 @@ fn issue_52_ak8_contribution_counts_as_expense() {
     let with = run(&v);
     v["pillar3a"][0]["contribution"] = json!(0);
     let without = run(&v);
-    close(rec(&with, 2040, 12).pillar3a, 16_000.0, "nach einem Jahr");
+    TOL.close(rec(&with, 2040, 12).pillar3a, 16_000.0, "nach einem Jahr");
     for m in 1..=12 {
         let (a, b) = (rec(&with, 2040, m), rec(&without, 2040, m));
-        close(a.pillar3a_in, 500.0, "Einzahlung des Monats");
-        close(a.spending - b.spending, 500.0, "Ausgaben");
-        close(a.withdrawal - b.withdrawal, 500.0, "Withdrawal");
+        TOL.close(a.pillar3a_in, 500.0, "Einzahlung des Monats");
+        TOL.close(a.spending - b.spending, 500.0, "Ausgaben");
+        TOL.close(a.withdrawal - b.withdrawal, 500.0, "Withdrawal");
     }
-    close(
+    TOL.close(
         rec(&without, 2040, 12).liquid - rec(&with, 2040, 12).liquid,
         6000.0,
         "weniger liquides Vermögen",
     );
-    close(
+    TOL.close(
         rec(&with, 2040, 12).total,
         rec(&without, 2040, 12).total,
         "Gesamtvermögen gleich",
@@ -185,8 +177,8 @@ fn issue_52_ak9_contributions_end_before_ahv() {
     let mut v = base();
     v["pillar3a"] = json!([{ "person": "A", "balance": 0, "rate": 0, "contribution": 1200 }]);
     let r = run(&v);
-    close(rec(&r, 2044, 12).pillar3a_in, 100.0, "Dezember 2044");
-    close(rec(&r, 2045, 1).pillar3a_in, 0.0, "AHV pension start");
+    TOL.close(rec(&r, 2044, 12).pillar3a_in, 100.0, "Dezember 2044");
+    TOL.close(rec(&r, 2045, 1).pillar3a_in, 0.0, "AHV pension start");
     assert!(r
         .records
         .iter()
@@ -212,8 +204,8 @@ fn issue_52_contribution_is_part_of_the_net_need() {
         .iter()
         .find(|b| b.month == ym(2041, 1))
         .expect("Januar-Auffüllung");
-    close(jan.basis.pillar3a, 2400.0, "3a im Netto-Bedarf");
-    close(jan.basis.need(), 12_000.0 + 2400.0, "Netto-Bedarf");
+    TOL.close(jan.basis.pillar3a, 2400.0, "3a im Netto-Bedarf");
+    TOL.close(jan.basis.need(), 12_000.0 + 2400.0, "Netto-Bedarf");
 }
 
 fn house(periods: Value, start: &str) -> Value {
@@ -228,22 +220,22 @@ fn issue_50_ak1_to_ak3_indirect_until_ahv_then_direct() {
     v["realestate"] = json!({ "properties": [ house(json!([{ "type": "fixed", "term": 20, "rate": 0, "amort": 750, "amortMode": "indirect" }]), "2040-01") ] });
     let r = run(&v);
     // Before M: 3a +750 per quarter, mortgage stays 400'000 (value 800'000 − debt = equity).
-    close(rec(&r, 2040, 3).pillar3a, 750.0, "März 2040");
-    close(
+    TOL.close(rec(&r, 2040, 3).pillar3a, 750.0, "März 2040");
+    TOL.close(
         rec(&r, 2044, 12).pillar3a,
         20.0 * 750.0,
         "20 Quartale bis Dezember 2044",
     );
-    close(rec(&r, 2044, 12).property_equity, 400_000.0, "Schuld unverändert");
+    TOL.close(rec(&r, 2044, 12).property_equity, 400_000.0, "Schuld unverändert");
     // M: remainder paid out; afterwards the mortgage falls by 750 per quarter, the 3a stays empty.
-    close(rec(&r, 2045, 1).pillar3a, 0.0, "Rest im AHV-Bezug");
-    close(
+    TOL.close(rec(&r, 2045, 1).pillar3a, 0.0, "Rest im AHV-Bezug");
+    TOL.close(
         rec(&r, 2045, 3).property_equity,
         400_750.0,
         "erste direkte Amortisation",
     );
-    close(rec(&r, 2045, 12).property_equity, 403_000.0, "vier Quartale direkt");
-    close(rec(&r, 2047, 12).pillar3a, 0.0, "3a bleibt leer");
+    TOL.close(rec(&r, 2045, 12).property_equity, 403_000.0, "vier Quartale direkt");
+    TOL.close(rec(&r, 2047, 12).pillar3a, 0.0, "3a bleibt leer");
     assert!(payouts(&r)
         .iter()
         .any(|x| x.0 == ym(2045, 1) && x.1.contains("15000 CHF")));
@@ -267,7 +259,7 @@ fn issue_162_ak1_indirect_amortization_keeps_the_ledger() {
         );
         prev = x.total;
     }
-    close(
+    TOL.close(
         rec(&r, 2040, 3).ledger.amortization,
         750.0,
         "Amortisation in die 3a im Hauptbuch",
@@ -286,7 +278,7 @@ fn issue_50_ak4_period_from_ahv_is_direct() {
         "affordability": { "sustainability": 1, "imputedRate": 0, "fixCosts": 0, "wealthContribution": 0, "maxLoanToValue": 1 } });
     v["pension"]["ahv"]["monthly"] = json!(5000);
     let r = run(&v);
-    close(rec(&r, 2045, 3).property_equity, 401_000.0, "direkt ab dem AHV-Bezug");
+    TOL.close(rec(&r, 2045, 3).property_equity, 401_000.0, "direkt ab dem AHV-Bezug");
     assert!(r.records.iter().all(|x| x.pillar3a == 0.0), "nichts in die 3a");
 }
 
@@ -351,7 +343,7 @@ fn issue_52_payout_repays_the_indirect_tranche() {
     v["pillar3a"] = json!([{ "person": "A", "balance": 10_000, "rate": 0, "use": "repay" }]);
     let r = run(&v);
     // Remainder at the AHV payout: 10'000 + 20 × 750 = 25'000 to the mortgage
-    close(rec(&r, 2045, 1).property_equity, 425_000.0, "repayment");
+    TOL.close(rec(&r, 2045, 1).property_equity, 425_000.0, "repayment");
     assert!(payouts(&r).iter().any(|x| x.1.contains("to mortgage 25000 CHF")));
 }
 
@@ -367,12 +359,12 @@ fn issue_52_ak13_legacy_pillar3a_of_a_mortgage() {
     v["realestate"] = json!({ "properties": [h] });
     let r = run(&v);
     // 2042-06: 10'000 + 10 quarters × 750 = 17'500 to the mortgage
-    close(
+    TOL.close(
         rec(&r, 2042, 6).property_equity,
         417_500.0,
         "the whole balance is paid out",
     );
-    close(rec(&r, 2042, 6).pillar3a, 0.0, "empty");
+    TOL.close(rec(&r, 2042, 6).pillar3a, 0.0, "empty");
     // Afterwards indirect again until the AHV payout, remainder 2045-01: 10 quarters × 750
     assert!(payouts(&r)
         .iter()
@@ -386,10 +378,10 @@ fn issue_52_ak12_pension_fund_and_pillar3a_are_kept_apart() {
     v["pension"]["pk"]["capital"] = json!(200_000);
     v["pillar3a"] = json!([{ "person": "A", "balance": 50_000, "rate": 0 }]);
     let r = run(&v);
-    close(rec(&r, 2040, 1).pension_fund, 200_000.0, "Pensionskasse ohne 3a");
-    close(rec(&r, 2040, 1).pillar3a, 50_000.0, "Säule 3a für sich");
+    TOL.close(rec(&r, 2040, 1).pension_fund, 200_000.0, "Pensionskasse ohne 3a");
+    TOL.close(rec(&r, 2040, 1).pillar3a, 50_000.0, "Säule 3a für sich");
     // The 3a balance also does not count towards liquid wealth (cash 1'000'000 minus the month's spending)
-    close(rec(&r, 2040, 1).liquid, 999_000.0, "liquid ohne 3a und PK");
+    TOL.close(rec(&r, 2040, 1).liquid, 999_000.0, "liquid ohne 3a und PK");
 }
 
 // --- #124: Tests for undetected mutants of the full mutation run ---
@@ -426,9 +418,9 @@ fn issue_124_ak1_indirect_amortization_goes_to_the_second_person() {
     v["realestate"] = json!({ "properties": [owned] });
     let r = run(&v);
     // Until December 2047 32 quarters of 750 in the 3a of B; nothing is paid out at the AHV payout of A (2045-01).
-    close(rec(&r, 2045, 1).pillar3a, 15_000.0, "AHV-Bezug A: 3a von B bleibt");
-    close(rec(&r, 2047, 12).pillar3a, 24_000.0, "vor dem AHV-Bezug B");
-    close(rec(&r, 2048, 1).pillar3a, 0.0, "Rest im AHV-Bezug B");
+    TOL.close(rec(&r, 2045, 1).pillar3a, 15_000.0, "AHV-Bezug A: 3a von B bleibt");
+    TOL.close(rec(&r, 2047, 12).pillar3a, 24_000.0, "vor dem AHV-Bezug B");
+    TOL.close(rec(&r, 2048, 1).pillar3a, 0.0, "Rest im AHV-Bezug B");
     assert_eq!(payouts(&r).iter().map(|x| x.0).collect::<Vec<_>>(), vec![ym(2048, 1)]);
     assert_eq!(switches(&r).iter().map(|x| x.0).collect::<Vec<_>>(), vec![ym(2048, 1)]);
 
@@ -440,8 +432,8 @@ fn issue_124_ak1_indirect_amortization_goes_to_the_second_person() {
     let mut v = couple();
     v["realestate"] = json!({ "properties": [bought], "affordability": affordable() });
     let r = run(&v);
-    close(rec(&r, 2045, 1).pillar3a, 12_000.0, "AHV-Bezug A: 3a von B bleibt");
-    close(rec(&r, 2047, 12).pillar3a, 21_000.0, "vor dem AHV-Bezug B");
+    TOL.close(rec(&r, 2045, 1).pillar3a, 12_000.0, "AHV-Bezug A: 3a von B bleibt");
+    TOL.close(rec(&r, 2047, 12).pillar3a, 21_000.0, "vor dem AHV-Bezug B");
     assert_eq!(payouts(&r).iter().map(|x| x.0).collect::<Vec<_>>(), vec![ym(2048, 1)]);
 
     // Purchase «nach Verkauf» (January 2041, after the sale of another house in December 2040): also into the 3a of B.
@@ -458,8 +450,8 @@ fn issue_124_ak1_indirect_amortization_goes_to_the_second_person() {
             .any(|e| e.kind == EventKind::Purchase && e.month == ym(2041, 1)),
         "Kauf im Januar 2041"
     );
-    close(rec(&r, 2045, 1).pillar3a, 12_000.0, "AHV-Bezug A: 3a von B bleibt");
-    close(rec(&r, 2047, 12).pillar3a, 21_000.0, "vor dem AHV-Bezug B");
+    TOL.close(rec(&r, 2045, 1).pillar3a, 12_000.0, "AHV-Bezug A: 3a von B bleibt");
+    TOL.close(rec(&r, 2047, 12).pillar3a, 21_000.0, "vor dem AHV-Bezug B");
 }
 
 /// #124/AK3: Switch to direct amortization at the AHV payout only if it was really amortized indirectly before,
@@ -503,7 +495,7 @@ fn issue_124_ak3_switch_to_direct_needs_amortization_before_and_after() {
     v["pillar3a"] = json!([{ "person": "A", "balance": 50_000, "rate": 0,
         "payouts": [{ "date": "2042-01", "amount": 20_000, "use": "repay" }] }]);
     let r = run(&v);
-    close(rec(&r, 2042, 1).mortgage, 0.0, "Tranche zurückbezahlt");
+    TOL.close(rec(&r, 2042, 1).mortgage, 0.0, "Tranche zurückbezahlt");
     assert!(switches(&r).is_empty(), "{:?}", switches(&r));
 
     // The plan starts at the AHV payout, the tranche already ran indirectly before: the switch lies before the plan.
@@ -578,8 +570,8 @@ fn issue_124_ak2_contribution_after_retirement_is_an_expense() {
         run(&v)
     };
     let (with, without) = (standard(2400.0), standard(0.0));
-    close(rec(&with, 2041, 6).cash, 12.0 * 1200.0, "Reserve mit Einzahlung");
-    close(rec(&without, 2041, 6).cash, 12.0 * 1000.0, "Reserve ohne Einzahlung");
+    TOL.close(rec(&with, 2041, 6).cash, 12.0 * 1200.0, "Reserve mit Einzahlung");
+    TOL.close(rec(&without, 2041, 6).cash, 12.0 * 1000.0, "Reserve ohne Einzahlung");
 
     // «3-Topf»: the contribution is part of the month's spending.
     let buckets = |c: f64| {
@@ -588,13 +580,13 @@ fn issue_124_ak2_contribution_after_retirement_is_an_expense() {
         run(&v)
     };
     let (with, without) = (buckets(2400.0), buckets(0.0));
-    close(
+    TOL.close(
         rec(&without, 2041, 6).liquid - rec(&with, 2041, 6).liquid,
         18.0 * 200.0,
         "18 Einzahlungen weniger liquid",
     );
     // Bucket 1 after the January refill: target higher by 12 × 200, the month's spending by 200.
-    close(
+    TOL.close(
         rec(&with, 2041, 1).cash - rec(&without, 2041, 1).cash,
         2400.0 - 200.0,
         "Topf 1 im Januar",
@@ -608,12 +600,12 @@ fn issue_124_ak2_contribution_after_retirement_is_an_expense() {
         run(&v)
     };
     let (with, without) = (guardrails(2400.0), guardrails(0.0));
-    close(
+    TOL.close(
         rec(&without, 2040, 3).spending - rec(&with, 2040, 3).spending,
         0.0,
         "gleiche Ausgaben insgesamt",
     );
-    close(
+    TOL.close(
         rec(&without, 2040, 3).liquid - rec(&with, 2040, 3).liquid,
         0.0,
         "gleiche Entnahme",
@@ -644,17 +636,17 @@ fn issue_124_ak2_need_with_contribution() {
     let r = run_b(2400.0, false);
     let jul = refill(&r, 2040, 7);
     assert_eq!(jul.basis.months, 6);
-    close(jul.basis.pillar3a, 2400.0, "6 Monate auf 12 hochgerechnet");
-    close(refill(&r, 2044, 1).basis.pillar3a, 2400.0, "letztes volles Jahr");
+    TOL.close(jul.basis.pillar3a, 2400.0, "6 Monate auf 12 hochgerechnet");
+    TOL.close(refill(&r, 2044, 1).basis.pillar3a, 2400.0, "letztes volles Jahr");
     // In January 2045 two refills count: first the inflow from the 3a (need as before), then the planned one.
-    close(refill(&r, 2045, 1).basis.pillar3a, 0.0, "Jahr des AHV-Bezugs");
+    TOL.close(refill(&r, 2045, 1).basis.pillar3a, 0.0, "Jahr des AHV-Bezugs");
 
     // Guardrails: the withdrawal stays at the budget, the living costs in the net need are smaller by 12 × 200.
     let r = run_b(2400.0, true);
     let a = refill(&r, 2041, 1);
     assert_eq!(a.basis.living_source, "Guardrails");
-    close(a.basis.pillar3a, 2400.0, "3a im Netto-Bedarf");
-    close(
+    TOL.close(a.basis.pillar3a, 2400.0, "3a im Netto-Bedarf");
+    TOL.close(
         a.basis.living + 2400.0,
         12.0 * rec(&r, 2041, 1).withdrawal,
         "Lebenshaltung + 3a = Entnahme",
@@ -684,21 +676,21 @@ fn issue_183_ak3_pillar3a_counts_towards_withdrawal_for_fixed_rate_and_guardrail
         for y in 2040..=2041 {
             for m in 1..=12 {
                 let (a, b) = (rec(&with, y, m), rec(&without, y, m));
-                close(a.pillar3a_in, 200.0, &format!("{name}: Einzahlung {y}-{m}"));
-                close(
+                TOL.close(a.pillar3a_in, 200.0, &format!("{name}: Einzahlung {y}-{m}"));
+                TOL.close(
                     a.withdrawal,
                     a.spending - a.income,
                     &format!("{name}: Entnahme = Ausgaben inkl. 3a − Einkommen"),
                 );
-                close(a.withdrawal, b.withdrawal, &format!("{name}: Entnahme unverändert"));
-                close(
+                TOL.close(a.withdrawal, b.withdrawal, &format!("{name}: Entnahme unverändert"));
+                TOL.close(
                     (b.spending - b.pillar3a_in) - (a.spending - a.pillar3a_in),
                     200.0,
                     &format!("{name}: Lebenshaltung um die Einzahlung tiefer"),
                 );
             }
         }
-        close(
+        TOL.close(
             rec(&with, 2040, 1).withdrawal,
             40_000.0 / 12.0,
             &format!("{name}: 4 % von 1'000'000"),
@@ -721,8 +713,8 @@ fn issue_373_ak1_amortization_and_repayment_use_the_same_account() {
     v["realestate"] = json!({ "properties": [owned] });
     let r = run(&v);
     // 10'000 + 20 quarters × 750 = 25'000 at the AHV payout of A (2045-01) to the mortgage of 400'000.
-    close(rec(&r, 2044, 12).pillar3a, 25_000.0, "Amortisation im einzigen Konto");
-    close(
+    TOL.close(rec(&r, 2044, 12).pillar3a, 25_000.0, "Amortisation im einzigen Konto");
+    TOL.close(
         rec(&r, 2045, 1).property_equity,
         425_000.0,
         "Rückzahlung an die Tranche",
@@ -750,12 +742,12 @@ fn issue_373_ak1_amortization_and_repayment_use_the_same_account() {
         "Kauf im Januar 2041"
     );
     // 10'000 + 16 quarters × 750 = 22'000; the equity grows by exactly this repayment.
-    close(
+    TOL.close(
         rec(&r, 2044, 12).pillar3a,
         22_000.0,
         "Amortisation im einzigen Konto (Kauf)",
     );
-    close(
+    TOL.close(
         rec(&r, 2045, 1).property_equity - rec(&r, 2044, 12).property_equity,
         22_000.0,
         "Rückzahlung an die Tranche (Kauf)",

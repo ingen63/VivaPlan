@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
+use crate::common::{plan_any_age as plan, run_first_path_any_age as run};
 use engine::batch;
 use engine::market::DataSet;
-use engine::model::Plan;
 use engine::sim::{EventKind, SimResult, Simulator};
 use engine::validate::{self, Severity};
 use serde_json::{json, Value};
@@ -49,17 +49,6 @@ fn with_partner(mut v: Value) -> Value {
         "ahv": { "monthly": 0, "at": "never" }
     });
     v
-}
-
-fn plan(v: Value) -> Plan {
-    serde_json::from_value(crate::any_age(v)).expect("Planung gültig")
-}
-
-fn run(v: Value) -> SimResult {
-    let p = plan(v);
-    let sim = Simulator::new(&p).unwrap();
-    let paths = batch::market_paths(&p, &sim, None).unwrap();
-    sim.run(&paths[0], true)
 }
 
 // ---------------------------------------------------------------------------------------------

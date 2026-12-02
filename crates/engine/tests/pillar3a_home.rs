@@ -5,12 +5,16 @@
 //! spending 1'000 per month, an owned house without mortgage and without costs; no returns, no inflation, no taxes
 //! (except where noted).
 
+use crate::common::{run, Tol};
 use engine::api;
 use engine::model::{PayoutUse, Plan};
-use engine::sim::{EventKind, MonthRecord, SimResult, Simulator};
+use engine::sim::{EventKind, MonthRecord, SimResult};
 use engine::time::YearMonth;
 use engine::validate::Severity;
 use serde_json::{json, Value};
+
+/// #392/AK3: absolute as before, stricter than `DEFAULT` for amounts above 1 franc.
+const TOL: Tol = Tol::abs(1e-6);
 
 fn house() -> Value {
     json!({ "name": "Haus", "status": "owned", "price": 500_000, "worth": 800_000, "bought": "2010-01",
@@ -51,22 +55,11 @@ fn ym(y: i32, m: u32) -> YearMonth {
     YearMonth::new(y, m)
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("plan readable");
-    let sim = Simulator::new(&plan).expect("plan valid");
-    let path = engine::market::fixed_path(&sim.fixed, sim.start, sim.months());
-    sim.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records
         .iter()
         .find(|x| x.month == ym(y, m))
         .expect("month in the period")
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6, "{what}: {a} instead of {b}");
 }
 
 fn payouts(r: &SimResult) -> Vec<(YearMonth, String)> {
@@ -99,9 +92,9 @@ fn issue_301_ak1_home_goes_into_wealth() {
     );
     assert!(errors(&v).is_empty(), "{:?}", errors(&v));
     let r = run(&v);
-    close(rec(&r, 2032, 5).pillar3a, 100_000.0, "before");
-    close(rec(&r, 2032, 6).pillar3a, 70_000.0, "after the early withdrawal");
-    close(
+    TOL.close(rec(&r, 2032, 5).pillar3a, 100_000.0, "before");
+    TOL.close(rec(&r, 2032, 6).pillar3a, 70_000.0, "after the early withdrawal");
+    TOL.close(
         rec(&r, 2032, 6).liquid - rec(&r, 2032, 5).liquid,
         29_000.0,
         "into wealth",
@@ -110,7 +103,7 @@ fn issue_301_ak1_home_goes_into_wealth() {
     assert_eq!(p[0].0, ym(2032, 6), "{p:?}");
     assert!(p[0].1.contains("30000 CHF"), "{}", p[0].1);
     // The remainder 70'000 at the AHV payout as before.
-    close(rec(&r, 2045, 1).pillar3a, 0.0, "remainder at the AHV payout");
+    TOL.close(rec(&r, 2045, 1).pillar3a, 0.0, "remainder at the AHV payout");
     assert!(
         p.iter().any(|x| x.0 == ym(2045, 1) && x.1.contains("70000 CHF")),
         "{p:?}"
@@ -146,9 +139,9 @@ fn issue_301_ak3_ak6_whole_balance_and_contributions_afterwards() {
     v["pillar3a"][0]["contribution"] = json!(6000);
     let r = run(&v);
     // June 2032: 100'000 + 30 × 500 contributions (January 2030 to June 2032) = 115'000.
-    close(rec(&r, 2032, 6).pillar3a, 0.0, "whole balance");
+    TOL.close(rec(&r, 2032, 6).pillar3a, 0.0, "whole balance");
     assert!(payouts(&r)[0].1.contains("115000 CHF"), "{:?}", payouts(&r));
-    close(rec(&r, 2032, 12).pillar3a, 3_000.0, "contributions afterwards");
+    TOL.close(rec(&r, 2032, 12).pillar3a, 3_000.0, "contributions afterwards");
 }
 
 /// #301/AK4: Two early withdrawals before the limit need 5 years between them (60 months); the error names both dates
@@ -217,7 +210,7 @@ fn issue_301_ak6_capital_tax_added_to_other_lump_sums() {
     let mut v = base(json!([home("2032-06", Some(100_000.0))]));
     v["taxes"]["capital"] = json!([[0, 0.0], [200_000, 0.10]]);
     let r = run(&v);
-    close(rec(&r, 2032, 6).tax_capital, 5_000.0, "lump-sum tax alone");
+    TOL.close(rec(&r, 2032, 6).tax_capital, 5_000.0, "lump-sum tax alone");
     assert!(payouts(&r)[0].1.contains("tax 5000 CHF"), "{:?}", payouts(&r));
     v["milestones"][1]["years"] = json!(58);
     v["pillar3a"][0]["payouts"] = json!([home("2038-06", Some(100_000.0))]);
@@ -229,7 +222,7 @@ fn issue_301_ak6_capital_tax_added_to_other_lump_sums() {
         .filter(|x| x.month.year() == 2038)
         .map(|x| x.tax_capital)
         .sum();
-    close(year, 20_000.0, "lump sums of the year added together");
+    TOL.close(year, 20_000.0, "lump sums of the year added together");
 }
 
 /// #301 with tranches (#300): an early withdrawal before the limit still applies, the tranches compute with the smaller

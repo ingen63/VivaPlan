@@ -3,10 +3,13 @@
 //! Made-up plan: birth 1980-01, start 2040-01, pension fund payout and AHV payout at 65 (2045-01), no
 //! returns, no inflation (except where noted), no taxes.
 
-use engine::model::Plan;
-use engine::sim::{MonthRecord, SimResult, Simulator};
+use crate::common::{run, Tol};
+use engine::sim::{MonthRecord, SimResult};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
+
+/// #392/AK3: absolute as before, stricter than `DEFAULT` for amounts above 1 franc.
+const TOL: Tol = Tol::abs(1e-6);
 
 fn base() -> Value {
     json!({
@@ -26,19 +29,8 @@ fn base() -> Value {
     })
 }
 
-fn run(v: &Value) -> SimResult {
-    let plan: Plan = serde_json::from_value(v.clone()).expect("Planung lesbar");
-    let sim = Simulator::new(&plan).expect("Planung gültig");
-    let path = engine::market::fixed_path(&sim.fixed, sim.start, sim.months());
-    sim.run(&path, true)
-}
-
 fn rec(r: &SimResult, y: i32, m: u32) -> &MonthRecord {
     r.records.iter().find(|x| x.month == YearMonth::new(y, m)).unwrap()
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6, "{what}: {a} statt {b}");
 }
 
 /// «Ausgaben total» of a year as in the annual values: planned living costs + housing costs + 3a, monthly average.
@@ -77,10 +69,10 @@ fn issue_53_ak3_real_housing_costs_replace_the_share() {
     v["realestate"] = json!({ "properties": [ house("2043-01"),
         { "name": "Miete", "status": "rent", "from": "afterSale", "rent": 2500 } ] });
     let r = run(&v);
-    close(rec(&r, 2040, 1).planned_spending, 6500.0, "Lebenshaltung ohne Wohnen");
-    close(spending_total(&r, 2041), 8500.0, "2041");
-    close(spending_total(&r, 2042), 8800.0, "nach der Erneuerung");
-    close(spending_total(&r, 2044), 9000.0, "mit Miete");
+    TOL.close(rec(&r, 2040, 1).planned_spending, 6500.0, "Lebenshaltung ohne Wohnen");
+    TOL.close(spending_total(&r, 2041), 8500.0, "2041");
+    TOL.close(spending_total(&r, 2042), 8800.0, "nach der Erneuerung");
+    TOL.close(spending_total(&r, 2044), 9000.0, "mit Miete");
 }
 
 /// #53/AK4, AK5: A housing share larger than a row is an error; without housing costs nothing changes.
@@ -100,10 +92,10 @@ fn issue_53_ak4_ak5_check_and_no_housing() {
     assert!(errors(&v).is_empty(), "genau der Wohnanteil ist gültig");
     // AK2: same deduction for every row
     let r = run(&v);
-    close(rec(&r, 2044, 1).planned_spending, 0.0, "1'500 − 1'500");
+    TOL.close(rec(&r, 2044, 1).planned_spending, 0.0, "1'500 − 1'500");
     // AK5: without property and rent
-    let r = run(&base());
-    close(rec(&r, 2040, 1).planned_spending, 8000.0, "ohne Wohnkosten");
+    let r = run(base());
+    TOL.close(rec(&r, 2040, 1).planned_spending, 8000.0, "ohne Wohnkosten");
 }
 
 /// #53/AK6: The 3a contribution is not contained in the input and is added.
@@ -113,7 +105,7 @@ fn issue_53_ak6_pillar3a_stays_separate() {
     v["realestate"] = json!({ "properties": [ house("never") ] });
     v["pillar3a"] = json!([{ "person": "A", "balance": 0, "rate": 0, "contribution": 1200 }]);
     let r = run(&v);
-    close(
+    TOL.close(
         spending_total(&r, 2041),
         8600.0,
         "8'000 + 500 Amortisation (indirekt, #264) + 100 Säule 3a",
@@ -141,7 +133,7 @@ fn issue_53_ak7_upgrade_keeps_the_result() {
     );
     let (a, b) = (run(&old), run(&out.plan));
     for (x, y) in a.records.iter().zip(&b.records) {
-        close(x.total, y.total, &x.month.to_string());
+        TOL.close(x.total, y.total, &x.month.to_string());
     }
     // Second opening: nothing left to do
     assert!(engine::api::upgrade_plan(&out.plan).notes.is_empty());
@@ -177,18 +169,18 @@ fn issue_53_ak8_spending_factor_on_living_without_housing() {
     v["realestate"] = json!({ "properties": [ house("never") ] });
     v["flows"]["spendingFactor"] = json!(0.5);
     let r = run(&v);
-    close(rec(&r, 2040, 1).planned_spending, 3250.0, "0.5 × (8'000 − 1'500)");
+    TOL.close(rec(&r, 2040, 1).planned_spending, 3250.0, "0.5 × (8'000 − 1'500)");
 }
 
 /// #54/AK2: Income equal to spending: until retirement the holdings stay as entered.
 #[test]
 fn issue_54_ak2_holdings_unchanged_before_retirement() {
-    let r = run(&base());
+    let r = run(base());
     for (y, m) in [(2040, 1), (2042, 6), (2044, 12)] {
         let x = rec(&r, y, m);
-        close(x.cash, 50_000.0, "Cash");
-        close(x.stocks, 80_000.0, "Aktien");
-        close(x.bonds, 20_000.0, "Obligationen");
+        TOL.close(x.cash, 50_000.0, "Cash");
+        TOL.close(x.stocks, 80_000.0, "Aktien");
+        TOL.close(x.bonds, 20_000.0, "Obligationen");
     }
 }
 
@@ -199,9 +191,9 @@ fn issue_54_ak3_surplus_goes_to_the_portfolio() {
     v["flows"]["income"] = json!(10_000);
     let r = run(&v);
     let x = rec(&r, 2040, 1);
-    close(x.cash, 50_000.0, "Cash");
-    close(x.stocks, 81_600.0, "Aktien");
-    close(x.bonds, 20_400.0, "Obligationen");
+    TOL.close(x.cash, 50_000.0, "Cash");
+    TOL.close(x.stocks, 81_600.0, "Aktien");
+    TOL.close(x.bonds, 20_400.0, "Obligationen");
 }
 
 /// #54: A shortfall is refilled from the portfolio; the cash amount follows inflation.
@@ -214,7 +206,7 @@ fn issue_54_refill_and_inflation() {
     v["returns"]["fixed"]["inflation"] = json!(0.02);
     let r = run(&v);
     let x = rec(&r, 2041, 1);
-    close(x.cash, 50_000.0 * x.price_index, "Cash mit Teuerung");
+    TOL.close(x.cash, 50_000.0 * x.price_index, "Cash mit Teuerung");
     assert!(
         (x.cash - 51_000.0).abs() < 10.0,
         "rund 51'000 nach einem Jahr: {}",
@@ -241,18 +233,18 @@ fn issue_54_ak4_ak5_reserve_only_after_retirement() {
         run(&w)
     };
     let (a, b) = (with(0.0), with(12.0));
-    close(
+    TOL.close(
         rec(&a, 2044, 12).cash,
         rec(&b, 2044, 12).cash,
         "vor der Pensionierung gleich",
     );
-    close(rec(&b, 2044, 12).cash, 10_000.0, "Cash-Betrag der Planung");
-    close(
+    TOL.close(rec(&b, 2044, 12).cash, 10_000.0, "Cash-Betrag der Planung");
+    TOL.close(
         rec(&b, 2045, 1).cash,
         12.0 * 8000.0,
         "ab der Pensionierung: 12 Monate ungedeckte Ausgaben",
     );
-    close(rec(&a, 2045, 1).cash, 0.0, "Reserve 0");
+    TOL.close(rec(&a, 2045, 1).cash, 0.0, "Reserve 0");
 }
 
 /// #264: House like [`house`] with the amortization per quarter `amort` and its mode.
@@ -275,7 +267,7 @@ fn issue_264_ak2_amortization_does_not_change_living_costs() {
         run(&v).records.iter().map(|x| x.planned_spending).collect::<Vec<_>>()
     };
     let reference = living(0.0, "direct");
-    close(reference[0], 6500.0, "8'000 − 1'000 Zins − 500 Nebenkosten");
+    TOL.close(reference[0], 6500.0, "8'000 − 1'000 Zins − 500 Nebenkosten");
     for (amort, mode) in [
         (1500.0, "direct"),
         (3000.0, "direct"),
@@ -299,22 +291,22 @@ fn issue_264_ak3_amortization_still_paid() {
     };
     let (none, direct, indirect) = (sim(0.0, "direct"), sim(1500.0, "direct"), sim(1500.0, "indirect"));
     // March: first quarterly amortization
-    close(
+    TOL.close(
         rec(&none, 2040, 3).mortgage - rec(&direct, 2040, 3).mortgage,
         1500.0,
         "Schuld direkt",
     );
-    close(
+    TOL.close(
         rec(&none, 2040, 3).housing + 1500.0,
         rec(&direct, 2040, 3).housing,
         "Wohnkosten direkt",
     );
-    close(
+    TOL.close(
         rec(&indirect, 2040, 3).mortgage,
         rec(&none, 2040, 3).mortgage,
         "Schuld indirekt unverändert",
     );
-    close(
+    TOL.close(
         rec(&indirect, 2040, 12).pillar3a - rec(&none, 2040, 12).pillar3a,
         6000.0,
         "Säule 3a indirekt",
@@ -366,7 +358,7 @@ fn issue_264_ak4_upgrade_keeps_the_living_costs() {
         let after: Vec<f64> = run(&out.plan).records.iter().map(|x| x.planned_spending).collect();
         assert_eq!(before.len(), after.len());
         for (i, (a, b)) in before.iter().zip(&after).enumerate() {
-            close(*a, *b, &format!("{spending} Monat {i}"));
+            TOL.close(*a, *b, &format!("{spending} Monat {i}"));
         }
         // Second opening: nothing left to do
         let again = engine::api::upgrade_plan(&out.plan);

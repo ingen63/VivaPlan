@@ -4,9 +4,8 @@
 //!
 //! Strategy «Fixe Rate» 4 %: withdrawal per month = 4 % of liquid wealth / 12 (without returns, taxes, inflation).
 
-use engine::batch;
-use engine::model::Plan;
-use engine::sim::{EventKind, PropertyEventKind, SimResult, Simulator};
+use crate::common::{close, run_first_path_any_age as run};
+use engine::sim::{EventKind, PropertyEventKind, SimResult};
 use engine::time::YearMonth;
 use serde_json::{json, Value};
 
@@ -31,13 +30,6 @@ fn base() -> Value {
     })
 }
 
-fn run(v: Value) -> SimResult {
-    let p: Plan = serde_json::from_value(crate::any_age(v)).expect("Planung gültig");
-    let sim = Simulator::new(&p).unwrap();
-    let paths = batch::market_paths(&p, &sim, None).unwrap();
-    sim.run(&paths[0], true)
-}
-
 fn rec(res: &SimResult, y: i32, m: u32) -> &engine::sim::MonthRecord {
     res.records
         .iter()
@@ -56,10 +48,6 @@ fn applied(res: &SimResult, y: i32, m: u32) -> Vec<&str> {
         .filter(|e| e.month == YearMonth::new(y, m) && e.text.starts_with("Withdrawal strategy applied"))
         .map(|e| e.text.as_str())
         .collect()
-}
-
-fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() < 1e-6 * b.abs().max(1.0), "{what}: {a} statt {b}");
 }
 
 fn house(sell: &str) -> Value {
