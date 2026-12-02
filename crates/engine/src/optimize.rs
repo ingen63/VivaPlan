@@ -262,6 +262,7 @@ pub fn all_strategies() -> [OptStrategy; 7] {
 }
 
 /// Parameters optimized for a strategy. Floor and ceiling stay as in the plan.
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 pub fn param_defs(s: OptStrategy) -> Vec<ParamDef> {
     let floor = p("floor", Code::opt_param_floor, 0.5, 1.0, PCT, 0.0, 2.0).fixed();
     let ceiling = p("ceiling", Code::opt_param_ceiling, 1.0, 1.5, PCT, 0.0, 5.0).fixed();
@@ -1250,18 +1251,7 @@ fn run_request_within(
         PropertyMode::Planned
     };
     let variants = variants(property);
-    let total = if req.compare {
-        0
-    } else {
-        progress_total(req, &strategies, variants.len())?
-    };
-    if total > MAX_RUNS {
-        return Err(Error::Invalid(msg!(
-            optimize_too_many_runs,
-            runs = total.min(i64::MAX as u64),
-            max = MAX_RUNS
-        )));
-    }
+    let total = checked_total(req, &strategies, variants.len())?;
     let _job = crate::progress::start_as(req.job_id, total);
     let plan = parse_plan(base)?;
     let sim = Simulator::new(&plan)?;
@@ -1307,6 +1297,23 @@ fn run_request_within(
         outcomes,
         elapsed_ms: t0.elapsed().as_secs_f64() * 1e3,
     })
+}
+
+/// Runs of the request for the progress (0 when comparing), at most [`MAX_RUNS`].
+fn checked_total(req: &Request, strategies: &[OptStrategy], variants: usize) -> Result<u64> {
+    let total = if req.compare {
+        0
+    } else {
+        progress_total(req, strategies, variants)?
+    };
+    if total > MAX_RUNS {
+        return Err(Error::Invalid(msg!(
+            optimize_too_many_runs,
+            runs = total.min(i64::MAX as u64),
+            max = MAX_RUNS
+        )));
+    }
+    Ok(total)
 }
 
 /// Checks the limits of the request: ruin limit, number of paths and the goal «keep the property».

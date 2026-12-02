@@ -588,6 +588,7 @@ impl CAccount {
     }
 }
 
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 pub(super) fn compile_property(
     p: &Property,
     ix: &PropertyIndexation,

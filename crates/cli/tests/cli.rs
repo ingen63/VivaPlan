@@ -594,6 +594,11 @@ fn stdout_json(o: &Output) -> serde_json::Value {
 // #207/AK1: `run`, `optimize`, `validate` and `bench` print with `--json` a fixed format on the standard output (and
 // nothing else there); `--json <file.json>` still saves the detailed result.
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn issue_207_ak1_json_on_standard_output() {
     let (_tmp, d) = tmp("json-out");
     let fixed = plan_file(&d, "fixed", |_| {});
@@ -668,6 +673,7 @@ fn issue_207_ak1_json_on_standard_output() {
 
 // #207/AK2, AK3: `set` changes values by field path into a new file next to the plan; on an error nothing is written.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_207_ak2_ak3_set_writes_a_new_file() {
     let (_tmp, d) = tmp("set");
     let p = plan_file(&d, "fixed", |_| {});
@@ -790,6 +796,11 @@ fn issue_207_ak4_diff_of_two_plans() {
 // #214/AK6: `run --metric <json>` (several times, also a list) with the values in `--json` and in the report; over the
 // whole duration from retirement median and P10 of real consumption equal those of `optimize --compare` (#214/AK4).
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn issue_214_ak6_run_with_metrics() {
     let (_tmp, d) = tmp("metric");
     let f = plan_file(&d, "parametric", |v| {
@@ -961,6 +972,7 @@ fn issue_216_ak7_evaluate_stops_without_yes() {
 /// #219/AK4: `describe` as text and JSON under 20 000 characters, the whole catalog and every section; a section alone
 /// holds only itself.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_219_ak4_describe_small_and_in_sections() {
     let o = run(&["describe"]);
     assert!(o.status.success(), "{}", text(&o));

@@ -245,19 +245,7 @@ pub fn dataset_with_parts(s: &Investment, lib: Option<&Path>) -> Result<(DataSet
         .reduce(|a, b| msg!(series_source_list, source = a, other = b));
     let ds = DataSet {
         name: label(s).to_string(),
-        meta: Meta {
-            title: Some(label(s)),
-            currency: Some("CHF".into()),
-            source,
-            info: Some(msg!(
-                investment_info,
-                stocks = stock_name(s.stocks),
-                bonds = bond_name(s.bonds),
-                first = first,
-                last = last
-            )),
-            notes: notes(s, &jst),
-        },
+        meta: meta(s, source, (first, last), &jst),
         freq: Freq::Yearly,
         first: YearMonth::new(first, 1),
         stocks: years.clone().map(|y| stocks.at(y)).collect(),
@@ -367,6 +355,23 @@ fn bond_series(
             Yearly { first, values }
         }
     })
+}
+
+/// Description of the composed series with the common years `(first, last)`.
+fn meta(s: &Investment, source: Option<Message>, (first, last): (i32, i32), jst: &JstData) -> Meta {
+    Meta {
+        title: Some(label(s)),
+        currency: Some("CHF".into()),
+        source,
+        info: Some(msg!(
+            investment_info,
+            stocks = stock_name(s.stocks),
+            bonds = bond_name(s.bonds),
+            first = first,
+            last = last
+        )),
+        notes: notes(s, jst),
+    }
 }
 
 /// Notes of the composed series: its parts, SARON, the short Confederation bonds and the JST license.

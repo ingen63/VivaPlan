@@ -192,6 +192,7 @@ fn issue_152_ak5_existing_plans_unchanged() {
 /// maximum of the large pillar 3a (above: error) and a warning above 20 % of the earned income; with a pension fund the
 /// small pillar 3a.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_152_ak8_contribution_limit_follows_the_deduction() {
     let range = (
         Severity::Error,

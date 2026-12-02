@@ -297,6 +297,7 @@ fn issue_173_ak3_quoted_screen_labels_are_in_the_text_table() {
 }
 
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_173_ak3_label_matching() {
     assert!(matches("Start simulation", "Start simulation"));
     assert!(matches("Settings", "Settings…"));

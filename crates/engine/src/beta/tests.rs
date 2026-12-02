@@ -209,6 +209,7 @@ fn issue_270_ak11_test_key_only_with_the_variable() {
 
 // #270: dates and base64url.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_270_dates_and_encoding() {
     assert_eq!(date_of_day(0), "1970-01-01");
     assert_eq!(date_of_day(20_417), "2025-11-25");

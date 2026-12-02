@@ -200,6 +200,7 @@ fn issue_217_ak1_invalid_support_points_are_errors() {
 
 // #217/AK2: support points by age or date, linear or as steps; the first value before, the last after.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_217_ak2_table_linear_and_steps_by_age_and_date() {
     let points = json!([
         { "age": 60, "value": 3000 },

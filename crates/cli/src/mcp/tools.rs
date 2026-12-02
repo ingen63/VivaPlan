@@ -363,6 +363,7 @@ fn missing_inputs(plan: &Value) -> Value {
     })
 }
 
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn plan_open(s: &mut Session, args: &Value) -> Outcome {
     let flag = |k: &str| args.get(k).and_then(Value::as_bool).unwrap_or(false);
     let (example, new) = (flag("example"), flag("new"));
@@ -557,6 +558,7 @@ fn refs(v: &Value, out: &mut Vec<String>) {
 /// Part of the schema that still fits easily in one answer.
 const SCHEMA_BUDGET: usize = super::MAX_CHARS * 3 / 4;
 
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn plan_schema(args: &Value) -> Outcome {
     let schema = schema();
     let defs = &schema["definitions"];

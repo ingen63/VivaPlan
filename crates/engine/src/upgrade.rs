@@ -441,6 +441,11 @@ fn map_series(s: &mut Value, c: f64, d: f64) {
 
 /// #51: fixed milestones per person, names and limits. #170: the fixed milestones store no name; the German
 /// default names of `start` and `end` are removed, a name of its own stays.
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn milestones(v: &mut Value, births: &[(String, YearMonth)], limits: &Limits, notes: &mut Vec<Message>) {
     if !v.get("milestones").is_some_and(Value::is_array) {
         v["milestones"] = json!([]);
@@ -555,6 +560,7 @@ fn pension_refs(v: &mut Value, births: &[(String, YearMonth)], notes: &mut Vec<M
 }
 
 /// #52: Pillar 3a on a mortgage becomes a 3a account of its own of the first person.
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn pillar3a(v: &mut Value, births: &[(String, YearMonth)], notes: &mut Vec<Message>) {
     let Some((pid, _)) = births.first().cloned() else {
         return;
@@ -688,6 +694,7 @@ pub fn normalized(plan: &Plan) -> Cow<'_, Plan> {
 /// that grew throughout; then the marker. Amounts the plan does not have (no one-off amounts, no contributions, …) get
 /// no exception, they follow the new rules once entered. An unreadable plan stays unmarked (a later opening catches
 /// up).
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 pub fn indexation(v: &mut Value, notes: &mut Vec<Message>) {
     if v.get("indexedByDefault").and_then(Value::as_bool) == Some(true) || v.get("flows").is_none() {
         return;

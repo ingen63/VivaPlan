@@ -420,6 +420,7 @@ fn print_metrics(path: &str, metrics: &[serde_json::Value], data: &AppData) -> R
     Ok(())
 }
 
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn cmd_run(args: &[String]) -> R {
     let path = positional(args).ok_or("Project file missing")?;
     let json = json_out(args);

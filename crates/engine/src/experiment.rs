@@ -438,6 +438,11 @@ fn join(path: &str, key: &str) -> String {
 
 /// Checks `v` against the schema nodes `nodes` (alternatives): type and fixed values, unknown and missing keys, list
 /// elements. All problems go to `out`.
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn check_nodes(nodes: &[&Value], v: &Value, path: &str, out: &mut Vec<Message>) {
     let alts: Vec<&Value> = nodes.iter().flat_map(|n| alternatives(n)).collect();
     let mut expected = BTreeSet::new();
@@ -725,6 +730,7 @@ fn check_value(base: &Value, where_: &str, path: &str, value: &Value, out: &mut 
     }
 }
 
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn check_vary(base: &Value, vary: &[Variation], at: &str, known: &BTreeSet<String>, out: &mut Vec<Message>) {
     for (i, d) in vary.iter().enumerate() {
         let here = format!("{at}[{i}]");

@@ -97,6 +97,7 @@ fn issue_214_ak1_windows() {
 }
 
 #[test]
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn issue_214_ak1_reductions_and_conditions() {
     use Quantity::*;
     use Reduce::*;
@@ -163,6 +164,7 @@ fn issue_214_ak1_reductions_and_conditions() {
 }
 
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_214_ak1_aggregations() {
     let values: Vec<(f64, usize)> = [5.0, 1.0, 3.0, 2.0, 4.0, 1.0].iter().copied().zip(0..).collect();
     let ag = |a: Aggregate| aggregate(&a, &values, true);
@@ -259,6 +261,7 @@ fn codes(e: &[Message]) -> Vec<&'static str> {
 
 /// #214/AK1: Errors as a list, one per problem, with the name of the metric.
 #[test]
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn issue_214_ak1_errors_as_a_list() {
     use Quantity::*;
     use Reduce::*;

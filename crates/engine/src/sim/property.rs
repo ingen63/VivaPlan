@@ -5,6 +5,7 @@ use super::*;
 impl<'a> Run<'a> {
     /// Sells property `i` in month `m`. `may_reserve`: the proceeds may be reserved for a follow-up purchase; false
     /// for the emergency sale in the look-ahead C, whose proceeds go into bucket 3 (#367).
+    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
     pub(super) fn sell(&mut self, i: usize, m: YearMonth, kind: EventKind, may_reserve: bool) {
         let worth = self.worth(i);
         let debt: f64 = self.props[i].balances.iter().sum();

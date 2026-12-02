@@ -130,6 +130,7 @@ fn return_sources() {
 }
 
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn withdrawal_strategies() {
     let w = |strategy: &str, f: &dyn Fn(&mut Value)| {
         with(|v| {
@@ -336,6 +337,11 @@ fn mortgage_amounts() {
 }
 
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn mortgage_periods() {
     let owned = |periods: Value| {
         with_props(vec![house(

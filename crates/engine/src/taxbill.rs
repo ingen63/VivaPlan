@@ -232,51 +232,35 @@ pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
     let sim = match simulator(plan) {
         Ok(s) => s,
         Err(e) => {
-            let mut out = TaxBillOut {
+            return TaxBillOut {
                 error: Some(e.message()),
+                // the errors at the fields of the dialog nevertheless (the start month is not known)
+                issues: check(bill, YearMonth::new(i32::MAX, 1)),
                 ..Default::default()
             };
-            // the errors at the fields of the dialog nevertheless (the start month is not known)
-            out.issues = check(bill, YearMonth::new(i32::MAX, 1));
-            return out;
         }
     };
     let start = sim.start;
-    let issues = check(bill, start);
-    if !issues.is_empty() {
-        return TaxBillOut {
-            issues,
-            ..Default::default()
-        };
-    }
-    let (Some(year), Some(total), Some(taxable), Some(bill_wealth)) =
-        (bill.year, bill.total_income, bill.taxable_income, bill.taxable_wealth)
-    else {
-        unreachable!("checked above");
+    let (year, total, taxable, bill_wealth) = match checked_bill(bill, start) {
+        Ok(x) => x,
+        Err(issues) => {
+            return TaxBillOut {
+                issues,
+                ..Default::default()
+            }
+        }
     };
     let path = crate::market::fixed_path(&sim.fixed, start, sim.months());
     let run = sim.run(&path, true);
     let ys = years(&run.records);
     let indexed = crate::indexation::Indexation::of(plan).taxes;
-    let retire = sim.retire_at().or(earning_end(&run.records));
-    let retired_before_start = match retire {
-        Some(r) => r <= start,
-        None => !ys.iter().any(|y| y.earned > 0.0),
-    };
+    let (retire, retired_before_start) = retirement(&sim, &run.records, &ys);
     let p = proposals(&ys, indexed, retire, retired_before_start);
     let (deduction, own, rest) = amounts(total, taxable, p.pillar3a, p.working);
-    let row = |from: TimeRef, kind, amount, extra| IncomeDeduction {
-        from,
-        kind,
-        amount,
-        rate: 0.0,
-        extra,
-        tax_bill: Some(year),
-    };
-    let mut deductions = vec![row(TimeRef::milestone("start"), DeductionKind::Own, own, 0.0)];
-    if let Some(at) = retire.filter(|_| !retired_before_start) {
-        deductions.push(row(retire_ref(plan, &sim, at), DeductionKind::Canton, 0.0, rest));
-    }
+    let from_retirement = retire
+        .filter(|_| !retired_before_start)
+        .map(|at| retire_ref(plan, &sim, at));
+    let deductions = deduction_rows(year, own, rest, from_retirement);
 
     let residence = sim.residence_of_year(YearMonth::new(start.year(), 12));
     let allowance = residence.map_or(0.0, |r| r.wealth_allowance());
@@ -303,6 +287,24 @@ pub fn compute(plan: &Plan, bill: &TaxBill) -> TaxBillOut {
     }
 }
 
+/// Rows of the deductions for the plan: the own deduction from the start and, with a retirement after the start
+/// (`from_retirement`), the standard deduction plus the rest from then on.
+fn deduction_rows(year: i32, own: f64, rest: f64, from_retirement: Option<TimeRef>) -> Vec<IncomeDeduction> {
+    let row = |from: TimeRef, kind, amount, extra| IncomeDeduction {
+        from,
+        kind,
+        amount,
+        rate: 0.0,
+        extra,
+        tax_bill: Some(year),
+    };
+    let mut deductions = vec![row(TimeRef::milestone("start"), DeductionKind::Own, own, 0.0)];
+    if let Some(from) = from_retirement {
+        deductions.push(row(from, DeductionKind::Canton, 0.0, rest));
+    }
+    deductions
+}
+
 /// Simulator of the plan for the proposal: fixed returns and the cantonal standard deduction from the start.
 fn simulator(plan: &Plan) -> crate::Result<Simulator> {
     let mut p = plan.clone();
@@ -316,6 +318,32 @@ fn simulator(plan: &Plan) -> crate::Result<Simulator> {
         tax_bill: None,
     }]);
     Simulator::new(&p)
+}
+
+/// Year, total income, taxable income and taxable wealth of the bill; the errors at the fields otherwise.
+fn checked_bill(bill: &TaxBill, start: YearMonth) -> Result<(i32, f64, f64, f64), Vec<Issue>> {
+    let issues = check(bill, start);
+    if !issues.is_empty() {
+        return Err(issues);
+    }
+    let (Some(year), Some(total), Some(taxable), Some(wealth)) =
+        (bill.year, bill.total_income, bill.taxable_income, bill.taxable_wealth)
+    else {
+        unreachable!("checked above");
+    };
+    Ok((year, total, taxable, wealth))
+}
+
+/// Month of the retirement and whether the household is retired before the start. Retirement: the last pension
+/// fund payout, else the end of the earned income; without either the household is retired only if it has no earned
+/// income at all.
+fn retirement(sim: &Simulator, records: &[MonthRecord], ys: &[Year]) -> (Option<YearMonth>, bool) {
+    let retire = sim.retire_at().or(earning_end(records));
+    let retired_before_start = match retire {
+        Some(r) => r <= sim.start,
+        None => !ys.iter().any(|y| y.earned > 0.0),
+    };
+    (retire, retired_before_start)
 }
 
 /// Retirement without a pension fund payout (payout «nie»): the month after the last earned income, if the run

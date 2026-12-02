@@ -312,6 +312,7 @@ impl Parametric<'_> {
         self.params.paths == 0
     }
 
+    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
     pub fn path(&self, index: usize) -> MarketPath {
         let q = &self.params;
         let mut rng = Rng::new(q.seed, index as u64);

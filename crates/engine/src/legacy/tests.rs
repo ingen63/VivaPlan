@@ -21,6 +21,7 @@ fn full_config() {
     full_config_returns(&r);
     full_config_taxes(&r);
     full_config_properties(&r);
+    full_config_house(&r);
 }
 
 /// The made-up configuration of [`full_config`].
@@ -148,6 +149,20 @@ fn full_config_properties(r: &LegacyImport) {
     assert!(r.notes.iter().any(|n| n.contains("“Zelt”")));
     assert!(r.notes.iter().any(|n| n.contains("approximately")));
     assert_eq!(js(&p.realestate.emergency_months), json!(3.0));
+    // Purchase at 71 is after the end: never
+    let flat = &p.realestate.properties[1];
+    assert_eq!(flat.buy, Some(TimeRef::never()));
+    assert!(!flat.inflation);
+    assert_eq!(flat.mortgage.as_ref().map(|m| m.tranches.len()), None);
+    let rental = &p.realestate.properties[2];
+    assert_eq!(rental.status, PropertyStatus::Rent);
+    assert_eq!(rental.rent, Some(2500.0));
+    assert_eq!(rental.from, Some(TimeRef::date(ym(2036, 1))));
+}
+
+/// [`full_config`]: the owned house with its mortgage.
+fn full_config_house(r: &LegacyImport) {
+    let p = &r.plan;
     let house = &p.realestate.properties[0];
     assert_eq!(house.status, PropertyStatus::Owned);
     assert_eq!(house.worth, Some(1_500_000.0));
@@ -161,15 +176,6 @@ fn full_config_properties(r: &LegacyImport) {
         (t.periods[0].rate, t.periods[0].term, t.periods[0].amort),
         (0.02, 5.0, 3000.0)
     );
-    // Purchase at 71 is after the end: never
-    let flat = &p.realestate.properties[1];
-    assert_eq!(flat.buy, Some(TimeRef::never()));
-    assert!(!flat.inflation);
-    assert_eq!(flat.mortgage.as_ref().map(|m| m.tranches.len()), None);
-    let rental = &p.realestate.properties[2];
-    assert_eq!(rental.status, PropertyStatus::Rent);
-    assert_eq!(rental.rent, Some(2500.0));
-    assert_eq!(rental.from, Some(TimeRef::date(ym(2036, 1))));
 }
 
 // Age keys: a reference only with both curly braces.
@@ -194,6 +200,11 @@ fn age_keys_need_both_braces() {
 
 // Defaults and other variants of the same data.
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn defaults_and_variants() {
     let r = imp(json!({
         "CalculationMode": "Iteration",

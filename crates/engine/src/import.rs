@@ -318,6 +318,7 @@ impl SnbData {
 /// Converts a monthly series in USD to CHF: returns × change of the USD/CHF rate (without
 /// currency hedging), inflation from the consumer price index (same month of the previous year), SARON in column «Saron»
 /// (empty before its introduction). The series starts in the first month for which all data is available.
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 pub fn to_chf(usd: &DataSet, snb: &SnbData) -> Result<DataSet> {
     if usd.freq != Freq::Monthly {
         return Err(invalid(msg!(chf_monthly_only)));

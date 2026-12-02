@@ -121,6 +121,11 @@ fn by_brackets(brackets: &[(f64, f64)], gain: f64) -> f64 {
 /// (if `use_multiplier`), fixed reduction, maximum burden. The years of the tables are compared with the holding
 /// period in years (months / 12). Without a purchase date there is no surcharge or reduction; the model «aargau»
 /// then takes the highest rate, the model «return» the highest rate of `return_bounds`.
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 pub fn property_gain_tax_full(
     def: Option<&PropertyGainTax>,
     gain: f64,

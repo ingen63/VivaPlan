@@ -289,6 +289,7 @@ impl Server {
 
     /// Answers one line; `None` for notifications, answers of the client, empty lines and computations (their thread
     /// answers when it is done).
+    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
     pub(crate) fn handle(&mut self, line: &str) -> Option<String> {
         let line = line.trim();
         if line.is_empty() {

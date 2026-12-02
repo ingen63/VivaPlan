@@ -838,6 +838,7 @@ pub fn quantile_index(n: usize, q: f64) -> Option<usize> {
 }
 
 /// Aggregates values with their paths: (value, standard error, path).
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn aggregate(a: &Aggregate, values: &[(f64, usize)], scalar: bool) -> (Option<f64>, Option<f64>, Option<usize>) {
     let n = values.len();
     let sorted = || {

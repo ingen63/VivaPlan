@@ -962,6 +962,11 @@ fn join(path: &str, key: &str) -> String {
     }
 }
 
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn walk<'a>(root: &'a Value, nodes: &[&'a Value], path: &str, out: &mut Vec<Leaf>) {
     if let Some(kind) = nodes.iter().find_map(|n| series_kind(root, n)) {
         out.push(Leaf {

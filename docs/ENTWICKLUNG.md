@@ -1415,29 +1415,31 @@ Ziel für neuen Code: **Funktionen höchstens 60 Zeilen und Komplexität 15**, D
 (ohne Tests). Gemessen wird mit clippy: `too_many_lines` zählt die Zeilen einer Funktion ohne Leer- und
 Kommentarzeilen, `cognitive_complexity` die Verschachtelung von Verzweigungen und Schleifen.
 
-- **Grenzen in clippy:** `clippy.toml` setzt bis zum Abschluss des Refactorings (#315) `too-many-lines-threshold = 100`
-  und `cognitive-complexity-threshold = 25`; beide Lints sind in `[workspace.lints.clippy]` (`Cargo.toml`) Warnungen,
-  und `make clippy` sowie der Job `clippy` machen jede Warnung zum Fehler. Neuer Code kann die Grenzen also nicht
-  unbemerkt überschreiten. Nach #320 sinken die Grenzen auf 60 Zeilen und Komplexität 15.
-- **Bestehende Ausnahmen** tragen `#[allow(clippy::too_many_lines, …, reason = "split up in #319")]` mit dem Teil-Issue,
-  das sie abbaut: alle übrigen → #320 (`validate.rs` ist seit #317 das Modul `validate/`, `sim.rs` seit #319 das Modul `sim/`). `legacy.rs::import` (Lesen alter Formate,
-  eingefroren) bleibt eine begründete Ausnahme. Eine neue Ausnahme braucht eine Begründung im Issue.
+- **Grenzen in clippy:** `clippy.toml` setzt seit #320 `too-many-lines-threshold = 60` und
+  `cognitive-complexity-threshold = 15` (bis dahin 100 und 25); beide Lints sind in `[workspace.lints.clippy]`
+  (`Cargo.toml`) Warnungen, und `make clippy` sowie der Job `clippy` machen jede Warnung zum Fehler. Neuer Code kann
+  die Grenzen also nicht unbemerkt überschreiten.
+- **Bestehende Ausnahmen:** Die Funktionen über 100 Zeilen oder Komplexität 25 sind in #317, #319 und #320 aufgeteilt.
+  Was beim Senken der Grenzen (#320) zwischen 60/15 und 100/25 lag, trägt
+  `#[allow(clippy::too_many_lines, …, reason = "existing before #320, list in #315")]`; die Liste steht in #315.
+  Wer eine solche Funktion ändert, teilt sie besser gleich auf und entfernt das `#[allow]`. `legacy.rs::import` (Lesen
+  alter Formate, eingefroren) bleibt eine begründete Ausnahme. Eine neue Ausnahme braucht eine Begründung im Issue.
 - **Unit-Tests in eigener Datei:** Ein Modul bindet seine Unit-Tests mit `#[cfg(test)] mod tests;` ein, der Inhalt
   steht in `<modul>/tests.rs` (bei `foo.rs` also `foo/tests.rs`). Die Tests sehen weiter die privaten Funktionen
   (`use super::*;`) und werden nur für `cargo test` übersetzt; die Quelldatei bleibt kurz. Kurze eingebettete Blöcke
   (bis 100 Zeilen) sind erlaubt. `make test-blocks` (`tools/check_test_blocks.py`, auch in `make test-quiet` und im
-  Job `clippy`) meldet jeden eingebetteten Testblock über 100 Zeilen in `crates/*/src`; die bestehenden Fälle stehen in
-  `EXCEPTIONS` mit dem Teil-Issue, das sie verschiebt. Eine Ausnahme, die nicht mehr nötig ist, meldet die Prüfung
-  ebenfalls, damit die Liste nur schrumpft.
+  Job `clippy`) meldet jeden eingebetteten Testblock über 100 Zeilen in `crates/*/src`. Ausnahmen stünden in
+  `EXCEPTIONS` mit dem Issue, das sie verschiebt; seit #320 ist die Liste leer. Eine Ausnahme, die nicht mehr nötig ist,
+  meldet die Prüfung ebenfalls, damit die Liste nur schrumpft. Der Einstieg einer eigenen Binärdatei (`beta_token.rs`)
+  braucht `#[path = "beta_token/tests.rs"]`, sonst sucht `mod tests;` neben der Datei.
 - **Vorgehen beim Umbau** (#317–#320): zuerst die Baseline (Kommentar in #315) und, wo Tests fehlen,
   Charakterisierungstests; dann in kleinen Commits umbauen, jeder einzeln grün (`make test-quiet`, e2e, Golden
   bitgleich, kein `Golden:`-Vermerk). Kein neues Verhalten, keine neue Abhängigkeit; gefundene Fehler werden eigene
   Issues. Mit dem Abbau einer Überschreitung fällt ihr `#[allow]` bzw. ihr Eintrag in `EXCEPTIONS` weg. Laufzeit und
   Speicher prüft die Referenzrechnung (`make reference-run`, `docs/TESTS.md`): höchstens 5 % schlechter als die Baseline.
-- **Messen:** Die Funktionen über dem Ziel zeigt
-  `cargo clippy --workspace --all-targets -- -W clippy::too_many_lines -W clippy::cognitive_complexity` mit den
-  Werten 60 und 15 in einer vorübergehenden `clippy.toml` (die `#[allow]` der Ausnahmen gelten dabei weiter, für eine
-  volle Liste vorübergehend entfernen); die Zeilen je Paket nach Code und Tests getrennt `python3 tools/check_test_blocks.py --lines`.
+- **Messen:** Die Funktionen über der Grenze zeigt `make clippy`; für die volle Liste die `#[allow]` mit
+  `existing before #320` vorübergehend entfernen. Die Zeilen je Paket nach Code und Tests getrennt
+  `python3 tools/check_test_blocks.py --lines` (`tests.rs` und `*_tests.rs` zählen als Tests).
 
 ## Test quality
 

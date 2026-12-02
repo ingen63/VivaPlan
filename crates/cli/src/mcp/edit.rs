@@ -25,6 +25,7 @@ fn in_memory(mut t: Value) -> Value {
 }
 
 /// The changing tools of `tools/list`.
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 pub(crate) fn list() -> Vec<Value> {
     let plan = json!({ "type": "string", "description": "Id of the open plan (p1, …)." });
     let mut save = tool(

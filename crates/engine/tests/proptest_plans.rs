@@ -135,6 +135,7 @@ fn params(sources: &'static [&'static str]) -> impl Strategy<Value = Params> {
 }
 
 /// Plan from the parameters. Taxes simple but present; Monte Carlo with 20 paths.
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn plan(p: &Params) -> Value {
     let retire = (p.birth + p.retire_age).max(p.start);
     let (strategy, spending) = match p.strategy {
@@ -230,6 +231,7 @@ fn run(v: &Value) -> Option<(Simulator, Vec<SimResult>)> {
 }
 
 /// The balance invariants from `invariants.rs` for every path.
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn check(v: &Value, repeat: bool) -> Result<(), TestCaseError> {
     let Some((sim, results)) = run(v) else {
         // The generator should create valid plans; skip rare validation errors (for example affordability).

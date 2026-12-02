@@ -248,7 +248,8 @@ fn issue_269_ak1_blank_plan_is_empty_and_starts_in_the_given_month() {
     let ex = example_plan();
     blank_household_and_milestones(&p, &ex);
     blank_amounts_and_pension(&p, &ex);
-    blank_flows_taxes_and_rest(&p, &ex);
+    blank_flows_and_taxes(&p, &ex);
+    blank_rest(&p, &ex);
     blank_plan_reads_with_two_errors(&p);
     assert_eq!(
         blank_plan(YearMonth::new(2026, 12))["household"]["persons"][0]["birth"],
@@ -311,8 +312,8 @@ fn blank_amounts_and_pension(p: &Value, ex: &Value) {
     assert_eq!(p["pension"]["ahv"]["indexed"], ex["pension"]["ahv"]["indexed"]);
 }
 
-/// #269/AK1: flows, taxes, properties, variations, returns and withdrawal of the empty plan.
-fn blank_flows_taxes_and_rest(p: &Value, ex: &Value) {
+/// #269/AK1: flows and taxes of the empty plan.
+fn blank_flows_and_taxes(p: &Value, ex: &Value) {
     assert_eq!(p["flows"]["extras"], json!([]));
     // #306/AK6: no exception from inflation (no flag, the marker of the example)
     assert_eq!(p["indexedByDefault"], true);
@@ -324,6 +325,10 @@ fn blank_flows_taxes_and_rest(p: &Value, ex: &Value) {
     assert_eq!(p["taxes"]["deductPillar3a"], true);
     assert_eq!(p["taxes"]["deductions"][1]["from"], "retire");
     assert_eq!(p["taxes"]["income"], ex["taxes"]["income"]);
+}
+
+/// #269/AK1: wealth, properties, variations, returns and withdrawal of the empty plan.
+fn blank_rest(p: &Value, ex: &Value) {
     assert_eq!(p["wealth"]["stockShare"], ex["wealth"]["stockShare"]);
     assert_eq!(p["realestate"]["properties"], json!([]));
     assert_eq!(p["realestate"]["emergencyMonths"], ex["realestate"]["emergencyMonths"]);

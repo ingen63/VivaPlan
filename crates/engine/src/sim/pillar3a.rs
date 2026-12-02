@@ -5,6 +5,7 @@ use super::*;
 impl<'a> Run<'a> {
     /// Pillar 3a (#52): interest, contribution until before the end of the pillar 3a (#341: reference age, with earned
     /// income up to 5 years later), planned payouts and payout of the remainder in the month of the end. Returns the month's contribution (it counts as spending).
+    #[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
     pub(super) fn pillar3a(&mut self, m: YearMonth) -> f64 {
         let s = self.s;
         let mut paid_in = 0.0;

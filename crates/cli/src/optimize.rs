@@ -173,6 +173,7 @@ fn request_from(plan: &Plan, args: &[String]) -> Result<Request, Box<dyn std::er
     Ok(req)
 }
 
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 pub fn cmd_optimize(args: &[String]) -> R {
     let path = positional(args).ok_or("Project file missing")?;
     let base_dir = Path::new(path).parent().map(Path::to_path_buf).unwrap_or_default();

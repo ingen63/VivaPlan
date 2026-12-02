@@ -381,6 +381,7 @@ fn jan_2031(res: &engine::sim::SimResult) -> &engine::sim::Renewal {
 }
 
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn renewal_cases_affordable_lump_sum_and_two_emergency_sales() {
     // 1. Affordable: income 20'000/month → normal renewal
     let a = renewal_case(20_000.0, 2_000_000.0, 0.0, 6.0);

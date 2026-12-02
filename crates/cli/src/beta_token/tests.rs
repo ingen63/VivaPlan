@@ -7,6 +7,7 @@ fn args(a: &[&str]) -> Vec<String> {
 // #270/AK1, AK11: keygen writes the private key outside the repository only; issue makes a token that the matching
 // public key accepts; check shows it.
 #[test]
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn issue_270_ak1_keygen_issue_check() {
     let d = tempfile::tempdir().unwrap();
     let repo = d.path().join("repo");

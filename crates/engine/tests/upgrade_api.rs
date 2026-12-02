@@ -74,6 +74,11 @@ fn issue_190_ak12_note_on_the_thirteenth_ahv_pension_once_for_an_older_plan() {
 /// computes with 2'520 − 343 = 2'177 (reduction in francs, leaflet 3.04). The same for a deferral to 68
 /// (2'950.92 / 1.171 = 2'520.00, computed 2'951) and for the partner.
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn issue_191_ak9_older_plan_converts_the_adjusted_ahv_pension_back_to_65() {
     use engine::model::Plan;
     let fixture: serde_json::Value = serde_json::from_str(include_str!("fixtures/planung-altformat.rplan")).unwrap();

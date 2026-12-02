@@ -1775,6 +1775,7 @@ fn issue_293_ak2_every_canton_has_church_and_lump_sum_cases() {
 /// #293/AK1, AK4: Every canton with cases has the four households and a source with calculator, address, date and
 /// tax year; no case without source; no canton twice; every canton has cases or is listed without calculator.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_293_ak1_ak4_every_case_has_a_source_and_four_households() {
     let data = taxdata::builtin();
     let mut seen = std::collections::BTreeSet::new();

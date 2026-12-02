@@ -43,6 +43,7 @@ fn num(v: &Value) -> f64 {
 /// taxes as sums, the withdrawal rate against total wealth at the start of the year; real = nominal in prices of the
 /// start month month by month.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_209_ak1_yearly_values_per_calendar_year_from_the_months() {
     let run = result(&fixed_plan())["single"].clone();
     let records = run["records"].as_array().unwrap();
@@ -268,6 +269,7 @@ fn issue_209_ak1_digest_of_a_single_run() {
 /// #209/AK1: Comparison: key figures per result, the percentiles and ages at depletion of all results, the share of
 /// runs per age, the differences of the plans against the first.
 #[test]
+#[allow(clippy::cognitive_complexity, reason = "existing before #320, list in #315")]
 fn issue_209_ak1_comparison_of_several_results() {
     let (a, b) = (fixed_plan(), mc_plan());
     let (ra, rb) = (result(&a), result(&b));

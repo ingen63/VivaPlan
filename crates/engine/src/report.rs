@@ -99,6 +99,7 @@ const SINGLE_COLUMNS: [&str; 11] = [
     "taxes",
 ];
 
+#[allow(clippy::too_many_lines, reason = "existing before #320, list in #315")]
 fn single(r: &SimResult) -> SingleReport {
     let s = &r.summary;
     let mut rows: Vec<Vec<Value>> = vec![];

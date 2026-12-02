@@ -132,6 +132,7 @@ impl<'a> Ctx<'a> {
     clippy::too_many_lines,
     reason = "frozen reader of old formats, stays an exception (#320)"
 )]
+#[allow(clippy::cognitive_complexity, reason = "frozen import of the old format (#320)")]
 pub fn import(text: &str, start_year: i32, base_dir: &Path, name: &str) -> Result<LegacyImport> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| Error::Invalid(msg!(legacy_unreadable, detail = e.to_string())))?;

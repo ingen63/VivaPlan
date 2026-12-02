@@ -183,6 +183,11 @@ fn run(v: &Value) -> Option<(Simulator, SimResult)> {
 
 // slow: many random plans checked month by month
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "existing before #320, list in #315"
+)]
 fn random_plans_keep_books_balanced() {
     let mut g = Gen(Rng::new(2026, 1));
     let mut ran = 0;
