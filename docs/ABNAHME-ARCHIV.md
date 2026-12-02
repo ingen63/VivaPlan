@@ -3373,6 +3373,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #380/AK3 | Der Kommentar in Z. 4536 rechnet richtig. | ☑ | **gilt** | [sim/tests.rs](../crates/engine/src/sim/tests.rs) `issue_266_ak2_counted_income_example` | 01.12.2026 ok (Code, nachgerechnet) |
 | #380/AK4 | `make english` und `make test-quiet` sind grün. | ☑ | **gilt** | `make english`, `make test-quiet` | 01.12.2026 ok (1555 Tests) |
 
+### #384 App erkennt ein veraltetes KI-Paket und bietet das passende an
+
+[Issue #384](https://github.com/ingen63/VivaPlan/issues/384) · geschlossen · Umsetzung: 6a00c62, e658178
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #384/AK1 | Das App-Bundle enthält das passende `.mcpb` (Release-Ablauf baut es mit). | ☑ | **gilt** | `pakete.yml` (`cmp` im Bundle), `test_mcpb.py` `test_issue_384_ak1_…`, `tools/build-install.sh` | 02.12.2026 ok (lokal und Release-Lauf v1.0.0-beta.5) |
+| #384/AK2 | Hinweis «KI-Paket veraltet» mit Knopf bei zu kleiner Nummer, sonst kein Hinweis. | ☑ | **gilt** | `issue_384_ak2_…` (Rechenkern, App, Devserver), [ui-ki.spec.js](../e2e/ui-ki.spec.js) `(#384)` AK2 | 02.12.2026 ok (Tests) |
+| #384/AK3 | Der Knopf öffnet das `.mcpb` aus dem Bundle mit dem Standardprogramm, kein Netz. | ☑ | **gilt** | `mcpb::tests::issue_384_ak3_…`, von Hand in der installierten App | 02.12.2026 ok (Test, von Hand: Dialog von Claude Desktop öffnet sich) |
+| #384/AK4 | *Hilfe → Mit KI verbinden …* bietet den Knopf immer an. | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) `(#384)` AK4 | 02.12.2026 ok (Test) |
+| #384/AK5 | Texte in i18n (de, en, fr, it), Hilfe nachgeführt. | ☑ | **gilt** | `make ui-texts`, [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK5, `hilfe/*/60-referenz.md` | 02.12.2026 ok (Tests, Durchsicht) |
+| #384/AK6 | e2e für Hinweis/kein Hinweis, Rust-Test für das Öffnen. | ☑ | **gilt** | wie AK2, AK3 | 02.12.2026 ok (Tests vorhanden und grün) |
+
 ### #388 Oberflächentest «Anzeige der Beispielplanung unverändert» (#209/AK3) schlägt fehl
 
 [Issue #388](https://github.com/ingen63/VivaPlan/issues/388) · geschlossen · Umsetzung: d42b3b7

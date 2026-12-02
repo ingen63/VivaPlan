@@ -915,19 +915,6 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #383/AK4 | Ohne App: Anmeldung, jeder Aufruf mit Hinweis und Adresse, kein Download. | ☑ | **gilt** | `crates/mcpb` `issue_383_ak4_…` | 02.12.2026 ok (Tests) |
 | #383/AK5 | Feld «Ordner der VivaPlan-App», Vorrang, Meldung bei falschem Ordner. | ☑ | **gilt** | `crates/mcpb` `issue_383_ak5_…`, `test_issue_383_ak5_…` | 02.12.2026 ok (Tests) |
 | #383/AK6 | Nummer und Version im Datenordner, ohne Nummer nichts. | ☑ | **gilt** (`mcpb.json`) | `issue_383_ak6_…` (Unit, stdio), `check_record` | 02.12.2026 ok (Tests) |
-| #383/AK7 | `tools/mcpb.py check` gegen App: fünf Fälle, bisherige Prüfungen, Lauf bricht ab. | ☐ | **gilt** | `test_mcpb.py` `test_issue_383_ak7_…`, `pakete.yml` | teilweise: lokal ok, Lauf in CI offen |
-| #383/AK8 | Hilfe, README, BESCHREIBUNG, Release Notes. | ☐ | **gilt** | Durchsicht 4 Sprachen, `help.rs` `issue_173_ak3_…` | teilweise: Release Notes offen |
+| #383/AK7 | `tools/mcpb.py check` gegen App: fünf Fälle, bisherige Prüfungen, Lauf bricht ab. | ☑ | **gilt** | `test_mcpb.py` `test_issue_383_ak7_…`, `pakete.yml` | 02.12.2026 ok (Test, Release-Lauf v1.0.0-beta.5) |
+| #383/AK8 | Hilfe, README, BESCHREIBUNG, Release Notes. | ☑ | **gilt** | Durchsicht 4 Sprachen, `help.rs` `issue_173_ak3_…`, `CHANGELOG*.md` 1.0.0-beta.5 | 02.12.2026 ok (Durchsicht) |
 | #383/AK9 | Regel in ENTWICKLUNG.md, Test gegen festgehaltene Argumentliste. | ☑ | **gilt** (Präzisierung im Kommentar) | `test_issue_383_ak9_…`, `tests/mcpb.rs` `issue_383_ak9_…` | 02.12.2026 ok (Tests) |
-
-### #384 App erkennt ein veraltetes KI-Paket und bietet das passende an
-
-[Issue #384](https://github.com/ingen63/VivaPlan/issues/384) · offen (`implemented`) · Umsetzung: 6a00c62, e658178
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #384/AK1 | Das App-Bundle enthält das passende `.mcpb` (Release-Ablauf baut es mit). | ☐ | **gilt** | `pakete.yml` (`cmp` im Bundle), `test_mcpb.py` `test_issue_384_ak1_…`, `tools/build-install.sh` | 02.12.2026 teilweise: lokal ok (Bundle enthält `VivaPlan.mcpb`); Lauf von `pakete.yml` offen |
-| #384/AK2 | Hinweis «KI-Paket veraltet» mit Knopf bei zu kleiner Nummer, sonst kein Hinweis. | ☑ | **gilt** | `issue_384_ak2_…` (Rechenkern, App, Devserver), [ui-ki.spec.js](../e2e/ui-ki.spec.js) `(#384)` AK2 | 02.12.2026 ok (Tests) |
-| #384/AK3 | Der Knopf öffnet das `.mcpb` aus dem Bundle mit dem Standardprogramm, kein Netz. | ☑ | **gilt** | `mcpb::tests::issue_384_ak3_…`, von Hand in der installierten App | 02.12.2026 ok (Test, von Hand: Dialog von Claude Desktop öffnet sich) |
-| #384/AK4 | *Hilfe → Mit KI verbinden …* bietet den Knopf immer an. | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) `(#384)` AK4 | 02.12.2026 ok (Test) |
-| #384/AK5 | Texte in i18n (de, en, fr, it), Hilfe nachgeführt. | ☑ | **gilt** | `make ui-texts`, [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK5, `hilfe/*/60-referenz.md` | 02.12.2026 ok (Tests, Durchsicht) |
-| #384/AK6 | e2e für Hinweis/kein Hinweis, Rust-Test für das Öffnen. | ☑ | **gilt** | wie AK2, AK3 | 02.12.2026 ok (Tests vorhanden und grün) |
