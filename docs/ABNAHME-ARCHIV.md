@@ -3477,6 +3477,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #391/AK8 | `docs/adr/` mit Quelle, Status «Vorgeschlagen», Prüfung; fehlende Begründungen als Lücke. | ☑ | **gilt** | [docs/adr/](adr/README.md) | 02.12.2026 ok (11 ADRs, Lücken in 0001 und 0003 markiert) |
 | #391/AK9 | Freigabe der Checkliste und der ADRs durch den Menschen. | ☑ | **gilt** | Freigabe durch den Menschen | 02.12.2026 ok (freigegeben, Status «Angenommen») |
 
+### #392 Gemeinsame Hilfsfunktionen für die Tests des Rechenkerns
+
+[Issue #392](https://github.com/ingen63/VivaPlan/issues/392) · geschlossen · Umsetzung: 0bdc614
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #392/AK1 | Modul `crates/engine/tests/common/mod.rs` mit Rechnung bei festen Renditen und Vergleich mit Toleranz (absolut, relativ, Text bei Fehler). | ☑ | **gilt** | `common::issue_392_ak1_tolerances`, Durchsicht `common/mod.rs` | 02.12.2026 ok (Test grün) |
+| #392/AK2 | Keine Testdatei definiert eine eigene `run`- oder `close`-Funktion; ein Test meldet neue Kopien. | ☑ | **gilt** | `common::issue_392_ak2_no_copies_of_run_or_close`, `…_search_for_copies` | 02.12.2026 ok (Tests grün) |
+| #392/AK3 | Jede Toleranz so streng wie vorher; Abweichungen mit Grund. | ☑ | **gilt** | `const TOL` mit Doku-Kommentar je Datei, `test_weakening.py --commit 0bdc614` | 02.12.2026 ok (Durchsicht, Hook ohne Fund; `tax_indexed`, `ods_reference` jetzt strenger) |
+| #392/AK4 | Alle Tests grün, Golden-Dateien unverändert, Meldungen englisch. | ☑ | **gilt** | `make test-quiet`, `golden::*`, `make english` | 02.12.2026 ok (1590 Tests grün, keine Golden-Änderung) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
