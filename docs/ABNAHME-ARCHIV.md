@@ -3563,6 +3563,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #397/AK5 | Jede verbleibende `#[allow(clippy::too_many_lines)]`/`cognitive_complexity` nennt im `reason` den inhaltlichen Grund oder die Funktion ist geteilt. | ☑ | **gilt** (`cmd_run` geteilt, übrige mit Grund) | `layout.rs` «issue_397_ak5_…» | 02.12.2026 ok (Test grün) |
 | #397/AK6 | Alle Tests grün, `make clippy` ohne Warnungen. | ☑ | **gilt** | `make test-quiet` (1602 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
 
+### #399 describe.rs je Abschnitt in Module teilen
+
+[Issue #399](https://github.com/ingen63/VivaPlan/issues/399) · geschlossen · Umsetzung: d47abd5
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #399/AK1 | `describe.rs` ist je Abschnitt in Module unter `describe/` geteilt; jede Datei hat höchstens rund 500 Zeilen Code (ohne Tests). | ☑ | **gilt** (`describe.rs` 27, `answer.rs` 234, `units.rs` 483, `schema.rs` 236, `sections.rs` 162, `examples.rs` 110 Zeilen Code) | `describe/tests.rs` «issue_399_ak1_…» | 02.12.2026 ok (Test grün) |
+| #399/AK2 | Die Antwort von `describe` (alle Abschnitte) ist unverändert; ein bestehender oder neuer Test vergleicht sie. | ☑ | **gilt** (Ausgabe vorher/nachher bytegleich, ohne gemessene `performance`) | Vergleich mit `cmp`, `describe/tests.rs` «issue_399_ak2_…», `tests/describe.rs` | 02.12.2026 ok (Vergleich und Tests) |
+| #399/AK3 | Alle Tests grün (`make test-quiet`), `make clippy` ohne Warnungen, Golden-Dateien unverändert. | ☑ | **gilt** | `make test-quiet` (1613 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
+
 ### #402 Tabelle der Meldungen aus message.rs auslagern
 
 [Issue #402](https://github.com/ingen63/VivaPlan/issues/402) · geprüft, Abhaken und Schliessen durch die Leitung · Umsetzung: 6c8ed35
