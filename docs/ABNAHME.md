@@ -881,14 +881,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK4 | `plan_save` speichert eine neue Planung als neue Datei in einem freigegebenen Ordner. | ☑ | **gilt** (relativer Pfad im ersten freigegebenen Ordner; ohne `--allow-dir` Fehler mit Hinweis) | `mcp::edit::tests::issue_269_ak4_…`, MCP `issue_269_ak2_ak4_new_plan_over_stdio` | 25.11.2026 ok (Tests) |
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
-
-### #396 Rechenlogik aus der Oberfläche in den Rechenkern
-
-[Issue #396](https://github.com/ingen63/VivaPlan/issues/396) · offen (Abhaken und Schliessen durch den Menschen) · Umsetzung: 06a0a5b
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #396/AK1 | Tilgungsplan der Hypothek (`trancheSchedule` in `app.js`) und Zins pro Monat (`render.js`) kommen vom Rechenkern (bestehender oder neuer Befehl); die Oberfläche zeigt nur an. | ☐ | **gilt** (Vorschau `mortgages`, `sim::mortgage_views`) | `schedule_view/tests.rs` «issue_396_ak1_…», `api/tests.rs` «issue_396_preview_…», `e2e/unit/ui-scripts.test.js` «#396/AK1, AK3» | 02.12.2026 ok (Tests grün; Gegenprobe alte Oberfläche gegen Rechenkern in 5 Varianten gleich) |
-| #396/AK2 | Die Interpolation von Verläufen (`pointsAt`, `seriesAt` in `app.js`) kommt vom Rechenkern oder ist als reine Darstellungshilfe begründet. | ☐ | **gilt** (Darstellungshilfe `seriesValueAt` in `util.js`, gemeinsame Fälle mit `resolve::Curve`; Wohnanteil aus der Vorschau) | [series_parity.rs](../crates/engine/tests/series_parity.rs), `e2e/unit/series-parity.test.js` «#396/AK2», «issue_396_preview_…» | 02.12.2026 ok (Tests grün; Wohnanteil alt/neu gleich) |
-| #396/AK3 | Standardwerte (`settings.js`) und Perzentile/Schwelle der Optimierung (`editor-optimize.js`) kommen vom Rechenkern wie `gain_templates`; keine Kopie in der Oberfläche. | ☐ | **gilt** (Befehl `defaults`) | `api/tests.rs` «issue_396_ak3_defaults», «#396/AK1, AK3» | 02.12.2026 ok (Tests grün) |
-| #396/AK4 | Anzeige unverändert (e2e-Referenz #209 grün), neue Befehle im Vertragstest (`ipc-commands.json`, #142). | ☐ | **gilt** | e2e (517), App-Vertragstest, `make test-quiet`, `tools/ui-smoke.sh` | 02.12.2026 ok (alle grün; Tauri-App von Hand nicht geprüft) |

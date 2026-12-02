@@ -3524,6 +3524,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #395/AK5 | Aufgeräumt: Kommentare, `const tax` entfernt, Abschnitte in `editor-optimize.js` zusammengeführt, `editor-deductions.js` heisst nach seinem Inhalt. | ☑ | **gilt** (`editor-deductions-realestate-scenarios.js`) | «#395/AK5», Durchsicht | 02.12.2026 ok (Test grün, Durchsicht) |
 | #395/AK6 | Alle e2e-Tests grün, `make ui-texts` und Rauchtest grün. | ☑ | **gilt** | e2e (517), `make ui-texts`, `make ui-unit`, `tools/ui-smoke.sh` | 02.12.2026 ok (alle grün; Tauri-App von Hand nicht geprüft) |
 
+### #396 Rechenlogik aus der Oberfläche in den Rechenkern
+
+[Issue #396](https://github.com/ingen63/VivaPlan/issues/396) · geschlossen · Umsetzung: 06a0a5b
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #396/AK1 | Tilgungsplan der Hypothek (`trancheSchedule` in `app.js`) und Zins pro Monat (`render.js`) kommen vom Rechenkern (bestehender oder neuer Befehl); die Oberfläche zeigt nur an. | ☑ | **gilt** (Vorschau `mortgages`, `sim::mortgage_views`) | `schedule_view/tests.rs` «issue_396_ak1_…», `api/tests.rs` «issue_396_preview_…», `e2e/unit/ui-scripts.test.js` «#396/AK1, AK3» | 02.12.2026 ok (Tests grün; Gegenprobe alte Oberfläche gegen Rechenkern in 5 Varianten gleich) |
+| #396/AK2 | Die Interpolation von Verläufen (`pointsAt`, `seriesAt` in `app.js`) kommt vom Rechenkern oder ist als reine Darstellungshilfe begründet. | ☑ | **gilt** (Darstellungshilfe `seriesValueAt` in `util.js`, gemeinsame Fälle mit `resolve::Curve`; Wohnanteil aus der Vorschau) | [series_parity.rs](../crates/engine/tests/series_parity.rs), `e2e/unit/series-parity.test.js` «#396/AK2», «issue_396_preview_…» | 02.12.2026 ok (Tests grün; Wohnanteil alt/neu gleich) |
+| #396/AK3 | Standardwerte (`settings.js`) und Perzentile/Schwelle der Optimierung (`editor-optimize.js`) kommen vom Rechenkern wie `gain_templates`; keine Kopie in der Oberfläche. | ☑ | **gilt** (Befehl `defaults`) | `api/tests.rs` «issue_396_ak3_defaults», «#396/AK1, AK3» | 02.12.2026 ok (Tests grün) |
+| #396/AK4 | Anzeige unverändert (e2e-Referenz #209 grün), neue Befehle im Vertragstest (`ipc-commands.json`, #142). | ☑ | **gilt** | e2e (517), App-Vertragstest, `make test-quiet`, `tools/ui-smoke.sh` | 02.12.2026 ok (alle grün; Tauri-App von Hand nicht geprüft) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
