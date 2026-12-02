@@ -290,6 +290,10 @@ function renderResults(r) {
     const res = detailRun();
     if (r.batch) $("#resultsPick").innerHTML = (r.scenarios ? variationPicker(r) : "") + runPicker(r, res);
     const info = r.batch ? [pName(detailP), percentInfo(r, detailP, res.label)].filter(Boolean).join(" · ") : "";
+    // #108: run of the CSV export: as the title (single run) or the card (percentile) names it, with the chosen step
+    const step = r.scenarios ? selectedVariationText() : "";
+    yearExport = { run: res, short: sg ? tr("results.single") : pName(detailP),
+      runText: (sg ? [tr("results.single"), runInfo(sg.label), step] : [tr("results.runsN", { runs: fmtInt(r.batch.summary.runs) }), info, step]).filter(Boolean).join(" · ") };
     body.innerHTML = card(tr("results.yearValues"), `${tr("results.realAmounts", { realNote: realNote(), cur: cur() })}${info ? ` · ${esc(info)}` : ""}`, yearTable(res, res.bucketRefills || []), "yearcard");
   }
   // #209: a result drawn before the engine delivered its yearly values and digest (e.g. directly after a computation)

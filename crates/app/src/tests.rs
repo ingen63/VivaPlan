@@ -2285,3 +2285,42 @@ fn windows_from_the_config_are_created() {
     create_windows(&app).expect("Fenster");
     assert!(app.get_webview_window("haupt").is_some());
 }
+
+/// #108/AK1, AK4: «Als CSV speichern…» opens the save dialog with the suggested name; the file gets the extension
+/// «csv» and is written as UTF-8 with BOM.
+#[test]
+fn issue_108_ak1_save_csv_asks_with_suggested_name_and_writes_bom() {
+    let (_tmp, dir) = tmp("csv");
+    let fake = FakeDialogs {
+        save: Some(FilePath::Path(dir.join("ziel"))),
+        ..Default::default()
+    };
+    let (_app, w, _g, fake) = setup_with(fake);
+    let text = "# Planung: Beispiel\r\nJahr;Total\r\n2030;100\r\n";
+    let args = json!({"name": "Beispiel – Jahreswerte 50. Perzentil", "text": text});
+    let r = call(&w, "save_csv", args).unwrap();
+    let file = dir.join("ziel.csv");
+    assert_eq!(r.as_str().unwrap(), file.to_string_lossy());
+    assert_eq!(
+        std::fs::read(&file).unwrap(),
+        [b"\xEF\xBB\xBF".as_slice(), text.as_bytes()].concat()
+    );
+    assert_eq!(
+        fake.asked(),
+        vec!["save|Jahreswerte als CSV speichern|Tabelle (CSV)|csv|Beispiel – Jahreswerte 50. Perzentil.csv"]
+    );
+}
+
+/// #108/AK7: Cancelling the dialog writes nothing and returns null (the user interface shows no message); a write error
+/// is an error with the file name.
+#[test]
+fn issue_108_ak7_save_csv_cancel_writes_nothing_and_error_names_file() {
+    let (_tmp, dir) = tmp("csv-cancel");
+    let (_app, w, _g, _) = setup_with(FakeDialogs::default());
+    let r = call(&w, "save_csv", json!({"name": "x", "text": "a;b"})).unwrap();
+    assert!(r.is_null());
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
+    let missing = dir.join("fehlt").join("x.csv");
+    let e = files::csv_with("x", "a;b", |_| Some(FilePath::Path(missing.clone()))).unwrap_err();
+    assert!(format!("{e:?}").contains("x.csv"), "{e:?}");
+}

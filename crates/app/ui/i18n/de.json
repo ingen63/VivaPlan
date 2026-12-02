@@ -2402,5 +2402,14 @@
   "update.installing": "Update wird heruntergeladen und installiert. VivaPlan startet danach neu.",
   "update.failedTitle": "Update nicht installiert",
   "update.failed": "Das Update konnte nicht installiert werden. Grund: {reason}",
-  "update.badSignature": "Das Update wurde nicht installiert, weil seine Signatur ungültig ist: Es stammt möglicherweise nicht von VivaPlan. Grund: {reason}"
+  "update.badSignature": "Das Update wurde nicht installiert, weil seine Signatur ungültig ist: Es stammt möglicherweise nicht von VivaPlan. Grund: {reason}",
+  "csv.currency": "Währung",
+  "csv.partialYear": "Teiljahr (Monate)",
+  "csv.plan": "Planung",
+  "csv.run": "Lauf",
+  "csv.view": "Sicht",
+  "dialog.csv": "Jahreswerte als CSV speichern",
+  "dialog.csvFilter": "Tabelle (CSV)",
+  "yearTable.saveCsv": "Als CSV speichern…",
+  "yearTable.saveCsvTitle": "Die Jahreswerte dieses Laufs in der gewählten Sicht als CSV-Datei für eine Tabellenkalkulation speichern (mit allen Steuerspalten)"
 }

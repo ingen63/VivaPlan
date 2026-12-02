@@ -2402,5 +2402,14 @@
   "update.installing": "La mise à jour est téléchargée et installée. VivaPlan redémarre ensuite.",
   "update.failedTitle": "Mise à jour non installée",
   "update.failed": "La mise à jour n’a pas pu être installée. Motif : {reason}",
-  "update.badSignature": "La mise à jour n’a pas été installée, car sa signature n’est pas valable : elle ne provient peut-être pas de VivaPlan. Motif : {reason}"
+  "update.badSignature": "La mise à jour n’a pas été installée, car sa signature n’est pas valable : elle ne provient peut-être pas de VivaPlan. Motif : {reason}",
+  "csv.currency": "Monnaie",
+  "csv.partialYear": "Année partielle (mois)",
+  "csv.plan": "Planification",
+  "csv.run": "Simulation",
+  "csv.view": "Vue",
+  "dialog.csv": "Enregistrer les valeurs annuelles en CSV",
+  "dialog.csvFilter": "Tableau (CSV)",
+  "yearTable.saveCsv": "Enregistrer en CSV…",
+  "yearTable.saveCsvTitle": "Enregistrer les valeurs annuelles de cette simulation dans la vue choisie en fichier CSV pour un tableur (avec toutes les colonnes d’impôts)"
 }

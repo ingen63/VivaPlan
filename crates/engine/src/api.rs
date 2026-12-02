@@ -883,6 +883,13 @@ pub fn write_plan(path: &Path, plan: &Value) -> crate::Result<()> {
     write_atomic(path, text.as_bytes()).map_err(|e| crate::io_error(path, e))
 }
 
+/// #108: Writes a CSV text for a spreadsheet: UTF-8 with byte order mark (so that Excel shows umlauts correctly),
+/// replacing the file like [`write_plan`].
+pub fn write_csv(path: &Path, text: &str) -> crate::Result<()> {
+    let bytes = [b"\xEF\xBB\xBF".as_slice(), text.as_bytes()].concat();
+    write_atomic(path, &bytes).map_err(|e| crate::io_error(path, e))
+}
+
 /// #136: Writes to a temporary file in the same folder first, flushes it to disk and only then replaces
 /// the target file. If something fails, the previous file stays unchanged and the temporary one is removed.
 /// If the target is a symbolic link, the file it points to is replaced (the link stays).

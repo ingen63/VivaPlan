@@ -107,3 +107,28 @@ fn issue_136_ak2_failed_write_keeps_the_previous_file() {
 fn issue_136_saving_through_a_symlink_replaces_its_target() {
     assert!(!UNIX.available(false));
 }
+
+/// #108/AK4: The CSV file starts with the byte order mark (UTF-8, umlauts correct in Excel), followed by the text
+/// unchanged.
+#[test]
+fn issue_108_ak4_csv_is_utf8_with_bom() {
+    let (_tmp, d) = dir("csv");
+    let f = d.join("jahreswerte.csv");
+    api::write_csv(&f, "Jahr;Ausgaben total\n2030;48000\n# Zürich\n").unwrap();
+    let bytes = std::fs::read(&f).unwrap();
+    assert_eq!(&bytes[..3], b"\xEF\xBB\xBF");
+    assert_eq!(
+        std::str::from_utf8(&bytes[3..]).unwrap(),
+        "Jahr;Ausgaben total\n2030;48000\n# Zürich\n"
+    );
+    assert_eq!(entries(&d), vec!["jahreswerte.csv"]);
+}
+
+/// #108/AK7: A write error names the file.
+#[test]
+fn issue_108_ak7_csv_write_error_names_the_file() {
+    let (_tmp, d) = dir("csv-err");
+    let f = d.join("fehlt").join("jahreswerte.csv");
+    let e = api::write_csv(&f, "x").unwrap_err().to_string();
+    assert!(e.contains("jahreswerte.csv"), "{e}");
+}

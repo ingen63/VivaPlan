@@ -467,6 +467,10 @@ einem anderen Lauf gehören. Kennzahlen, Tabelle, Einzelläufe und Jahreswerte g
   Wert), Wahrscheinlichkeit, dass das Geld reicht, Verteilungen von Endvermögen und Vermögen bei Pensionierung, Alter bei
   Erschöpfung. Die Läufe am 1., 5., 50., 95. und 99. Perzentil und der schlechteste Lauf lassen sich im Detail ansehen.
 - **Szenarien:** Kurven je Variante, bei zwei Parametern Heatmaps.
+- **Jahreswerte als CSV (#108):** «Als CSV speichern…» über der Tabelle speichert, was die Tabelle zeigt (derselbe
+  Lauf, dieselbe Sicht), mit allen Steuerspalten und ohne die 3-Topf-Herleitung, gerundet wie die Tabelle. Format für
+  Excel in der Schweiz: Semikolon, Dezimalpunkt, keine Tausendertrennzeichen, UTF-8 mit BOM; Kommentarzeilen nennen
+  Planung, Lauf, Sicht mit Bezugsmonat und Währung, unvollständige Jahre stehen in einer eigenen Spalte.
 
 **Liste der Simulationen:** Jede Simulation wird mit der Planung von damals gespeichert. Der automatische Name nennt
 Planung, Renditequelle und Strategie in Kurzform (z. B. «MC hist. · 3-Topf + Guard»). Die Liste lässt sich umbenennen,

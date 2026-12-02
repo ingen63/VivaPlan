@@ -259,6 +259,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             open_recent,
             set_window_title,
             save_plan,
+            save_csv,
             import_legacy,
             pick_series,
             pick_plan_folder,

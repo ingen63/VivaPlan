@@ -216,6 +216,8 @@ const yearFlows = run => yearValues(run).map(v => ({ y: v.y, months: v.months, .
 /** Digest of a result or run (key figures and verdict of the engine). */
 const digestOf = x => DERIVED.get(x)?.digest;
 const rateTxt = r => r == null ? "" : Number.isNaN(r) ? "–" : `${fmtNum(r * 100, 1, 1)} %`;
+/** Deductions (canton) of the tax breakdown of a year, summed (column «Abzüge» of the yearly values). */
+const basisDeductions = b => b.proposalCanton + (b.extra ?? 0) + b.own + (b.oneOff ?? 0) + b.pillar3a + (b.careCanton ?? 0);
 function yearTable(run, refills = []) {
   const cell = (v, bold) => `<td>${Math.abs(v) < 0.5 ? "" : bold ? `<b>${fmtInt(v)}</b>` : fmtInt(v)}</td>`;
   // #143/AK2: taxes rounded to 100 francs (an amount below 50 shows as empty)
@@ -259,8 +261,7 @@ function yearTable(run, refills = []) {
     const origin = [[b.proposalCanton, tr("deductions.originCanton") + (fed ? ` (${tr("deductions.federal")} ${fmtInt(b.proposalFederal)})` : "")], [b.extra ?? 0, tr("deductions.originExtra") + bill], [b.own, tr("deductions.originOwn") + bill], [b.oneOff ?? 0, tr("deductions.originOneOff")], [b.pillar3a, tr("deductions.originPillar3a")],
       [b.careCanton ?? 0, tr("deductions.originCare") + (fed && Math.abs((b.careFederal ?? 0) - (b.careCanton ?? 0)) > 0.5 ? ` (${tr("deductions.federal")} ${fmtInt(b.careFederal)})` : "")]]
       .filter(([v]) => Math.abs(v) >= 0.5).map(([v, t]) => `${t}: ${fmtInt(v)}`).join("; ");
-    const ded = b.proposalCanton + (b.extra ?? 0) + b.own + (b.oneOff ?? 0) + b.pillar3a + (b.careCanton ?? 0);
-    return `${cell(b.income)}<td title="${esc(origin || tr("deductions.originNone"))}" data-ded-origin="${esc(origin)}">${fmtInt(ded)}</td>`;
+    return `${cell(b.income)}<td title="${esc(origin || tr("deductions.originNone"))}" data-ded-origin="${esc(origin)}">${fmtInt(basisDeductions(b))}</td>`;
   };
   const refillsOf = y => refills.filter(r => r.month.slice(0, 4) === y);
   const rows = vals.map(v => {
@@ -273,12 +274,62 @@ function yearTable(run, refills = []) {
       + (rf.length && open ? `<tr class="bk"><td colspan="${cols}" class="l">${bucketDerivation(rf)}</td></tr>` : "");
   }).join("");
   const taxHint = tx ? ` ${tr("yearTable.taxHint")}` : "";
-  return `<div class="seg" style="margin-bottom:8px"><button class="${tx ? "on" : ""}" data-action="tax-cols" aria-pressed="${tx}" title="${tr("yearTable.taxToggleTitle")}">${tx ? tr("yearTable.hideTaxes") : tr("yearTable.showTaxes")}</button></div>
+  return `<div class="yearbar"><div class="seg"><button class="${tx ? "on" : ""}" data-action="tax-cols" aria-pressed="${tx}" title="${tr("yearTable.taxToggleTitle")}">${tx ? tr("yearTable.hideTaxes") : tr("yearTable.showTaxes")}</button></div>
+    <button class="btn small" data-action="year-csv" title="${tr("yearTable.saveCsvTitle")}">${tr("yearTable.saveCsv")}</button></div>
     <div class="tscroll"><table class="tbl num yt"><tr><th>${tr("yearTable.year")}</th><th>${tr("yearTable.age")}</th><th title="${tr("yearTable.liquidTitle")}">${tr("yearTable.liquid")}</th><th title="${tr("yearTable.propertyTitle")}">${tr("yearTable.property")}</th><th title="${tr("yearTable.pensionTitle")}">${tr("yearTable.pension")}</th><th title="${tr("yearTable.totalTitle")}">${tr("yearTable.total")}</th>
       <th title="${tr("yearTable.spendingTitle")}">${tr("yearTable.spending")}</th>${cx ? `<th title="${tr("yearTable.careTitle")}">${tr("yearTable.care")}</th>` : ""}<th title="${tr("yearTable.withdrawalTitle")}">${tr("yearTable.withdrawal")}</th><th title="${tr("yearTable.incomeTitle")}">${tr("yearTable.income")}</th><th title="${tr("yearTable.rateTitle")}">${tr("yearTable.rate")}</th>
       <th title="${tr("yearTable.deviationTitle")}">${tr("yearTable.deviation")}</th><th title="${tr("yearTable.inflationTitle")}">${tr("yearTable.inflation")}</th>
       ${yx ? `<th class="tx" title="${tr("yearTable.taxYieldTitle")}">${tr("yearTable.taxYield")}</th>` : ""}${tx ? taxableHead() + taxHeads() : ""}${bx ? basisHeads() : ""}${px ? `<th class="tx" title="${tr("yearTable.propertyTaxValueTitle")}">${tr("yearTable.propertyTaxValue")}</th>` : ""}${wx ? wealthHeads() : ""}${lx ? `<th class="tx" title="${tr("yearTable.residenceTitle")}">${tr("yearTable.residence")}</th>` : ""}</tr>${rows}</table></div>
     <p class="hint">${tr("yearTable.wealthHint", { taxHint })}</p><p class="hint taxline">${taxLine(lastRunPlan)} ${helpLink("tax-accuracy", tr("taxes.accuracyLink"))}</p>${refills.length ? `<p class="hint">${tr("yearTable.bucketsHint")}</p>${bucketHint()}` : ""}`;
+}
+/** #108: The run the yearly values show, set when they are drawn: `{ run, runText, short }` (run description for the
+ * header and the file name). */
+let yearExport = null;
+/** #108: CSV of the yearly values as the table shows them (same run and view, same rounding), always with the tax
+ * columns and without the 3-pot derivation. For Excel in Switzerland: semicolon, decimal point, no thousands separator;
+ * the app writes it as UTF-8 with BOM. */
+function yearCsv(run, runText) {
+  const vals = yearValues(run), has = f => vals.some(f);
+  const int = v => String(Math.round(v) || 0), blank = v => Math.abs(v ?? 0) < 0.5 ? "" : int(v), tax = v => blank(roundTax(v));
+  const pct = v => v == null ? "" : Number.isNaN(v) ? "–" : (v * 100).toFixed(1);
+  const field = s => /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const h = k => tr(`yearTable.${k}`).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, ""); // headers without line breaks
+  const cols = [[h("year"), v => v.y], [tr("csv.partialYear"), v => v.months < 12 ? v.months : ""], [h("age"), v => v.age.toFixed(1)],
+    [h("liquid"), v => int(v.liquid)], [h("property"), v => int(v.property)], [h("pension"), v => int(v.pension)], [h("total"), v => int(v.total)],
+    [h("spending"), v => blank(v.spending)], ...has(v => v.care) ? [[h("care"), v => blank(v.care)]] : [],
+    [h("withdrawal"), v => blank(v.draw)], [h("income"), v => blank(v.receipts)], [`${h("rate")} (%)`, v => pct(v.rate)],
+    [h("deviation"), v => blank(v.deviation)], [`${h("inflation")} (%)`, v => pct(v.inflation)],
+    ...has(v => v.taxYield) ? [[h("taxYield"), v => blank(v.taxYield)]] : [],
+    [h("taxableIncome"), v => int(v.taxableIncome ?? 0)], [h("taxIncome"), v => tax(v.taxIncome)], [h("taxWealth"), v => tax(v.taxWealth)],
+    [h("taxLumpsum"), v => tax(v.taxCapital)], [h("taxProperty"), v => tax(v.taxGain)], [h("taxTotal"), v => tax(v.taxTotal)],
+    ...has(v => v.basis) ? [[h("taxBasisIncome"), v => v.basis ? blank(v.basis.income) : ""], [h("taxBasisDeductions"), v => v.basis ? int(basisDeductions(v.basis)) : ""]] : [],
+    ...has(v => v.basis?.propertyTaxValue != null) ? [[h("propertyTaxValue"), v => v.basis?.propertyTaxValue != null ? int(v.basis.propertyTaxValue) : ""]] : [],
+    ...has(v => v.basis?.wealth) ? [[h("wealthDeductions"), v => v.basis?.wealth ? int(v.basis.wealth.ongoing + v.basis.wealth.oneOff) : ""], [h("taxableWealth"), v => v.basis?.wealth ? int(v.basis.wealth.taxable) : ""]] : [],
+    ...has(v => v.residence) ? [[h("residence"), v => v.residence ? locationText(v.residence) : ""]] : []];
+  const plan = lastRunPlan || state;
+  const head = [[tr("csv.plan"), plan.project.name || tr("file.defaultName")], [tr("csv.run"), runText], [tr("csv.view"), realNote()], [tr("csv.currency"), plan.project.currency]]
+    .map(([k, v]) => field(`# ${k}: ${v}`));
+  const lines = [...head, cols.map(([c]) => field(c)).join(";"), ...vals.map(v => cols.map(([, f]) => field(String(f(v)))).join(";"))];
+  return lines.join("\r\n") + "\r\n";
+}
+/** #108: Saves the yearly values shown as a CSV file (dialog of the system; in the browser as a download). Cancelling
+ * saves nothing and shows nothing; a write error shows its reason. */
+async function saveYearCsv() {
+  if (!yearExport) return;
+  const { run, runText, short } = yearExport, plan = lastRunPlan || state;
+  const name = `${plan.project.name || tr("file.defaultName")} – ${tr("results.yearValues")} ${short}`.replace(/[\\/:*?"<>|]/g, "-");
+  const text = yearCsv(run, runText);
+  if (!Engine.inApp) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
+    a.download = `${name}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
+  try {
+    const p = await Engine.call("save_csv", { name, text });
+    if (p) toast(tr("file.saved", { p: baseName(p) }));
+  } catch (e) { toast(errText(e)); }
 }
 function singleKpis(s) {
   const dep = s.depleted ? ym2i(s.depleted) : null;

@@ -2402,5 +2402,14 @@
   "update.installing": "L’aggiornamento viene scaricato e installato. VivaPlan si riavvia in seguito.",
   "update.failedTitle": "Aggiornamento non installato",
   "update.failed": "Non è stato possibile installare l’aggiornamento. Motivo: {reason}",
-  "update.badSignature": "L’aggiornamento non è stato installato perché la sua firma non è valida: potrebbe non provenire da VivaPlan. Motivo: {reason}"
+  "update.badSignature": "L’aggiornamento non è stato installato perché la sua firma non è valida: potrebbe non provenire da VivaPlan. Motivo: {reason}",
+  "csv.currency": "Valuta",
+  "csv.partialYear": "Anno parziale (mesi)",
+  "csv.plan": "Pianificazione",
+  "csv.run": "Simulazione",
+  "csv.view": "Vista",
+  "dialog.csv": "Salva i valori annuali in CSV",
+  "dialog.csvFilter": "Tabella (CSV)",
+  "yearTable.saveCsv": "Salva in CSV…",
+  "yearTable.saveCsvTitle": "Salva i valori annuali di questa simulazione nella vista scelta come file CSV per un foglio di calcolo (con tutte le colonne delle imposte)"
 }

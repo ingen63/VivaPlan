@@ -35,6 +35,12 @@ pub(crate) const LEGACY_DIALOG: Dialog = Dialog {
     filter: "dialog.legacyFilter",
     extensions: &["json"],
 };
+/// #108: yearly values as a CSV file for a spreadsheet.
+pub(crate) const CSV_DIALOG: Dialog = Dialog {
+    title: "dialog.csv",
+    filter: "dialog.csvFilter",
+    extensions: &["csv"],
+};
 pub(crate) const SERIES_DIALOG: Dialog = Dialog {
     title: "dialog.series",
     filter: "dialog.seriesFilter",
@@ -235,6 +241,40 @@ pub(crate) async fn save_plan<R: Runtime>(
         remember_plan(&app, p);
     }
     Ok(saved)
+}
+
+/// #108: Saves the yearly values (CSV text of the user interface) under a path chosen in the dialog; `name` is the suggested
+/// file name without extension. `None`: dialog cancelled, nothing written.
+#[tauri::command]
+pub(crate) async fn save_csv(
+    dialogs: State<'_, Picker>,
+    name: String,
+    text: String,
+) -> Result<Option<String>, CmdError> {
+    csv_with(&name, &text, |n| dialogs.save_file(&CSV_DIALOG, n))
+}
+
+pub(crate) fn csv_with(
+    name: &str,
+    text: &str,
+    pick: impl FnOnce(&str) -> Option<FilePath>,
+) -> Result<Option<String>, CmdError> {
+    let target = picked(
+        || pick(&format!("{name}.csv")),
+        |file| {
+            let mut p = path_string(file)?;
+            if p.extension().is_none() {
+                p.set_extension("csv");
+            }
+            Ok(p)
+        },
+    )?;
+    target
+        .map(|t| {
+            api::write_csv(&t, text)?;
+            Ok(t.to_string_lossy().into_owned())
+        })
+        .transpose()
 }
 
 /// Saves under the given path, otherwise under the one chosen in the dialog (`pick`, with a suggested name).
