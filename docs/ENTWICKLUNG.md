@@ -1438,6 +1438,11 @@ Kommentarzeilen, `cognitive_complexity` die Verschachtelung von Verzweigungen un
   Dispatcher mit einem Zweig je Befehl, Buchungsregel Schritt für Schritt, Testszenario) statt eines Sammelgrunds.
   Wer eine solche Funktion ändert, teilt sie besser gleich auf und entfernt das `#[allow]`. `legacy.rs::import` (Lesen
   alter Formate, eingefroren) bleibt eine begründete Ausnahme. Eine neue Ausnahme braucht eine Begründung im Issue.
+- **Grosse Dateien des Rechenkerns** (Entscheid in #397): `model.rs`, `describe.rs`, `optimize.rs`, `experiment.rs`
+  und `message.rs` werden geteilt (#398–#402). **Ausnahme:** `engine/src/api.rs` bleibt eine
+  Datei über der Grenze. Sie ist die Fassade der JSON-Schnittstelle mit einer dünnen Funktion je Befehl der Oberfläche
+  und des KI-Servers und damit das Verzeichnis der Schnittstelle; Teilen brächte nur Weiterleitungen. Neue Logik gehört
+  nicht in `api.rs`, sondern in das Fachmodul, das `api.rs` aufruft.
 - **Unit-Tests in eigener Datei:** Ein Modul bindet seine Unit-Tests mit `#[cfg(test)] mod tests;` ein, der Inhalt
   steht in `<modul>/tests.rs` (bei `foo.rs` also `foo/tests.rs`). Die Tests sehen weiter die privaten Funktionen
   (`use super::*;`) und werden nur für `cargo test` übersetzt; die Quelldatei bleibt kurz. Kurze eingebettete Blöcke

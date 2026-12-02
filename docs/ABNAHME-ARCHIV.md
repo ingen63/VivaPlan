@@ -3535,6 +3535,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #396/AK3 | Standardwerte (`settings.js`) und Perzentile/Schwelle der Optimierung (`editor-optimize.js`) kommen vom Rechenkern wie `gain_templates`; keine Kopie in der Oberfläche. | ☑ | **gilt** (Befehl `defaults`) | `api/tests.rs` «issue_396_ak3_defaults», «#396/AK1, AK3» | 02.12.2026 ok (Tests grün) |
 | #396/AK4 | Anzeige unverändert (e2e-Referenz #209 grün), neue Befehle im Vertragstest (`ipc-commands.json`, #142). | ☑ | **gilt** | e2e (517), App-Vertragstest, `make test-quiet`, `tools/ui-smoke.sh` | 02.12.2026 ok (alle grün; Tauri-App von Hand nicht geprüft) |
 
+### #397 Grosse Dateien der Kommandozeile und der App aufteilen
+
+[Issue #397](https://github.com/ingen63/VivaPlan/issues/397) · geschlossen · Umsetzung: 7294337
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #397/AK1 | `crates/cli/src/main.rs` ist in Befehlsmodule geteilt; die viermal kopierte Folge «Projektdatei aus den Argumenten, Datenordner, laden» steht in einer Funktion. | ☑ | **gilt** (`cmd/`, `args.rs`, `data::project`) | `crates/cli/tests/layout.rs` «issue_397_ak1_…» | 02.12.2026 ok (Test grün) |
+| #397/AK2 | `crates/cli/src/mcp/tools.rs` ist in Plan- und Ergebnis-Werkzeuge geteilt; `mcp/edit.rs` und `mcp/mod.rs` unter rund 500 Zeilen Code. | ☑ | **gilt** (`tools/plan.rs`, `tools/result.rs`, `edit/save.rs`, `options.rs`, `fit.rs`) | `layout.rs` «issue_397_ak2_…», `mcp.rs` (Werkzeugliste unverändert) | 02.12.2026 ok (Tests grün) |
+| #397/AK3 | `crates/app/src/main.rs` unter rund 500 Zeilen Code (Befehle nach Bereich in Module). | ☑ | **gilt** (277 Zeilen Code; `compute`, `files`, `plans`, `menu`, `settings`, `info`) | `layout.rs` «issue_397_ak3_…», App-Vertragstest #142 | 02.12.2026 ok (Tests grün; App nicht von Hand gestartet) |
+| #397/AK4 | Für `model.rs`, `describe.rs`, `optimize.rs`, `message.rs`, `experiment.rs`, `api.rs` je ein Entscheid: teilen (eigenes Issue) oder Ausnahme mit Grund in `docs/ENTWICKLUNG.md`. | ☑ | **gilt** (teilen: #398–#402; Ausnahme `api.rs` in `docs/ENTWICKLUNG.md`) | Sichtprüfung `docs/ENTWICKLUNG.md`, Issues #398–#402 | 02.12.2026 ok (Entscheid des Menschen: Vorschlag angenommen) |
+| #397/AK5 | Jede verbleibende `#[allow(clippy::too_many_lines)]`/`cognitive_complexity` nennt im `reason` den inhaltlichen Grund oder die Funktion ist geteilt. | ☑ | **gilt** (`cmd_run` geteilt, übrige mit Grund) | `layout.rs` «issue_397_ak5_…» | 02.12.2026 ok (Test grün) |
+| #397/AK6 | Alle Tests grün, `make clippy` ohne Warnungen. | ☑ | **gilt** | `make test-quiet` (1602 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242

@@ -882,15 +882,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
 
-### #397 Grosse Dateien der Kommandozeile und der App aufteilen
-
-[Issue #397](https://github.com/ingen63/VivaPlan/issues/397) · offen (AK4: Entscheid des Menschen) · Umsetzung: 7294337
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #397/AK1 | `crates/cli/src/main.rs` ist in Befehlsmodule geteilt; die viermal kopierte Folge «Projektdatei aus den Argumenten, Datenordner, laden» steht in einer Funktion. | ☑ | **gilt** (`cmd/`, `args.rs`, `data::project`) | `crates/cli/tests/layout.rs` «issue_397_ak1_…» | 02.12.2026 ok (Test grün) |
-| #397/AK2 | `crates/cli/src/mcp/tools.rs` ist in Plan- und Ergebnis-Werkzeuge geteilt; `mcp/edit.rs` und `mcp/mod.rs` unter rund 500 Zeilen Code. | ☑ | **gilt** (`tools/plan.rs`, `tools/result.rs`, `edit/save.rs`, `options.rs`, `fit.rs`) | `layout.rs` «issue_397_ak2_…», `mcp.rs` (Werkzeugliste unverändert) | 02.12.2026 ok (Tests grün) |
-| #397/AK3 | `crates/app/src/main.rs` unter rund 500 Zeilen Code (Befehle nach Bereich in Module). | ☑ | **gilt** (277 Zeilen Code; `compute`, `files`, `plans`, `menu`, `settings`, `info`) | `layout.rs` «issue_397_ak3_…», App-Vertragstest #142 | 02.12.2026 ok (Tests grün; App nicht von Hand gestartet) |
-| #397/AK4 | Für `model.rs`, `describe.rs`, `optimize.rs`, `message.rs`, `experiment.rs`, `api.rs` je ein Entscheid: teilen (eigenes Issue) oder Ausnahme mit Grund in `docs/ENTWICKLUNG.md`. | ☐ | **gilt** | – | 02.12.2026 offen: Vorschlag als Kommentar in #397, Entscheid des Menschen |
-| #397/AK5 | Jede verbleibende `#[allow(clippy::too_many_lines)]`/`cognitive_complexity` nennt im `reason` den inhaltlichen Grund oder die Funktion ist geteilt. | ☑ | **gilt** (`cmd_run` geteilt, übrige mit Grund) | `layout.rs` «issue_397_ak5_…» | 02.12.2026 ok (Test grün) |
-| #397/AK6 | Alle Tests grün, `make clippy` ohne Warnungen. | ☑ | **gilt** | `make test-quiet` (1602 + 4), `make clippy`, `cargo fmt --check` | 02.12.2026 ok (alle grün; e2e nicht gelaufen, Oberfläche unverändert) |
