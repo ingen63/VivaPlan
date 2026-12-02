@@ -883,6 +883,17 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
 
 
+### #318 Oberfläche (`app.js`) in mehrere Skripte teilen
+
+[Issue #318](https://github.com/ingen63/VivaPlan/issues/318) · offen (`implemented`) · Umsetzung: 15b5b4b · Ergebnis als [Kommentar in #318](https://github.com/ingen63/VivaPlan/issues/318#issuecomment-7332742104)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #318/AK1 | Alle e2e-Tests laufen unverändert grün (keine Anpassung der Tests ausser Dateipfaden in Text-Prüfungen). | ☑ | **gilt** (einziger Fehlschlag #209/AK3 ist #388, schon vorher rot) | alle Tests in `e2e/` | 02.12.2026 ok (508/509 mit Chromium von Playwright) |
+| #318/AK2 | Keine Datei der Oberfläche über rund 800 Zeilen; die Ladereihenfolge steht in `index.html` und in `docs/ENTWICKLUNG.md`. | ☑ | **gilt** (14 Skripte, grösste 538 Zeilen) | [labels.rs](../crates/engine/tests/labels.rs) `issue_318_…` | 02.12.2026 ok (Test, Durchsicht) |
+| #318/AK3 | `make ui-texts`, `make english` und der Rauchtest `tools/ui-smoke.sh` sind grün; die App startet in Tauri wie vorher (Stichprobe von Hand: Planung öffnen, rechnen, Ergebnisse, Strategievergleich, speichern). | ☐ | **gilt** | `make ui-texts`, `make english`, `tools/ui-smoke.sh` | 02.12.2026 teilweise: Läufe grün; nicht geprüft: Stichprobe in der Tauri-App (von Hand) |
+| #318/AK4 | Die Regel «Wenig Kontext» in `CLAUDE.md` nennt statt `app.js` die neuen Dateien, soweit sie gross bleiben. | ☑ | **gilt** (keine bleibt gross; Verweis auf `docs/ENTWICKLUNG.md`) | – | 02.12.2026 ok (Durchsicht) |
+
 ### #383 KI-Paket startet immer den Rechenkern der installierten App
 
 [Issue #383](https://github.com/ingen63/VivaPlan/issues/383) · offen (`implemented`) · Umsetzung: 04cc9c9
