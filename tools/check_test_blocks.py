@@ -17,41 +17,8 @@ import re
 import sys
 
 LIMIT = 100
-# Existing long blocks (baseline of #316) and the issue that moves them into tests.rs.
-EXCEPTIONS = {
-    "crates/app/src/i18n.rs": 320,
-    "crates/app/src/links.rs": 320,
-    "crates/app/src/main.rs": 320,
-    "crates/app/src/migrate.rs": 320,
-    "crates/app/src/update.rs": 320,
-    "crates/cli/src/beta_token.rs": 320,
-    "crates/cli/src/devserver.rs": 320,
-    "crates/cli/src/mcp/edit.rs": 320,
-    "crates/cli/src/mcp/mod.rs": 320,
-    "crates/cli/src/mcp/tools.rs": 320,
-    "crates/cli/src/optimize.rs": 320,
-    "crates/engine/src/ahv.rs": 320,
-    "crates/engine/src/api.rs": 320,
-    "crates/engine/src/appdata.rs": 320,
-    "crates/engine/src/batch.rs": 320,
-    "crates/engine/src/beta.rs": 320,
-    "crates/engine/src/calibrate.rs": 320,
-    "crates/engine/src/dispatch.rs": 320,
-    "crates/engine/src/fieldpath.rs": 320,
-    "crates/engine/src/housing.rs": 320,
-    "crates/engine/src/import.rs": 320,
-    "crates/engine/src/jst.rs": 320,
-    "crates/engine/src/legacy.rs": 320,
-    "crates/engine/src/library.rs": 320,
-    "crates/engine/src/market.rs": 320,
-    "crates/engine/src/measure.rs": 320,
-    "crates/engine/src/message.rs": 320,
-    "crates/engine/src/montecarlo.rs": 320,
-    "crates/engine/src/optimize.rs": 320,
-    "crates/engine/src/progress.rs": 320,
-    "crates/engine/src/report.rs": 320,
-    "crates/engine/src/upgrade.rs": 320,
-}
+# Long blocks allowed until the issue named here moves them into tests.rs (the baseline of #316 was moved in #320).
+EXCEPTIONS = {}
 CFG_TEST = re.compile(r"\s*#\[cfg\(test\)\]\s*$")
 ATTRIBUTE = re.compile(r"\s*#\[")
 INLINE_MOD = re.compile(r"(\s*)(pub(\([^)]*\))?\s+)?mod\s+\w+\s*\{\s*$")
@@ -89,13 +56,13 @@ def scan(root):
 
 
 def line_counts(root):
-    """Lines per package: code in src (without embedded tests), embedded tests, src/**/tests.rs, tests/."""
+    """Lines per package: code in src (without embedded tests), embedded tests, src/**/tests.rs (and *_tests.rs), tests/."""
     rows = []
     for crate in sorted(p for p in root.glob("crates/*") if (p / "src").is_dir()):
         code = embedded = separate = 0
         for path in crate.glob("src/**/*.rs"):
             text = path.read_text(encoding="utf-8")
-            if path.name == "tests.rs":
+            if path.name == "tests.rs" or path.name.endswith("_tests.rs"):
                 separate += len(text.splitlines())
             else:
                 inline = sum(length for _, length in test_blocks(text))

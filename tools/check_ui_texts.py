@@ -7,7 +7,7 @@ Checked:
 - crates/app/ui/*.js: string literals and the text of template literals (outside HTML tags; the values of the
   attributes title, aria-label, placeholder and alt are checked as well);
 - crates/app/ui/index.html: text between tags and the attributes above (the page fills them with `data-i18n…`);
-- crates/app/src/*.rs without the tests: string literals (native menus, file dialogs, notices).
+- crates/app/src/*.rs without the tests (embedded or in tests.rs): string literals (native menus, file dialogs, notices).
 
 A text counts as German with the rules of tools/check_english.py (umlaut, German word, German ending) or a word of
 UI_WORDS. A line containing «i18n: allow» is not reported (e.g. texts of the engine compared until #171, names of
@@ -172,7 +172,8 @@ def files(root):
     ui = root / "crates/app/ui"
     yield from ((p, check_js) for p in sorted(ui.glob("*.js")))
     yield ui / "index.html", check_html
-    yield from ((p, check_rust) for p in sorted((root / "crates/app/src").glob("*.rs")))
+    rust = (p for p in sorted((root / "crates/app/src").glob("*.rs")) if p.name != "tests.rs")
+    yield from ((p, check_rust) for p in rust)
 
 
 def main(argv):
