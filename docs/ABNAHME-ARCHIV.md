@@ -2868,6 +2868,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #317/AK4 | Abdeckung des Pakets nicht unter der Baseline. | ☑ | **gilt** | `cargo llvm-cov nextest --workspace` | 02.12.2026 ok (Rechenkern 98.65 %, Baseline 98.21 %) |
 | #317/AK5 | Unit-Tests in `validate/tests.rs`; Grenze von rund 500 Zeilen für den Code ohne Tests; Ausnahme aus #316/AK5 entfernt. | ☑ | **gilt** | `make test-blocks` | 02.12.2026 ok (Lauf, Durchsicht) |
 
+### #318 Oberfläche (`app.js`) in mehrere Skripte teilen
+
+[Issue #318](https://github.com/ingen63/VivaPlan/issues/318) · geschlossen · Umsetzung: 15b5b4b · Ergebnis als [Kommentar in #318](https://github.com/ingen63/VivaPlan/issues/318#issuecomment-7332742104)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #318/AK1 | Alle e2e-Tests laufen unverändert grün (keine Anpassung der Tests ausser Dateipfaden in Text-Prüfungen). | ☑ | **gilt** (einziger Fehlschlag #209/AK3 ist #388, schon vorher rot) | alle Tests in `e2e/` | 02.12.2026 ok (508/509 mit Chromium von Playwright) |
+| #318/AK2 | Keine Datei der Oberfläche über rund 800 Zeilen; die Ladereihenfolge steht in `index.html` und in `docs/ENTWICKLUNG.md`. | ☑ | **gilt** (14 Skripte, grösste 538 Zeilen) | [labels.rs](../crates/engine/tests/labels.rs) `issue_318_…` | 02.12.2026 ok (Test, Durchsicht) |
+| #318/AK3 | `make ui-texts`, `make english` und der Rauchtest `tools/ui-smoke.sh` sind grün; die App startet in Tauri wie vorher (Stichprobe von Hand: Planung öffnen, rechnen, Ergebnisse, Strategievergleich, speichern). | ☑ | **gilt** | `make ui-texts`, `make english`, `tools/ui-smoke.sh` | 02.12.2026 ok (Stichprobe von Hand in der Tauri-App; Prüfläufe aus der Umsetzung grün) |
+| #318/AK4 | Die Regel «Wenig Kontext» in `CLAUDE.md` nennt statt `app.js` die neuen Dateien, soweit sie gross bleiben. | ☑ | **gilt** (keine bleibt gross; Verweis auf `docs/ENTWICKLUNG.md`) | – | 02.12.2026 ok (Durchsicht) |
+
 ### #319 Monatsschritt der Simulation (`sim.rs`) zerlegen
 
 [Issue #319](https://github.com/ingen63/VivaPlan/issues/319) · geschlossen · Umsetzung: 5278d51 · Ergebnis als [Kommentar in #319](https://github.com/ingen63/VivaPlan/issues/319#issuecomment-7332414119)
