@@ -659,6 +659,10 @@ beschreibt alle Bausteine samt Doku-Kommentaren (für `describe`, #219).
 `engine::describe` erzeugt den Katalog (`api::describe(section, plan, base_dir, library)` → `Catalog`, Format
 `vivaplan-describe/1`); `vivaplan describe` (`crates/cli/src/describe.rs`) gibt ihn als Text oder JSON aus. Die
 Ausgabe ist vom Rechenkern getrennt, damit der MCP-Server (#210) denselben `Catalog` als Werkzeug liefern kann.
+Code in `crates/engine/src/describe.rs` (Funktion `describe`) und je Abschnitt ein Modul in `describe/` (#399):
+`answer.rs` (Antwort: `Section`, `Catalog` und Teile), `units.rs` (`UNITS`, `UNIT_LEGEND`, `MEANINGS`), `schema.rs`
+(Gang durch das Schema: `schema_leaves`, `fields`, `short`), `sections.rs` (Abschnitte aus Metrik, Experiment und
+Zustand), `examples.rs` (Beispiele, Leistung, `LIMITS`).
 
 - **Felder:** `schema_leaves()` läuft über `schema_for!(Plan)`: Objekte werden aufgelöst, Listen von Datensätzen als `*`,
   ein zeitabhängiger Wert (`Series`) bzw. eine Kennlinie (`StateSeries`) und Tabellen (Listen von Listen) sind je ein
