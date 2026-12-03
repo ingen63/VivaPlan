@@ -901,7 +901,8 @@ Reihenfolge pro Monat:
    Funktion `emergency_shortfall` wie die Prüfung im Monat, nur mit den geplanten Ausgaben statt der Ausgaben nach der
    Ausgabenregel und dem Vermögen vor den Flüssen des Monats); die Hypothek wird dann reduziert erneuert. Sonst keine
    Zahlung, keine Erneuerung, Notverkauf im Folgemonat. Jede Erneuerung steht in `renewals` des Laufs
-   (`affordable`, `lumpSum`, `debtBefore`, `debtAfter`, `emergencySale` = «Vermögen < 0» oder «Notverkaufskriterium»); die
+   (`affordable`, `lumpSum`, `debtBefore`, `debtAfter`, `emergencySale` = Auslöser mit Werten,
+   `reason_renewal_wealth` oder `reason_renewal_reserve`, #407); die
    Zusammenfassung zählt `lumpSums` und `affordabilitySales`, die Stapelauswertung `lumpSumRuns` und `affordabilitySaleRuns`.
    Mit `"amountMode": "maxLoan"` beträgt die Hypothek beim Kauf die höchste Belehnung (`maxLoanToValue`, Standard 80 %, also Minimum
    Eigenmittel), gekürzt falls nicht tragbar; die Beträge der Tranchen gelten dann als Anteile.

@@ -400,7 +400,10 @@ fn renewal_cases_affordable_lump_sum_and_two_emergency_sales() {
     let c = renewal_case(2_000.0, 10_000.0, 0.0, 6.0);
     let r = jan_2031(&c);
     assert!(!r.affordable && r.lump_sum == 0.0);
-    assert_eq!(r.emergency_sale.as_deref(), Some("Wealth < 0"));
+    assert_eq!(
+        r.emergency_sale.as_ref().map(|m| m.code()),
+        Some("reason_renewal_wealth")
+    );
     assert_eq!((c.summary.lump_sums, c.summary.affordability_sales), (0, 1));
     assert!(
         !c.events
@@ -422,7 +425,11 @@ fn renewal_cases_affordable_lump_sum_and_two_emergency_sales() {
     let d = renewal_case(6_000.0, 120_000.0, 8_000.0, 6.0);
     let r = jan_2031(&d);
     assert!(!r.affordable && r.lump_sum == 0.0);
-    assert_eq!(r.emergency_sale.as_deref(), Some("Emergency sale criterion"), "{r:?}");
+    assert_eq!(
+        r.emergency_sale.as_ref().map(|m| m.code()),
+        Some("reason_renewal_reserve"),
+        "{r:?}"
+    );
     assert_eq!((d.summary.lump_sums, d.summary.affordability_sales), (0, 1));
     assert!(d.events.iter().any(|e| e.text.contains("emergency sale criterion")));
     // Without an emergency sale threshold the same payment is made
@@ -903,18 +910,21 @@ fn property_events_emergency_sale_from_renewal_names_the_reason() {
     // Wealth is not enough for the lump sum → renewal not carried out, emergency sale in the following month
     let res = renewal_case(2_000.0, 10_000.0, 0.0, 6.0);
     let ren = of_kind(&res, PropertyEventKind::Renewal);
-    assert_eq!(ren[0].reason.as_deref(), Some("Wealth < 0"));
+    assert_eq!(ren[0].reason.as_ref().map(|m| m.code()), Some("reason_renewal_wealth"));
     let sale = of_kind(&res, PropertyEventKind::EmergencySale);
     assert_eq!(sale.len(), 1);
     assert_eq!(sale[0].month, YearMonth::new(2031, 2));
-    assert_eq!(sale[0].reason.as_deref(), Some("Wealth < 0"));
+    assert_eq!(sale[0].reason.as_ref().map(|m| m.code()), Some("reason_renewal_wealth"));
     assert!((sale[0].proceeds.unwrap() - 800_000.0).abs() < 1e-6);
     assert!((sale[0].debt_repaid.unwrap() - 400_000.0).abs() < 1e-6);
     assert_eq!(res.summary.emergency_sales, 1);
     // Emergency sale criterion after the payment
     let d = renewal_case(6_000.0, 120_000.0, 8_000.0, 6.0);
     let sale = of_kind(&d, PropertyEventKind::EmergencySale);
-    assert_eq!(sale[0].reason.as_deref(), Some("Emergency sale criterion"));
+    assert_eq!(
+        sale[0].reason.as_ref().map(|m| m.code()),
+        Some("reason_renewal_reserve")
+    );
 }
 
 #[test]
@@ -928,7 +938,10 @@ fn property_events_regular_emergency_sale_uses_the_criterion() {
     let res = run(&plan(v));
     let sale = of_kind(&res, PropertyEventKind::EmergencySale);
     assert_eq!(sale.len(), 1, "{:?}", res.property_events);
-    assert_eq!(sale[0].reason.as_deref(), Some("Emergency sale criterion"));
+    assert_eq!(
+        sale[0].reason.as_ref().map(|m| m.code()),
+        Some("reason_emergency_reserve")
+    );
     assert!(sale[0].net.unwrap() > 0.0);
     assert_eq!(res.summary.emergency_sales, 1);
 }

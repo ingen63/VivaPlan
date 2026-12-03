@@ -475,7 +475,10 @@ fn renewal_fails_when_the_lump_sum_exceeds_the_wealth() {
     v["flows"]["spending"] = json!(11_000);
     let r = run(&v);
     let n = &r.renewals[0];
-    assert_eq!(n.emergency_sale.as_deref(), Some("Wealth < 0"));
+    assert_eq!(
+        n.emergency_sale.as_ref().map(|m| m.code()),
+        Some("reason_renewal_wealth")
+    );
     assert_eq!((n.lump_sum, n.debt_after), (0.0, 680_800.0));
     assert_eq!(r.summary.affordability_sales, 1);
     assert!(r
@@ -524,8 +527,8 @@ fn renewal_checks_the_emergency_criterion_after_the_payment() {
     assert!(below.renewals[0].lump_sum > 0.0);
     let above = run(criterion_plan(critical * (1.0 + 1e-7)));
     assert_eq!(
-        above.renewals[0].emergency_sale.as_deref(),
-        Some("Emergency sale criterion")
+        above.renewals[0].emergency_sale.as_ref().map(|m| m.code()),
+        Some("reason_renewal_reserve")
     );
 }
 
@@ -568,8 +571,11 @@ fn paid_off_tranche_does_not_count_in_the_emergency_criterion() {
     let critical = (liquid - lump) / shortfall;
     assert_eq!(run(plan(critical * (1.0 - 1e-7))).renewals[0].emergency_sale, None);
     assert_eq!(
-        run(plan(critical * (1.0 + 1e-7))).renewals[0].emergency_sale.as_deref(),
-        Some("Emergency sale criterion")
+        run(plan(critical * (1.0 + 1e-7))).renewals[0]
+            .emergency_sale
+            .as_ref()
+            .map(|m| m.code()),
+        Some("reason_renewal_reserve")
     );
 }
 
@@ -597,8 +603,8 @@ fn assert_estimate_counts(plan: impl Fn(f64) -> Value) {
     assert!((liquid - lump) / (shortfall - extra) > critical * 1.1);
     let above = run(plan(critical * (1.0 + 1e-7)));
     assert_eq!(
-        above.renewals[0].emergency_sale.as_deref(),
-        Some("Emergency sale criterion")
+        above.renewals[0].emergency_sale.as_ref().map(|m| m.code()),
+        Some("reason_renewal_reserve")
     );
     assert_eq!(above.renewals[0].lump_sum, 0.0);
     // Paid with a margin of one and a half months: the check in the month does not trigger an emergency sale.

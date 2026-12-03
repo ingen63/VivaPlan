@@ -267,7 +267,8 @@ pub struct PropertyEvent {
     pub lump_sum: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rate: Option<f64>,
-    /// Emergency sale: reason («wealth < 0» or «emergency sale criterion»); for a renewal, why it did not happen.
+    /// Sale other than the planned one (#407): its trigger with the values (emergency sale threshold, affordability
+    /// at a renewal, buckets, care home); for a renewal, why it did not happen.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<Message>,
     /// Sale: what happens to the proceeds («Verkaufserlös reserviert für Kauf im Folgemonat» or withdrawal strategy applied at once).
@@ -403,7 +404,8 @@ pub struct Renewal {
     pub debt_before: f64,
     /// Mortgage after the renewal (unchanged on an emergency sale; the property is sold in the following month).
     pub debt_after: f64,
-    /// Reason for the emergency sale: «wealth < 0» or «emergency sale criterion»; `None`: no emergency sale.
+    /// Trigger of the emergency sale with its values (#407): wealth too small for the lump sum or the emergency sale
+    /// threshold undercut after it; `None`: no emergency sale.
     pub emergency_sale: Option<Message>,
 }
 

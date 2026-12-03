@@ -203,8 +203,8 @@ impl<'a> Run<'a> {
                 self.renew_unaffordable(&case, record);
                 true
             }
-            Some(below_zero) => {
-                self.refuse_renewal(&case, record, below_zero);
+            Some(obstacle) => {
+                self.refuse_renewal(&case, record, obstacle);
                 false
             }
             None => {
@@ -236,12 +236,11 @@ impl<'a> Run<'a> {
         max
     }
 
-    /// Why the lump sum of a renewal cannot be paid: `Some(true)` wealth below zero, `Some(false)` emergency sale
-    /// criterion after the payment, `None` it can be paid.
-    fn renewal_obstacle(&self, c: &RenewalCase) -> Option<bool> {
+    /// Why the lump sum of a renewal cannot be paid (`None`: it can be paid).
+    fn renewal_obstacle(&self, c: &RenewalCase) -> Option<RenewalObstacle> {
         let s = self.s;
         if c.liquid - c.lump < 0.0 {
-            return Some(true);
+            return Some(RenewalObstacle::Wealth);
         }
         // #365/AK1: same shortfall as the check in the month (care home costs, pillar 3a contribution, rents).
         let p3a_in: f64 = (0..s.accounts.len())
@@ -249,7 +248,11 @@ impl<'a> Run<'a> {
             .sum();
         let housing = self.running_estimate(c.m, c.k, c.i, c.tranches, c.keep);
         let shortfall = self.emergency_shortfall(c.m, s.living_at(c.m, self.infl_idx), housing, p3a_in);
-        (c.liquid - c.lump - s.emergency.at(c.m) * shortfall < 0.0).then_some(false)
+        let months = s.emergency.at(c.m);
+        (c.liquid - c.lump - months * shortfall < 0.0).then(|| RenewalObstacle::Reserve {
+            months: threshold_months(months),
+            available: covered_months(c.liquid - c.lump, shortfall),
+        })
     }
 
     /// #196: No sale: the mortgage is renewed in full; the event reports «nicht tragbar».
@@ -267,13 +270,27 @@ impl<'a> Run<'a> {
     }
 
     /// No payment: the mortgage is not renewed and an emergency sale is initiated (following month).
-    fn refuse_renewal(&mut self, c: &RenewalCase, mut record: Renewal, below_zero: bool) {
-        let reason = if below_zero {
-            msg!(reason_wealth_negative)
-        } else {
-            msg!(reason_emergency_criterion)
+    fn refuse_renewal(&mut self, c: &RenewalCase, mut record: Renewal, obstacle: RenewalObstacle) {
+        let currency = self.s.currency.as_str();
+        // #407: the trigger with its values, shown with the emergency sale.
+        let reason = match obstacle {
+            RenewalObstacle::Wealth => msg!(
+                reason_renewal_wealth,
+                name = record.property,
+                lump = c.lump,
+                wealth = c.liquid,
+                currency = currency
+            ),
+            RenewalObstacle::Reserve { months, available } => msg!(
+                reason_renewal_reserve,
+                name = record.property,
+                lump = c.lump,
+                available = available,
+                months = months,
+                currency = currency
+            ),
         };
-        let text = if below_zero {
+        let text = if obstacle == RenewalObstacle::Wealth {
             msg!(
                 event_mortgage_unaffordable_wealth,
                 name = record.property,
@@ -485,6 +502,29 @@ pub(super) fn purchase_max_mortgage(
     } else {
         income_only
     }
+}
+
+/// #407: Months of uncovered spending (`gap` per month) that the liquid wealth covers; 0 without a gap or with
+/// negative wealth.
+pub(super) fn covered_months(liquid: f64, gap: f64) -> f64 {
+    if gap > 0.0 {
+        (liquid / gap).max(0.0)
+    } else {
+        0.0
+    }
+}
+
+/// #407: Emergency sale threshold in months for a text: one decimal (the threshold may be a curve or a fraction).
+pub(super) fn threshold_months(months: f64) -> f64 {
+    (months * 10.0).round() / 10.0
+}
+
+/// Why the lump sum of a renewal cannot be paid: wealth below zero, or the emergency sale threshold (`months`) would
+/// be undercut after the payment, with `available` months covered.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum RenewalObstacle {
+    Wealth,
+    Reserve { months: f64, available: f64 },
 }
 
 /// Renewal of property `i` in month `k` (`m`) whose mortgage is not affordable (#319).

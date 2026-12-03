@@ -170,13 +170,15 @@ Alle Beträge stehen **mit Währung** (Projektwährung).
 
 Das **Entnahme-Ereignis** bei Strategien wie Guardrails zeigt die Kürzungen und Erhöhungen. Notverkäufe und Erschöpfungen sind Signale, dass die Planung in diesem Lauf nicht trägt.
 
+Ein **Verkauf, der nicht der geplante ist**, nennt nach «Auslöser:» seinen Grund mit den Werten: die **Notverkaufsschwelle** ist unterschritten (Schwelle in Monaten, liquides Vermögen und wie viele Monate ungedeckter Ausgaben es noch deckt), die **Tragbarkeit bei der Erneuerung der Hypothek** fehlt (Einmalzahlung und liquides Vermögen, oder die Monate, die nach der Einmalzahlung noch gedeckt wären), **Topf 1, 2 und 3 reichen nicht** (3-Topf) oder der **Eintritt ins Pflegeheim** mit «Wohneigentum beim Eintritt verkaufen». Dieser Verkauf findet auch statt, wenn beim Verkauf der Liegenschaft «nie» steht; nur [Immobilien nie verkaufen](#f-re-never-sell) verhindert ihn.
+
 ## @r-property Immobilien (Ereignisse)
 Stichworte: Kauf, Verkauf, Notverkauf, Hypothekenerneuerung, Einmalzahlung, Tragbarkeit, Zinssatz, Eigenmittel
 
 In der Übersicht eines Einzellaufs (und bei «Einzelne Läufe») listet der Abschnitt **«Immobilien»** alle Immobilienereignisse in zeitlicher Reihenfolge, mit Zeitpunkt (Jahr und Alter), Ereignis, Immobilie und den Beträgen:
 
 - **Kauf:** Kaufpreis, Eigenmittel (Preis − Hypothek) und Hypothek.
-- **Verkauf / Notverkauf:** Verkaufserlös, abgelöste Hypothek, Grundstückgewinnsteuer und **Nettoerlös**; beim Notverkauf der Grund («Vermögen < 0» oder «Notverkaufskriterium»), dazu ein Hinweis, ob der Erlös für einen Kauf im Folgemonat reserviert wurde oder die [Entnahmestrategie](#s-withdrawal) sofort angewendet wurde.
+- **Verkauf / Notverkauf:** Verkaufserlös, abgelöste Hypothek, Grundstückgewinnsteuer und **Nettoerlös**; bei einem Verkauf, der nicht der geplante ist, der Auslöser mit seinen Werten (siehe [Ereignisse](#r-events)), dazu ein Hinweis, ob der Erlös für einen Kauf im Folgemonat reserviert wurde oder die [Entnahmestrategie](#s-withdrawal) sofort angewendet wurde.
 - **Hypothekenerneuerung:** Tragbarkeit, Hypothek vorher und nachher, Einmalzahlung zur Herstellung der Tragbarkeit und Zinssatz der neuen Periode; wird die Hypothek nicht erneuert, steht der Notverkauf mit Grund.
 
 Ohne Ereignisse steht dort «Keine Immobilienereignisse». Bei mehreren Läufen zeigt die Kennzahl **«Notverkäufe»** der Übersicht, in wie vielen Läufen (Anzahl und Anteil, davon wegen fehlender Tragbarkeit) Immobilien ungeplant verkauft wurden. Ist [Immobilien nie verkaufen](#f-re-never-sell) eingeschaltet, steht daneben die Kennzahl **«Nicht tragbare Erneuerungen»**: in wie vielen Läufen (Anzahl und Anteil) eine Hypothek bei der Erneuerung nicht tragbar war und nur dank des Schalters voll erneuert wurde. Eine bezahlte Einmalzahlung zählt nicht dazu. Die Spalte **«Immobilienverkäufe»** der Perzentil-Tabelle nennt für den Lauf der jeweiligen Zeile **jeden Verkauf einer Immobilie** mit Monat («Haus: 05.2034», darunter «Wohnung: 03.2048»); Notverkäufe tragen das Warnsymbol (Haus mit Warnzeichen), geplante Verkäufe nicht, ohne Verkauf steht «–».

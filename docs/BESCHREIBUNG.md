@@ -302,6 +302,8 @@ Beim Kauf prüft die App die Tragbarkeit wie eine Bank (Werte in den Einstellung
 auf Wunsch wird mit der höchsten Belehnung (Standard 80 %) finanziert. Eingeschaltet zählt ein Anteil des freien Vermögens
 (Bargeld, Aktien, Obligationen; beim Kauf nach Abzug des Eigenkapitals) als Einkommen; sobald alle Personen pensioniert sind,
 gilt beim Kauf und bei jeder Erneuerung höchstens die Belehnung ab der Pensionierung (#266). Die Praxis der Banken ist verschieden. Wird das liquide Vermögen knapp, verkauft die App eine Liegenschaft als Notverkauf.
+Jeder Verkauf, der nicht der geplante ist, nennt im Ereignis seinen Auslöser mit den Werten: Notverkaufsschwelle
+unterschritten, Tragbarkeit bei der Erneuerung der Hypothek, Töpfe 1–3 reichen nicht oder Eintritt ins Pflegeheim (#407).
 Ist keine Liegenschaft mehr im Besitz, beginnen die erfassten Mieten, ausser alle Personen leben im
 [Pflegeheim](#planung-erfassen) (#271).
 

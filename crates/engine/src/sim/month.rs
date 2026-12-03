@@ -430,9 +430,18 @@ impl<'a> Run<'a> {
             && liquid - s.emergency.at(m) * shortfall < 0.0
             && !self.props.iter().any(|p| p.emergency_pending)
         {
+            // #407: the trigger with its values, shown with the emergency sale.
+            let reason = msg!(
+                reason_emergency_reserve,
+                months = super::mortgage::threshold_months(s.emergency.at(m)),
+                liquid = liquid,
+                available = super::mortgage::covered_months(liquid, shortfall),
+                gap = shortfall,
+                currency = s.currency
+            );
             if let Some(ps) = self.props.iter_mut().find(|p| p.active) {
                 ps.emergency_pending = true;
-                ps.emergency_reason = Some(msg!(reason_emergency_criterion));
+                ps.emergency_reason = Some(reason);
             }
         }
         shortfall

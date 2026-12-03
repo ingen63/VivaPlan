@@ -5207,11 +5207,18 @@
         },
         "text": "Person 2"
       },
+      "reason": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
       "tax": 12345.678,
       "value": 12345.678
     },
-    "template": "Emergency sale {name}: value {value:fix0} {currency}, mortgage {debt:fix0} {currency}, property gains tax {tax:fix0} {currency}",
-    "text": "Emergency sale Person 2: value 12346 Person 2, mortgage 12346 Person 2, property gains tax 12346 Person 2"
+    "template": "Emergency sale {name}: value {value:fix0} {currency}, mortgage {debt:fix0} {currency}, property gains tax {tax:fix0} {currency}; trigger: {reason}",
+    "text": "Emergency sale Person 2: value 12346 Person 2, mortgage 12346 Person 2, property gains tax 12346 Person 2; trigger: Person 2"
   },
   {
     "code": "event_sale_reserved",
@@ -5234,6 +5241,37 @@
     },
     "template": "Sale proceeds {name} ({amount:fix0} {currency}) reserved for a purchase in the following month",
     "text": "Sale proceeds Person 2 (12346 Person 2) reserved for a purchase in the following month"
+  },
+  {
+    "code": "event_sale_triggered",
+    "params": {
+      "currency": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "debt": 12345.678,
+      "name": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "reason": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "tax": 12345.678,
+      "value": 12345.678
+    },
+    "template": "Sale {name}: value {value:fix0} {currency}, mortgage {debt:fix0} {currency}, property gains tax {tax:fix0} {currency}; trigger: {reason}",
+    "text": "Sale Person 2: value 12346 Person 2, mortgage 12346 Person 2, property gains tax 12346 Person 2; trigger: Person 2"
   },
   {
     "code": "note_sale_reserved",
@@ -5824,10 +5862,40 @@
     "text": "Liquid wealth negative (12346 Person 2 missing): no emergency sale because the income covers the running costs; the gap is not financed in the plan"
   },
   {
+    "code": "reason_care_home_sale",
+    "params": {},
+    "template": "Entry into the care home with “Sell the owned home at the entry” (applies even if the sale of the property is “never”; only “Never sell properties” prevents it)",
+    "text": "Entry into the care home with “Sell the owned home at the entry” (applies even if the sale of the property is “never”; only “Never sell properties” prevents it)"
+  },
+  {
     "code": "reason_emergency_criterion",
     "params": {},
     "template": "Emergency sale criterion",
     "text": "Emergency sale criterion"
+  },
+  {
+    "code": "reason_emergency_reserve",
+    "params": {
+      "available": 12345.678,
+      "currency": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "gap": 12345.678,
+      "liquid": 12345.678,
+      "months": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "Emergency sale threshold of {months} months undercut: liquid wealth of {liquid:fix0} {currency} covers only {available:fix1} months of uncovered spending ({gap:fix0} {currency} / month)",
+    "text": "Emergency sale threshold of Person 2 months undercut: liquid wealth of 12346 Person 2 covers only 12345.7 months of uncovered spending (12346 Person 2 / month)"
   },
   {
     "code": "reason_wealth_negative",
@@ -5840,6 +5908,59 @@
     "params": {},
     "template": "Buckets 1, 2 and 3 are insufficient for the spending",
     "text": "Buckets 1, 2 and 3 are insufficient for the spending"
+  },
+  {
+    "code": "reason_renewal_reserve",
+    "params": {
+      "available": 12345.678,
+      "currency": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "lump": 12345.678,
+      "months": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "name": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "Affordability at the renewal of mortgage {name}: after the one-off payment of {lump:fix0} {currency} liquid wealth would cover only {available:fix1} months of uncovered spending, threshold {months} months",
+    "text": "Affordability at the renewal of mortgage Person 2: after the one-off payment of 12346 Person 2 liquid wealth would cover only 12345.7 months of uncovered spending, threshold Person 2 months"
+  },
+  {
+    "code": "reason_renewal_wealth",
+    "params": {
+      "currency": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "lump": 12345.678,
+      "name": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "wealth": 12345.678
+    },
+    "template": "Affordability at the renewal of mortgage {name}: one-off payment of {lump:fix0} {currency} required, liquid wealth only {wealth:fix0} {currency}",
+    "text": "Affordability at the renewal of mortgage Person 2: one-off payment of 12346 Person 2 required, liquid wealth only 12346 Person 2"
   },
   {
     "code": "reason_sale_no_follow_up",

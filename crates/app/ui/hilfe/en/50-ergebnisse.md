@@ -170,13 +170,15 @@ All amounts are shown **with currency** (project currency).
 
 The **withdrawal event** of strategies such as Guardrails shows the cuts and increases. Emergency sales and depletions are signals that the plan does not hold in this run.
 
+A **sale other than the planned one** names its reason after “trigger:”, with the values: the **emergency sale threshold** is undercut (threshold in months, liquid wealth and how many months of uncovered spending it still covers), the **affordability at the renewal of the mortgage** is missing (one-off payment and liquid wealth, or the months still covered after the one-off payment), **buckets 1, 2 and 3 are insufficient** (3 buckets) or the **entry into the care home** with “Sell the owned home at the entry”. This sale also takes place when the sale of the property is “never”; only [Never sell properties](#f-re-never-sell) prevents it.
+
 ## @r-property Real estate (events)
 Keywords: purchase, sale, emergency sale, mortgage renewal, one-off payment, affordability, interest rate, equity
 
 In the overview of a single run (and in “Individual runs”), the section **“Real estate”** lists all real estate events in chronological order, with the point in time (year and age), event, property and the amounts:
 
 - **Purchase:** purchase price, equity (price − mortgage) and mortgage.
-- **Sale / emergency sale:** sale proceeds, mortgage paid off, property gains tax and **net proceeds**; for an emergency sale, the reason (“Wealth < 0” or “Emergency sale criterion”), plus a note whether the proceeds were reserved for a purchase in the following month or the [withdrawal strategy](#s-withdrawal) was applied immediately.
+- **Sale / emergency sale:** sale proceeds, mortgage paid off, property gains tax and **net proceeds**; for a sale other than the planned one, the trigger with its values (see [Events](#r-events)), plus a note whether the proceeds were reserved for a purchase in the following month or the [withdrawal strategy](#s-withdrawal) was applied immediately.
 - **Mortgage renewal:** affordability, mortgage before and after, one-off payment to restore affordability and interest rate of the new period; if the mortgage is not renewed, the emergency sale with its reason is shown.
 
 Without events, “No real estate events” is shown there. With several runs, the key figure **“Emergency sales”** in the overview shows in how many runs (number and share, of which due to lack of affordability) real estate was sold unplanned. If [Never sell properties](#f-re-never-sell) is switched on, the key figure **“Unaffordable renewals”** is shown next to it: in how many runs (number and share) a mortgage was not affordable at renewal and was renewed in full only because of the switch. A paid one-off payment does not count. The column **“Property sales”** of the percentile table names, for the run of each row, **every sale of a property** with the month (‘Haus: 05.2034’, below it ‘Wohnung: 03.2048’); emergency sales carry the warning symbol (house with a warning sign), planned sales do not; without a sale, ‘–’ is shown.

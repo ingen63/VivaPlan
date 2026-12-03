@@ -484,3 +484,20 @@ fn issue_406_ak3_server_names_the_uncovered_shortfall() {
     let e = answer(&mut s, "evaluate", json!({ "plan": "p1", "experiment": experiment }));
     assert!(e.contains("(end) are an uncovered shortfall"), "{e}");
 }
+
+/// #407/AK2: result_get view events names the trigger of an emergency sale with its values, as the app does.
+// slow: computes the example plan
+#[test]
+fn issue_407_ak2_events_name_the_trigger_of_a_sale() {
+    let mut s = session_405(&[], false);
+    let plan = &mut s.plans[0].plan;
+    plan["returns"]["source"] = json!("fixed");
+    plan["scenarios"]["sweeps"] = json!([]);
+    plan["realestate"]["emergencyMonths"] = json!({ "mode": "const", "value": 1000 });
+    answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    let events = answer(&mut s, "result_get", json!({ "result": "r1", "view": "events" }));
+    assert!(
+        events.contains("; trigger: Emergency sale threshold of 1000 months undercut: liquid wealth of"),
+        "{events}"
+    );
+}

@@ -50,10 +50,14 @@ impl<'a> Run<'a> {
         pe.debt_repaid = Some(debt);
         pe.gain_tax = Some(gain_tax);
         pe.net = Some(worth - debt - gain_tax);
-        if kind == EventKind::EmergencySale {
+        // #407: every sale that is not the planned one names its trigger.
+        let reason = if emergency {
             self.summary.emergency_sales += 1;
-            pe.reason = Some(reason.unwrap_or_else(|| msg!(reason_emergency_criterion)));
-        }
+            Some(reason.unwrap_or_else(|| msg!(reason_emergency_criterion)))
+        } else {
+            reason
+        };
+        pe.reason = reason.clone();
         // Follow-up purchase next month: reserve the proceeds, apply the withdrawal strategy only after the purchase.
         // Otherwise the strategy is applied at once in the month of the sale.
         let net = worth - debt - gain_tax;
@@ -84,24 +88,33 @@ impl<'a> Run<'a> {
         self.event(
             m,
             kind,
-            if emergency {
-                msg!(
+            match reason {
+                Some(reason) if emergency => msg!(
                     event_emergency_sale,
                     name = name,
                     value = worth,
                     debt = debt,
                     tax = gain_tax,
-                    currency = self.s.currency
-                )
-            } else {
-                msg!(
+                    currency = self.s.currency,
+                    reason = reason
+                ),
+                Some(reason) => msg!(
+                    event_sale_triggered,
+                    name = name,
+                    value = worth,
+                    debt = debt,
+                    tax = gain_tax,
+                    currency = self.s.currency,
+                    reason = reason
+                ),
+                None => msg!(
                     event_sale,
                     name = name,
                     value = worth,
                     debt = debt,
                     tax = gain_tax,
                     currency = self.s.currency
-                )
+                ),
             },
         );
         if !self.props.iter().any(|p| p.active) {
@@ -277,8 +290,11 @@ impl<'a> Run<'a> {
         if m.is_quarter_end() || k + 1 == s.months {
             h.cost += std::mem::take(&mut self.props[i].int_accr);
         }
-        // #271: sale at the entry into the care home (once everyone lives in one)
+        // #271: sale at the entry into the care home (once everyone lives in one); #407: with its trigger, also if
+        // the property's own sale is «nie».
         if p.status != PropertyStatus::Rent && (p.sell == Some(m) || s.care_homes.care_sale == Some(m)) {
+            // The planned sale has no trigger (a pending emergency sale is settled by it).
+            self.props[i].emergency_reason = (p.sell != Some(m)).then(|| msg!(reason_care_home_sale));
             self.sell(i, m, EventKind::Sale, true);
         }
     }

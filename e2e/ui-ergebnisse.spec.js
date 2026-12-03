@@ -364,7 +364,7 @@ test.describe("Results", () => {
     expect(out.lump.text).toMatch(/Zinssatz\s+1 %/);
     // Emergency sale with reason, in chronological order after the renewal that did not take place
     expect(out.emergency.text).toContain("Notverkauf");
-    expect(out.emergency.text).toContain("Vermögen < 0");
+    expect(out.emergency.text).toMatch(/Tragbarkeit bei der Erneuerung der Hypothek Haus: Einmalzahlung von \d+ CHF nötig, liquides Vermögen nur -?\d+ CHF/); // #407: trigger with values instead of «Vermögen < 0»
     const kinds = out.emergency.events.map(e => e.kind);
     expect(kinds).toEqual(["renewal", "emergencySale"]);
     expect(out.emergency.events[0].month < out.emergency.events[1].month).toBe(true);
@@ -1180,6 +1180,38 @@ test.describe("Negative liquid wealth without an emergency sale (#340)", () => {
     });
     expect(out.issues).toEqual(["warn"]);
     expect(out.kpi).toMatch(/-5k|−5k/);
+    await noErrors(page, errors);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+test.describe("Sale events name their trigger (#407)", () => {
+  test("AK2: the events list and the real estate section show the trigger of the emergency sale and of the care home sale", async ({ page }) => {
+    const errors = await open(page);
+    const out = await page.evaluate(async () => {
+      state.returns.source = "fixed"; state.scenarios.sweeps = [];
+      const show = async () => {
+        lastRun = await Engine.call("run_simulation", { plan: state, path: null });
+        resultTab = "overview"; showResults(true); renderResults(lastRun);
+        const cards = [...document.querySelectorAll("#resultsBody .card")];
+        const text = title => cards.find(c => c.querySelector("h3")?.textContent.startsWith(title))?.innerText ?? "";
+        return { events: text("Ereignisse"), estate: text("Immobilien") };
+      };
+      const res = {};
+      setP("realestate.emergencyMonths", { mode: "const", value: 1000 });
+      res.emergency = await show();
+      setP("realestate.emergencyMonths", { mode: "const", value: 0 });
+      state.wealth.cash = 5000000; // no emergency sale before the entry
+      state.realestate.properties = state.realestate.properties.filter(p => p.status === "owned").map(p => ({ ...p, sell: "never" }));
+      state.household.persons.forEach(p => { p.careHome = { at: "2040-01", monthly: 8000, sell: true }; });
+      res.care = await show();
+      return res;
+    });
+    const reserve = /Auslöser: Notverkaufsschwelle von 1000 Monaten unterschritten: liquides Vermögen von \d+ CHF deckt nur [\d.]+ Monate ungedeckter Ausgaben \(\d+ CHF \/ Monat\)/;
+    expect(out.emergency.events).toMatch(reserve);
+    expect(out.emergency.estate).toContain("Notverkaufsschwelle von 1000 Monaten unterschritten");
+    expect(out.care.events).toMatch(/Verkauf [^\n]*; Auslöser: Eintritt ins Pflegeheim mit «Wohneigentum beim Eintritt verkaufen»/);
+    expect(out.care.estate).toContain("Eintritt ins Pflegeheim");
     await noErrors(page, errors);
   });
 });

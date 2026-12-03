@@ -78,6 +78,7 @@ mod relocation;
 mod rerun_paths;
 mod reserve_standard_only;
 mod robustness;
+mod sale_trigger;
 mod series_forms;
 mod series_parity;
 mod shortfall;

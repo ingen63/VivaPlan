@@ -170,13 +170,15 @@ Tutti gli importi figurano **con la valuta** (valuta del progetto).
 
 L’**evento di prelievo** con strategie come Guardrails mostra le riduzioni e gli aumenti. Vendite forzate ed esaurimenti sono segnali che la pianificazione in questa simulazione non regge.
 
+Una **vendita diversa da quella pianificata** indica il suo motivo dopo «causa:», con i valori: la **soglia di vendita forzata** è superata (soglia in mesi, sostanza liquida e quanti mesi di spese non coperte copre ancora), manca la **sostenibilità al rinnovo dell’ipoteca** (pagamento unico e sostanza liquida, oppure i mesi ancora coperti dopo il pagamento unico), **i comparti 1, 2 e 3 non bastano** (3 comparti) oppure l’**entrata in casa di cura** con «Vendere l’abitazione di proprietà all’entrata». Questa vendita avviene anche se la vendita dell’immobile è «mai»; solo [Non vendere mai gli immobili](#f-re-never-sell) la impedisce.
+
 ## @r-property Immobili (eventi)
 Parole chiave: acquisto, vendita, vendita forzata, rinnovo dell’ipoteca, pagamento unico, sostenibilità, tasso d’interesse, fondi propri
 
 Nella panoramica di una simulazione singola (e in «Simulazioni singole») la sezione **«Immobili»** elenca tutti gli eventi immobiliari in ordine cronologico, con momento (anno ed età), evento, immobile e importi:
 
 - **Acquisto:** prezzo d’acquisto, fondi propri (prezzo − ipoteca) e ipoteca.
-- **Vendita / vendita forzata:** ricavo della vendita, ipoteca estinta, imposta sugli utili immobiliari e **ricavo netto**; per la vendita forzata il motivo («sostanza < 0» o «criterio di vendita forzata»), più un’avvertenza se il ricavo è stato riservato per un acquisto nel mese successivo o se la [strategia di prelievo](#s-withdrawal) è stata applicata subito.
+- **Vendita / vendita forzata:** ricavo della vendita, ipoteca estinta, imposta sugli utili immobiliari e **ricavo netto**; per una vendita diversa da quella pianificata la causa con i suoi valori (vedi [Eventi](#r-events)), più un’avvertenza se il ricavo è stato riservato per un acquisto nel mese successivo o se la [strategia di prelievo](#s-withdrawal) è stata applicata subito.
 - **Rinnovo dell’ipoteca:** sostenibilità, ipoteca prima e dopo, pagamento unico per ristabilire la sostenibilità e tasso d’interesse del nuovo periodo; se l’ipoteca non viene rinnovata, figura la vendita forzata con il motivo.
 
 Senza eventi vi figura «Nessun evento immobiliare». Con più simulazioni l’indicatore **«Vendite forzate»** della panoramica mostra in quante simulazioni (numero e quota, di cui per mancanza di sostenibilità) degli immobili sono stati venduti in modo non pianificato. Se [Non vendere mai gli immobili](#f-re-never-sell) è attivato, accanto figura l’indicatore **«Rinnovi non sostenibili»**: in quante simulazioni (numero e quota) un’ipoteca non era sostenibile al rinnovo ed è stata rinnovata per intero solo grazie al commutatore. Un pagamento unico effettuato non vi rientra. La colonna **«Vendite di immobili»** della tabella dei percentili indica per la simulazione della rispettiva riga **ogni vendita di un immobile** con il mese (‹Haus: 05.2034›, sotto ‹Wohnung: 03.2048›); le vendite forzate recano il simbolo di avvertimento (casa con segnale di avvertimento), le vendite pianificate no, senza vendita figura ‹–›.
