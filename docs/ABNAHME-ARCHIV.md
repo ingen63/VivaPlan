@@ -3735,6 +3735,35 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #408/AK6 | Bezugsgrösse Endvermögen, nominal und real gleich; 0 ist kein Fehlbetrag; ältere Ergebnisse nur anders angezeigt. | ☑ | **gilt** | «AK3», `ui-vergleich.spec.js` #128 | 03.12.2026 ok (e2e grün) |
 | #408/AK7 | Tests je Kriterium in `e2e/`; Texte de/en/fr/it, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | ganze e2e-Suite (532 grün), `check_i18n.py`, `check_ui_texts.py` | 03.12.2026 ok |
 
+### #409 Warnung bei Beiträgen an die Pensionskasse nach deren Bezug
+
+[Issue #409](https://github.com/ingen63/VivaPlan/issues/409) · geschlossen · Umsetzung: 62fbe76
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #409/AK1 | Beitrag ab dem Bezugsmonat über 0.005 → Warnung im Abschnitt Vorsorge mit Bezugsmonat und erstem Betrag; mit Teuerung eigene Meldung. | ☑ | **gilt** | «issue_409_ak1_…» (3 Tests) | 03.12.2026 ok (Test grün) |
+| #409/AK2 | Bezugsmonat zählt dazu; Beitrag bis Vormonat oder Bezug nach Simulationsende → keine Warnung. | ☑ | **gilt** | «issue_409_ak2_…» | 03.12.2026 ok (Test grün) |
+| #409/AK3 | Zwei Personen: Prüfung je Person, Meldung mit Namen. | ☑ | **gilt** | «issue_409_ak3_…» | 03.12.2026 ok (Test grün) |
+| #409/AK4 | Beiträge und Erwerbseinkommen nach dem Bezug → beide Warnungen getrennt. | ☑ | **gilt** | «issue_409_ak4_…» | 03.12.2026 ok (Test grün) |
+| #409/AK5 | Ohne Pensionskasse (grosse Säule 3a) keine Warnung. | ☑ | **gilt** | «issue_409_ak5_…» | 03.12.2026 ok (Test grün) |
+| #409/AK6 | Rechnung unverändert, Golden-Dateien gleich; Vergleichstest mit und ohne Beitrag nach dem Bezug. | ☑ | **gilt** | «issue_409_ak6_…» | 03.12.2026 ok (Test grün, keine Golden-Änderung) |
+| #409/AK7 | Warnung auch bei `vivaplan validate` und `plan_validate`, in den Worten der App. | ☑ | **gilt** | «issue_409_ak7_…» (2 Tests) | 03.12.2026 ok (Test grün) |
+| #409/AK8 | Meldungskatalog, i18n de/en/fr/it, Hilfe @f-pk und `docs/BESCHREIBUNG.md`. | ☑ | **gilt** | Durchsicht | 03.12.2026 ok (Durchsicht) |
+
+### #410 Stufen der Treppe gehen beim Umschalten über «Faktor» verloren
+
+[Issue #410](https://github.com/ingen63/VivaPlan/issues/410) · geschlossen · Umsetzung: 934f626
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #410/AK1 | Treppe 1000 / 0 ab Bezug PK → Faktor → Treppe ergibt wieder beide Stufen, zweite beim Meilenstein. | ☑ | **gilt** | `e2e/ui-verlauf.spec.js` (#410) AK1 | 03.12.2026 ok (e2e grün) |
+| #410/AK2 | Aus dem Faktor übernehmen Treppe, Gerade und Tabelle die Zeitpunkte mit Grundwert mal Faktor. | ☑ | **gilt** | AK2 | 03.12.2026 ok (e2e grün) |
+| #410/AK3 | Wert 0 am Start: Grundwert ist der erste Stützpunkt ungleich 0. | ☑ | **gilt** | AK3 | 03.12.2026 ok (e2e grün) |
+| #410/AK4 | Negative Werte und nur Nullen ohne ungültige Zahl. | ☑ | **gilt** | AK4 | 03.12.2026 ok (e2e grün) |
+| #410/AK5 | Rückrichtung genau (3000 / 1000, nicht 999.999). | ☑ | **gilt** | AK5 | 03.12.2026 ok (e2e grün) |
+| #410/AK6 | Gerade, Tabelle und Konstant → Faktor → gleiche Form ergeben die ursprünglichen Stützpunkte. | ☑ | **gilt** | AK6 | 03.12.2026 ok (e2e grün) |
+| #410/AK7 | Hilfe «Zeitabhängige Werte» (4 Sprachen); Tests zu #243 bleiben grün. | ☑ | **gilt** | `ui-planung.spec.js` (#243), Durchsicht | 03.12.2026 ok (6 Tests grün, Durchsicht) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
