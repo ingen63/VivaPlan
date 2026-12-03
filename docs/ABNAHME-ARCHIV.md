@@ -3672,6 +3672,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #405/AK4 | Kein echter Name in einer Antwort: Plan mit drei Einmalbeträgen «Ausbildung Kinder» und Person «Anna Muster»; weder «Ausbildung Kinder» noch «Anna» oder «Muster» erscheinen in `plan_get`, `evaluate`, `result_get`, `plan_validate`. Bestehende Datenschutz-Tests grün. | ☑ | **gilt** | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_405_ak4_…`; `make test-quiet` | 03.12.2026 ok (1625 Tests grün) |
 | #405/AK5 | Je Kriterium ein Regressionstest (`issue_<Nr>_akN_…`). | ☑ | **gilt** | `issue_405_ak1_…` bis `issue_405_ak4_…` | 03.12.2026 ok (4 Tests) |
 
+### #406 Nach dem Aufbrauchen ungedeckten Fehlbetrag statt negatives Vermögen zeigen
+
+[Issue #406](https://github.com/ingen63/VivaPlan/issues/406) · geschlossen · Umsetzung: 848720b · Annahme im Issue: Fehlbetrag je Jahr aus dem liquiden Vermögen, beim Endvermögen (auch je Perzentil) −Endvermögen; Rest in #408
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #406/AK1 | «Aufgebraucht» heisst liquides Vermögen unter null; ab dann weist das Ergebnis je Jahr den kumulierten ungedeckten Fehlbetrag als positiven Betrag aus (nominal und real), 0 solange nichts fehlt. Beispiel 100 000, Bedarf 150 000/Jahr, 0 %: 50 000, dann 200 000. | ☑ | **gilt** (Feld `shortfall` der Jahreswerte) | [shortfall.rs](../crates/engine/tests/shortfall.rs) `issue_406_ak1_…` | 03.12.2026 ok (Test grün) |
+| #406/AK2 | Oberfläche (Kennzahlen, Jahreswerte, CSV, Grafik) bezeichnet den Wert als «ungedeckter Fehlbetrag»; das Endvermögen zeigt dann den Fehlbetrag mit dieser Bezeichnung. | ☑ | **gilt** (Szenarien, Vergleich, Läufe-Liste, Optimierung in #408) | [ui-fehlbetrag.spec.js](../e2e/ui-fehlbetrag.spec.js) AK2 | 03.12.2026 ok (3 Tests grün) |
+| #406/AK3 | KI-Server (`simulation_run`, `result_get`, `evaluate`) und `describe` nennen den Fehlbetrag mit demselben Begriff; Perzentile bleiben nach dem Vermögen geordnet. | ☑ | **gilt** («uncovered shortfall», `shortfallNominal`/`shortfallReal`) | [shortfall.rs](../crates/engine/tests/shortfall.rs), [mcp/tests.rs](../crates/cli/src/mcp/tests.rs), [shortfall/tests.rs](../crates/cli/src/mcp/shortfall/tests.rs) `issue_406_ak3_…` | 03.12.2026 ok (Tests grün) |
+| #406/AK4 | Steuern, Entnahmen, Erfolgsquote und Golden-Dateien bleiben unverändert (nur Darstellung und neue Felder). | ☑ | **gilt** | `golden::…`; `make test-quiet` | 03.12.2026 ok (1634 Tests grün) |
+| #406/AK5 | Tests je Kriterium (Rechenkern, KI-Server, `e2e/`); Texte in de/en/fr/it, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | `issue_406_…`, e2e AK2; i18n-Prüfung 0 Befunde | 03.12.2026 ok |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
