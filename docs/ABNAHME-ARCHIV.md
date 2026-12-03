@@ -3650,6 +3650,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #403/AK4 | Ein Test oder Prüfskript in `tools/` startet den Hook ohne Terminal (Attrappe) und prüft, dass der Hintergrundprozess läuft. | ☑ | **gilt** (Gegenprobe mit `nohup`: beide Tests scheitern) | `tools/test_git_hooks.py`, `Makefile` `test-quiet` | 02.12.2026 ok (2 Tests grün) |
 | #403/AK5 | `docs/ENTWICKLUNG.md` (Abschnitt Git-Hooks) nennt die Art des Hintergrundstarts. | ☑ | **gilt** | – (Doku) | 02.12.2026 ok (gelesen) |
 
+### #404 Warnung «Erwerbseinkommen nach der PK-Auszahlung» bei Person ohne Pensionskasse
+
+[Issue #404](https://github.com/ingen63/VivaPlan/issues/404) · geschlossen · Umsetzung: 82c28c2
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #404/AK1 | `validate` liefert für eine Person mit `noPensionFund: true` weder `income_after_pk` noch `income_after_pk_indexed`, mit und ohne Teuerung des Einkommens; allein und im Paar. | ☑ | **gilt** (Gegenprobe ohne Fix: Test scheitert) | [no_pension_fund.rs](../crates/engine/tests/no_pension_fund.rs) `issue_404_ak1_…` | 03.12.2026 ok (Test grün) |
+| #404/AK2 | Person mit PK und Erwerbseinkommen über die PK-Auszahlung hinaus erhält die Warnung wie bisher (Text und Betrag); im Paar genau einmal für die Person mit PK, mit `noPensionFund: false` auch für die andere. | ☑ | **gilt** | [no_pension_fund.rs](../crates/engine/tests/no_pension_fund.rs) `issue_404_ak2_…` | 03.12.2026 ok (Test grün) |
+| #404/AK3 | Je Kriterium ein Regressionstest mit erfundenen Zahlen; Golden-Dateien unverändert. | ☑ | **gilt** | `issue_404_ak1_…`, `issue_404_ak2_…`; `make test-quiet` | 03.12.2026 ok (1621 Tests grün, Golden unverändert) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
