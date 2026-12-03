@@ -8,7 +8,7 @@ QUIET = --status-level fail --final-status-level slow --hide-progress-bar --carg
 # #188: Release Notes in vier Sprachen gegen CHANGELOG.md, samt Tests des Skripts
 # #63: Tests des Werkzeugs für die Steuerdatei (tools/steuerdaten)
 # #316: keine eingebetteten Testblöcke über 100 Zeilen in crates/*/src (Ausnahmen in tools/check_test_blocks.py)
-test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_check_test_blocks.py tools/test_test_weakening.py tools/test_git_hooks.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py
+test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_check_test_blocks.py tools/test_test_weakening.py tools/test_git_hooks.py tools/test_ki_durchsicht.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py
 # #316/AK5: Unit-Tests in <modul>/tests.rs statt eingebettet; meldet Testblöcke über 100 Zeilen, samt Tests des Skripts
 test-blocks: ; python3 -m unittest discover -s tools -p 'test_check_test_blocks.py' && python3 tools/check_test_blocks.py
 # #316/AK2: Referenzrechnung (Beispielplanung, Bootstrap, Seed 42, 50'000 Läufe): Median über 5 Läufe, Spitzenspeicher

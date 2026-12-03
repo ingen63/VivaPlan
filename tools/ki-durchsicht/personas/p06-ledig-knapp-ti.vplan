@@ -1,0 +1,291 @@
+{
+  "flows": {
+    "amortExcluded": true,
+    "extras": [],
+    "income": {
+      "mode": "timed",
+      "rows": [
+        {
+          "from": "start",
+          "value": 4800
+        },
+        {
+          "from": "retire",
+          "value": 0
+        }
+      ]
+    },
+    "incomeEndsAtRetirement": true,
+    "spending": {
+      "mode": "timed",
+      "rows": [
+        {
+          "from": "start",
+          "value": 2900
+        },
+        {
+          "from": "retire",
+          "value": 2600
+        }
+      ]
+    },
+    "spendingIncludesHousing": false
+  },
+  "format": "vivaplan/1",
+  "household": {
+    "ahvCoupleCap": 3780,
+    "married": false,
+    "marriedNoted": true,
+    "persons": [
+      {
+        "birth": "1962-06",
+        "id": "A",
+        "name": "Person A"
+      }
+    ]
+  },
+  "indexedByDefault": true,
+  "milestones": [
+    {
+      "date": "2026-11",
+      "fixed": true,
+      "id": "start",
+      "kind": "date"
+    },
+    {
+      "id": "retire",
+      "kind": "age",
+      "person": "A",
+      "years": 65
+    },
+    {
+      "id": "ahv",
+      "kind": "age",
+      "person": "A",
+      "years": 65
+    },
+    {
+      "fixed": true,
+      "id": "end",
+      "kind": "age",
+      "person": "A",
+      "years": 95
+    }
+  ],
+  "pension": {
+    "ahv": {
+      "at": "ahv",
+      "monthly": 1900,
+      "referenceAge": true,
+      "thirteenthNoted": true
+    },
+    "pk": {
+      "at": "retire",
+      "capital": 150000,
+      "contribution": {
+        "mode": "const",
+        "value": 600
+      },
+      "conversion": 0.05,
+      "interest": {
+        "mode": "const",
+        "value": 0.02
+      },
+      "lumpsum": 0
+    }
+  },
+  "pillar3a": [
+    {
+      "balance": 20000,
+      "contribution": 2000,
+      "payouts": [],
+      "person": "A",
+      "rate": 0.01,
+      "use": "wealth"
+    }
+  ],
+  "project": {
+    "currency": "CHF",
+    "name": "Ledige Person in Lugano mit knappem Budget"
+  },
+  "realestate": {
+    "affordability": {
+      "fixCosts": 0.01,
+      "imputedRate": 0.05,
+      "maxLoanToValue": 0.8,
+      "sustainability": 0.3333333333333333,
+      "wealthContribution": 0.03
+    },
+    "emergencyMonths": {
+      "mode": "const",
+      "value": 24
+    },
+    "properties": [
+      {
+        "from": "start",
+        "id": "rent",
+        "inflationRent": true,
+        "name": "Mietwohnung",
+        "rent": 1150,
+        "status": "rent"
+      }
+    ]
+  },
+  "returns": {
+    "bootstrap": {
+      "block": 12,
+      "paths": 50000,
+      "seed": 42
+    },
+    "extrapolation": {
+      "method": "fixed",
+      "range": 30
+    },
+    "fixed": {
+      "bonds": 0.01,
+      "inflation": 0.01,
+      "saron": 0.005,
+      "stocks": 0.05
+    },
+    "parametric": {
+      "auto": true,
+      "df": 6,
+      "jumpLambda": 0.05,
+      "jumpMu": -0.3,
+      "jumpSigma": 0.15,
+      "mu": 0.07,
+      "paths": 50000,
+      "sampler": 1,
+      "seed": 42,
+      "sigma": 0.15
+    },
+    "source": "fixed",
+    "startDate": "2000-01",
+    "strategy": {
+      "bonds": "chShort",
+      "stocks": "worldJst"
+    }
+  },
+  "scenarios": {
+    "sweeps": []
+  },
+  "taxes": {
+    "capital": [
+      [
+        0,
+        0.02
+      ],
+      [
+        500000,
+        0.023
+      ],
+      [
+        1000000,
+        0.041
+      ],
+      [
+        2000000,
+        0.062
+      ]
+    ],
+    "deductions": [
+      {
+        "from": "start",
+        "kind": "canton"
+      },
+      {
+        "from": "retire",
+        "kind": "canton"
+      }
+    ],
+    "income": [
+      [
+        0,
+        0
+      ],
+      [
+        50000,
+        0.04
+      ],
+      [
+        100000,
+        0.062
+      ],
+      [
+        200000,
+        0.084
+      ],
+      [
+        400000,
+        0.105
+      ]
+    ],
+    "indexed": true,
+    "location": {
+      "canton": "TI",
+      "church": "catholic",
+      "municipality": 5192
+    },
+    "mode": "location",
+    "multiplier": 2,
+    "wealth": [
+      [
+        0,
+        0
+      ],
+      [
+        100000,
+        0.0001
+      ],
+      [
+        500000,
+        0.0006
+      ],
+      [
+        1000000,
+        0.0009
+      ],
+      [
+        2000000,
+        0.0014
+      ]
+    ]
+  },
+  "wealth": {
+    "bonds": 10000,
+    "cash": 25000,
+    "stockShare": {
+      "mode": "const",
+      "value": 0.3
+    },
+    "stocks": 15000
+  },
+  "withdrawal": {
+    "buckets": {
+      "bondYears": 6,
+      "cashYears": 2,
+      "refillThreshold": 0,
+      "reserveMonths": 3
+    },
+    "ceiling": 0,
+    "endowment": {
+      "rate": 0.04,
+      "smoothing": 0.3
+    },
+    "fixedRate": {
+      "rate": 0.04
+    },
+    "floor": 0,
+    "guardrails": {
+      "adjust": 0.1,
+      "initialRate": 0.05,
+      "lower": 0.2,
+      "upper": 0.2
+    },
+    "strategy": "standard",
+    "vpw": {
+      "horizonAge": 100,
+      "realReturn": 0.02
+    }
+  }
+}

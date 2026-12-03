@@ -1,0 +1,367 @@
+{
+  "flows": {
+    "amortExcluded": true,
+    "extras": [],
+    "income": {
+      "mode": "timed",
+      "rows": [
+        {
+          "from": "start",
+          "value": 8000
+        },
+        {
+          "from": "retire",
+          "value": 0
+        }
+      ]
+    },
+    "incomeEndsAtRetirement": true,
+    "spending": {
+      "mode": "timed",
+      "rows": [
+        {
+          "from": "start",
+          "value": 6500
+        },
+        {
+          "from": "retire",
+          "value": 6000
+        }
+      ]
+    },
+    "spendingIncludesHousing": false
+  },
+  "format": "vivaplan/1",
+  "household": {
+    "ahvCoupleCap": 3780,
+    "married": true,
+    "marriedNoted": true,
+    "persons": [
+      {
+        "birth": "1963-03",
+        "id": "A",
+        "name": "Person A"
+      },
+      {
+        "birth": "1964-08",
+        "id": "B",
+        "name": "Person B"
+      }
+    ]
+  },
+  "indexedByDefault": true,
+  "milestones": [
+    {
+      "date": "2026-11",
+      "fixed": true,
+      "id": "start",
+      "kind": "date"
+    },
+    {
+      "id": "retire",
+      "kind": "age",
+      "person": "A",
+      "years": 65
+    },
+    {
+      "id": "ahv",
+      "kind": "age",
+      "person": "A",
+      "years": 65
+    },
+    {
+      "id": "retire2",
+      "kind": "age",
+      "person": "B",
+      "years": 65
+    },
+    {
+      "id": "ahv2",
+      "kind": "age",
+      "person": "B",
+      "years": 65
+    },
+    {
+      "fixed": true,
+      "id": "end",
+      "kind": "age",
+      "person": "A",
+      "years": 95
+    }
+  ],
+  "partner": {
+    "ahv": {
+      "at": "ahv2",
+      "monthly": 1580,
+      "referenceAge": true,
+      "thirteenthNoted": true
+    },
+    "income": {
+      "mode": "const",
+      "value": 2500
+    },
+    "incomeEndsAtRetirement": true,
+    "pk": {
+      "at": "retire2",
+      "capital": 90000,
+      "contribution": {
+        "mode": "const",
+        "value": 300
+      },
+      "conversion": 0.05,
+      "interest": {
+        "mode": "const",
+        "value": 0.02
+      },
+      "lumpsum": 0
+    }
+  },
+  "pension": {
+    "ahv": {
+      "at": "ahv",
+      "monthly": 2200,
+      "referenceAge": true,
+      "thirteenthNoted": true
+    },
+    "pk": {
+      "at": "retire",
+      "capital": 380000,
+      "contribution": {
+        "mode": "const",
+        "value": 1200
+      },
+      "conversion": 0.05,
+      "interest": {
+        "mode": "const",
+        "value": 0.02
+      },
+      "lumpsum": 0
+    }
+  },
+  "pillar3a": [
+    {
+      "balance": 40000,
+      "contribution": 7258,
+      "payouts": [],
+      "person": "A",
+      "rate": 0.01,
+      "use": "wealth"
+    },
+    {
+      "balance": 15000,
+      "contribution": 7258,
+      "payouts": [],
+      "person": "B",
+      "rate": 0.01,
+      "use": "wealth"
+    }
+  ],
+  "project": {
+    "currency": "CHF",
+    "name": "Ehepaar in Lausanne mit hoher Hypothek, Notverkauf"
+  },
+  "realestate": {
+    "affordability": {
+      "fixCosts": 0.01,
+      "imputedRate": 0.05,
+      "maxLoanToValue": 0.8,
+      "sustainability": 0.3333333333333333,
+      "wealthContribution": 0.03
+    },
+    "emergencyMonths": {
+      "mode": "const",
+      "value": 24
+    },
+    "properties": [
+      {
+        "bought": "2018-05",
+        "fixCosts": 900,
+        "id": "haus",
+        "inflationFixCosts": true,
+        "inflationValue": true,
+        "mortgage": {
+          "tranches": [
+            {
+              "after": "renew",
+              "amount": 850000,
+              "name": "Tranche 1",
+              "periods": [
+                {
+                  "amort": 0,
+                  "amortMode": "direct",
+                  "margin": 0.008,
+                  "rate": 0.019,
+                  "term": 10,
+                  "type": "fixed"
+                }
+              ],
+              "start": "2021-01"
+            }
+          ]
+        },
+        "name": "Haus",
+        "price": 1100000,
+        "sell": "never",
+        "status": "owned",
+        "worth": 1300000
+      }
+    ]
+  },
+  "returns": {
+    "bootstrap": {
+      "block": 12,
+      "paths": 50000,
+      "seed": 42
+    },
+    "extrapolation": {
+      "method": "fixed",
+      "range": 30
+    },
+    "fixed": {
+      "bonds": 0.01,
+      "inflation": 0.01,
+      "saron": 0.005,
+      "stocks": 0.05
+    },
+    "parametric": {
+      "auto": true,
+      "df": 6,
+      "jumpLambda": 0.05,
+      "jumpMu": -0.3,
+      "jumpSigma": 0.15,
+      "mu": 0.07,
+      "paths": 50000,
+      "sampler": 1,
+      "seed": 42,
+      "sigma": 0.15
+    },
+    "source": "fixed",
+    "startDate": "2000-01",
+    "strategy": {
+      "bonds": "chShort",
+      "stocks": "worldJst"
+    }
+  },
+  "scenarios": {
+    "sweeps": []
+  },
+  "taxes": {
+    "capital": [
+      [
+        0,
+        0.02
+      ],
+      [
+        500000,
+        0.023
+      ],
+      [
+        1000000,
+        0.041
+      ],
+      [
+        2000000,
+        0.062
+      ]
+    ],
+    "deductions": [
+      {
+        "from": "start",
+        "kind": "canton"
+      },
+      {
+        "from": "retire",
+        "kind": "canton"
+      }
+    ],
+    "income": [
+      [
+        0,
+        0
+      ],
+      [
+        50000,
+        0.04
+      ],
+      [
+        100000,
+        0.062
+      ],
+      [
+        200000,
+        0.084
+      ],
+      [
+        400000,
+        0.105
+      ]
+    ],
+    "indexed": true,
+    "location": {
+      "canton": "VD",
+      "church": "none",
+      "municipality": 5586
+    },
+    "mode": "location",
+    "multiplier": 2,
+    "wealth": [
+      [
+        0,
+        0
+      ],
+      [
+        100000,
+        0.0001
+      ],
+      [
+        500000,
+        0.0006
+      ],
+      [
+        1000000,
+        0.0009
+      ],
+      [
+        2000000,
+        0.0014
+      ]
+    ]
+  },
+  "wealth": {
+    "bonds": 10000,
+    "cash": 30000,
+    "stockShare": {
+      "mode": "const",
+      "value": 0.4
+    },
+    "stocks": 30000
+  },
+  "withdrawal": {
+    "buckets": {
+      "bondYears": 6,
+      "cashYears": 2,
+      "refillThreshold": 0,
+      "reserveMonths": 3
+    },
+    "ceiling": 0,
+    "endowment": {
+      "rate": 0.04,
+      "smoothing": 0.3
+    },
+    "fixedRate": {
+      "rate": 0.04
+    },
+    "floor": 0,
+    "guardrails": {
+      "adjust": 0.1,
+      "initialRate": 0.05,
+      "lower": 0.2,
+      "upper": 0.2
+    },
+    "strategy": "standard",
+    "vpw": {
+      "horizonAge": 100,
+      "realReturn": 0.02
+    }
+  }
+}

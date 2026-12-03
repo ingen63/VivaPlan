@@ -1,0 +1,400 @@
+{
+  "flows": {
+    "amortExcluded": true,
+    "extras": [],
+    "income": {
+      "mode": "timed",
+      "rows": [
+        {
+          "from": "start",
+          "value": 14000
+        },
+        {
+          "from": "retire",
+          "value": 0
+        }
+      ]
+    },
+    "incomeEndsAtRetirement": true,
+    "spending": {
+      "mode": "timed",
+      "rows": [
+        {
+          "from": "start",
+          "value": 12000
+        },
+        {
+          "from": "retire",
+          "value": 11000
+        }
+      ]
+    },
+    "spendingIncludesHousing": true
+  },
+  "format": "vivaplan/1",
+  "household": {
+    "ahvCoupleCap": 3780,
+    "married": true,
+    "marriedNoted": true,
+    "persons": [
+      {
+        "birth": "1962-01",
+        "id": "A",
+        "name": "Person A"
+      },
+      {
+        "birth": "1963-05",
+        "id": "B",
+        "name": "Person B"
+      }
+    ]
+  },
+  "indexedByDefault": true,
+  "milestones": [
+    {
+      "date": "2026-11",
+      "fixed": true,
+      "id": "start",
+      "kind": "date"
+    },
+    {
+      "id": "retire",
+      "kind": "age",
+      "person": "A",
+      "years": 65
+    },
+    {
+      "id": "ahv",
+      "kind": "age",
+      "person": "A",
+      "years": 67
+    },
+    {
+      "id": "retire2",
+      "kind": "age",
+      "person": "B",
+      "years": 64
+    },
+    {
+      "id": "ahv2",
+      "kind": "age",
+      "person": "B",
+      "years": 67
+    },
+    {
+      "fixed": true,
+      "id": "end",
+      "kind": "age",
+      "person": "A",
+      "years": 95
+    }
+  ],
+  "partner": {
+    "ahv": {
+      "at": "ahv2",
+      "monthly": 2100,
+      "referenceAge": true,
+      "thirteenthNoted": true
+    },
+    "income": {
+      "mode": "const",
+      "value": 4000
+    },
+    "incomeEndsAtRetirement": true,
+    "pk": {
+      "at": "retire2",
+      "capital": 300000,
+      "contribution": {
+        "mode": "const",
+        "value": 800
+      },
+      "conversion": 0.05,
+      "interest": {
+        "mode": "const",
+        "value": 0.02
+      },
+      "lumpsum": 0.4
+    }
+  },
+  "pension": {
+    "ahv": {
+      "at": "ahv",
+      "monthly": 2520,
+      "referenceAge": true,
+      "thirteenthNoted": true
+    },
+    "pk": {
+      "at": "retire",
+      "capital": 1100000,
+      "contribution": {
+        "mode": "const",
+        "value": 2500
+      },
+      "conversion": 0.05,
+      "interest": {
+        "mode": "const",
+        "value": 0.02
+      },
+      "lumpsum": 0.4
+    }
+  },
+  "pillar3a": [
+    {
+      "balance": 130000,
+      "contribution": 7258,
+      "payouts": [],
+      "person": "A",
+      "rate": 0.01,
+      "use": "wealth"
+    },
+    {
+      "balance": 80000,
+      "contribution": 7258,
+      "payouts": [],
+      "person": "B",
+      "rate": 0.01,
+      "use": "wealth"
+    }
+  ],
+  "project": {
+    "currency": "CHF",
+    "name": "Ehepaar in Genf mit Haus und Ferienwohnung, AHV aufgeschoben"
+  },
+  "realestate": {
+    "affordability": {
+      "fixCosts": 0.01,
+      "imputedRate": 0.05,
+      "maxLoanToValue": 0.8,
+      "sustainability": 0.3333333333333333,
+      "wealthContribution": 0.03
+    },
+    "emergencyMonths": {
+      "mode": "const",
+      "value": 24
+    },
+    "properties": [
+      {
+        "bought": "2001-04",
+        "fixCosts": 1200,
+        "id": "haus",
+        "inflationFixCosts": true,
+        "inflationValue": true,
+        "mortgage": {
+          "tranches": [
+            {
+              "after": "renew",
+              "amount": 700000,
+              "name": "Tranche 1",
+              "periods": [
+                {
+                  "amort": 0,
+                  "amortMode": "direct",
+                  "margin": 0.008,
+                  "rate": 0.015,
+                  "term": 10,
+                  "type": "fixed"
+                }
+              ],
+              "start": "2022-07"
+            }
+          ]
+        },
+        "name": "Haus",
+        "price": 1200000,
+        "sell": "never",
+        "status": "owned",
+        "worth": 2500000
+      },
+      {
+        "bought": "2015-07",
+        "canton": "VS",
+        "fixCosts": 400,
+        "id": "ferien",
+        "inflationFixCosts": true,
+        "inflationValue": true,
+        "mortgage": {
+          "tranches": [
+            {
+              "after": "renew",
+              "amount": 200000,
+              "name": "Tranche 1",
+              "periods": [
+                {
+                  "amort": 0,
+                  "amortMode": "direct",
+                  "margin": 0.008,
+                  "rate": 0.017,
+                  "term": 10,
+                  "type": "fixed"
+                }
+              ],
+              "start": "2025-01"
+            }
+          ]
+        },
+        "name": "Ferienwohnung",
+        "price": 450000,
+        "sell": "2037-01",
+        "status": "owned",
+        "worth": 600000
+      }
+    ]
+  },
+  "returns": {
+    "bootstrap": {
+      "block": 12,
+      "paths": 2000,
+      "seed": 42
+    },
+    "extrapolation": {
+      "method": "fixed",
+      "range": 30
+    },
+    "fixed": {
+      "bonds": 0.01,
+      "inflation": 0.01,
+      "saron": 0.005,
+      "stocks": 0.05
+    },
+    "parametric": {
+      "auto": true,
+      "df": 6,
+      "jumpLambda": 0.05,
+      "jumpMu": -0.3,
+      "jumpSigma": 0.15,
+      "mu": 0.07,
+      "paths": 50000,
+      "sampler": 1,
+      "seed": 42,
+      "sigma": 0.15
+    },
+    "source": "bootstrap",
+    "startDate": "2000-01",
+    "strategy": {
+      "bonds": "chShort",
+      "stocks": "worldJst"
+    }
+  },
+  "scenarios": {
+    "sweeps": []
+  },
+  "taxes": {
+    "capital": [
+      [
+        0,
+        0.02
+      ],
+      [
+        500000,
+        0.023
+      ],
+      [
+        1000000,
+        0.041
+      ],
+      [
+        2000000,
+        0.062
+      ]
+    ],
+    "deductions": [
+      {
+        "from": "start",
+        "kind": "canton"
+      },
+      {
+        "from": "retire",
+        "kind": "canton"
+      }
+    ],
+    "income": [
+      [
+        0,
+        0
+      ],
+      [
+        50000,
+        0.04
+      ],
+      [
+        100000,
+        0.062
+      ],
+      [
+        200000,
+        0.084
+      ],
+      [
+        400000,
+        0.105
+      ]
+    ],
+    "indexed": true,
+    "location": {
+      "canton": "GE",
+      "church": "catholic",
+      "municipality": 6621
+    },
+    "mode": "location",
+    "multiplier": 2,
+    "wealth": [
+      [
+        0,
+        0
+      ],
+      [
+        100000,
+        0.0001
+      ],
+      [
+        500000,
+        0.0006
+      ],
+      [
+        1000000,
+        0.0009
+      ],
+      [
+        2000000,
+        0.0014
+      ]
+    ]
+  },
+  "wealth": {
+    "bonds": 500000,
+    "cash": 200000,
+    "stockShare": {
+      "mode": "const",
+      "value": 0.5
+    },
+    "stocks": 900000
+  },
+  "withdrawal": {
+    "buckets": {
+      "bondYears": 6,
+      "cashYears": 2,
+      "refillThreshold": 0,
+      "reserveMonths": 3
+    },
+    "ceiling": 0,
+    "endowment": {
+      "rate": 0.04,
+      "smoothing": 0.3
+    },
+    "fixedRate": {
+      "rate": 0.04
+    },
+    "floor": 0,
+    "guardrails": {
+      "adjust": 0.1,
+      "initialRate": 0.05,
+      "lower": 0.2,
+      "upper": 0.2
+    },
+    "strategy": "standard",
+    "vpw": {
+      "horizonAge": 100,
+      "realReturn": 0.02
+    }
+  }
+}

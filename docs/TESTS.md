@@ -224,6 +224,17 @@ ausserhalb von VivaPlan.
    im Test mit Begründung als bekannte Abweichung markiert.
 5. Fünf zufällig gewählte Fälle von Hand nachprüfen und das Ergebnis im Issue festhalten.
 
+### Personas der KI-Durchsicht (#295, #385)
+
+`tools/ki-durchsicht/personas/` enthält 12 erfundene Haushalte als `<id>.vplan` mit `<id>.md` (Lebenslage, was man
+erwartet, Merkmale). Quelle ist die Tabelle `tools/ki-durchsicht/personas.json`; `python3 tools/ki-durchsicht/personas.py`
+erzeugt daraus die Dateien neu (über `vivaplan set` auf `crates/engine/assets/new.vplan`), etwa nach einer Änderung am
+Planformat. Eine weitere Persona ist eine neue Zeile in der Tabelle, kein neuer Code. `tools/test_ki_durchsicht.py`
+(läuft in `make test-quiet`) prüft, dass die Dateien zur Tabelle passen, dass jede Lebenslage aus #295/AK1 und
+mindestens 8 Kantone vorkommen (eine fehlende nennt der Test), und dass jede Persona `vivaplan validate` ohne Fehler
+besteht und `vivaplan run` durchläuft; bei «Notverkauf» verlangt er einen Notverkauf, bei «knappes Budget» ein
+aufgebrauchtes Vermögen. Details zum Format: `tools/ki-durchsicht/README.md`.
+
 ## Ausführen
 
 ```sh
