@@ -3721,6 +3721,20 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #407/AK2 | Derselbe Auslöser in der Oberfläche (Ereignisse) und in der Antwort des KI-Servers. | ☑ | **gilt** (Ereignistext und `propertyEvents[].reason`) | [ui-ergebnisse.spec.js](../e2e/ui-ergebnisse.spec.js) AK2, [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_407_ak2_…` | 03.12.2026 ok (Tests grün) |
 | #407/AK3 | Je Auslöser ein Test im Rechenkern; Texte de/en/fr/it, Hilfe nachgeführt; Golden-Dateien höchstens im Text der Ereignisse (mit `Golden:`-Zeile). | ☑ | **gilt** (nur `10-notverkauf.json`, Zahlen unverändert) | `issue_407_…`; i18n-Prüfung 0 Befunde; `make test-quiet` | 03.12.2026 ok (1640 Tests grün) |
 
+### #408 Ungedeckter Fehlbetrag auch in Szenarien, Vergleich, Läufe-Liste und Optimierung
+
+[Issue #408](https://github.com/ingen63/VivaPlan/issues/408) · geschlossen · Umsetzung: e661154
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #408/AK1 | Szenarien: Tabelle, Tooltips der Szenariengrafiken und Heatmaps zeigen bei Wert < 0 den Fehlbetrag mit positivem Betrag. | ☑ | **gilt** | `e2e/ui-fehlbetrag.spec.js` «AK1 AK5: …» | 03.12.2026 ok (e2e grün) |
+| #408/AK2 | Vergleich (Kennzahlen, Zusammenfassungszelle), Liste der Läufe und Run-Picker ebenso. | ☑ | **gilt** | «AK2 AK5 AK6: …» | 03.12.2026 ok (e2e grün) |
+| #408/AK3 | Optimierungsergebnisse (Spalten Endvermögen je Perzentil) ebenso. | ☑ | **gilt** | «AK3: …» | 03.12.2026 ok (e2e grün) |
+| #408/AK4 | Tooltips von Bandbreite und Verteilung nennen negative Werte als «Ungedeckter Fehlbetrag». | ☑ | **gilt** | «AK4: …» | 03.12.2026 ok (e2e grün) |
+| #408/AK5 | Rechnung, Sortierung und Auswahl bleiben vorzeichenrichtig; Golden-Dateien unverändert. | ☑ | **gilt** (nur Formatierung geändert) | «AK1 AK5», «AK2 AK5 AK6» | 03.12.2026 ok (e2e grün, Durchsicht) |
+| #408/AK6 | Bezugsgrösse Endvermögen, nominal und real gleich; 0 ist kein Fehlbetrag; ältere Ergebnisse nur anders angezeigt. | ☑ | **gilt** | «AK3», `ui-vergleich.spec.js` #128 | 03.12.2026 ok (e2e grün) |
+| #408/AK7 | Tests je Kriterium in `e2e/`; Texte de/en/fr/it, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | ganze e2e-Suite (532 grün), `check_i18n.py`, `check_ui_texts.py` | 03.12.2026 ok |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
