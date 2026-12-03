@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bericht der KI-Durchsicht je Persona (#386)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["persona", "geprueft", "befunde"],
+  "properties": {
+    "persona": {"type": "string", "pattern": "^p[0-9]{2}-[a-z0-9-]+$"},
+    "geprueft": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["vermoegensverlauf", "steuern", "ahv", "pensionskasse", "warnungen", "monte-carlo", "strategien",
+                 "erklaerung", "variante", "sonstiges"]
+      }
+    },
+    "befunde": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["titel", "schluessel", "bereich", "stelle", "beobachtet", "erwartet", "begruendung", "einstufung"],
+        "properties": {
+          "titel": {"type": "string", "minLength": 1},
+          "schluessel": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "bereich": {
+            "type": "string",
+            "enum": ["vermoegensverlauf", "steuern", "ahv", "pensionskasse", "warnungen", "monte-carlo", "strategien",
+                     "erklaerung", "variante", "sonstiges"]
+          },
+          "stelle": {"type": "string", "minLength": 1},
+          "beobachtet": {"type": "string", "pattern": "[0-9]"},
+          "erwartet": {"type": "string", "minLength": 1},
+          "begruendung": {"type": "string", "minLength": 1},
+          "einstufung": {"type": "string", "enum": ["Fehler wahrscheinlich", "fraglich", "Darstellung"]}
+        }
+      }
+    },
+    "bemerkungen": {"type": "string"}
+  }
+}

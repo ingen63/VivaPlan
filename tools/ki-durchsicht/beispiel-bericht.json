@@ -1,0 +1,17 @@
+{
+  "persona": "p01-ledig-miete-zh",
+  "geprueft": ["vermoegensverlauf", "steuern", "ahv", "pensionskasse", "warnungen", "monte-carlo", "variante"],
+  "befunde": [
+    {
+      "titel": "Einkommenssteuer sinkt nach der Pensionierung nicht",
+      "schluessel": "einkommenssteuer-nach-pensionierung",
+      "bereich": "steuern",
+      "stelle": "2031 (erstes Jahr nach der Pensionierung)",
+      "beobachtet": "CHF 18 200 Einkommenssteuer",
+      "erwartet": "deutlich unter CHF 15 000",
+      "begruendung": "Das steuerbare Einkommen fällt von CHF 110 000 Lohn auf CHF 52 000 Renten.",
+      "einstufung": "fraglich"
+    }
+  ],
+  "bemerkungen": "Erfundenes Beispiel für das Format, kein echter Befund."
+}

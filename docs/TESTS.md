@@ -235,6 +235,16 @@ mindestens 8 Kantone vorkommen (eine fehlende nennt der Test), und dass jede Per
 besteht und `vivaplan run` durchläuft; bei «Notverkauf» verlangt er einen Notverkauf, bei «knappes Budget» ein
 aufgebrauchtes Vermögen. Details zum Format: `tools/ki-durchsicht/README.md`.
 
+### Ablauf der KI-Durchsicht (#295, #386)
+
+`tools/ki-durchsicht/run.sh [<persona>…]` lässt je Persona eine KI-Session ohne Oberfläche (`claude -p`) den Plan
+rechnen und nach `tools/ki-durchsicht/pruefanleitung.md` durchsehen; die Session erreicht nur `vivaplan mcp --read-only`
+mit einer Kopie der Personas. Berichte (JSON nach `bericht.schema.json`) mit Kosten und Dauer liegen danach in
+`local/ki-durchsicht/<Datum>/`; `tools/ki-durchsicht/summary.sh <Ordner>` schreibt `zusammenfassung.md`, in der der
+Mensch je Befund entscheidet. Ein Lauf kostet Geld und braucht das Netz, darum nur von Hand. `tools/test_ki_durchsicht_lauf.py`
+(in `make test-quiet`) prüft Anleitung, Schema, Konfiguration der Session und Zusammenfassung mit einem Ersatz für
+`claude`, ohne KI. Details: `tools/ki-durchsicht/README.md`.
+
 ## Ausführen
 
 ```sh
