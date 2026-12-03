@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use serde_json::{json, Value};
 
-use super::privacy::Redactor;
+use super::privacy::{shown, Redactor};
 use crate::AppData;
 
 /// An open plan.
@@ -152,9 +152,10 @@ impl Session {
         dispatch(self.data.library(), cmd, args, file)
     }
 
-    /// The plan as the app computes with it: with the limits and the affordability of the settings (#206).
+    /// The plan as the app computes with it: with the limits and the affordability of the settings (#206); #405: with
+    /// the neutral labels of the answers unless `--names` (labels do not enter the computation).
     pub(crate) fn with_settings(&self, plan: &Value) -> Value {
-        let mut p = plan.clone();
+        let mut p = shown(self.names, plan);
         engine::appdata::apply(&mut p, &self.data.settings);
         p
     }

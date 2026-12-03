@@ -90,6 +90,48 @@ pub(crate) fn neutral_plan(plan: &Value) -> Value {
     out
 }
 
+/// #405: The plan as the answers show it: with `names` (`--names`) unchanged, otherwise [`neutral_plan`]. Everything the
+/// engine writes from labels (events, check messages, texts of changes) is computed from it, so that each entry gets
+/// the neutral name of its place, also when several entries have the same label.
+pub(crate) fn shown(names: bool, plan: &Value) -> Value {
+    if names {
+        plan.clone()
+    } else {
+        neutral_plan(plan)
+    }
+}
+
+/// The value at the dotted `path` (`flows.extras.1.amount`) of `v`.
+pub(crate) fn at<'a>(v: &'a Value, path: &str) -> Option<&'a Value> {
+    path.split('.').try_fold(v, |v, s| match v {
+        Value::Object(o) => o.get(s),
+        Value::Array(a) => a.get(s.parse::<usize>().ok()?),
+        _ => None,
+    })
+}
+
+/// Whether the field at `path` holds a free text (name or label).
+pub(crate) fn is_free_text(path: &str) -> bool {
+    path.rsplit('.').next().is_some_and(|k| FREE_TEXT_KEYS.contains(&k))
+}
+
+/// #405/AK2: Name or label of the innermost entry of a list that `path` lies within (not the entry itself), as `plan`
+/// holds it; `None` without such an entry or without a name.
+pub(crate) fn entry_name(plan: &Value, path: &str) -> Option<String> {
+    let parts: Vec<&str> = path.split('.').collect();
+    (1..parts.len())
+        .rev()
+        .filter(|&i| parts[i - 1].parse::<usize>().is_ok())
+        .find_map(|i| {
+            let entry = at(plan, &parts[..i].join("."))?;
+            FREE_TEXT_KEYS
+                .iter()
+                .find_map(|k| entry.get(*k).and_then(Value::as_str))
+                .filter(|s| !s.trim().is_empty())
+                .map(str::to_string)
+        })
+}
+
 /// Whether `s` is an absolute path on any of the supported systems.
 fn is_absolute(s: &str) -> bool {
     let b = s.as_bytes();

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
+use super::privacy::{at, entry_name, is_free_text, shown};
 use super::session::{OpenPlan, Session, Stamp};
 use super::tools::{arg, tool, Answer, Outcome};
 
@@ -136,13 +137,27 @@ fn checks(s: &Session, plan: &Value, file: Option<&Path>) -> Result<Value, Strin
     }))
 }
 
-/// #333/AK5: the differences with the label of the app (`text`: «Untergrenze: 95 % → 81 %»).
-fn changes(language: &str, a: &Value, b: &Value) -> Vec<Value> {
+/// #333/AK5: the differences with the label of the app (`text`: «Untergrenze: 95 % → 81 %»). #405: values and texts
+/// as the answers show the plans ([`shown`]; `names` as `--names`, also for plans already shown): each entry with the
+/// neutral name of its place; a change inside an entry of a list with its name (`entry`: «Expense 2»); a changed name
+/// or label itself keeps its values.
+fn changes(language: &str, a: &Value, b: &Value, names: bool) -> Vec<Value> {
+    let (shown_a, shown_b) = (shown(names, a), shown(names, b));
     engine::api::diff_plans(a, b)
         .into_iter()
         .map(|c| {
-            let text = engine::labels::change_text(language, b, &c.path, &c.old, &c.new);
-            json!({ "path": c.path, "old": c.old, "new": c.new, "text": text })
+            let (old, new) = if is_free_text(&c.path) {
+                (c.old, c.new)
+            } else {
+                let value = |p: &Value, raw: Value| at(p, &c.path).cloned().unwrap_or(raw);
+                (value(&shown_a, c.old), value(&shown_b, c.new))
+            };
+            let text = engine::labels::change_text(language, &shown_b, &c.path, &old, &new);
+            let mut change = json!({ "path": c.path, "old": old, "new": new, "text": text });
+            if let Some(entry) = entry_name(&shown_b, &c.path).or_else(|| entry_name(&shown_a, &c.path)) {
+                change["entry"] = json!(entry);
+            }
+            change
         })
         .collect()
 }
@@ -173,7 +188,7 @@ fn step(s: &mut Session, id: &str, assignments: &[String]) -> Outcome {
     let before = s.plan(id)?.plan.clone();
     let after = set_all(&before, assignments)?;
     let language = s.data.language();
-    let changed = changes(language, &before, &after);
+    let changed = changes(language, &before, &after, s.names);
     let open = s.plan_mut(id)?;
     if !changed.is_empty() {
         open.history.push(before);
@@ -226,7 +241,7 @@ fn plan_changes(s: &mut Session, args: &Value) -> Outcome {
 
 fn plan_undo(s: &mut Session, args: &Value) -> Outcome {
     let all = args.get("all").and_then(Value::as_bool).unwrap_or(false);
-    let language = s.data.language();
+    let (language, names) = (s.data.language(), s.names);
     let open = s.plan_mut(arg(args, "plan").unwrap_or_default())?;
     if open.history.is_empty() {
         return Err(format!("The plan {} has no step to undo", open.id));
@@ -238,7 +253,7 @@ fn plan_undo(s: &mut Session, args: &Value) -> Outcome {
     } else {
         open.history.pop().expect("not empty")
     };
-    let undone = changes(language, &open.plan, &restored);
+    let undone = changes(language, &open.plan, &restored, names);
     open.plan = restored;
     Ok(Answer::data(json!({
         "plan": open.id,
@@ -339,7 +354,8 @@ fn terms_and_translation(language: &str, plan: &Value, set: &Value, variant: &Va
     let after = takeover(plan, set, variant).and_then(|t| Ok((set_all(plan, &t.assignments)?, t.translated)));
     match after {
         Ok((after, translated)) => {
-            let changes = changes(language, plan, &after);
+            // `plan` is already shown as the answers show it.
+            let changes = changes(language, plan, &after, true);
             let of_factor = changes
                 .iter()
                 .filter(|c| {
@@ -358,7 +374,8 @@ fn terms_and_translation(language: &str, plan: &Value, set: &Value, variant: &Va
 
 /// #349/AK1–AK3: every setting of `variant` gets `text`, its value in the words of the app; a field the app does not
 /// show with the translation into fields the app shows (the same changes as `inAppTerms`) or the field to change
-/// instead. With `hidden` the variant also gets `inAppTerms` (#347/AK1).
+/// instead. With `hidden` the variant also gets `inAppTerms` (#347/AK1). #405: `plan` as the answers show it ([`shown`]);
+/// a setting inside an entry of a list with its name (`entry`: «Expense 2»).
 pub(crate) fn name_variant(language: &str, plan: &Value, set: &Value, variant: &mut Value, hidden: bool) {
     let (terms, translated) = if hidden {
         let (t, tr) = terms_and_translation(language, plan, set, variant);
@@ -377,6 +394,9 @@ pub(crate) fn name_variant(language: &str, plan: &Value, set: &Value, variant: &
             &setting["value"],
             of_factor
         ));
+        if let Some(entry) = entry_name(plan, path.split('@').next().unwrap_or_default()) {
+            setting["entry"] = json!(entry);
+        }
     }
     if let Some(t) = terms {
         variant["inAppTerms"] = t;

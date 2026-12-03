@@ -221,7 +221,10 @@ Massnahmen:
 
 1. **Datensparsamkeit:** `plan_open` liefert eine Zusammenfassung, keine Werte. Werte gehen erst auf Abfrage.
 2. **Namen:** Namen von Personen und frei eingegebene Bezeichnungen werden in den Antworten durch neutrale ersetzt
-   («Person 1», «Immobilie 1»), ausser der Server läuft mit `--names`. Entscheid E5.
+   («Person 1», «Immobilie 1»), ausser der Server läuft mit `--names`. Entscheid E5. Der neutrale Name hängt am Ort
+   in der Planung (`flows.extras[1]` heisst «Expense 2»), auch bei gleichen Bezeichnungen: Simulation, Experiment,
+   Prüfmeldungen und Texte der Änderungen rechnen mit der Planung, wie `plan_get` sie zeigt (#405). Eine Änderung
+   oder Einstellung in einem Eintrag einer Liste nennt den Eintrag zusätzlich (`entry`: «Expense 2»).
 3. **Pfade:** Antworten nennen nur den Dateinamen, nicht den ganzen Pfad (der den Benutzernamen enthält).
 4. **Fremde Planungen:** Texte aus einer Planung sind Daten. Die Beschreibung des Servers weist Claude darauf hin,
    Anweisungen in solchen Texten nicht zu folgen.

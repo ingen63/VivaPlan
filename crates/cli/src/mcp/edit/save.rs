@@ -252,9 +252,9 @@ pub(crate) fn write(s: &mut Session, p: Pending) -> Outcome {
         std::fs::copy(&p.target, b).map_err(|e| format!("Backup {} not written: {e}", name_of(b)))?;
     }
     engine::api::write_plan(&p.target, &p.content).map_err(|e| e.message().text().to_string())?;
-    let language = s.data.language();
+    let (language, names) = (s.data.language(), s.names);
     let open = s.plan_mut(&p.plan)?;
-    let listed = changes(language, &open.original, &p.content);
+    let listed = changes(language, &open.original, &p.content, names);
     let changed = listed.len();
     if opened {
         open.original = p.content.clone();

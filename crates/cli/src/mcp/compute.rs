@@ -305,7 +305,7 @@ fn in_app_terms(s: &Session, plan_id: &str, exp: &Value, result: &mut Value) -> 
     let hidden_set = set
         .as_object()
         .is_some_and(|o| o.keys().any(|k| engine::hidden::find(k).is_some()));
-    let plan = &s.plan(plan_id)?.plan;
+    let plan = &super::privacy::shown(s.names, &s.plan(plan_id)?.plan);
     let language = s.data.language();
     for list in ["ranking", "listed"] {
         for variant in result[list].as_array_mut().into_iter().flatten() {

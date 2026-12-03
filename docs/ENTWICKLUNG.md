@@ -222,6 +222,7 @@ lesenden Werkzeuge; seit #397 die Werkzeuge für Planungen in `tools/plan.rs` (`
 `tools.rs`; alle mit Schemas und Kennzeichen `readOnlyHint`; Fehler der Eingaben kommen als Werkzeugergebnis mit `isError`, damit die KI sie beheben
 kann. Die Daten stehen als kompaktes JSON im Text, ohne `structuredContent` (viele Hosts geben beides ans Modell).
 `privacy.rs`: Namen und freie Bezeichnungen (`name`, `label`) werden durch neutrale ersetzt, ausser mit `--names`;
+der Rechenkern bekommt die neutrale Planung (`privacy::shown`, #405), damit jeder Eintrag den Namen seines Orts trägt;
 Ordner fallen weg. Die Werkzeugliste ist in `crates/cli/tests/mcp-tools.json` festgehalten; eine Änderung der
 Schnittstelle lässt `crates/cli/tests/mcp.rs` fehlschlagen, die neue Liste steht in der Meldung. Ändern und Speichern:
 #212.

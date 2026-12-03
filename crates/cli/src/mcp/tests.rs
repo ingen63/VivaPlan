@@ -288,3 +288,177 @@ fn issue_263_ak2_released_folder_canonical() {
         }
     }
 }
+
+/// #405: Answer text of a tool as the server sends it (names replaced); computing tools in this thread.
+fn answer(s: &mut Session, name: &str, args: Value) -> String {
+    let outcome = if name == "simulation_run" || name == "evaluate" {
+        compute::prepare(s, name, &args).and_then(|p| {
+            let out = compute::compute(&p, compute::next_job());
+            compute::finish(s, p, out)
+        })
+    } else {
+        tools::call(s, name, &args).expect("known tool")
+    };
+    tool_result(s, outcome)["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+/// #405: The example plan, open as p1, with the one-off amounts `labels` (in this order, one per year from 2028) and
+/// the first person «Anna Muster» (invented data); `names` as `--names`.
+fn session_405(labels: &[&str], names: bool) -> Session {
+    let lib = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/data");
+    let data = crate::AppData {
+        library: Some(lib),
+        settings: Map::new(),
+    };
+    let mut s = Session::new(data, names);
+    answer(&mut s, "plan_open", json!({ "example": true }));
+    let extras: Vec<Value> = labels
+        .iter()
+        .enumerate()
+        .map(|(i, l)| json!({ "amount": -10000 - 1000 * i as i64, "date": format!("{}-06", 2028 + i), "label": l }))
+        .collect();
+    let plan = &mut s.plans[0].plan;
+    plan["flows"]["extras"] = json!(extras);
+    plan["household"]["persons"][0]["name"] = json!("Anna Muster");
+    s
+}
+
+/// #405: An experiment that varies the amount of the second one-off amount.
+fn vary_second_extra() -> Value {
+    json!({
+        "metrics": [{ "name": "end", "quantity": "total", "reduce": "atEnd", "aggregate": { "kind": "mean" } }],
+        "vary": [{ "path": "flows.extras.1.amount", "values": [-1000, -2000] }],
+    })
+}
+
+const CHILDREN: &str = "Ausbildung Kinder";
+
+/// #405/AK1: Events of result_get and settings of evaluate name the one-off amount `flows.extras[k]` «Expense k+1» as
+/// plan_get does, also when three of them have the same label; with `--names` the labels stay.
+// slow: computes the example plan
+#[test]
+fn issue_405_ak1_events_and_evaluate_name_each_extra_by_its_place() {
+    let mut s = session_405(&[CHILDREN; 3], false);
+    let got = answer(&mut s, "plan_get", json!({ "plan": "p1", "section": "flows" }));
+    for n in ["Expense 1", "Expense 2", "Expense 3"] {
+        assert!(got.contains(n), "{n}: {got}");
+    }
+    answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    let events = answer(&mut s, "result_get", json!({ "result": "r1", "view": "events" }));
+    for n in ["Expense 1: -", "Expense 2: -", "Expense 3: -"] {
+        assert_eq!(events.matches(n).count(), 1, "{n}: {events}");
+    }
+    let e = answer(
+        &mut s,
+        "evaluate",
+        json!({ "plan": "p1", "experiment": vary_second_extra() }),
+    );
+    assert!(
+        e.contains("{\"entry\":\"Expense 2\",\"path\":\"flows.extras.1.amount\""),
+        "{e}"
+    );
+    assert!(!e.contains("Expense 1") && !e.contains("Expense 3"), "{e}");
+
+    let mut s = session_405(&[CHILDREN; 3], true);
+    answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    let events = answer(&mut s, "result_get", json!({ "result": "r1", "view": "events" }));
+    assert_eq!(events.matches(&format!("{CHILDREN}: -")).count(), 3, "{events}");
+}
+
+/// #405/AK2: plan_set, plan_apply, plan_undo (changes[].entry) and the check messages name the second of two one-off amounts
+/// «Reise» «Expense 2».
+// slow: computes an experiment on the example plan
+#[test]
+fn issue_405_ak2_changes_and_checks_name_the_changed_extra() {
+    let mut s = session_405(&["Reise", "Reise"], false);
+    let set = |s: &mut Session, path: &str, value: Value| {
+        answer(
+            s,
+            "plan_set",
+            json!({ "plan": "p1", "changes": [{ "path": path, "value": value }] }),
+        )
+    };
+    let a = set(&mut s, "flows.extras.1.amount", json!(-15000));
+    assert!(
+        a.contains("{\"entry\":\"Expense 2\",\"new\":-15000,\"old\":-11000,\"path\":\"flows.extras.1.amount\""),
+        "{a}"
+    );
+    let a = set(&mut s, "flows.extras.1.date", json!("2099-01"));
+    assert!(a.contains("{\"entry\":\"Expense 2\",\"new\":\"2099-01\""), "{a}");
+    assert!(
+        a.contains("One-off amount “Expense 2” is after the simulation end."),
+        "{a}"
+    );
+    assert!(!a.contains("Expense 1") && !a.contains("Reise"), "{a}");
+    let v = answer(&mut s, "plan_validate", json!({ "plan": "p1" }));
+    assert!(v.contains("“Expense 2”") && !v.contains("Expense 1"), "{v}");
+    answer(
+        &mut s,
+        "evaluate",
+        json!({ "plan": "p1", "experiment": vary_second_extra() }),
+    );
+    let a = answer(&mut s, "plan_apply", json!({ "result": "r1", "rank": 1 }));
+    assert!(
+        a.contains("{\"entry\":\"Expense 2\",\"new\":-1000,\"old\":-15000,\"path\":\"flows.extras.1.amount\""),
+        "{a}"
+    );
+    let u = answer(&mut s, "plan_undo", json!({ "plan": "p1" }));
+    assert!(
+        u.contains("{\"entry\":\"Expense 2\",\"new\":-15000") && !u.contains("Expense 1"),
+        "{u}"
+    );
+}
+
+/// #405/AK3: The same label in different lists (one-off amount, milestone, property «Haus») gives each the neutral
+/// name of its own list.
+// slow: computes the example plan
+#[test]
+fn issue_405_ak3_same_label_in_different_lists() {
+    let mut s = session_405(&["Haus"], false);
+    let plan = &mut s.plans[0].plan;
+    assert_eq!(plan["realestate"]["properties"][0]["name"], "Haus");
+    plan["milestones"][3]["name"] = json!("Haus");
+    answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    let events = answer(&mut s, "result_get", json!({ "result": "r1", "view": "events" }));
+    assert!(
+        events.contains("Expense 1: -") && events.contains("Sale proceeds Property 1"),
+        "{events}"
+    );
+    let a = answer(
+        &mut s,
+        "plan_set",
+        json!({ "plan": "p1", "changes": [{ "path": "realestate.properties.0.sell", "value": "never" }] }),
+    );
+    assert!(
+        a.contains("{\"entry\":\"Property 1\",") && a.contains("Milestone 4 (Alter 75) → nie"),
+        "{a}"
+    );
+    assert!(!format!("{events}{a}").contains("Haus"), "{events}{a}");
+}
+
+/// #405/AK4: No real name in an answer: three one-off amounts «Ausbildung Kinder» and the person «Anna Muster» appear
+/// neither in plan_get, evaluate, result_get nor plan_validate.
+// slow: computes the example plan
+#[test]
+fn issue_405_ak4_no_real_name_in_an_answer() {
+    let mut s = session_405(&[CHILDREN; 3], false);
+    let mut all = answer(&mut s, "plan_get", json!({ "plan": "p1" }));
+    all += &answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    for view in ["summary", "events", "yearly"] {
+        all += &answer(&mut s, "result_get", json!({ "result": "r1", "view": view }));
+    }
+    all += &answer(
+        &mut s,
+        "evaluate",
+        json!({ "plan": "p1", "experiment": vary_second_extra() }),
+    );
+    all += &answer(&mut s, "result_get", json!({ "result": "r2" }));
+    all += &answer(&mut s, "plan_validate", json!({ "plan": "p1" }));
+    for name in [CHILDREN, "Anna", "Muster"] {
+        assert!(!all.contains(name), "{name}");
+    }
+    assert!(all.contains("Expense 3"), "{all}");
+}
