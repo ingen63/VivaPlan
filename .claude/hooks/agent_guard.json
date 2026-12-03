@@ -1,0 +1,116 @@
+{
+  "write": [
+    "(^|/)tests/",
+    "(^|/)tests\\.rs$",
+    "(^|/)proptest-regressions/",
+    "^e2e/.*\\.(js|mjs|ts)$",
+    "^tools/(.*/)?test_[^/]*\\.py$"
+  ],
+  "report": [
+    "^crates/[^/]+/src/.*\\.rs$",
+    "^crates/[^/]+/Cargo\\.toml$"
+  ],
+  "commands": [
+    "[",
+    "awk",
+    "basename",
+    "cargo",
+    "cat",
+    "cd",
+    "cut",
+    "date",
+    "diff",
+    "dirname",
+    "echo",
+    "false",
+    "find",
+    "gh",
+    "git",
+    "grep",
+    "head",
+    "jq",
+    "ls",
+    "make",
+    "mktemp",
+    "printf",
+    "pwd",
+    "python3",
+    "rg",
+    "rustfmt",
+    "sed",
+    "sort",
+    "tail",
+    "tee",
+    "test",
+    "tr",
+    "true",
+    "uniq",
+    "wc"
+  ],
+  "git": [
+    "status",
+    "diff",
+    "log",
+    "show",
+    "add",
+    "commit",
+    "rev-parse",
+    "rev-list",
+    "ls-files",
+    "blame",
+    "grep",
+    "merge-base",
+    "branch --show-current"
+  ],
+  "gh": [
+    "workflow run pakete.yml",
+    "run watch",
+    "run view",
+    "run list"
+  ],
+  "deny": [
+    "\\bgit\\s+(-C\\s+\\S+\\s+)?(checkout|stash|reset|clean|push|rebase|restore|switch|cherry-pick|merge|tag)\\b",
+    "--amend\\b",
+    "--no-verify\\b",
+    "\\bgit\\s+(-C\\s+\\S+\\s+)?add\\s+(-A|--all|\\.|-u)(\\s|$)",
+    "\\brm\\s+-[a-zA-Z]*r",
+    "\\b(curl|wget|ssh|scp)\\b"
+  ],
+  "examples": {
+    "write": [
+      "crates/engine/tests/golden.rs",
+      "crates/app/src/tests.rs",
+      "e2e/plan.spec.mjs",
+      "tools/test_icons.py"
+    ],
+    "report": [
+      "crates/engine/src/tax.rs",
+      "crates/app/Cargo.toml"
+    ],
+    "refused": [
+      "crates/engine/src/data/rates.json",
+      "docs/BESCHREIBUNG.md",
+      ".claude/settings.json",
+      "Makefile",
+      ".cargo/mutants.toml"
+    ],
+    "commands_ok": [
+      "cargo nextest run -p vivaplan-engine -E 'test(/^golden::/)' 2>&1 | tail -20",
+      "git diff HEAD~1 HEAD -- '*.rs'",
+      "cd crates/engine && cargo fmt --all --check",
+      "git add crates/engine/tests/tax.rs && git commit -m \"test(auto): Tests (abc)\"",
+      "gh workflow run pakete.yml -f plattformen=macos"
+    ],
+    "commands_refused": [
+      "git checkout -- crates/engine/src/tax.rs",
+      "git add -A",
+      "git commit --amend --no-edit",
+      "git push origin main",
+      "curl https://example.org",
+      "rm -rf target",
+      "cargo nextest run && npm install",
+      "gh issue close 1",
+      "git -C . stash"
+    ]
+  }
+}
