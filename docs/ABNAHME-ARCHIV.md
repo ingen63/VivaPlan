@@ -3764,6 +3764,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #410/AK6 | Gerade, Tabelle und Konstant → Faktor → gleiche Form ergeben die ursprünglichen Stützpunkte. | ☑ | **gilt** | AK6 | 03.12.2026 ok (e2e grün) |
 | #410/AK7 | Hilfe «Zeitabhängige Werte» (4 Sprachen); Tests zu #243 bleiben grün. | ☑ | **gilt** | `ui-planung.spec.js` (#243), Durchsicht | 03.12.2026 ok (6 Tests grün, Durchsicht) |
 
+### #411 Klick auf leere Fläche eines Feldes öffnet die Hilfe
+
+[Issue #411](https://github.com/ingen63/VivaPlan/issues/411) · geschlossen · Umsetzung: 33b2dcb
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #411/AK1 | In allen Abschnitten des Editors zeigt das Label eines Feldes mit ⓘ auf sein Eingabefeld, nicht auf das ⓘ; auch nach dem Neuzeichnen. | ☑ | **gilt** | `e2e/ui-eingaben.spec.js` (#411) AK1 | 03.12.2026 ok (e2e grün) |
+| #411/AK2 | Klick auf den rechten Rand der Feldzeile (Vorsorge → Pensionskasse): Hilfe bleibt zu, Fokus im Eingabefeld. | ☑ | **gilt** | AK2 | 03.12.2026 ok (e2e grün) |
+| #411/AK3 | Klick auf ⓘ, F1 im Feld und Shift+Tab → ⓘ → Enter öffnen das Thema des Feldes. | ☑ | **gilt** | AK3, bestehende Hilfe-Tests | 03.12.2026 ok (e2e grün) |
+| #411/AK4 | Zugänglicher Name des Eingabefelds beginnt mit dem Feldnamen. | ☑ | **gilt** | AK4 | 03.12.2026 ok (e2e grün) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
