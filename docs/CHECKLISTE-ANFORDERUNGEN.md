@@ -71,6 +71,7 @@ Fragen, die ein Issue-Entwurf beantworten muss, bevor die Umsetzung beginnt. Der
 - H1 Passt jedes neue oder geänderte Feld bei der kleinsten Fensterbreite, mit dem grössten sinnvollen Wert (z. B. 99'999'999) und in der längsten Sprache (fr/it)?
 - H2 Wie viele Elemente stehen in einer Zeile, und was bricht um? Welche anderen Ansichten nutzen dasselbe Formular- oder Zeilen-Layout (dieselbe Klasse) und müssen mitgeprüft werden?
 - H3 Hat jeder neue Text einen Schlüssel in allen vier Sprachen, auch Schlüssel, die zur Laufzeit zusammengesetzt werden?
+- H4 Landet ein Klick auf jede Fläche eines Elements dort, wo man es erwartet? Steht ein Knopf oder Link in einem Label, Feld oder Ziel eines Klick-Handlers, darf er Klicks auf dessen leere Flächen nicht übernehmen.
 
 ## I KI-Schnittstelle (`vivaplan mcp`, KI-Paket)
 
@@ -91,6 +92,7 @@ Für Menschen zur Nachvollziehbarkeit; der Agent braucht die Tabelle beim Prüfe
 
 | Fehler | Frage, die ihn verhindert hätte |
 |---|---|
+| #411 Klick auf leere Fläche eines Feldes öffnet die Hilfe | H4 |
 | #410 Stufen der Treppe gehen beim Umschalten über «Faktor» verloren | D3, D4 |
 | #409 PK-Beiträge nach dem Bezug ohne Warnung | G6, B3 |
 | #403 Bau im Hintergrund bricht ohne Terminal ab | J2 |

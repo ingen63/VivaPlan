@@ -321,3 +321,59 @@ test.describe("Files", () => {
     await noErrors(page, errors);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+test.describe("Help only via the ⓘ button (#411)", () => {
+  const SECTION_IDS = ["general", "milestones", "pension", "pillar3a", "flows", "wealth", "returns", "withdrawal", "optimize", "taxes", "realestate", "scenarios"];
+
+  test("AK1: in no section a field label hands its clicks to the ⓘ button", async ({ page }) => {
+    const errors = await open(page, "general");
+    for (const id of SECTION_IDS) {
+      await page.evaluate(id => goto(id), id);
+      await expect(page.locator("#main h2 .hq")).toBeAttached();
+      // The ⓘ buttons are added after the drawing (requestAnimationFrame): wait for the next frames.
+      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const bad = await page.evaluate(() => [...document.querySelectorAll("#main label")]
+        .filter(l => l.querySelector(".hq") && (!l.control || l.control.classList.contains("hq"))).map(l => l.textContent.trim()));
+      expect(bad, id).toEqual([]);
+    }
+    await noErrors(page, errors);
+  });
+
+  test("AK2: a click on the empty area of a field does not open the help, the ⓘ does", async ({ page }) => {
+    const errors = await open(page, "pension");
+    const label = page.locator('#main label.field:has([data-help="f-pk"])').first();
+    await expect(label.locator(".hq")).toBeAttached();
+    const box = await label.boundingBox();
+    // Right end of the label row, far away from the ⓘ
+    await page.mouse.click(box.x + box.width - 4, box.y + 6);
+    await expect(page.locator("#help")).toBeHidden();
+    // The click on the label focuses its input field as before
+    await expect(label.locator("input, select").first()).toBeFocused();
+    await label.locator(".hq").click();
+    await expect(helpTitle(page)).toBeVisible();
+    await noErrors(page, errors);
+  });
+
+  test("AK3, AK4: keyboard and F1 as before; the input field keeps the name of its label", async ({ page }) => {
+    const errors = await open(page, "pension");
+    const label = page.locator('#main label.field:has([data-help="f-pk"])').first();
+    await expect(label.locator(".hq")).toBeAttached();
+    const input = label.locator("input, select").first();
+    const name = (await label.locator(":scope > span").evaluate(s => s.firstChild.textContent)).trim();
+    await expect(input).toHaveAccessibleName(new RegExp("^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    // F1 in the field opens the topic of the field
+    await input.focus();
+    await page.keyboard.press("F1");
+    await expect(helpTitle(page)).toBeVisible();
+    const title = await helpTitle(page).textContent();
+    await page.evaluate(() => Help.close());
+    // Shift+Tab from the field reaches the ⓘ, Enter opens the same topic
+    await input.focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(label.locator(".hq")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(helpTitle(page)).toHaveText(title);
+    await noErrors(page, errors);
+  });
+});

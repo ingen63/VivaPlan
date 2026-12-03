@@ -213,6 +213,16 @@ const Help = (() => {
     if (!container || container.querySelector(":scope > .hq, :scope > * > .hq")) return;
     where.insertAdjacentHTML("beforeend", hq(topic));
   }
+  // #411: a button is labelable. Inside a <label> without `for`, the first labelable element is the control, so the
+  // ⓘ in the label text would take over every click on the label (also on empty areas) and open the help. The label
+  // is therefore tied to its real input field before the ⓘ is added.
+  let ids = 0;
+  function putInLabel(label, span, topic) {
+    if (!span || span.querySelector(".hq")) return;
+    const c = label.control;
+    if (c && !c.classList.contains("hq")) { if (!c.id) c.id = "hq-field-" + ++ids; label.htmlFor = c.id; }
+    span.insertAdjacentHTML("beforeend", hq(topic));
+  }
   function decorate() {
     const main = $("#main"), body = $("#resultsBody");
     if (main) {
@@ -223,11 +233,11 @@ const Help = (() => {
         if (choice) { const b = choice.querySelector("b"); if (b && !b.querySelector(".hq")) b.insertAdjacentHTML("beforeend", hq(path === "returns.source" ? "f-ret-" + choice.dataset.value : "f-wd-" + choice.dataset.value)); continue; }
         const label = el.closest("label.field"), series = el.closest(".series");
         if (series) { const t = series.querySelector(".shead .t"); if (t && !t.querySelector(".hq")) t.insertAdjacentHTML("beforeend", hq(topic)); }
-        else if (label) { const s = label.querySelector(":scope > span"); if (s && !s.querySelector(".hq")) s.insertAdjacentHTML("beforeend", hq(topic)); }
+        else if (label) putInLabel(label, label.querySelector(":scope > span"), topic);
       }
       for (const el of main.querySelectorAll("input[id^=opt]")) {
-        const topic = topicFor(OPT_TOPICS, el.id), s = el.closest("label")?.querySelector(":scope > span");
-        if (topic && s && !s.querySelector(".hq")) s.insertAdjacentHTML("beforeend", hq(topic));
+        const topic = topicFor(OPT_TOPICS, el.id), label = el.closest("label");
+        if (topic && label) putInLabel(label, label.querySelector(":scope > span"), topic);
       }
     }
     for (const h of document.querySelectorAll("aside h3")) {
