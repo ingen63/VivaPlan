@@ -182,7 +182,7 @@ test.describe("Uncovered shortfall in scenarios, comparison, runs and optimizati
     await noErrors(page, errors);
   });
 
-  test("AK4: tooltips of range and distribution of the end wealth name negative values as «Ungedeckter Fehlbetrag»", async ({ page }) => {
+  test("AK4: tooltips of range and distribution of the end wealth name negative values as «Ungedeckter Fehlbetrag»", async ({ page }) => { // check-english: allow (UI text)
     const errors = await open(page);
     await setBatch(page, 40000);
     await run(page, "charts");
