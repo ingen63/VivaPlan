@@ -3448,6 +3448,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #384/AK5 | Texte in i18n (de, en, fr, it), Hilfe nachgeführt. | ☑ | **gilt** | `make ui-texts`, [ui-ki.spec.js](../e2e/ui-ki.spec.js) AK5, `hilfe/*/60-referenz.md` | 02.12.2026 ok (Tests, Durchsicht) |
 | #384/AK6 | e2e für Hinweis/kein Hinweis, Rust-Test für das Öffnen. | ☑ | **gilt** | wie AK2, AK3 | 02.12.2026 ok (Tests vorhanden und grün) |
 
+### #385 KI-Durchsicht: Personas mit Prüfung der Abdeckung
+
+[Issue #385](https://github.com/ingen63/VivaPlan/issues/385) · geschlossen · Umsetzung: 5aa2466
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #385/AK1 | Unter `tools/ki-durchsicht/personas/` liegen 12 Personas als `<id>.vplan` mit `<id>.md` (Lebenslage, was man erwartet). Alle Daten sind erfunden. | ☑ | **gilt** (p01–p12, nur «Person A/B») | `tools/test_ki_durchsicht.py` «issue_385_ak1_…» (2 Tests) | 03.12.2026 ok (Test grün) |
+| #385/AK2 | `tools/ki-durchsicht/personas.py` erzeugt die Personas aus einer Tabelle (JSON) über `vivaplan set` auf Basis von `new.vplan`; ein erneuter Lauf ergibt dieselben Dateien. Nur Standardbibliothek. | ☑ | **gilt** (`personas.json`, bytegleich bei erneutem Lauf) | «issue_385_ak2_…» (4 Tests) | 03.12.2026 ok (Test grün) |
+| #385/AK3 | Ein Test prüft die Abdeckung jeder Dimension aus #295/AK1 und mindestens 8 Kantone; fehlt eine, nennt der Test sie. | ☑ | **gilt** (20 Lebenslagen, 12 Kantone) | «issue_385_ak3_…» (4 Tests) | 03.12.2026 ok (Test grün) |
+| #385/AK4 | Jede Persona besteht `vivaplan validate` ohne Fehler und `vivaplan run` läuft durch. | ☑ | **gilt** (Notverkauf p07 und aufgebrauchtes Vermögen p06 mit `run` geprüft) | «issue_385_ak4_…» | 03.12.2026 ok (Test grün, auch in `make test-quiet`) |
+| #385/AK5 | Die Erweiterung auf 20–30 Personas ist als Tabelle vorbereitet: nur neue Zeilen, kein neuer Code. | ☑ | **gilt** (Format in `tools/ki-durchsicht/README.md`) | «issue_385_ak5_…» | 03.12.2026 ok (Test grün) |
+
 ### #388 Oberflächentest «Anzeige der Beispielplanung unverändert» (#209/AK3) schlägt fehl
 
 [Issue #388](https://github.com/ingen63/VivaPlan/issues/388) · geschlossen · Umsetzung: d42b3b7
