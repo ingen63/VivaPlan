@@ -245,6 +245,10 @@
       ]
     ],
     "indexed": true,
+    "investmentYield": {
+      "bonds": 0.01,
+      "stocks": 0.02
+    },
     "location": {
       "canton": "ZG",
       "church": "none",

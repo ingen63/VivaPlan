@@ -260,8 +260,9 @@ Entnahme), nicht bei jedem Commit oder Push und nicht in CI.
 5. Das Ergebnis (Datum, Modell, Zahl der Befunde je Entscheid, neue Issues, Kosten) als Kommentar in #295.
 
 **Kosten pro Lauf:** `zusammenfassung.md` nennt die Kosten je Persona und gesamt. Der Deckel liegt bei 2 USD je
-Persona (`--budget`), für 12 Personas also höchstens 24 USD. Gemessen: noch kein Lauf (#387/AK1); nach dem ersten
-Lauf hier Datum, Modell, Kosten gesamt und Dauer eintragen.
+Persona (`--budget`), für 12 Personas also höchstens 24 USD. Gemessen am 03.12.2026 (12 Personas, Modell sonnet, über
+einen API-Schlüssel): 1.03 USD gesamt, 0.06–0.12 USD je Persona, 18–45 s je Persona (drei parallel). Mit einem Abo
+statt API-Schlüssel kostet der Lauf kein Geld, zählt aber an dessen Nutzungslimits.
 
 ## Ausführen
 

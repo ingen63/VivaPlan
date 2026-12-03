@@ -89,7 +89,8 @@
         "pillar3a": [{"person": "A", "balance": 140000, "contribution": 7258, "rate": 0.01, "use": "wealth", "payouts": []}],
         "wealth": {"cash": 150000, "bonds": 400000, "stocks": 1300000, "stockShare": {"mode": "const", "value": 0.7}},
         "realestate.properties": [{"id": "wohnung", "name": "Eigentumswohnung", "status": "owned", "bought": "2010-03", "price": 1400000, "worth": 2200000, "fixCosts": 700, "sell": "never", "inflationFixCosts": true, "inflationValue": true, "mortgage": {"tranches": [{"name": "Tranche 1", "amount": 600000, "start": "2024-04", "after": "renew", "periods": [{"type": "fixed", "rate": 0.014, "term": 10, "margin": 0.008, "amort": 0, "amortMode": "direct"}]}]}}],
-        "taxes.location": {"canton": "ZG", "municipality": 1711, "church": "none"}
+        "taxes.location": {"canton": "ZG", "municipality": 1711, "church": "none"},
+        "taxes.investmentYield": {"stocks": 0.02, "bonds": 0.01}
       }
     },
     {
