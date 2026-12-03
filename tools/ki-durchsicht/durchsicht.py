@@ -37,6 +37,11 @@ def load_schema(path=SCHEMA):
     return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
 
 
+def cli_schema_text(schema=None):
+    """Schema for `claude --json-schema`: without `$schema`, whose draft 2020-12 meta schema the CLI does not know."""
+    return json.dumps({k: v for k, v in (schema or load_schema()).items() if k != "$schema"}, ensure_ascii=False)
+
+
 def validate(value, schema, path="bericht"):
     """Errors of `value` against the subset of JSON Schema that bericht.schema.json uses; empty if valid."""
     kind = schema.get("type")
@@ -296,7 +301,7 @@ def main_run(args):
     out.mkdir(parents=True, exist_ok=True)
     _, config = prepare(out, personas.binary(args.vivaplan), os.environ.get("VIVAPLAN_BETA_TOKEN"))
     opts = {"claude": os.environ.get("KI_CLAUDE", "claude"), "model": args.modell, "budget": args.budget,
-            "schema_text": json.dumps(load_schema(), ensure_ascii=False)}
+            "schema_text": cli_schema_text()}
     if args.trocken:
         print(f"Ordner: {out}\nPersonas: {', '.join(ids)}")
         print(shlex.join([opts["claude"], *claude_args(config, args.modell, args.budget, "<schema>"), "<prompt>"]))

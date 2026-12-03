@@ -151,6 +151,16 @@ class RunTest(unittest.TestCase):
         self.assertFalse(info["gueltig"])
         self.assertIn("kein JSON", info["fehler"][0])
 
+    def test_issue_386_ak3_schema_for_cli_without_meta_schema(self):
+        # #386/AK3: `claude --json-schema` refused the draft 2020-12 meta schema; the rest of the schema goes unchanged
+        with tempfile.TemporaryDirectory() as t:
+            _, log = self.run_script(pathlib.Path(t), "p01")
+            args = json.loads((log / "p01-ledig-miete-zh.args.json").read_text(encoding="utf-8"))["args"]
+        passed = json.loads(args[args.index("--json-schema") + 1])
+        self.assertNotIn("$schema", passed)
+        self.assertIn("$schema", SCHEMA)
+        self.assertEqual(passed, {k: v for k, v in SCHEMA.items() if k != "$schema"})
+
     def test_issue_386_ak4_session_reaches_only_read_only_mcp(self):
         with tempfile.TemporaryDirectory() as t:
             out, log = self.run_script(pathlib.Path(t), "p02")
