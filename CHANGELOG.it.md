@@ -2,6 +2,32 @@
 
 Traduzione italiana di `CHANGELOG.md` (tedesco, versione di riferimento) a partire dalla versione 1.0.0-beta.1.
 
+## Versione 1.0.0-rc.1
+
+Prima versione candidata di 1.0. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.6; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux.
+
+### Può modificare i risultati
+
+Le cifre della simulazione restano le stesse. È cambiato il modo in cui l'app le mostra e quali avvisi segnala la verifica.
+
+- **Ammanco scoperto (#406, #408):** Una volta esaurita la sostanza, l'app mostra l'ammanco scoperto come importo positivo invece di una sostanza negativa: nei risultati, negli scenari, nel confronto, nell'elenco delle simulazioni e nell'ottimizzazione. Ordine e colori seguono sempre il segno.
+- **Contributi alla cassa pensioni dopo il prelievo (#409):** La verifica avvisa quando sono registrati contributi oltre il prelievo della cassa pensioni; come finora, la simulazione non li conteggia.
+- **Nessun avviso senza cassa pensioni (#404):** L'avviso sul reddito da lavoro dopo il versamento della cassa pensioni non appare più per una persona senza cassa pensioni.
+
+### Novità, modifiche, correzioni
+
+- **Esportazione CSV (#108):** I valori annuali si possono salvare come tabella con «Salva in CSV…».
+- **Cause delle vendite (#407):** Una vendita che non è quella pianificata indica nel registro degli eventi la sua causa con i valori (soglia di vendita d'emergenza, sostenibilità al rinnovo, 3 vasi, entrata in casa di cura).
+- **Gradini (#410):** I gradini della forma «Gradini» restano invariati passando per «Fattore».
+- **Guida (#411):** Solo un clic sulla ⓘ apre la guida; un clic sul campo o sul suo nome porta il cursore nel campo d'immissione.
+- **Server IA (#405):** Designazioni identiche di importi unici ricevono nel registro degli eventi gli stessi nomi neutri che nella pianificazione.
+
+### Test e sviluppo
+
+- Revisione con IA di economie domestiche tipiche: dodici persona inventate con controllo della copertura, guida di revisione, script di esecuzione e test successivi (#295, #385–#387).
+- Ristrutturazione per una migliore manutenibilità senza cambiamenti di comportamento conclusa: ausili di test comuni, dati per persona in un unico punto, logica di calcolo spostata dall'interfaccia al motore di calcolo, file grandi suddivisi (#315, #392–#402).
+- La compilazione in background dopo un commit funziona anche senza terminale (#403).
+
 ## Versione 1.0.0-beta.5
 
 Quinta versione preliminare di 1.0. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.5; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux. Il pacchetto IA per Claude Desktop avvia ora il motore di calcolo dell'app installata: chi ha il pacchetto della versione 1.0.0-beta.4 o precedente installa una volta il nuovo pacchetto; in seguito, dopo ogni aggiornamento dell'app basta riavviare Claude Desktop.

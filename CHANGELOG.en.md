@@ -2,6 +2,32 @@
 
 English translation of `CHANGELOG.md` (German, authoritative) from version 1.0.0-beta.1 on.
 
+## Version 1.0.0-rc.1
+
+First release candidate of 1.0. The Windows installer `.msi` carries the version number 1.0.0.6; installers are built for macOS, Windows and Linux.
+
+### May change results
+
+The figures of the simulation stay the same. What changed is how the app shows them and which warnings the validation reports.
+
+- **Uncovered shortfall (#406, #408):** Once the wealth is used up, the app shows the uncovered shortfall as a positive amount instead of a negative wealth: in the results, the scenarios, the comparison, the list of runs and the optimization. Order and colors still follow the sign.
+- **Contributions to the pension fund after the payout (#409):** The validation warns when contributions are entered beyond the payout of the pension fund; as before, the simulation does not count them.
+- **No warning without a pension fund (#404):** The warning about earned income after the payout of the pension fund no longer appears for a person without a pension fund.
+
+### New, changed, fixed
+
+- **CSV export (#108):** The yearly values can be saved as a table with «Save as CSV…».
+- **Triggers of sales (#407):** A sale that is not the planned one names its trigger with the values in the event log (emergency sale threshold, affordability at the renewal, 3-bucket, entry into a nursing home).
+- **Steps (#410):** The entries of the «Steps» form are kept when switching via «Factor».
+- **Help (#411):** Only a click on the ⓘ opens the help; a click on the field or its name puts the cursor into the input field.
+- **AI server (#405):** Identical labels of one-off amounts get the same neutral names in the event log as in the plan.
+
+### Tests and development
+
+- AI review of typical households: twelve invented personas with a coverage check, review guide, run script and follow-up tests (#295, #385–#387).
+- Restructuring for better maintainability without a change in behavior completed: shared test helpers, inputs per person in one place, calculation logic moved from the user interface into the engine, large files split (#315, #392–#402).
+- The background build after a commit also runs without a terminal (#403).
+
 ## Version 1.0.0-beta.5
 
 Fifth pre-release of 1.0. The Windows installer `.msi` carries the version number 1.0.0.5; installers are built for macOS, Windows and Linux. The AI package for Claude Desktop now starts the engine of the installed app: if you have the package of 1.0.0-beta.4 or earlier, install the new package once; after that, restarting Claude Desktop is enough after every update of the app.

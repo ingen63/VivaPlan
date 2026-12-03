@@ -1,5 +1,31 @@
 # Changelog
 
+## Version 1.0.0-rc.1
+
+Erster Release-Kandidat von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.6; Installationspakete gibt es für macOS, Windows und Linux.
+
+### Kann Ergebnisse ändern
+
+Die Zahlen der Simulation bleiben gleich. Geändert hat sich, wie die App sie zeigt und welche Warnungen die Prüfung meldet.
+
+- **Ungedeckter Fehlbetrag (#406, #408):** Ist das Vermögen aufgebraucht, zeigt die App den ungedeckten Fehlbetrag als positiven Betrag statt eines negativen Vermögens: in den Ergebnissen, den Szenarien, im Vergleich, in der Liste der Läufe und in der Optimierung. Reihenfolge und Farben richten sich weiter nach dem Vorzeichen.
+- **Beiträge an die Pensionskasse nach dem Bezug (#409):** Die Prüfung warnt, wenn Beiträge über den Bezug der Pensionskasse hinaus erfasst sind; die Simulation rechnet sie wie bisher nicht.
+- **Keine Warnung ohne Pensionskasse (#404):** Die Warnung zum Erwerbseinkommen nach der Auszahlung der Pensionskasse erscheint nicht mehr bei einer Person ohne Pensionskasse.
+
+### Neu, geändert, behoben
+
+- **CSV-Export (#108):** Die Jahreswerte lassen sich mit «Als CSV speichern…» als Tabelle speichern.
+- **Auslöser von Verkäufen (#407):** Ein Verkauf, der nicht der geplante ist, nennt im Ereignisprotokoll seinen Auslöser mit den Werten (Notverkaufsschwelle, Tragbarkeit bei der Erneuerung, 3-Topf, Eintritt ins Pflegeheim).
+- **Treppe (#410):** Die Stufen der Form «Treppe» bleiben beim Umschalten über «Faktor» erhalten.
+- **Hilfe (#411):** Nur ein Klick auf das ⓘ öffnet die Hilfe; ein Klick auf das Feld oder seinen Namen setzt den Cursor ins Eingabefeld.
+- **KI-Server (#405):** Gleiche Bezeichnungen von Einmalbeträgen erhalten im Ereignisprotokoll dieselben neutralen Namen wie in der Planung.
+
+### Tests und Entwicklung
+
+- KI-Durchsicht typischer Haushalte: zwölf erfundene Personas mit Prüfung der Abdeckung, Prüfanleitung, Ablaufskript und Folge-Tests (#295, #385–#387).
+- Umbau für bessere Wartbarkeit ohne Verhaltensänderung abgeschlossen: gemeinsame Testhilfen, Eingaben je Person an einer Stelle, Rechenlogik aus der Oberfläche in den Rechenkern, grosse Dateien geteilt (#315, #392–#402).
+- Bau im Hintergrund nach dem Commit läuft auch ohne Terminal (#403).
+
 ## Version 1.0.0-beta.5
 
 Fünfte Vorabversion von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.5; Installationspakete gibt es für macOS, Windows und Linux. Das KI-Paket für Claude Desktop startet jetzt den Rechenkern der installierten App: Wer das Paket von 1.0.0-beta.4 oder früher hat, installiert das neue Paket einmal, danach genügt nach jedem Update der App ein Neustart von Claude Desktop.

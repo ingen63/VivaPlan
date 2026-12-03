@@ -129,15 +129,15 @@ single file (`.vplan`) that you save, copy and archive like any other document.
 
 ## Installation
 
-The links download the packages of version 1.0.0-beta.5 directly; all versions are on the
+The links download the packages of version 1.0.0-rc.1 directly; all versions are on the
 [release page](https://github.com/ingen63/VivaPlan/releases):
 
 | System | Package |
 |---|---|
-| macOS (Apple chip) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_aarch64.dmg) |
-| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_x64_de-DE.msi) or [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_x64-setup.exe) |
-| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_amd64.deb) or [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_amd64.AppImage) (`.rpm` only for versions without “beta”) |
-| Claude Desktop on macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-beta.5/VivaPlan_1.0.0-beta.5_aarch64.mcpb), the one-click package for the AI connection |
+| macOS (Apple chip) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_aarch64.dmg) |
+| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_x64_de-DE.msi) or [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_x64-setup.exe) |
+| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_amd64.deb) or [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_amd64.AppImage) (`.rpm` only for versions without “beta”) |
+| Claude Desktop on macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_aarch64.mcpb), the one-click package for the AI connection |
 
 The packages are not signed. The operating system therefore warns on the first start:
 

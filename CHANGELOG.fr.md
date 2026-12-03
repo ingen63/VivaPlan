@@ -2,6 +2,32 @@
 
 Traduction française de `CHANGELOG.md` (allemand, version de référence) à partir de la version 1.0.0-beta.1.
 
+## Version 1.0.0-rc.1
+
+Première version candidate de 1.0. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.6; les paquets d'installation sont disponibles pour macOS, Windows et Linux.
+
+### Peut modifier les résultats
+
+Les chiffres de la simulation restent les mêmes. Ce qui change, c'est la façon dont l'application les affiche et les avertissements que signale la vérification.
+
+- **Déficit non couvert (#406, #408):** Une fois la fortune épuisée, l'application affiche le déficit non couvert comme montant positif au lieu d'une fortune négative: dans les résultats, les scénarios, la comparaison, la liste des simulations et l'optimisation. L'ordre et les couleurs suivent toujours le signe.
+- **Cotisations à la caisse de pension après le retrait (#409):** La vérification avertit lorsque des cotisations sont saisies au-delà du retrait de la caisse de pension; comme jusqu'ici, la simulation ne les compte pas.
+- **Pas d'avertissement sans caisse de pension (#404):** L'avertissement sur le revenu d'activité après le versement de la caisse de pension n'apparaît plus pour une personne sans caisse de pension.
+
+### Nouveautés, modifications, corrections
+
+- **Export CSV (#108):** Les valeurs annuelles peuvent être enregistrées comme tableau avec «Enregistrer en CSV…».
+- **Déclencheurs des ventes (#407):** Une vente qui n'est pas celle prévue indique dans le journal des événements son déclencheur avec les valeurs (seuil de vente d'urgence, capacité financière au renouvellement, 3 poches, entrée en EMS).
+- **Paliers (#410):** Les paliers de la forme «Paliers» sont conservés lors du passage par «Facteur».
+- **Aide (#411):** Seul un clic sur le ⓘ ouvre l'aide; un clic sur le champ ou son nom place le curseur dans le champ de saisie.
+- **Serveur IA (#405):** Des désignations identiques de montants uniques reçoivent dans le journal des événements les mêmes noms neutres que dans la planification.
+
+### Tests et développement
+
+- Révision par IA de ménages types: douze personas inventés avec contrôle de la couverture, guide de révision, script de déroulement et tests de suivi (#295, #385–#387).
+- Restructuration pour une meilleure maintenabilité sans changement de comportement terminée: aides de test communes, saisies par personne en un seul endroit, logique de calcul déplacée de l'interface vers le moteur de calcul, grands fichiers divisés (#315, #392–#402).
+- La compilation en arrière-plan après un commit fonctionne aussi sans terminal (#403).
+
 ## Version 1.0.0-beta.5
 
 Cinquième préversion de 1.0. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.5; les paquets d'installation sont disponibles pour macOS, Windows et Linux. Le paquet IA pour Claude Desktop démarre désormais le moteur de calcul de l'application installée: si vous avez le paquet de la version 1.0.0-beta.4 ou antérieure, installez une fois le nouveau paquet; ensuite, après chaque mise à jour de l'application, il suffit de redémarrer Claude Desktop.
