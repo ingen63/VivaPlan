@@ -228,5 +228,27 @@ class SummaryTest(unittest.TestCase):
         self.assertIn("| p01-a | sonnet | 30 | 0.50 | ja |", text)
 
 
+class DocsTest(unittest.TestCase):
+    TEXT = (personas.ROOT / "docs" / "TESTS.md").read_text(encoding="utf-8")
+
+    def test_issue_387_ak5_tests_md_describes_procedure_timing_and_costs(self):
+        # #387/AK5: procedure, when it runs (not per commit/push) and costs per run in docs/TESTS.md
+        section = self.TEXT.split("### Ablauf der KI-Durchsicht")[1].split("\n## ")[0]
+        for words in ("vor jeder Version", "Änderungen am Rechenkern", "nicht bei jedem Commit oder Push",
+                      "run.sh", "summary.sh", "Bekannte Fehlalarme", "`found: test`", "Regressionstest", "#295",
+                      "**Kosten pro Lauf:**", "USD"):
+            self.assertIn(words, section)
+
+    def test_issue_387_ak2_guide_lists_rejected_and_correct_findings(self):
+        # #387/AK2: the false-alarm table takes rejected and correct findings, each with a reason
+        guide = (DIR / "pruefanleitung.md").read_text(encoding="utf-8")
+        alarms = guide.split("## Bekannte Fehlalarme")[1]
+        self.assertIn("verworfen oder als richtig erklärt", alarms)
+        rows = re.findall(r"^\| `([a-z0-9-]+)` \| (.+?) \| (.+?) \|$", alarms, re.M)
+        self.assertTrue(rows)
+        for key, _, reason in rows:
+            self.assertTrue(reason.strip(), f"no reason for {key}")
+
+
 if __name__ == "__main__":
     unittest.main()

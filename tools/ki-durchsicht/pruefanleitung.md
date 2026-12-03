@@ -61,7 +61,8 @@ Session tatsächlich durchgesehen hat.
 
 ## Bekannte Fehlalarme
 
-Befunde, die der Mensch in einer Zusammenfassung verworfen hat, mit Begründung. Diese nicht erneut melden.
+Befunde, die der Mensch in einer Zusammenfassung verworfen oder als richtig erklärt hat, mit Begründung (#387). Diese
+nicht erneut melden.
 
 | Schlüssel | Was gemeldet wurde | Warum verworfen |
 | --- | --- | --- |

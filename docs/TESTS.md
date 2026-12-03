@@ -245,6 +245,24 @@ Mensch je Befund entscheidet. Ein Lauf kostet Geld und braucht das Netz, darum n
 (in `make test-quiet`) prüft Anleitung, Schema, Konfiguration der Session und Zusammenfassung mit einem Ersatz für
 `claude`, ohne KI. Details: `tools/ki-durchsicht/README.md`.
 
+**Wann:** von Hand vor jeder Version und nach grösseren Änderungen am Rechenkern (neue Rechenregel, Steuern, AHV, PK,
+Entnahme), nicht bei jedem Commit oder Push und nicht in CI.
+
+**Ablauf eines Laufs** (#387):
+
+1. `tools/ki-durchsicht/run.sh` (alle Personas) und `tools/ki-durchsicht/summary.sh local/ki-durchsicht/<Datum>`.
+2. Der Mensch entscheidet in `zusammenfassung.md` jeden Befund: *Issue*, *richtig* (mit Begründung) oder *verwerfen*
+   (mit Begründung).
+3. *Richtig* und *verwerfen* kommen mit Schlüssel und Begründung in «Bekannte Fehlalarme» der Prüfanleitung, damit
+   der nächste Lauf sie nicht erneut meldet.
+4. Je echtem Fehler ein Issue mit den Labels `bug` und `found: test` (Skill `issue-anlegen`), mit Persona, Stelle,
+   beobachtetem und erwartetem Wert. Jedes dieser Issues verlangt einen Regressionstest oder eine Invariante (#294).
+5. Das Ergebnis (Datum, Modell, Zahl der Befunde je Entscheid, neue Issues, Kosten) als Kommentar in #295.
+
+**Kosten pro Lauf:** `zusammenfassung.md` nennt die Kosten je Persona und gesamt. Der Deckel liegt bei 2 USD je
+Persona (`--budget`), für 12 Personas also höchstens 24 USD. Gemessen: noch kein Lauf (#387/AK1); nach dem ersten
+Lauf hier Datum, Modell, Kosten gesamt und Dauer eintragen.
+
 ## Ausführen
 
 ```sh
