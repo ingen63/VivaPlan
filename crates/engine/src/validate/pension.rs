@@ -162,9 +162,13 @@ fn check_ahv_age(cx: &Ctx, v: &mut Issues, i: usize, p: &Person) {
     }
 }
 
-/// #51: Earned income after the pension fund payout (warning). #236: not if the income ends there anyway.
+/// #51: Earned income after the pension fund payout (warning). #236: not if the income ends there anyway. #404: not
+/// for a person without a pension fund (no payout).
 fn check_income_after_pk(cx: &Ctx, v: &mut Issues, i: usize) {
     let plan = cx.plan;
+    if plan.household.persons.get(i).is_some_and(|p| p.no_pension_fund) {
+        return;
+    }
     let input = plan.person_inputs(i);
     let indexed = crate::indexation::Indexation::of(plan).income[i.min(1)];
     let income = input.filter(|x| !x.income_ends_at_retirement).map(|x| x.income);

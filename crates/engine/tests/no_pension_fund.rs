@@ -129,3 +129,83 @@ fn issue_253_ak3_second_person_only() {
     v["household"]["persons"][1]["noPensionFund"] = json!(false);
     close(run(&v).summary.pension_fund_monthly, 800_000.0 * 0.05 / 12.0, "A and B");
 }
+
+/// Texts of the warnings «earned income after the pension fund payout» (#51) in the validation of `v`.
+fn income_after_pk_warnings(v: &Value) -> Vec<String> {
+    let p: Plan = serde_json::from_value(v.clone()).unwrap();
+    validate(&p)
+        .iter()
+        .filter(|i| {
+            let s = i.message.to_string();
+            s.contains("After the pension fund payout") || s.contains("income_after_pk")
+        })
+        .map(|i| i.message.to_string())
+        .collect()
+}
+
+/// [`plan`] with earned income 6'000 per month of person «A» beyond the payout (2031-01) up to the end, switch `off`
+/// and income indexed to inflation = `indexed`.
+fn working(off: bool, indexed: bool) -> Value {
+    let mut v = plan(0.0, 0.0, off);
+    v["flows"]["income"] = json!(6000);
+    v["flows"]["incomeIndexed"] = json!(indexed);
+    v
+}
+
+/// [`working`] with a second person «B», born 1967-01 (payout at 65 = 2032-01), income 4'000 per month beyond it;
+/// switches «ohne Pensionskasse» `off_a` and `off_b`.
+fn working_couple(off_a: bool, off_b: bool, indexed: bool) -> Value {
+    let mut v = working(off_a, indexed);
+    v["household"]["persons"] = json!([
+        { "id": "A", "name": "A", "birth": "1966-01", "noPensionFund": off_a },
+        { "id": "B", "name": "B", "birth": "1967-01", "noPensionFund": off_b } ]);
+    v["milestones"].as_array_mut().unwrap().extend([
+        json!({ "id": "retire2", "name": "Bezug Pensionskasse Person 2", "kind": "age", "person": "B", "years": 65 }),
+        json!({ "id": "ahv2", "name": "AHV-Bezug Person 2", "kind": "age", "person": "B", "years": 65 }),
+    ]);
+    v["partner"] = json!({ "income": 4000, "incomeIndexed": indexed,
+        "pk": { "capital": 300_000, "at": "retire2", "lumpsum": 0, "conversion": 0.05 },
+        "ahv": { "monthly": 0, "at": "ahv2" } });
+    v
+}
+
+/// #404/AK1: No warning «earned income after the pension fund payout» (neither `income_after_pk` nor
+/// `income_after_pk_indexed`) for a person «ohne Pensionskasse», with and without indexed income, alone and in a couple.
+#[test]
+fn issue_404_ak1_no_warning_without_pension_fund() {
+    for indexed in [false, true] {
+        let single = income_after_pk_warnings(&working(true, indexed));
+        assert!(single.is_empty(), "single, indexed {indexed}: {single:?}");
+        let both = income_after_pk_warnings(&working_couple(true, true, indexed));
+        assert!(both.is_empty(), "couple, indexed {indexed}: {both:?}");
+    }
+}
+
+/// #404/AK2: With a pension fund the warning stays as before (text and amount); in a couple with one person without a
+/// pension fund it appears exactly once, for the other person, and for both once the switch is off.
+#[test]
+fn issue_404_ak2_warning_with_pension_fund_unchanged() {
+    let nominal = "After the pension fund payout (01.2031), earned income is still 6'000 per month.";
+    assert_eq!(income_after_pk_warnings(&working(false, false)), [nominal]);
+    let indexed = income_after_pk_warnings(&working(false, true));
+    assert_eq!(
+        indexed,
+        ["After the pension fund payout (01.2031), earned income is still 6'000 per month in prices at the simulation \
+          start."]
+    );
+
+    let only_b = income_after_pk_warnings(&working_couple(true, false, false));
+    assert_eq!(only_b.len(), 1, "{only_b:?}");
+    assert!(
+        only_b[0].contains("(01.2032)") && only_b[0].contains("4'000"),
+        "{only_b:?}"
+    );
+    let only_a = income_after_pk_warnings(&working_couple(false, true, false));
+    assert_eq!(only_a.len(), 1, "{only_a:?}");
+    assert!(
+        only_a[0].contains("(01.2031)") && only_a[0].contains("6'000"),
+        "{only_a:?}"
+    );
+    let both = income_after_pk_warnings(&working_couple(false, false, false));
+    assert_eq!(both.len(), 2, "{both:?}");
+}
