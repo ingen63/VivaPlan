@@ -2670,6 +2670,21 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #294/AK8 | Funde als Issue mit Regressionstest. | ☑ | **gilt** | [tax_location.rs](../crates/engine/tests/tax_location.rs) `issue_338_ak1_…`, `issue_340_ak2_…`, [proptest_domain.rs](../crates/engine/tests/proptest_domain.rs) `issue_352_ak3_…`, `issue_353_ak3_…` | 30.11.2026 ok (Tests; #339 als geltendes Recht im Test begründet) |
 | #294/AK9 | `docs/TESTS.md` beschreibt die Invarianten. | ☑ | **gilt** | – | 29.11.2026 ok (Doku) |
 
+### #295 KI-Durchsicht typischer Haushalte (Personas)
+
+[Issue #295](https://github.com/ingen63/VivaPlan/issues/295) · geschlossen · Umsetzung in #385, #386, #387 (Folge-Issues #404–#407)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #295/AK1 | 20–30 Personas als `.vplan` mit erfundenen Daten, Abdeckung der Lebenslagen, mindestens 8 Kantone, Kurzbeschreibung. | ☑ | **gilt mit Abweichung** (12 Personas, vom Menschen so abgenommen; 12 Kantone) | «issue_385_ak3_…» | 03.12.2026 ok (Test grün, Abnahme Mensch) |
+| #295/AK2 | Feste Prüfanleitung mit Prüfbereichen und Form der Befunde. | ☑ | **gilt** (`pruefanleitung.md`, `bericht.schema.json`) | #386 | 03.12.2026 ok (Tests grün) |
+| #295/AK3 | Ablauf startet die Sessions parallel, Berichte unter `local/`, einzelne Persona neu prüfbar. | ☑ | **gilt** (`run.sh`) | `tools/test_ki_durchsicht_lauf.py` | 03.12.2026 ok (27 Tests grün) |
+| #295/AK4 | Sessions nur lokal mit CLI bzw. `vivaplan mcp`, ändern nichts. | ☑ | **gilt** | `tools/test_ki_durchsicht_lauf.py` | 03.12.2026 ok (Tests grün) |
+| #295/AK5 | Zusammenfassung gleicher Befunde nach Einstufung; Mensch entscheidet je Befund. | ☑ | **gilt** (`summary.sh`, 25 Befunde entschieden) | `tools/test_ki_durchsicht.py` | 03.12.2026 ok (Tests grün, Durchsicht) |
+| #295/AK6 | Erster Lauf durchgeführt, Befunde entschieden, Issues angelegt, Ergebnis als Kommentar. | ☑ | **gilt** (Lauf 03.12.2026, #404–#407) | Kommentar im Issue | 03.12.2026 ok (Durchsicht) |
+| #295/AK7 | Zu jedem bestätigten Fehler ein Regressionstest oder eine Invariante. | ☑ | **gilt** (#404, #405; dazu #406, #407) | «issue_404_…», «issue_405_…» | 03.12.2026 ok (6 Tests grün) |
+| #295/AK8 | `docs/TESTS.md` beschreibt Ablauf, Zeitpunkt und Kosten. | ☑ | **gilt** | `docs/TESTS.md` | 03.12.2026 ok (Durchsicht) |
+
 ### #296 Steuerdaten Wallis aus Erlassen, mit Indexierung von Kanton und Gemeinden
 
 [Issue #296](https://github.com/ingen63/VivaPlan/issues/296) · geschlossen · Umsetzung: 87e56e9 · Teil von #286, aus #291 herausgelöst
