@@ -345,6 +345,8 @@
   "engine.import_snb_cube_dated": "SNB cube {id} imported (as of {published}).",
   "engine.income_after_pk": "After the pension fund payout ({at:ym}), earned income is still {amount:int} per month.",
   "engine.income_after_pk_indexed": "After the pension fund payout ({at:ym}), earned income is still {amount:int} per month in prices at the simulation start.",
+  "engine.pk_contribution_after_pk": "After the pension fund payout ({at:ym}), pension fund contributions are still {amount:int} per month; they are not computed.",
+  "engine.pk_contribution_after_pk_indexed": "After the pension fund payout ({at:ym}), pension fund contributions are still {amount:int} per month in prices at the simulation start; they are not computed.",
   "engine.index_ch_jst": "Switzerland (JST)",
   "engine.index_confed_10": "Swiss Confederation 10 years",
   "engine.index_confed_short": "Swiss Confederation short-term",

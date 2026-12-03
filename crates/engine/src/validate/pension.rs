@@ -1,5 +1,5 @@
-//! Pension fund and AHV per person; fixed milestones within the limits, AHV payout age, earned income after the pension
-//! fund payout.
+//! Pension fund and AHV per person; fixed milestones within the limits, AHV payout age, earned income and pension fund
+//! contributions after the pension fund payout.
 
 use super::{flows, negative, person_name, term, Ctx, Issues};
 use crate::message::{arg, Code, Message};
@@ -110,6 +110,7 @@ pub(super) fn check_ages(cx: &Ctx, v: &mut Issues) {
         check_milestone_limits(cx, v, i, p);
         check_ahv_age(cx, v, i, p);
         check_income_after_pk(cx, v, i);
+        check_contribution_after_pk(cx, v, i);
     }
 }
 
@@ -193,4 +194,36 @@ fn check_income_after_pk(cx: &Ctx, v: &mut Issues, i: usize) {
             },
         );
     }
+}
+
+/// #409: Pension fund contributions of person `i` above 0 from the month of the payout on: the simulation books none
+/// (the payout runs before the contributions of the month), so the warning names the payout month and the first amount.
+fn check_contribution_after_pk(cx: &Ctx, v: &mut Issues, i: usize) {
+    let plan = cx.plan;
+    if plan.household.persons.get(i).is_some_and(|p| p.no_pension_fund) {
+        return;
+    }
+    let Some(input) = plan.person_inputs(i) else { return };
+    let Ok(Some(pk_at)) = cx.r.resolve(&input.pk.at) else {
+        return;
+    };
+    let Ok(c) = Curve::compile(&input.pk.contribution, &cx.r) else {
+        return;
+    };
+    let Some(x) = c.first_above(pk_at.max(cx.start), cx.end, 0.005) else {
+        return;
+    };
+    let text = if crate::indexation::Indexation::of(plan).pk_contribution[i.min(1)] {
+        msg!(pk_contribution_after_pk_indexed, at = pk_at, amount = x)
+    } else {
+        msg!(pk_contribution_after_pk, at = pk_at, amount = x)
+    };
+    v.warn(
+        "pension",
+        if plan.household.persons.len() > 1 {
+            msg!(labeled, what = person_name(plan, i), problem = text)
+        } else {
+            text
+        },
+    );
 }

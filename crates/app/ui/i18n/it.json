@@ -345,6 +345,8 @@
   "engine.import_snb_cube_dated": "Cubo BNS {id} ripreso (aggiornamento: {published}).",
   "engine.income_after_pk": "Dopo la prestazione della cassa pensione ({at:ym}) il reddito da attività lucrativa ammonta ancora a {amount:int} al mese.",
   "engine.income_after_pk_indexed": "Dopo la prestazione della cassa pensione ({at:ym}) il reddito da attività lucrativa ammonta ancora a {amount:int} al mese ai prezzi dell’inizio della simulazione.",
+  "engine.pk_contribution_after_pk": "Dopo la prestazione della cassa pensione ({at:ym}) i contributi alla cassa pensione ammontano ancora a {amount:int} al mese; non vengono considerati.",
+  "engine.pk_contribution_after_pk_indexed": "Dopo la prestazione della cassa pensione ({at:ym}) i contributi alla cassa pensione ammontano ancora a {amount:int} al mese ai prezzi dell’inizio della simulazione; non vengono considerati.",
   "engine.index_ch_jst": "Svizzera (JST)",
   "engine.index_confed_10": "Confederazione 10 anni",
   "engine.index_confed_short": "Confederazione a breve termine",

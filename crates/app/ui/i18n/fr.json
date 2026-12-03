@@ -345,6 +345,8 @@
   "engine.import_snb_cube_dated": "Cube BNS {id} repris (état {published}).",
   "engine.income_after_pk": "Le revenu de l’activité lucrative s’élève encore à {amount:int} par mois après la prestation de la caisse de pension ({at:ym}).",
   "engine.income_after_pk_indexed": "Le revenu de l’activité lucrative s’élève encore à {amount:int} par mois aux prix du début de la simulation après la prestation de la caisse de pension ({at:ym}).",
+  "engine.pk_contribution_after_pk": "Les cotisations à la caisse de pension s’élèvent encore à {amount:int} par mois après la prestation de la caisse de pension ({at:ym}) ; elles ne sont pas prises en compte.",
+  "engine.pk_contribution_after_pk_indexed": "Les cotisations à la caisse de pension s’élèvent encore à {amount:int} par mois aux prix du début de la simulation après la prestation de la caisse de pension ({at:ym}) ; elles ne sont pas prises en compte.",
   "engine.index_ch_jst": "Suisse (JST)",
   "engine.index_confed_10": "Confédération 10 ans",
   "engine.index_confed_short": "Confédération court terme",

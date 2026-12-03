@@ -53,6 +53,8 @@ Der Editor führt durch zwölf Abschnitte:
   Pensionskasse, verschiebt sich alles, was daran hängt. Das Erwerbseinkommen einer Person endet mit ihrem Bezug der
   Pensionskasse, solange der Schalter dazu im Einkommen eingeschaltet ist (#236); läuft es bei ausgeschaltetem Schalter
   nach dem Bezug der Pensionskasse weiter, warnt die Prüfung (nicht bei einer Person ohne Pensionskasse, #404).
+  Ebenso enden die Beiträge an die Pensionskasse mit ihrem Bezug: Beiträge nach dem Bezug werden nicht gerechnet,
+  und die Prüfung warnt davor, mit Bezugsmonat und Betrag (nicht bei einer Person ohne Pensionskasse, #409).
 - **Vorsorge:** Pensionskasse mit Guthaben, Beiträgen, Verzinsung, Umwandlungssatz und Kapitalbezug in Prozent;
   AHV-Rente nach dem Mischindex wie bei der AHV (#284: Mittel aus Preis- und Lohnindex, Lohnindex aus der Teuerung
   und der Annahme «Reallohnsteigerung», Vorgabe 0,5 % pro Jahr, unter «Simulation» › «Experte»; Anpassung im Januar

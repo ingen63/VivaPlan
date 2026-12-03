@@ -1523,3 +1523,40 @@ fn issue_270_ak9_without_activation_every_call_is_refused() {
     }
     assert!(!app_data_in(home).join(engine::beta::ACTIVATION_FILE).exists());
 }
+
+/// #409/AK7: `plan_validate` names the warning «contributions after the pension fund payout» in the words of the app
+/// (payout month, amount), without a field path. Example plan: payout at 58 = 06.2028.
+#[test]
+fn issue_409_ak7_plan_validate_warns_about_contributions_after_payout() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut plan: Value =
+        serde_json::from_str(&std::fs::read_to_string(root().join("crates/engine/assets/example.vplan")).unwrap())
+            .unwrap();
+    plan["pension"]["pk"]["contribution"] =
+        json!({ "mode": "timed", "rows": [ { "from": "start", "value": 1000 }, { "from": "retire", "value": 1500 } ] });
+    let file = tmp.path().join("p.vplan");
+    std::fs::write(&file, plan.to_string()).unwrap();
+    let mut s = Server::start(tmp.path(), &[]);
+    s.initialize();
+    s.tool("plan_open", json!({ "path": file }));
+    let (text, _) = s.tool("plan_validate", json!({ "plan": "p1" }));
+    s.close();
+    let v = data(&text);
+    let m = v["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| {
+            m["code"]
+                .as_str()
+                .unwrap_or_default()
+                .starts_with("pk_contribution_after_pk")
+        })
+        .unwrap_or_else(|| panic!("{v}"));
+    let t = m["text"].as_str().unwrap();
+    assert!(
+        t.contains("After the pension fund payout (06.2028), pension fund contributions are still 1'500 per month"),
+        "{t}"
+    );
+    assert!(!t.contains("pk.contribution"), "{t}");
+}

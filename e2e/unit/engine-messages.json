@@ -931,6 +931,24 @@
     "text": "After the pension fund payout (07.2031), earned income is still 12'346 per month in prices at the simulation start."
   },
   {
+    "code": "pk_contribution_after_pk",
+    "params": {
+      "amount": 12345.678,
+      "at": "2031-07"
+    },
+    "template": "After the pension fund payout ({at:ym}), pension fund contributions are still {amount:int} per month; they are not computed.",
+    "text": "After the pension fund payout (07.2031), pension fund contributions are still 12'346 per month; they are not computed."
+  },
+  {
+    "code": "pk_contribution_after_pk_indexed",
+    "params": {
+      "amount": 12345.678,
+      "at": "2031-07"
+    },
+    "template": "After the pension fund payout ({at:ym}), pension fund contributions are still {amount:int} per month in prices at the simulation start; they are not computed.",
+    "text": "After the pension fund payout (07.2031), pension fund contributions are still 12'346 per month in prices at the simulation start; they are not computed."
+  },
+  {
     "code": "spending_tax_no_full_year",
     "params": {},
     "template": "The row applies in no full calendar year of the plan.",

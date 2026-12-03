@@ -64,6 +64,7 @@ Fragen, die ein Issue-Entwurf beantworten muss, bevor die Umsetzung beginnt. Der
 - G3 Haben neue Planung («Neu»), Beispielplanung und `plan_open new: true` dieselben Vorgaben?
 - G4 Machen Kommandozeile und App dieselben Prüfungen (z. B. auf ungültige Zahlen)?
 - G5 Was geschieht beim Abbrechen eines Dialogs und bei Rückgängig/Wiederholen (App, `plan_undo`): Wird die Änderung ganz zurückgenommen und wiederhergestellt, auch abhängige Werte? *(vorbeugend)*
+- G6 Übergeht oder kappt die Rechnung einen erfassten Wert still (z. B. Beitrag oder Einkommen nach dem Bezug)? Dann braucht es eine Warnung der Prüfung, auch in Kommandozeile und KI-Server.
 
 ## H Darstellung
 
@@ -91,6 +92,7 @@ Für Menschen zur Nachvollziehbarkeit; der Agent braucht die Tabelle beim Prüfe
 | Fehler | Frage, die ihn verhindert hätte |
 |---|---|
 | #410 Stufen der Treppe gehen beim Umschalten über «Faktor» verloren | D3, D4 |
+| #409 PK-Beiträge nach dem Bezug ohne Warnung | G6, B3 |
 | #403 Bau im Hintergrund bricht ohne Terminal ab | J2 |
 | #358 DMG gilt als beschädigt | J1 |
 | #350 Meilensteine und zusammengesetzte Werte roh an die KI | I1 |

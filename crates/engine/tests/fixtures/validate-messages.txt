@@ -165,11 +165,13 @@ example /milestones/1/years = -1
   {"code":"milestone_before_start","params":{"month":"1969-06","name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"warning"}
   {"code":"milestone_age_limits","field":"milestones.1.years","params":{"age":-1.0,"hi":65.0,"lo":58.0,"name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"error"}
   {"code":"income_after_pk_indexed","params":{"amount":10000.0,"at":"1969-06"},"section":"flows","severity":"warning"}
+  {"code":"pk_contribution_after_pk_indexed","params":{"amount":1000.0,"at":"1969-06"},"section":"pension","severity":"warning"}
 
 example /milestones/1/years = 0
   {"code":"milestone_before_start","params":{"month":"1970-06","name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"warning"}
   {"code":"milestone_age_limits","field":"milestones.1.years","params":{"age":0.0,"hi":65.0,"lo":58.0,"name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"error"}
   {"code":"income_after_pk_indexed","params":{"amount":10000.0,"at":"1970-06"},"section":"flows","severity":"warning"}
+  {"code":"pk_contribution_after_pk_indexed","params":{"amount":1000.0,"at":"1970-06"},"section":"pension","severity":"warning"}
 
 example /milestones/1/years = 1000000000000.0
   {"code":"milestone_age_invalid","params":{"name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"},"years":1000000000000.0},"section":"milestones","severity":"error"}
@@ -309,6 +311,9 @@ example /pension/pk/contribution/rows/1/from = ""
 
 example /pension/pk/contribution/rows/1/from = "x"
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":"x"},"text":"Unknown time reference “x”"},"what":{"code":"term_pk_contribution","params":{},"text":"Pension fund contributions"}},"section":"pension","severity":"error"}
+
+example /pension/pk/contribution/rows/1/value = 1000000000000.0
+  {"code":"pk_contribution_after_pk_indexed","params":{"amount":1000000000000.0,"at":"2028-06"},"section":"pension","severity":"warning"}
 
 example /pension/pk/conversion = -1
   {"code":"amount_negative","field":"pension.pk.conversion","params":{"what":{"code":"term_pk_conversion","params":{},"text":"Conversion rate"}},"section":"pension","severity":"error"}
@@ -1611,6 +1616,9 @@ new /pension/pk/contribution/mode = ""
 
 new /pension/pk/contribution/mode = "x"
   (not readable)
+
+new /pension/pk/contribution/value = 1000000000000.0
+  {"code":"pk_contribution_after_pk_indexed","params":{"amount":1000000000000.0,"at":"2031-11"},"section":"pension","severity":"warning"}
 
 new /pension/pk/conversion = -1
   {"code":"amount_negative","field":"pension.pk.conversion","params":{"what":{"code":"term_pk_conversion","params":{},"text":"Conversion rate"}},"section":"pension","severity":"error"}

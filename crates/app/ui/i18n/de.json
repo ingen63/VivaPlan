@@ -345,6 +345,8 @@
   "engine.import_snb_cube_dated": "SNB-Würfel {id} übernommen (Stand {published}).",
   "engine.income_after_pk": "Das Erwerbseinkommen beträgt nach dem Bezug der Pensionskasse ({at:ym}) noch {amount:int} pro Monat.",
   "engine.income_after_pk_indexed": "Das Erwerbseinkommen beträgt nach dem Bezug der Pensionskasse ({at:ym}) noch {amount:int} pro Monat in Preisen des Simulationsstarts.",
+  "engine.pk_contribution_after_pk": "Die Beiträge an die Pensionskasse betragen nach dem Bezug der Pensionskasse ({at:ym}) noch {amount:int} pro Monat; sie werden nicht gerechnet.",
+  "engine.pk_contribution_after_pk_indexed": "Die Beiträge an die Pensionskasse betragen nach dem Bezug der Pensionskasse ({at:ym}) noch {amount:int} pro Monat in Preisen des Simulationsstarts; sie werden nicht gerechnet.",
   "engine.index_ch_jst": "Schweiz (JST)",
   "engine.index_confed_10": "Eidgenossenschaft 10 Jahre",
   "engine.index_confed_short": "Eidgenossenschaft kurzfristig",

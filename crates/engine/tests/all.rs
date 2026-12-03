@@ -64,6 +64,7 @@ mod pillar3a_home;
 mod pillar3a_plan;
 mod pillar3a_reference_age;
 mod pillar3a_tranches;
+mod pk_contribution_after_payout;
 mod plan_builder;
 mod property_gain_models;
 mod property_tax_value;

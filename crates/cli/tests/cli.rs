@@ -1213,3 +1213,24 @@ fn issue_206_ak5_without_data_folder_builtin_series_and_one_note() {
     assert!(err.is_empty(), "{err}");
     assert_eq!(a["batch"], b["batch"]);
 }
+
+/// #409/AK7: `vivaplan validate` shows the warning «contributions after the pension fund payout» in the words of the app
+/// (payout month, amount), without a message key or field path. Example plan: payout at 58 = 06.2028.
+#[test]
+fn issue_409_ak7_validate_warns_about_contributions_after_payout() {
+    let (_tmp, d) = tmp("pk-contribution");
+    let plan = plan_file(&d, "fixed", |v| {
+        v["pension"]["pk"]["contribution"] = serde_json::json!({ "mode": "timed",
+            "rows": [ { "from": "start", "value": 1000 }, { "from": "retire", "value": 1500 } ] });
+    });
+    let o = run(&["validate", &plan]);
+    let t = text(&o);
+    assert!(
+        t.contains("After the pension fund payout (06.2028), pension fund contributions are still 1'500 per month"),
+        "{t}"
+    );
+    assert!(
+        !t.contains("pk_contribution_after_pk") && !t.contains("pk.contribution"),
+        "{t}"
+    );
+}
