@@ -450,3 +450,24 @@ mod issue_319_tests {
         assert_eq!(s.accounts[0].tranches.len(), 5);
     }
 }
+
+mod issue_407_tests {
+    use crate::sim::mortgage::{covered_months, threshold_months};
+
+    /// #407/AK1: months covered = liquid wealth / monthly gap; 0 without a gap (no division by 0 = infinity) and 0
+    /// for negative wealth. Breaks with `gap >= 0.0` (infinity) or a wrong operator.
+    #[test]
+    fn issue_407_ak1_covered_months_by_gap() {
+        assert_eq!(covered_months(100_000.0, 40_000.0), 2.5);
+        assert_eq!(covered_months(100_000.0, 0.0), 0.0);
+        assert_eq!(covered_months(100_000.0, -5.0), 0.0);
+        assert_eq!(covered_months(-1_000.0, 500.0), 0.0);
+    }
+
+    /// #407/AK1: the threshold in months is shown with one decimal.
+    #[test]
+    fn issue_407_ak1_threshold_months_one_decimal() {
+        assert_eq!(threshold_months(24.0), 24.0);
+        assert_eq!(threshold_months(18.26), 18.3);
+    }
+}

@@ -136,6 +136,10 @@ fn issue_407_ak1_renewal_threshold_after_lump_sum() {
     assert_eq!(t.code(), "reason_renewal_reserve");
     assert_eq!(num(t, "months"), 24.0);
     assert!(num(t, "available") < 24.0 && num(t, "lump") > 0.0, "{t}");
+    // Months covered after the payment = (liquid wealth - lump sum) / monthly gap (21.14 months, lump sum 99'970 for
+    // the mortgage 680'800 at the renewal, pinned from the run); a wrong operator gives a value near 0 or far above 24.
+    assert!((num(t, "available") - 21.14).abs() < 0.01, "{t}");
+    assert!((num(t, "lump") - 99_970.06).abs() < 0.1, "{t}");
     assert_eq!(r.renewals[0].emergency_sale.as_ref(), Some(t));
 }
 

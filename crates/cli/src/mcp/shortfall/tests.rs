@@ -34,6 +34,22 @@ fn issue_406_ak3_summary_names_the_shortfall() {
         .starts_with("In the median run, at the end"));
 }
 
+/// #406/AK3: A single run is described as «At the end», a batch as «In the median run»; the note appears when either of
+/// the two shortfall figures is present. Breaks with `runs >= 1` for the batch wording or `&&` for the note.
+#[test]
+fn issue_406_ak3_single_run_wording_and_either_figure_gives_the_note() {
+    let single = json!({ "runs": 1, "endWealth": [
+        { "percent": 50, "shortfallNominal": 7.0, "shortfallReal": 6.0 }
+    ] });
+    assert!(verdict(&single, money, "CHF")
+        .unwrap()
+        .starts_with("At the end of the plan"));
+    for only in ["shortfallNominal", "shortfallReal"] {
+        let d = json!({ "runs": 1, "endWealth": [{ "percent": 50, only: 1.0 }] });
+        assert!(summary_note(&d).is_some(), "{only}");
+    }
+}
+
 /// #406/AK3: The yearly values explain the column only when a year has a shortfall.
 #[test]
 fn issue_406_ak3_yearly_note_only_with_a_shortfall() {
@@ -60,6 +76,7 @@ fn issue_406_ak3_evaluate_hint_for_negative_wealth_metrics() {
     let hint = evaluate_hint(&result(-5.0, "total")).unwrap();
     assert!(hint.contains("(#2) are an uncovered shortfall"), "{hint}");
     assert_eq!(evaluate_hint(&result(5.0, "total")), None);
+    assert_eq!(evaluate_hint(&result(0.0, "total")), None, "0 is no shortfall");
     assert_eq!(evaluate_hint(&result(-5.0, "income")), None);
     let listed = json!({ "experiment": { "metrics": [{ "name": "end", "quantity": "liquid" }] },
         "listed": [{ "search": { "figures": [] }, "confirm": { "figures": [{ "name": "end", "value": -1.0 }] } }] });
