@@ -3460,6 +3460,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #385/AK4 | Jede Persona besteht `vivaplan validate` ohne Fehler und `vivaplan run` läuft durch. | ☑ | **gilt** (Notverkauf p07 und aufgebrauchtes Vermögen p06 mit `run` geprüft) | «issue_385_ak4_…» | 03.12.2026 ok (Test grün, auch in `make test-quiet`) |
 | #385/AK5 | Die Erweiterung auf 20–30 Personas ist als Tabelle vorbereitet: nur neue Zeilen, kein neuer Code. | ☑ | **gilt** (Format in `tools/ki-durchsicht/README.md`) | «issue_385_ak5_…» | 03.12.2026 ok (Test grün) |
 
+### #386 KI-Durchsicht: Prüfanleitung, Ablaufskript und Zusammenfassung
+
+[Issue #386](https://github.com/ingen63/VivaPlan/issues/386) · geschlossen · Umsetzung: 95d0626, 91496bf
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #386/AK1 | `tools/ki-durchsicht/pruefanleitung.md` legt fest, was geprüft wird, und verlangt je Befund Persona, Monat oder Kennzahl, beobachteten und erwarteten Wert mit Begründung und Einstufung; ohne konkreten Wert kein Befund; Abschnitt «Bekannte Fehlalarme». | ☑ | **gilt** (Bereiche der Anleitung = Bereiche des Schemas) | `tools/test_ki_durchsicht_lauf.py` «issue_386_ak1_…» (2 Tests) | 03.12.2026 ok (Test grün) |
+| #386/AK2 | Der Bericht je Persona ist JSON nach einem festen Schema; ein Test prüft ein Beispiel gegen das Schema und weist einen Befund ohne Wert ab. | ☑ | **gilt** (`bericht.schema.json`, `beispiel-bericht.json`; `beobachtet` muss eine Zahl enthalten) | «issue_386_ak2_…» (4 Tests) | 03.12.2026 ok (Test grün) |
+| #386/AK3 | `tools/ki-durchsicht/run.sh [<persona>…]` startet je Persona eine Session `claude -p`, ohne Angabe alle, mehrere parallel (einstellbar); Berichte nach `local/ki-durchsicht/<Datum>/<id>.json`, dazu Kosten und Dauer. | ☑ | **gilt** (`-j`, `--modell`, `--budget`, `--trocken`; Kosten und Dauer in `<id>.lauf.json`) | «issue_386_ak3_…» (4 Tests, Ersatz für `claude`; Schema ohne `$schema` an die CLI, 91496bf) | 03.12.2026 ok (Test grün, ohne KI) |
+| #386/AK4 | Die Session erreicht nur `vivaplan mcp --read-only` mit einer Kopie der Personas als einzigem freigegebenen Ordner; Bash, Bearbeiten und Schreiben nicht erlaubt; ein Test prüft die erzeugte Konfiguration. | ☑ | **gilt** (`--tools ""`, `--disallowedTools`, `--strict-mcp-config`, nur `mcp__vivaplan`, `dontAsk`, Arbeitsordner ausserhalb des Projekts) | «issue_386_ak4_…» (2 Tests) | 03.12.2026 ok (Test grün; von Hand: kein `plan_save` mit `--read-only`) |
+| #386/AK5 | `tools/ki-durchsicht/summary.sh <Ordner>` legt gleiche Befunde über Personas zusammen, ordnet nach Einstufung, leere Spalte «Entscheid», als `zusammenfassung.md`. | ☑ | **gilt** (gleich: Bereich und Schlüssel; schwerste Einstufung zählt) | «issue_386_ak5_…» | 03.12.2026 ok (Test grün) |
+| #386/AK6 | Ein Probelauf mit einer Persona läuft durch und ergibt einen gültigen Bericht (Kosten im Issue festhalten). | ☑ | **gilt** (p01: gültiger Bericht ohne Befunde, USD 0.13, 29 s, Modell sonnet) | `tools/ki-durchsicht/run.sh p01`, `durchsicht.py check`, `summary.sh` | 03.12.2026 ok (Probelauf von Hand gegen die echte KI; erster Versuch scheiterte am Schema, behoben in 91496bf) |
+
 ### #388 Oberflächentest «Anzeige der Beispielplanung unverändert» (#209/AK3) schlägt fehl
 
 [Issue #388](https://github.com/ingen63/VivaPlan/issues/388) · geschlossen · Umsetzung: d42b3b7
