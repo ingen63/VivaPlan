@@ -3684,6 +3684,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #406/AK4 | Steuern, Entnahmen, Erfolgsquote und Golden-Dateien bleiben unverändert (nur Darstellung und neue Felder). | ☑ | **gilt** | `golden::…`; `make test-quiet` | 03.12.2026 ok (1634 Tests grün) |
 | #406/AK5 | Tests je Kriterium (Rechenkern, KI-Server, `e2e/`); Texte in de/en/fr/it, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | `issue_406_…`, e2e AK2; i18n-Prüfung 0 Befunde | 03.12.2026 ok |
 
+### #407 Verkaufsereignisse nennen ihren Auslöser
+
+[Issue #407](https://github.com/ingen63/VivaPlan/issues/407) · geschlossen · Umsetzung: 49359f0 · Ursache p08 im Issue: Verkauf beim Eintritt ins Pflegeheim («Wohneigentum beim Eintritt verkaufen»), nur «Immobilien nie verkaufen» verhindert ihn
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #407/AK1 | Jedes Verkaufsereignis ausser dem geplanten nennt seinen Auslöser mit Werten: Notreserve (Monate, vorhandene Monate), Tragbarkeit bei der Erneuerung, Grund des Verkaufs trotz «Verkauf: nie» (Ursache im Issue). | ☑ | **gilt** (`reason_emergency_reserve`, `reason_renewal_wealth`, `reason_renewal_reserve`, `reason_pots_insufficient`, `reason_care_home_sale`) | [sale_trigger.rs](../crates/engine/tests/sale_trigger.rs) `issue_407_ak1_…` | 03.12.2026 ok (5 Tests grün, Personas p07/p08) |
+| #407/AK2 | Derselbe Auslöser in der Oberfläche (Ereignisse) und in der Antwort des KI-Servers. | ☑ | **gilt** (Ereignistext und `propertyEvents[].reason`) | [ui-ergebnisse.spec.js](../e2e/ui-ergebnisse.spec.js) AK2, [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_407_ak2_…` | 03.12.2026 ok (Tests grün) |
+| #407/AK3 | Je Auslöser ein Test im Rechenkern; Texte de/en/fr/it, Hilfe nachgeführt; Golden-Dateien höchstens im Text der Ereignisse (mit `Golden:`-Zeile). | ☑ | **gilt** (nur `10-notverkauf.json`, Zahlen unverändert) | `issue_407_…`; i18n-Prüfung 0 Befunde; `make test-quiet` | 03.12.2026 ok (1640 Tests grün) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
