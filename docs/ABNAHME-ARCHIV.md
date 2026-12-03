@@ -3775,6 +3775,21 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #411/AK3 | Klick auf ⓘ, F1 im Feld und Shift+Tab → ⓘ → Enter öffnen das Thema des Feldes. | ☑ | **gilt** | AK3, bestehende Hilfe-Tests | 03.12.2026 ok (e2e grün) |
 | #411/AK4 | Zugänglicher Name des Eingabefelds beginnt mit dem Feldnamen. | ☑ | **gilt** | AK4 | 03.12.2026 ok (e2e grün) |
 
+### #412 KI-Paket nach einem App-Update von selbst zur Installation anbieten
+
+[Issue #412](https://github.com/ingen63/VivaPlan/issues/412) · geschlossen · Umsetzung: f861c93
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #412/AK1 | `mcpb_status` liefert `older`: aufgezeichnete Paketversion nach SemVer kleiner als die App-Version (Vorabversionen, ohne Build-Metadaten); sonst falsch, auch ohne oder mit ungültiger Version. | ☑ | **gilt** | [mcpb/tests.rs](../crates/engine/src/mcpb/tests.rs) `issue_412_ak1_…`, devserver `issue_412_ak1_…`, `e2e/ui-ki.spec.js` (#412) AK1 | 03.12.2026 ok (Test, e2e grün) |
+| #412/AK2 | Bei älterem Paket, Paket im Bundle und noch nicht angeboten: Dialog beim Start mit «Öffnen» und «Später». | ☑ | **gilt** | [app mcpb/tests.rs](../crates/app/src/mcpb/tests.rs) `issue_412_ak2_…`, e2e AK2 | 03.12.2026 ok (Test, e2e grün) |
+| #412/AK3 | «Öffnen» öffnet das `.mcpb` ohne Netz und merkt die App-Version in den Einstellungen; einmal je Version, «Später» merkt nichts. | ☑ | **gilt** | `issue_412_ak3_ak4_…`, e2e AK3 | 03.12.2026 ok (Test, e2e grün) |
+| #412/AK4 | Fehler beim Öffnen: Meldung mit Ausweg, Version nicht gemerkt. | ☑ | **gilt** | `issue_412_ak3_ak4_…`, e2e AK4 | 03.12.2026 ok (Test, e2e grün) |
+| #412/AK5 | Einstellung «KI-Paket nach Updates automatisch anbieten», Standard ein; aus: kein Dialog. | ☑ | **gilt** | `issue_412_ak5_ak6_…`, e2e AK5 | 03.12.2026 ok (Test, e2e grün) |
+| #412/AK6 | Bei veraltetem Vertrag nur der Hinweis von #384; dessen Knopf merkt die Version. | ☑ | **gilt** | `issue_412_ak5_ak6_…`, e2e AK6 | 03.12.2026 ok (Test, e2e grün) |
+| #412/AK7 | Texte in vier Sprachen, Hilfe (KI-Anbindung) nachgeführt. | ☑ | **gilt** | e2e AK7, `make ui-texts`, `hilfe/*/60-referenz.md` | 03.12.2026 ok (e2e, Durchsicht) |
+| #412/AK8 | Rust- und e2e-Tests zu den Fällen von AK1–AK6. | ☑ | **gilt** | 12 Rust-, 14 e2e-Tests (#412, #384) | 03.12.2026 ok (Prüflauf); echter Dialog von Claude Desktop nicht geprüft |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
