@@ -3473,6 +3473,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #386/AK5 | `tools/ki-durchsicht/summary.sh <Ordner>` legt gleiche Befunde über Personas zusammen, ordnet nach Einstufung, leere Spalte «Entscheid», als `zusammenfassung.md`. | ☑ | **gilt** (gleich: Bereich und Schlüssel; schwerste Einstufung zählt) | «issue_386_ak5_…» | 03.12.2026 ok (Test grün) |
 | #386/AK6 | Ein Probelauf mit einer Persona läuft durch und ergibt einen gültigen Bericht (Kosten im Issue festhalten). | ☑ | **gilt** (p01: gültiger Bericht ohne Befunde, USD 0.13, 29 s, Modell sonnet) | `tools/ki-durchsicht/run.sh p01`, `durchsicht.py check`, `summary.sh` | 03.12.2026 ok (Probelauf von Hand gegen die echte KI; erster Versuch scheiterte am Schema, behoben in 91496bf) |
 
+### #387 KI-Durchsicht: erster Lauf, Folge-Tests und Doku
+
+[Issue #387](https://github.com/ingen63/VivaPlan/issues/387) · geschlossen · Umsetzung: a680f8f, d3e5589; Fehler in #404, #405
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #387/AK1 | Ein Lauf über alle Personas ist durchgeführt; die Zusammenfassung liegt unter `local/ki-durchsicht/<Datum>/`. | ☑ | **gilt** (03.12.2026: 12 gültige Berichte, 25 Befunde) | `local/ki-durchsicht/2026-12-03/zusammenfassung.md` | 03.12.2026 ok (Lauf von Hand, Datei vorhanden) |
+| #387/AK2 | Der Mensch hat jeden Befund entschieden; verworfene und als richtig erklärte Befunde stehen mit Begründung unter «Bekannte Fehlalarme». | ☑ | **gilt** (13 verworfen, 4 richtig, 8 als Issue) | `tools/test_ki_durchsicht_lauf.py` «issue_387_ak2_…» | 03.12.2026 ok (Entscheid im Gespräch, Test grün) |
+| #387/AK3 | Zu jedem echten Fehler ein Issue (`bug`, `found: test`); Ergebnis des Laufs als Kommentar in #295. | ☑ | **gilt** (#404, #405; dazu #406, #407 zur Darstellung) | Issues, Kommentar in #295 | 03.12.2026 ok (Durchsicht) |
+| #387/AK4 | Zu jedem bestätigten Fehler ein Regressionstest oder eine Invariante, im jeweiligen Issue. | ☑ | **gilt** | `issue_404_…` (2), `issue_405_…` (4) | 03.12.2026 ok (6 Tests grün) |
+| #387/AK5 | `docs/TESTS.md` beschreibt Ablauf, Zeitpunkt und die gemessenen Kosten pro Lauf. | ☑ | **gilt** (1.03 USD für 12 Personas, Sonnet) | «issue_387_ak5_…» | 03.12.2026 ok (Test grün) |
+
 ### #388 Oberflächentest «Anzeige der Beispielplanung unverändert» (#209/AK3) schlägt fehl
 
 [Issue #388](https://github.com/ingen63/VivaPlan/issues/388) · geschlossen · Umsetzung: d42b3b7
