@@ -226,16 +226,22 @@ function Series(path, label, type, note = "", hint = "") {
     ${seriesForms(path, s.mode)}</div>${hint ? `<p class="computed shint">${hint}</p>` : ""}
     <div class="sbody">${seriesBody(path, type)}${mini}</div></div>`;
 }
-/** #243: support points of a course sorted by time (a step's rows, the ends of a line or the table). */
+/**
+ * #243: support points of a course sorted by time (a step's rows, the ends of a line or the table);
+ * #410: of a factor the support points of its course of factors times the base.
+ */
 function seriesPoints(s) {
   const pts = s.mode === "timed" ? (s.rows || []).map(r => ({ at: r.from, value: r.value }))
-    : s.mode === "linear" ? [s.start, s.end].filter(Boolean) : s.mode === "table" ? s.points || [] : [];
+    : s.mode === "linear" ? [s.start, s.end].filter(Boolean) : s.mode === "table" ? s.points || []
+    : s.mode === "factor" ? seriesPoints(Object(s.factor)).map(p => ({ ...p, value: +((+s.base || 0) * (+p.value || 0)).toPrecision(10) })) : [];
   return pts.map(p => ({ ...p })).filter(p => Number.isFinite(pointMonth(p))).sort((x, y) => pointMonth(x) - pointMonth(y));
 }
-const scaleValues = (s, k) => JSON.parse(JSON.stringify(s), (key, v) => key === "value" && typeof v === "number" ? Math.round(v * k * 1e6) / 1e6 : v);
+/** #410: 12 significant digits, so a course divided by the base comes back exactly when multiplied again (rounded to 10 digits). */
+const scaleValues = (s, base) => JSON.parse(JSON.stringify(s), (key, v) => key === "value" && typeof v === "number" ? +(v / base).toPrecision(12) : v);
 /**
  * #243: a course converted to another form, as close to the old values as the form allows: steps, line and table
- * take over the support points, a factor takes the value at the simulation start as base and the course divided by it.
+ * take over the support points, a factor takes the value at the simulation start as base and the course divided by it
+ * (#410: the first value other than 0 if it is 0 at the start).
  */
 function convertSeries(s, mode) {
   const a = startM(), first = seriesAt(s, a), pts = seriesPoints(s), endM = msMonth("end");
@@ -246,8 +252,11 @@ function convertSeries(s, mode) {
   }
   if (mode === "linear") return pts.length > 1 ? { mode, start: pts[0], end: pts[pts.length - 1] }
     : { mode, start: { at: "start", value: first }, end: { at: "end", value: Number.isFinite(endM) ? seriesAt(s, endM) : first } };
-  if (mode === "table") return { mode, interpolation: s.mode === "timed" ? "step" : "linear", points: pts.length ? pts : [{ at: "start", value: first }] };
-  return { mode, base: first, factor: first && s.mode !== "const" && s.mode !== "factor" ? scaleValues(s, 1 / first) : { mode: "const", value: 1 } };
+  const src = s.mode === "factor" ? Object(s.factor) : s; // #410: a factor keeps the steps of its course of factors
+  if (mode === "table") return { mode, interpolation: src.mode === "timed" || src.interpolation === "step" ? "step" : "linear", points: pts.length ? pts : [{ at: "start", value: first }] };
+  // #410: with 0 at the simulation start the first value other than 0 is the base, so the course is kept
+  const base = first || pts.find(p => p.value)?.value || 0;
+  return { mode, base, factor: base && s.mode !== "const" && s.mode !== "factor" ? scaleValues(s, base) : { mode: "const", value: 1 } };
 }
 /** #232: The amount per month next to a field per year («= 10 000 / Monat»). */
 const perMonthText = v => tr("flows.perMonth", { v: fmtInt(v ?? 0) });

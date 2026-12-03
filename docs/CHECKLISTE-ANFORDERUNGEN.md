@@ -43,6 +43,7 @@ Fragen, die ein Issue-Entwurf beantworten muss, bevor die Umsetzung beginnt. Der
 - D1 Worauf bezieht sich jeder Anteil und jede Grenze genau (inklusive oder ohne Wohnen, Kanton oder Bund, Person oder Haushalt, brutto oder netto)? Stimmt das zwischen Feldname, Hilfe und Rechenkern überein?
 - D2 Kann ein Betrag doppelt zählen, weil eine andere Eingabe ihn schon enthält (z. B. ein Wert aus der Veranlagung, der die Säule 3a schon abzieht)?
 - D3 Wird ein Wert in einen anderen umgerechnet (Faktor in Grenzen, Betrag in Prozent)? Sind Rundung, Reihenfolge und Rückrichtung festgelegt, und stimmt die Umrechnung überall, wo der Wert erscheint?
+- D4 Lässt sich zwischen Formen eines Werts (Verlaufsformen Konstant, Treppe, Gerade, Tabelle, Faktor) hin und zurück wechseln, ohne dass Werte verloren gehen? Ist die Rundreise A → B → A für jede Ausgangsform beschrieben und getestet, auch mit 0 und negativen Werten?
 
 ## E Nominal, real, Teuerung
 
@@ -89,6 +90,7 @@ Für Menschen zur Nachvollziehbarkeit; der Agent braucht die Tabelle beim Prüfe
 
 | Fehler | Frage, die ihn verhindert hätte |
 |---|---|
+| #410 Stufen der Treppe gehen beim Umschalten über «Faktor» verloren | D3, D4 |
 | #403 Bau im Hintergrund bricht ohne Terminal ab | J2 |
 | #358 DMG gilt als beschädigt | J1 |
 | #350 Meilensteine und zusammengesetzte Werte roh an die KI | I1 |

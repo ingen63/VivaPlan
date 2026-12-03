@@ -234,7 +234,7 @@ Many amounts and rates are time-dependent. At the top right of the field you cho
 
 For line and table the point in time of a support point is an **age** of a person (with decimals, 64.5 = 64 years and 6 months), a **milestone** or a **fixed date**. If you change the kind, the point in time stays the same; a milestone becomes, for example, the age at which it lies.
 
-If you change the form, the app takes over what can be taken over: steps, line and table keep their points in time and values, “Constant” takes the value at simulation start, “Factor” takes it as the base value and the previous course as factors.
+If you change the form, the app takes over what can be taken over: steps, line and table keep their points in time and values, “Constant” takes the value at simulation start, “Factor” takes it as the base value and the previous course as factors (if the value at simulation start is 0, the first value other than 0 is the base value). From “Factor”, steps, line and table take over the points in time of the factors with base value times factor; so steps → factor → steps gives the same steps again.
 
 The small chart next to the field shows the course (for a factor the result base value times factor). With the mouse wheel you zoom in; the buttons “All”, ‘10 yrs’, ‘5 yrs’ and ‘2 yrs’ choose the range.
 

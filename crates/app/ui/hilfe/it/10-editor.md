@@ -234,7 +234,7 @@ Molti importi e aliquote dipendono dal tempo. In alto a destra del campo sceglie
 
 Per retta e tabella il momento di un punto d’appoggio è un’**età** di una persona (con decimali, 64.5 = 64 anni e 6 mesi), una **tappa** o una **data fissa**. Se cambia il tipo, il momento resta lo stesso; una tappa diventa per esempio l’età in cui cade.
 
-Se cambia la forma, l’app riprende ciò che si può riprendere: gradini, retta e tabella mantengono i loro momenti e valori, «Costante» prende il valore all’inizio della simulazione, «Fattore» lo prende come valore di base e l’andamento precedente come fattori.
+Se cambia la forma, l’app riprende ciò che si può riprendere: gradini, retta e tabella mantengono i loro momenti e valori, «Costante» prende il valore all’inizio della simulazione, «Fattore» lo prende come valore di base e l’andamento precedente come fattori (se il valore all’inizio della simulazione è 0, vale come valore di base il primo valore diverso da 0). Da «Fattore», gradini, retta e tabella riprendono i momenti dei fattori con valore di base per fattore; così gradini → fattore → gradini dà di nuovo gli stessi gradini.
 
 Il piccolo grafico accanto al campo mostra l’andamento (per un fattore il risultato valore di base per fattore). Con la rotella del mouse ingrandisce, i pulsanti «Tutto», ‹10 a.›, ‹5 a.› e ‹2 a.› scelgono l’intervallo.
 

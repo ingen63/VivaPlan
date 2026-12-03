@@ -234,7 +234,7 @@ Viele Beträge und Sätze sind zeitabhängig. Oben rechts im Feld wählen Sie di
 
 Bei Gerade und Tabelle ist der Zeitpunkt eines Stützpunkts ein **Alter** einer Person (mit Dezimalstellen, 64.5 = 64 Jahre und 6 Monate), ein **Meilenstein** oder ein **festes Datum**. Wechseln Sie die Art, bleibt der Zeitpunkt gleich; aus einem Meilenstein wird zum Beispiel das Alter, in dem er liegt.
 
-Wechseln Sie die Form, übernimmt die App, was sich übernehmen lässt: Treppe, Gerade und Tabelle behalten ihre Zeitpunkte und Werte, «Konstant» nimmt den Wert bei Simulationsstart, «Faktor» nimmt ihn als Grundwert und den bisherigen Verlauf als Faktoren.
+Wechseln Sie die Form, übernimmt die App, was sich übernehmen lässt: Treppe, Gerade und Tabelle behalten ihre Zeitpunkte und Werte, «Konstant» nimmt den Wert bei Simulationsstart, «Faktor» nimmt ihn als Grundwert und den bisherigen Verlauf als Faktoren (ist der Wert bei Simulationsstart 0, gilt der erste Wert ungleich 0 als Grundwert). Aus «Faktor» übernehmen Treppe, Gerade und Tabelle die Zeitpunkte der Faktoren mit Grundwert mal Faktor; so ergibt Treppe → Faktor → Treppe wieder dieselben Stufen.
 
 Die kleine Grafik neben dem Feld zeigt den Verlauf (beim Faktor das Ergebnis Grundwert mal Faktor). Mit dem Mausrad zoomen Sie hinein, die Knöpfe «Alles», «10 J.», «5 J.» und «2 J.» wählen den Ausschnitt.
 

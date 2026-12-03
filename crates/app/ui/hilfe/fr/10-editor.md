@@ -234,7 +234,7 @@ De nombreux montants et taux dépendent du temps. En haut à droite du champ, vo
 
 Pour la droite et le tableau, le moment d’un point d’appui est un **âge** d’une personne (avec décimales, 64.5 = 64 ans et 6 mois), un **jalon** ou une **date fixe**. Si vous changez le type, le moment reste le même; un jalon devient par exemple l’âge auquel il se situe.
 
-Si vous changez la forme, l’application reprend ce qui peut l’être: paliers, droite et tableau gardent leurs moments et leurs valeurs, «Constant» prend la valeur au début de la simulation, «Facteur» la prend comme valeur de base et l’évolution précédente comme facteurs.
+Si vous changez la forme, l’application reprend ce qui peut l’être: paliers, droite et tableau gardent leurs moments et leurs valeurs, «Constant» prend la valeur au début de la simulation, «Facteur» la prend comme valeur de base et l’évolution précédente comme facteurs (si la valeur au début de la simulation est 0, la première valeur différente de 0 sert de valeur de base). Depuis «Facteur», paliers, droite et tableau reprennent les moments des facteurs avec valeur de base fois facteur; ainsi paliers → facteur → paliers redonne les mêmes paliers.
 
 Le petit graphique à côté du champ montre l’évolution (pour un facteur, le résultat valeur de base fois facteur). Avec la molette de la souris, vous zoomez; les boutons «Tout», ‹10 ans›, ‹5 ans› et ‹2 ans› choisissent la plage.
 
