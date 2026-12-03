@@ -248,3 +248,18 @@ fn issue_384_ak2_status_of_the_test_access() {
     assert_eq!(call_ok("mcpb_status", json!({}))["outdated"], json!(false));
     assert_eq!(call_ok("mcpb_install", json!({})), Value::Null);
 }
+
+// #412/AK1: the test access `#mcpbv=<v>` passes the recorded version, compared with the version of this build.
+#[test]
+fn issue_412_ak1_status_of_the_test_access() {
+    let older = call_ok("mcpb_status", json!({ "version": "0.0.1" }));
+    assert_eq!(
+        (older["older"].clone(), older["offer"].clone()),
+        (json!(true), json!(true))
+    );
+    let same = call_ok("mcpb_status", json!({ "version": env!("CARGO_PKG_VERSION") }));
+    assert_eq!(
+        (same["older"].clone(), same["offer"].clone()),
+        (json!(false), json!(false))
+    );
+}

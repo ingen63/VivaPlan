@@ -173,18 +173,38 @@ document.addEventListener("change", e => {
 async function mcpbInstall() {
   try { await Engine.call("mcpb_install"); } catch (e) { toast(errText(e)); }
 }
-/** #384/AK2: at the start, the hint at a package in Claude Desktop older than the app accepts. In the browser only
- * with the test access `#mcpb=<n>` (recorded number <n>; `none`: no record). */
+/** #384/AK2: at the start, the hint at a package in Claude Desktop older than the app accepts. #412: otherwise, after an
+ * update of the app, the offer of the package of the bundle. In the browser only with the test access `#mcpb=<n>`
+ * (recorded number <n>; `none`: no record) or `#mcpbv=<version>` (recorded version of the package). */
 async function mcpbCheck(initial) {
   const test = initial.find(p => p.startsWith("mcpb="));
-  if (!Engine.inApp && !test) return;
+  const testVersion = initial.find(p => p.startsWith("mcpbv="));
+  if (!Engine.inApp && !test && !testVersion) return;
   const api = test ? Number(test.slice(5)) : NaN;
+  const args = { ...(Number.isInteger(api) ? { api } : {}), ...(testVersion ? { version: decodeURIComponent(testVersion.slice(6)) } : {}) };
   let st = null;
-  try { st = await Engine.call("mcpb_status", Number.isInteger(api) ? { api } : {}); } catch { return; }
-  if (!st?.outdated) return;
+  try { st = await Engine.call("mcpb_status", args); } catch { return; }
+  if (st?.outdated) mcpbOutdated(st);
+  else if (st?.offer) mcpbOfferUpdate(st);
+}
+/** #384/AK2: the hint at an outdated contract, with the button when the bundle has a package. */
+function mcpbOutdated(st) {
   const d = $("#mcpbOffer"), install = $("#mcpbInstall");
   install.hidden = !st.bundled;
   install.onclick = async e => { e.preventDefault(); d.close(); await mcpbInstall(); };
+  d.showModal();
+}
+/** #412/AK2–AK4: says what happens and opens the package of the bundle on «Öffnen» (the app then remembers the
+ * version); an error stays in the dialog with the way out over «Mit KI verbinden …», «Später» remembers nothing. */
+function mcpbOfferUpdate(st) {
+  const d = $("#mcpbUpdate"), status = $("#mcpbUpdateStatus");
+  $("#mcpbUpdateText").textContent = tr("mcpb.updateText", { version: st.version });
+  status.textContent = "";
+  $("#mcpbUpdateOpen").onclick = async e => {
+    e.preventDefault();
+    try { await Engine.call("mcpb_install"); d.close(); }
+    catch (err) { status.textContent = tr("mcpb.openFailed", { reason: errText(err) }); }
+  };
   d.showModal();
 }
 /** Copies a setup line; the button confirms it, because a toast would lie behind the open dialog. */

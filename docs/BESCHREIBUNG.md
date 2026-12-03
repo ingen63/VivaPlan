@@ -675,7 +675,11 @@ den Hinweis in der App, #384); ohne Nummer schreibt es nichts. Das macOS-Bundle 
 angenommenen, zeigt sie den Hinweis «Das KI-Paket in Claude Desktop ist veraltet» mit dem Knopf «KI-Paket
 aktualisieren»; *Hilfe → Mit KI verbinden …* bietet für Claude Desktop immer den Knopf «KI-Paket installieren». Beide
 öffnen das Paket des Bundles mit dem Standardprogramm (Claude Desktop zeigt seinen Installationsdialog); die App lädt
-nichts und liest den Erweiterungsordner von Claude nicht. Beim Installieren fragt
+nichts und liest den Erweiterungsordner von Claude nicht. Ist die in `mcpb.json` aufgezeichnete Paketversion nach
+SemVer kleiner als die App-Version (#412), bietet die App beim Start das Paket des Bundles an («Öffnen», «Später»),
+einmal je App-Version: Nach erfolgreichem Öffnen merkt sie die Version in den Einstellungen (`mcpbOfferedVersion`);
+die Einstellung «Nach Updates das KI-Paket für Claude Desktop automatisch anbieten» (`mcpbAutoOffer`, Standard ein)
+schaltet das Angebot ab; bei veraltetem Vertrag erscheint nur der Hinweis von #384. Beim Installieren fragt
 Claude Desktop nach dem Planordner (`user_config` vom Typ Ordner, Pflicht, ohne Vorgabe: der Ordner wird bei der Installation gewählt, weil Claude Desktop einen Platzhalter wie `${DOCUMENTS}` wörtlich speichert, #345) und dem Schalter
 «Nur lesen» (Read only, Standard aus); das Paket übergibt sie als `--allow-dir <ordner>` und `--read-only=true|false`.
 Rückfragen (#346): Ausser `plan_save` sind alle Werkzeuge als «nur lesend» markiert (`readOnlyHint`), auch `plan_set`,

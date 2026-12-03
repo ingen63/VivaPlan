@@ -97,6 +97,8 @@ function adoptAffordability(file) {
 /** #110: Question about saving before the simulation (default: on). */
 const askSaveOn = () => Pref.get("askSaveBeforeRun", true) !== false;
 /** #308: tabs of the dialog «Einstellungen» in their order; `settingsTab` is the last chosen one (for this session). */
+/** #412/AK5: setting «offer the package for Claude Desktop after updates» (as `mcpb::AUTO_KEY` of the app). */
+const MCPB_AUTO_KEY = "mcpbAutoOffer";
 const SETTINGS_TABS = ["general", "pension", "simulation", "realestate"];
 let settingsTab = "general";
 /** Fields of the limits per tab (#308); the others are in «Allgemein» and «Immobilien». */
@@ -110,7 +112,8 @@ function settingsFields(l, language = I18n.choice(), theme = Theme.choice(), af 
     general: `<label class="field" style="grid-column:1/-1"><span>${tr("settings.language")}</span><select id="set-language">${langs.map(([k, name]) => `<option value="${k}" ${k === language ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`
       + `<label class="field" style="grid-column:1/-1"><span>${tr("settings.theme")}</span><select id="set-theme" class="plain">${Theme.CHOICES.map(k => `<option value="${k}" ${k === theme ? "selected" : ""}>${tr("theme." + k)}</option>`).join("")}</select></label>`
       + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-askSave" ${askSaveOn() ? "checked" : ""}> ${tr("settings.askSave")}</label>`
-      + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-updateCheck" ${Pref.get(UPDATE_KEY, false) === true ? "checked" : ""}> ${tr("settings.updateCheck")}</label>`,
+      + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-updateCheck" ${Pref.get(UPDATE_KEY, false) === true ? "checked" : ""}> ${tr("settings.updateCheck")}</label>`
+      + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-mcpbAutoOffer" ${Pref.get(MCPB_AUTO_KEY, true) !== false ? "checked" : ""}> ${tr("settings.mcpbAutoOffer")}</label>`,
     pension: limitsOf("pension"),
     simulation: limitsOf("simulation"),
     realestate: `<div id="set-afford" style="grid-column:1/-1"><b>${tr("realestate.affordability")}</b> <span class="computed">${tr("realestate.forAfterSale")}</span></div>`
@@ -203,6 +206,8 @@ $("#settingsSave").addEventListener("click", e => {
   Pref.set("limits", l); Pref.set("affordability", af); Pref.set("askSaveBeforeRun", $("#set-askSave").checked);
   // #309/AK2: the consent to the update search changes only here; «Standardwerte» leaves it as it is
   if ($("#set-updateCheck").checked !== (Pref.get(UPDATE_KEY, false) === true)) Pref.set(UPDATE_KEY, $("#set-updateCheck").checked);
+  // #412/AK5: offer the package for Claude Desktop after updates (missing: on); «Standardwerte» leaves it as it is
+  if ($("#set-mcpbAutoOffer").checked !== (Pref.get(MCPB_AUTO_KEY, true) !== false)) Pref.set(MCPB_AUTO_KEY, $("#set-mcpbAutoOffer").checked);
   Pref.set("theme", $("#set-theme").value); Theme.apply();
   // #279: the suggested values of the tab «Simulation» depend on the first year of the inflation
   if (inflationChanged && state) { refreshSeriesInfo(); requestPreview(); }

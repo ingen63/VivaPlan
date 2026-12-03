@@ -128,14 +128,19 @@ fn beta(cmd: &str, args: &Value) -> Result<Value, engine::message::Message> {
 }
 
 /// #384: The development server has no data folder of the app and no bundle: the test access `#mcpb=<n>` of the user
-/// interface passes the recorded number as `api` (absent: no record); the decision is the same as in the app. It
+/// interface passes the recorded number as `api` (absent: no record), `#mcpbv=<v>` the recorded version as `version`
+/// (#412); the decision is the same as in the app. It
 /// offers a package, and «installing» opens nothing.
 fn mcpb_status(args: &Value) -> Value {
     let api = args
         .get("api")
         .and_then(Value::as_u64)
         .and_then(|a| u32::try_from(a).ok());
-    json!({ "outdated": engine::mcpb::outdated(api), "bundled": true })
+    // #412: the test access `#mcpbv=<version>` passes the recorded version; no settings: offered unless outdated
+    let version = env!("CARGO_PKG_VERSION");
+    let outdated = engine::mcpb::outdated(api);
+    let older = engine::mcpb::older(args.get("version").and_then(Value::as_str), version);
+    json!({ "outdated": outdated, "bundled": true, "older": older, "offer": older && !outdated, "version": version })
 }
 
 #[cfg(test)]

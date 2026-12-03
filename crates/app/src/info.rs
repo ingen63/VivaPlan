@@ -87,17 +87,21 @@ pub(crate) fn mcpb_package<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
     app.path().resolve(mcpb::RESOURCE, BaseDirectory::Resource).ok()
 }
 
-/// #384/AK2: whether the package in Claude Desktop is outdated and whether the bundle has one to offer.
+/// #384/AK2, #412: whether the package in Claude Desktop is outdated or older than the app and whether to offer it.
 #[tauri::command]
 pub(crate) fn mcpb_status<R: Runtime>(app: AppHandle<R>) -> mcpb::Status {
     let data = app.path().app_data_dir().ok();
-    mcpb::status(data.as_deref(), mcpb_package(&app).as_deref())
+    let version = app.package_info().version.to_string();
+    mcpb::status(data.as_deref(), mcpb_package(&app).as_deref(), &version)
 }
 
-/// #384/AK3: opens the package of the bundle with the default program (Claude Desktop shows its installation dialog).
+/// #384/AK3: opens the package of the bundle with the default program (Claude Desktop shows its installation dialog);
+/// #412/AK3: then the version of the app counts as offered.
 #[tauri::command]
 pub(crate) fn mcpb_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
-    mcpb::install_with(mcpb_package(&app).as_deref(), |p| {
+    let data = app.path().app_data_dir().ok();
+    let version = app.package_info().version.to_string();
+    mcpb::install_with(mcpb_package(&app).as_deref(), data.as_deref(), &version, |p| {
         tauri_plugin_opener::open_path(p, None::<&str>).map_err(|e| e.to_string())
     })
 }

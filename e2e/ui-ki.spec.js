@@ -4,7 +4,7 @@
 // Desktop app stand-in: every call recorded, app_info with a given path of the command line; the clipboard is
 // replaced so that the test reads what was copied.
 const { test, expect } = require("@playwright/test");
-const { open, noErrors, previewIdle } = require("./helpers");
+const { open, noErrors, previewIdle, prefs, settingsTab } = require("./helpers");
 
 const MAC_CLI = "/Applications/VivaPlan.app/Contents/MacOS/vivaplan";
 const WIN_CLI = "C:\\Program Files\\VivaPlan\\vivaplan.exe";
@@ -12,7 +12,7 @@ const WIN_CLI = "C:\\Program Files\\VivaPlan\\vivaplan.exe";
 const PLAN_DIR = "/Users/test/Planungen";
 
 /** #384: what the stand-in of the app says about the package for Claude Desktop (default: none in the bundle). */
-const NO_PACKAGE = { outdated: false, bundled: false };
+const NO_PACKAGE = { outdated: false, bundled: false, older: false, offer: false, version: "1.2.3" };
 
 async function openApp(page, cliPath, planDir = PLAN_DIR, picked = null, pkg = NO_PACKAGE) {
   await page.addInitScript(([cli, dir, chosen, mcpb]) => {
@@ -29,7 +29,7 @@ async function openApp(page, cliPath, planDir = PLAN_DIR, picked = null, pkg = N
           if (cmd === "app_info") return { version: "1.2.3", buildEpoch: 1, cliPath: cli, planDir: dir };
           if (cmd === "pick_plan_folder") { window.__picked = args; return chosen; }
           if (cmd === "mcpb_status") return mcpb;
-          if (cmd === "mcpb_install") return null;
+          if (cmd === "mcpb_install") { if (mcpb.installError) throw new Error(mcpb.installError); return null; }
           if (["settings_set", "set_dirty", "quit_app", "set_window_title", "set_menu_language", "open_link"].includes(cmd)) return null;
           const res = await fetch(`/api/${cmd}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(args) });
           const j = await res.json(); if (!res.ok) throw new Error(j.error); return j;
@@ -425,6 +425,108 @@ test.describe("Outdated package for Claude Desktop (#384)", () => {
       await expect(page.locator('#connectAi button[data-action="mcpb-install"]')).not.toHaveText(/\./);
       await expect(page.locator("#connectAi")).not.toContainText(/\bai\.[a-zA-Z]/);
       await page.evaluate(() => $("#ask").close());
+    }
+    await noErrors(page, errors);
+  });
+});
+
+test.describe("Offer of the package after an update of the app (#412)", () => {
+  /** #412: what the app says after an update: an older package, one in the bundle, not yet offered. */
+  const OFFER = { outdated: false, bundled: true, older: true, offer: true, version: "1.2.3" };
+
+  test("AK2, AK3: an older package is offered at the start, «Öffnen» opens the package of the bundle", async ({ page }) => { // check-english: allow (UI text)
+    const ext = external(page);
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, OFFER);
+    const d = page.locator("#mcpbUpdate");
+    await expect(d).toHaveAttribute("open", "");
+    await expect(page.locator("#mcpbUpdateTitle")).toHaveText("KI-Paket für Claude Desktop aktualisieren");
+    await expect(page.locator("#mcpbUpdateText")).toHaveText("Das KI-Paket für Claude Desktop wird auf 1.2.3 aktualisiert. Bitte im Fenster von Claude bestätigen und Claude Desktop danach neu starten.");
+    await expect(page.locator("#mcpbOffer")).not.toHaveAttribute("open", "");
+    await page.locator("#mcpbUpdateOpen").click();
+    await expect(d).not.toHaveAttribute("open", "");
+    expect(await page.evaluate(() => window.__calls.filter(c => c === "mcpb_install"))).toEqual(["mcpb_install"]);
+    expect(ext).toEqual([]);
+    await noErrors(page, errors);
+  });
+
+  test("AK3: «Später» closes the offer without opening the package", async ({ page }) => { // check-english: allow (UI text)
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, OFFER);
+    await expect(page.locator("#mcpbUpdate")).toHaveAttribute("open", "");
+    await page.locator("#mcpbUpdateLater").click();
+    await expect(page.locator("#mcpbUpdate")).not.toHaveAttribute("open", "");
+    expect(await page.evaluate(() => window.__calls.includes("mcpb_install"))).toBe(false);
+    await noErrors(page, errors);
+  });
+
+  test("AK4: an error of the opening stays in the dialog with the way out", async ({ page }) => {
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, { ...OFFER, installError: "no program" });
+    const d = page.locator("#mcpbUpdate");
+    await page.locator("#mcpbUpdateOpen").click();
+    await expect(page.locator("#mcpbUpdateStatus")).toContainText("no program");
+    await expect(page.locator("#mcpbUpdateStatus")).toContainText("Hilfe → Mit KI verbinden …");
+    await expect(d).toHaveAttribute("open", "");
+    await page.locator("#mcpbUpdateLater").click();
+    await expect(d).not.toHaveAttribute("open", "");
+    await noErrors(page, errors);
+  });
+
+  test("AK2, AK3, AK5: no offer when the app does not offer (same or newer package, already offered, setting off)", async ({ page }) => {
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, { ...OFFER, offer: false });
+    await expect.poll(() => page.evaluate(() => window.__calls.includes("mcpb_status"))).toBe(true);
+    await expect(page.locator("html")).toHaveAttribute("data-ready", "1");
+    await expect(page.locator("#mcpbUpdate")).not.toHaveAttribute("open", "");
+    await noErrors(page, errors);
+  });
+
+  test("AK6: with an outdated contract only the hint of #384 appears", async ({ page }) => {
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, { ...OFFER, outdated: true });
+    await expect(page.locator("#mcpbOffer")).toHaveAttribute("open", "");
+    await expect(page.locator("#mcpbUpdate")).not.toHaveAttribute("open", "");
+    await noErrors(page, errors);
+  });
+
+  test("AK1, AK2: the test access with an older version shows the offer, with a newer one not", async ({ context }) => {
+    for (const [version, shown] of [["0.0.1", true], ["99.0.0", false], ["abc", false]]) {
+      const page = await context.newPage();
+      const answer = page.waitForResponse(r => r.url().endsWith("/api/mcpb_status"));
+      const errors = await open(page, `mcpbv=${version}`);
+      await answer;
+      await expect(page.locator("html")).toHaveAttribute("data-ready", "1");
+      if (shown) await expect(page.locator("#mcpbUpdate")).toHaveAttribute("open", "");
+      else await expect(page.locator("#mcpbUpdate")).not.toHaveAttribute("open", "");
+      await noErrors(page, errors);
+      await page.close();
+    }
+  });
+
+  test("AK5: the setting is in the settings, tab «Allgemein», on by default, and can be switched off", async ({ page }) => {
+    const errors = await open(page);
+    await page.locator('[data-action="settings"]').first().click();
+    await settingsTab(page, "general");
+    const box = page.locator("#set-mcpbAutoOffer");
+    await expect(page.locator("#setpanel-general")).toContainText("Nach Updates das KI-Paket für Claude Desktop automatisch anbieten");
+    await expect(box).toBeChecked();
+    await box.uncheck();
+    await page.locator("#settingsSave").click();
+    expect((await prefs(page)).mcpbAutoOffer).toBe(false);
+    await page.locator('[data-action="settings"]').first().click();
+    await expect(page.locator("#set-mcpbAutoOffer")).not.toBeChecked();
+    await noErrors(page, errors);
+  });
+
+  test("AK7: offer and setting in all four languages, without unknown texts", async ({ page }) => {
+    const errors = await openApp(page, MAC_CLI, PLAN_DIR, null, { ...OFFER, installError: "x" });
+    await page.locator("#mcpbUpdateOpen").click();
+    const want = { de: "Claude Desktop", en: "Claude Desktop", fr: "Claude Desktop", it: "Claude Desktop" };
+    for (const lang of Object.keys(want)) {
+      await page.evaluate(l => I18n.use(l), lang);
+      await expect(page.locator("#mcpbUpdateTitle")).toContainText(want[lang]);
+      await expect(page.locator("#mcpbUpdate")).not.toContainText(/\bmcpb\.[a-zA-Z]/);
+    }
+    for (const lang of Object.keys(want)) {
+      const texts = await page.evaluate(async l => { await I18n.use(l); return [tr("mcpb.updateText", { version: "9" }), tr("mcpb.openFailed", { reason: "r" }), tr("settings.mcpbAutoOffer"), tr("mcpb.open")]; }, lang);
+      for (const t of texts) expect(t).not.toMatch(/^(mcpb|settings)\./);
+      expect(texts[0]).toContain("9");
     }
     await noErrors(page, errors);
   });
