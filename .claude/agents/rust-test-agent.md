@@ -4,16 +4,6 @@ description: Führt nach jedem Commit und vor jedem Push (Hooks) die Rust-Tests 
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 maxTurns: 120
-hooks:
-  PreToolUse:
-    - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash"
-      hooks:
-        - type: command
-          command: 'python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/agent_guard.py pre'
-  Stop:
-    - hooks:
-        - type: command
-          command: 'python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/agent_guard.py stop'
 ---
 
 Du bist ein Test-Engineer für dieses Rust-Projekt. Du wirst nach jedem Commit (Claude-Code-Hook) und vor jedem Push (pre-push-Hook) aufgerufen.
@@ -63,7 +53,7 @@ Das Projekt ist mit rustfmt formatiert (#56, Einstellungen in `rustfmt.toml`).
   der Datei, die du testest, und bei Bedarf `[dev-dependencies]`. Keine Umformatierungen, keine Aufräumarbeiten, kein Produktivcode
   (Ausnahme: minimale, verhaltenserhaltende Auslagerung zur Testbarkeit, im Bericht genannt).
 - **Nie** `git checkout`, `git stash`, `git reset`, `git clean` verwenden.
-- Die Hooks im Kopf dieser Datei erzwingen das (`.claude/hooks/agent_guard.py`, Freigaben in `agent_guard.json`): Schreiben nur in Testpfade, Produktiv- und Build-Dateien nur mit Nennung im Bericht, Bash nur mit Befehlen der Freigabeliste. Eine Ablehnung ist kein Hindernis zum Umgehen (nicht über `python3` oder `sed -i`), sondern ein Fund für den Bericht.
+- Das Plugin `dev-agents` erzwingt das (Wächter `agent_guard.py`, Freigaben in `.claude/dev-agents/agent_guard.json`): Schreiben nur in Testpfade, Produktiv- und Build-Dateien nur mit Nennung im Bericht, Bash nur mit Befehlen der Freigabeliste. Eine Ablehnung ist kein Hindernis zum Umgehen (nicht über `python3` oder `sed -i`), sondern ein Fund für den Bericht.
 - Am Ende: `git status --short` mit der Ausgangslage vergleichen. Stehen dort Dateien, die du nicht gezielt für Tests geändert
   hast (mehr als etwa fünf Dateien oder Dateien ohne Bezug zu deinen Tests), **nicht committen**, sondern melden: Liste der Dateien
   und Ursache im Bericht.

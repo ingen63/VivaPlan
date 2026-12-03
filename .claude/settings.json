@@ -1,22 +1,6 @@
 {
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/after-commit.sh",
-            "timeout": 900
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/test_weakening.py",
-            "timeout": 60
-          }
-        ]
-      }
-    ]
+  "env": {
+    "BASH_MAX_OUTPUT_LENGTH": "15000"
   },
   "permissions": {
     "allow": [
@@ -44,19 +28,40 @@
     ],
     "deny": []
   },
-  "env": {
-    "BASH_MAX_OUTPUT_LENGTH": "15000"
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/after-commit.sh",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "dev-agents@projekte": true
+  },
+  "extraKnownMarketplaces": {
+    "projekte": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/Papa/Documents/Papa/Projekte/Claude/marketplace/projekte"
+      }
+    }
   },
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
-    "allowUnsandboxedCommands": true,
     "autoAllowBashIfSandboxed": true,
-    "excludedCommands": [
-      "gh *",
-      "git push *",
-      "tools/build-install.sh*"
-    ],
+    "allowUnsandboxedCommands": true,
+    "network": {
+      "allowedDomains": [],
+      "allowLocalBinding": true
+    },
     "filesystem": {
       "allowWrite": [
         "~/Library/Application Support/.test-**",
@@ -67,9 +72,10 @@
         "~/Documents/Papa/Projekte/VivaPlan-Private"
       ]
     },
-    "network": {
-      "allowedDomains": [],
-      "allowLocalBinding": true
-    }
+    "excludedCommands": [
+      "gh *",
+      "git push *",
+      "tools/build-install.sh*"
+    ]
   }
 }

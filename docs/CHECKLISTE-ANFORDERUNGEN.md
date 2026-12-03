@@ -86,6 +86,16 @@ Fragen, die ein Issue-Entwurf beantworten muss, bevor die Umsetzung beginnt. Der
 - J2 Hängt etwas vom Ordner, vom Benutzernamen oder von Einstellungen des Rechners ab?
 - J3 Bleiben Lesen und Schreiben in den erlaubten Ordnern (freigegebene Planordner, Datenordner der App), auch bei Pfaden mit `..`, Verknüpfungen oder fremden Dateien gleichen Namens? Wird nichts unbeabsichtigt überschrieben? *(vorbeugend)*
 
+## Hinweise für die Prüfung
+
+Für den Agenten `requirements-engineer` (Plugin `dev-agents`), der projektneutral formuliert ist:
+
+- Ein Kriterium zu Steuern berührt meist B, C, D und G; ein neues Feld H; jede Änderung am KI-Server I und meist J3; eine Änderung am Dateiformat A5.
+- Bei G2 und I1 zuerst aufzählen, wo der Wert überall erscheint (jede Ansicht, jeder Befehl, jedes Werkzeug des KI-Servers wie `evaluate`, `describe`, `plan_apply`, Fehlermeldungen), und jede Stelle einzeln prüfen.
+- Bei C1 immer den Fall «verheiratet, aber nur eine Person geplant» prüfen; bei H3 Schlüssel, die zur Laufzeit zusammengesetzt werden.
+- Bei C3 keine Kriterien für Todesfall oder Hinterlassenenleistungen vorschlagen (nicht gerechnet), sondern nur prüfen, ob die Regel trotzdem stimmt und die Grenze genannt ist.
+- Gewicht **hoch** auch bei einem falschen Ergebnis in Zahlen.
+
 ## Herkunft
 
 Für Menschen zur Nachvollziehbarkeit; der Agent braucht die Tabelle beim Prüfen nicht.

@@ -1,4 +1,4 @@
-.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run
+.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config
 test:        ; cargo nextest run --workspace
 # #160: dieselben Tests, aber nur Fehlschläge, langsame Tests und die Zusammenfassung (für Claude Code: wenig Kontext)
 QUIET = --status-level fail --final-status-level slow --hide-progress-bar --cargo-quiet
@@ -8,7 +8,7 @@ QUIET = --status-level fail --final-status-level slow --hide-progress-bar --carg
 # #188: Release Notes in vier Sprachen gegen CHANGELOG.md, samt Tests des Skripts
 # #63: Tests des Werkzeugs für die Steuerdatei (tools/steuerdaten)
 # #316: keine eingebetteten Testblöcke über 100 Zeilen in crates/*/src (Ausnahmen in tools/check_test_blocks.py)
-test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_check_test_blocks.py tools/test_test_weakening.py tools/test_agent_guard.py tools/test_git_hooks.py tools/test_ki_durchsicht.py tools/test_ki_durchsicht_lauf.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py
+test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_check_test_blocks.py tools/test_git_hooks.py tools/test_ki_durchsicht.py tools/test_ki_durchsicht_lauf.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py && $(MAKE) -s dev-agents-config
 # #316/AK5: Unit-Tests in <modul>/tests.rs statt eingebettet; meldet Testblöcke über 100 Zeilen, samt Tests des Skripts
 test-blocks: ; python3 -m unittest discover -s tools -p 'test_check_test_blocks.py' && python3 tools/check_test_blocks.py
 # #316/AK2: Referenzrechnung (Beispielplanung, Bootstrap, Seed 42, 50'000 Läufe): Median über 5 Läufe, Spitzenspeicher
@@ -49,3 +49,11 @@ fuzz:        ; cd fuzz && for t in $$(cargo +nightly fuzz list); do mkdir -p cor
 quality:     ; ./tools/test-quality.sh
 # #41: Übersichtsseite «Testqualität» aus den vorhandenen Ergebnissen (nach make test, coverage und mutants)
 report:      ; python3 tools/report/report.py
+
+# Plugin dev-agents (Marktplatz projekte): Konfiguration in .claude/dev-agents/ prüfen; fehlt das Plugin (CI), übersprungen
+DEV_AGENTS ?= $(HOME)/Documents/Papa/Projekte/Claude/marketplace/projekte/plugins/dev-agents
+dev-agents-config:
+	@if [ -d "$(DEV_AGENTS)" ]; then \
+	  python3 "$(DEV_AGENTS)/scripts/agent_guard.py" check-config .claude/dev-agents/agent_guard.json && \
+	  python3 "$(DEV_AGENTS)/scripts/test_weakening.py" --repo . --check-config; \
+	else echo "dev-agents nicht gefunden, Prüfung der Konfiguration übersprungen"; fi

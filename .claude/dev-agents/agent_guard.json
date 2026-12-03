@@ -1,4 +1,7 @@
 {
+  "agents": [
+    "rust-test-agent"
+  ],
   "write": [
     "(^|/)tests/",
     "(^|/)tests\\.rs$",

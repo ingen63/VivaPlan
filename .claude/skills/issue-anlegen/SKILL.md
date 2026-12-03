@@ -19,7 +19,7 @@ description: GitHub-Issue anlegen oder pflegen (Fehler, Funktion, Aufgabe), Labe
 
 Bei `enhancement` und `bug` mit Bereich `engine` oder `ui` oder mit Bezug zum KI-Server, bevor der Entwurf gezeigt oder angelegt wird (auch im autonomen Lauf von `issues-abarbeiten`):
 
-1. Den Agenten `requirements-engineer` im Vordergrund mit dem ganzen Entwurf (Titel, Anforderung, Kriterien, Labels) starten.
+1. Den Agenten `dev-agents:requirements-engineer` (Plugin `dev-agents`) im Vordergrund mit dem ganzen Entwurf (Titel, Anforderung, Kriterien, Labels) starten.
 2. Seine vorgeschlagenen Kriterien (höchstens drei) einbauen, angepasst an den Stil des Issues, oder begründet weglassen.
 3. Seine «weiteren Lücken» als eine Zeile **«Bewusst ausserhalb:»** unter die Kriterien schreiben, sofern sie für das Issue zählen; sonst weglassen.
 4. Beim Zeigen des Entwurfs in einer Zeile nennen, was die Prüfung ergänzt hat.
