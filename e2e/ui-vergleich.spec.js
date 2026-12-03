@@ -135,7 +135,8 @@ test.describe("Comparison like the single result (#115)", () => {
     // #265: per result (column) the real final wealth of the runs in the real order, rows descending as in the table
     const want = await page.evaluate(async () => {
       const metas = (await Runs.list()).filter(m => runsSel.has(m.id)).reverse();
-      const col = (list, key) => list.slice().sort((a, b) => b.percent - a.percent).map(p => fmtInt(p[key]));
+      const text = v => { const d = document.createElement("div"); d.innerHTML = shortfallCell(v, fmtInt); return d.textContent; }; // #408/AK2
+      const col = (list, key) => list.slice().sort((a, b) => b.percent - a.percent).map(p => text(p[key]));
       return Promise.all(metas.map(async m => { const s = (await Runs.get(m.id)).result.batch.summary;
         return { real: col(s.percentilesReal, "endTotalReal"), nominal: col(s.percentiles, "endTotal") }; }));
     });
@@ -156,7 +157,8 @@ test.describe("Comparison like the single result (#115)", () => {
       b.summary.percentiles.forEach(p => delete p.endTotalReal);
       delete b.summary.percentilesReal; delete b.detailsReal;
       await Runs.add(m, { ...d, result: { ...d.result, batch: b } });
-      const det = new Map(b.details.map(([q, r]) => [q, fmtInt(r.summary.endTotalReal)]));
+      const text = v => { const d = document.createElement("div"); d.innerHTML = shortfallCell(v, fmtInt); return d.textContent; }; // #408/AK2
+      const det = new Map(b.details.map(([q, r]) => [q, text(r.summary.endTotalReal)]));
       return { name: m.name, want: b.summary.percentiles.slice().sort((x, y) => y.percent - x.percent).map(p => det.get(p.percent) ?? "–") };
     });
     expect(want.filter(v => v === "–").length).toBeGreaterThan(0);

@@ -1109,7 +1109,9 @@ test.describe("Percentiles ordered by the chosen view (#265)", () => {
     await expect(page.locator("html")).toHaveAttribute("data-rendered", "overview");
     return errors;
   };
-  const num = s => Number(s.replace(/[’'\s  ]/g, "").replace("−", "-"));
+  // #406: a negative end wealth is shown as «ungedeckter Fehlbetrag» with the positive amount
+  const num = s => /ungedeckter Fehlbetrag/i.test(s) ? -num0(s.replace(/ungedeckter Fehlbetrag/i, "")) : num0(s);
+  const num0 = s => Number(s.replace(/[’'\s  ]/g, "").replace("−", "-"));
   const tableValues = page => page.locator("#resultsBody .card", { hasText: "Endvermögen nach Perzentil" }).locator("table tr td:nth-child(2)").allInnerTexts();
 
   test("AK2: the results open in today's purchasing power", async ({ page }) => {
@@ -1138,8 +1140,8 @@ test.describe("Percentiles ordered by the chosen view (#265)", () => {
       const p50 = list.find(p => p.percent === 50);
       expect(run.endTotal).toBe(p50.endTotal);
       expect(run.endTotalReal).toBe(p50.endTotalReal);
-      const shown = await page.evaluate(k => fmtMoney(detailsOf(lastRun).find(([q]) => q === 50)[1].summary[k]), key);
-      await expect(page.locator("#resultsPick")).toContainText(`Endvermögen ${shown}`);
+      const shown = await page.evaluate(k => { const v = detailsOf(lastRun).find(([q]) => q === 50)[1].summary[k]; return v < 0 ? `ungedeckter Fehlbetrag ${fmtMoney(-v)}` : `Endvermögen ${fmtMoney(v)}`; }, key);
+      await expect(page.locator("#resultsPick")).toContainText(shown); // #408/AK2
     }
     await noErrors(page, errors);
   });
@@ -1175,11 +1177,13 @@ test.describe("Negative liquid wealth without an emergency sale (#340)", () => {
       lastSim.minLiquid = -4933;
       const issues = collectIssues().filter(x => x.text.includes("liquides Vermögen negativ"));
       renderKpis();
-      const kpi = [...document.querySelectorAll("#kpis .kpi")].map(k => k.innerText.replace(/\s+/g, " ")).find(t => t.startsWith("Tiefstes liquides Vermögen"));
+      // #406: a negative minimum of the liquid wealth is shown as the largest uncovered shortfall (positive amount)
+      const kpi = [...document.querySelectorAll("#kpis .kpi")].map(k => k.innerText.replace(/\s+/g, " ")).find(t => t.startsWith("Grösster ungedeckter Fehlbetrag"));
       return { issues: issues.map(x => x.sev), kpi };
     });
     expect(out.issues).toEqual(["warn"]);
-    expect(out.kpi).toMatch(/-5k|−5k/);
+    expect(out.kpi).toMatch(/ 5k/);
+    expect(out.kpi).not.toMatch(/[-−]\s*5k/);
     await noErrors(page, errors);
   });
 });

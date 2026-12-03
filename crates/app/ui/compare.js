@@ -112,7 +112,7 @@ async function openRuns() {
   runsOpt.clear(); list.forEach(m => { if (m.kind === "optimization") runsOpt.add(m.id); });
   $("#resultsInfo").textContent = `${list.length} ${list.length === 1 ? tr("runs.entry") : tr("runs.entries")} ${tr("runs.localOnly")}`;
   runsBar();
-  const cell = m => m.kind === "optimization" ? optCell(m) : (m.kind === "batch" ? `<span title="${tr("runs.medianTitle", { end50: fmtMio(m.end50) })}">${pctTxt(m.successRate)} · 5 %: ${fmtMio(m.end5)}</span>` : m.kind === "single" ? tr("runs.endWealth", { endTotal: fmtMio(m.endTotal) }) : "–") + emergencyMark(m);
+  const cell = m => m.kind === "optimization" ? optCell(m) : (m.kind === "batch" ? `<span title="${tr("runs.medianTitle", { end50: shortfallFmt(fmtMio)(m.end50) })}">${pctTxt(m.successRate)} · 5 %: ${shortfallCell(m.end5, fmtMio)}</span>` : m.kind === "single" ? (m.endTotal < 0 ? tr("runs.endShortfall", { endTotal: fmtMio(-m.endTotal) }) : tr("runs.endWealth", { endTotal: fmtMio(m.endTotal) })) : "–") + emergencyMark(m);
   $("#resultsBody").innerHTML = list.length ? `<div class="card"><table class="tbl" id="runsTbl">
     <tr><th><input type="checkbox" data-action="runs-all" title="${tr("runs.markAllTitle")}"></th><th>${tr("runs.name")}</th><th>${tr("runs.note")}</th><th>${tr("runs.date")}</th><th>${tr("runs.series")}</th><th>${tr("runs.strategy")}</th><th>${tr("runs.result")}</th><th></th></tr>
     ${list.map(m => `<tr><td><input type="checkbox" data-action="run-sel" data-id="${m.id}" ${runsSel.has(m.id) ? "checked" : ""} title="${m.kind === "optimization" ? tr("savedOpt.markTitle") : tr("runs.markTitle", { cmpMax: CMP_MAX })}"></td>
@@ -252,7 +252,7 @@ async function compareRuns() {
 const cmpSw = it => `<i class="sw" style="background:var(${it.color})"></i>`;
 const cmpReal = () => realView ? tr("cmp.realNote") : tr("results.nominalLower");
 function cmpOverview(body, items, cmp) {
-  const num = v => v == null || !Number.isFinite(v) ? "–" : fmtMio(v);
+  const num = v => v == null || !Number.isFinite(v) ? "–" : shortfallCell(v, fmtMio); // #408/AK2
   /** #209: Key figures of the engine (`compare_results`): final wealth of a percentile, nominal or in today's purchasing
    *  power with the inflation of the run (for results before #126 from the detail runs), and the depletion. */
   const kf = it => cmp.items[it.i];
@@ -294,7 +294,7 @@ function cmpOverview(body, items, cmp) {
   const batches = items.filter(it => it.batch);
   const qs = cmp.percentiles;
   const pTable = batches.length ? `<div class="tscroll"><table class="tbl num"><tr><th class="l">${tr("results.percentile")}</th>${batches.map(it => `<th class="cmph">${cmpSw(it)}${esc(it.name)}</th>`).join("")}</tr>
-    ${qs.map(q => `<tr><td class="l">${q === 0 ? tr("fan.worstRun") : q + "."}</td>${batches.map(it => { const v = endAt(it, q); return `<td>${v == null ? "–" : fmtInt(v)}</td>`; }).join("")}</tr>`).join("")}</table></div>`
+    ${qs.map(q => `<tr><td class="l">${q === 0 ? tr("fan.worstRun") : q + "."}</td>${batches.map(it => { const v = endAt(it, q); return `<td>${v == null ? "–" : shortfallCell(v, fmtInt)}</td>`; }).join("")}</tr>`).join("")}</table></div>`
       + `<p class="hint">${tr("results.realPctHint")}</p>`
     : `<p class="hint" style="margin:0">${tr("cmp.noMulti")}</p>`;
   // Probability that the money lasts
@@ -311,7 +311,7 @@ function cmpOverview(body, items, cmp) {
       + survClipNote(Math.min(...surv.filter(Boolean).flat()))) : "")
     + (batches.length ? card(tr("batch.depletionAge"), tr("cmp.depletionSub"),
       ages.length ? chartBox("cmp-dep", 220) + cmpLegend(batches) : `<p class="hint" style="margin:0">${tr("cmp.noDepletion")}</p>`) : "");
-  if (fanLines.length) cmpTime("cmp-wealth", n, fanLines, k => fan.map((f, j) => f ? cmpRow(items[j], cmpPad(n, f.med)[k], fmtMoney) : "").join(""), { yFmt: fmtMio });
+  if (fanLines.length) cmpTime("cmp-wealth", n, fanLines, k => fan.map((f, j) => f ? cmpRow(items[j], cmpPad(n, f.med)[k], shortfallFmt(fmtMoney)) : "").join(""), { yFmt: fmtMio });
   if (batches.length) cmpTime("cmp-surv", ns, surv.map((v, j) => v && { color: items[j].color, values: cmpPad(ns, v) }).filter(Boolean),
     k => surv.map((v, j) => v ? cmpRow(items[j], cmpPad(ns, v)[k], x => `${fmtNum(x, 1)} %`) : "").join(""), { yFmt: v => `${v} %`, range: survRange() });
   if (ages.length) {

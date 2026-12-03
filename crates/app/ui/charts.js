@@ -248,7 +248,8 @@ const Charts = (() => {
     if (o.onSelect) selectable(svg, tip, f, idx, (a, b) => [f.L + a * slot, f.L + (b + 1) * slot], (a, b) => { if (b > a) o.onSelect(a, b); });
   }
 
-  /** Histogram from {edges, counts}; `marks` = [{value, label, color}] as vertical lines. */
+  /** Histogram from {edges, counts}; `marks` = [{value, label, color}] as vertical lines; `tipFmt` formats the bounds in
+   *  the tooltip (default `xFmt`). */
   function histogram(svg, tip, hist, o) {
     if (!svg) return;
     if (!hist) { svg.innerHTML = ""; return; }
@@ -276,7 +277,7 @@ const Charts = (() => {
       const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * f.W / r.width;
       const v = lo + (px - f.L) / (f.W - f.L - f.R) * (hi - lo), i = Math.max(0, Math.min(n - 1, Math.floor((v - lo) / ((hi - lo) / n))));
       const hov = svg.querySelector(".hov"); hov.setAttribute("x", f.x(hist.edges[i])); hov.setAttribute("width", f.x(hist.edges[i + 1]) - f.x(hist.edges[i])); hov.setAttribute("visibility", "visible");
-      tipAt(svg, tip, f, f.x(hist.edges[i + 1]), tr("chart.histTip", { xFmt: o.xFmt(hist.edges[i]), xFmt2: o.xFmt(hist.edges[i + 1]), v: fmtNum(hist.counts[i] / total * 100, 1), v2: fmtInt(hist.counts[i]) }));
+      tipAt(svg, tip, f, f.x(hist.edges[i + 1]), tr("chart.histTip", { xFmt: (o.tipFmt || o.xFmt)(hist.edges[i]), xFmt2: (o.tipFmt || o.xFmt)(hist.edges[i + 1]), v: fmtNum(hist.counts[i] / total * 100, 1), v2: fmtInt(hist.counts[i]) }));
     };
     svg.onmouseleave = () => hideTip(svg, tip);
   }

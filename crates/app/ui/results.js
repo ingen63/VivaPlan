@@ -444,14 +444,14 @@ function drawBatchCharts(b) {
   Charts.time($("#mc-fan"), $("#mc-fan-tip"), { x, xFmt: xLabel, view: resultView(), onZoom: zoomAbs, yFmt: fmtMio,
     bands: [{ lo: bands.p5, hi: bands.p95, color: "--c1", opacity: 0.18 }, { lo: bands.p25, hi: bands.p75, color: "--c1", opacity: 0.35 }],
     lines: [{ color: "--c1", values: bands.p50 }, { color: "--warn", dash: "5 3", width: 1.5, values: bands.p99 }, { color: "--warn", dash: "5 3", width: 1.5, values: bands.p1 }, { color: "--err", width: 1.5, values: bands.min }],
-    tip: i => `${tr("batch.bandTip", { ymShow: ymShow(bands.months[i]), ageStr: ageStr(x[i]), money: fmtMoney(bands.p99[i]), money2: fmtMoney(bands.p95[i]), money3: fmtMoney(bands.p75[i]), money4: fmtMoney(bands.p50[i]), money5: fmtMoney(bands.p25[i]), money6: fmtMoney(bands.p5[i]), money7: fmtMoney(bands.p1[i]) })}<br><span style="color:var(--err)">${tr("batch.worstTip", { money: fmtMoney(bands.min[i]) })}</span>` });
+    tip: i => { const bt = shortfallFmt(fmtMoney, "shortfall.tip"); return `${tr("batch.bandTip", { ymShow: ymShow(bands.months[i]), ageStr: ageStr(x[i]), money: bt(bands.p99[i]), money2: bt(bands.p95[i]), money3: bt(bands.p75[i]), money4: bt(bands.p50[i]), money5: bt(bands.p25[i]), money6: bt(bands.p5[i]), money7: bt(bands.p1[i]) })}<br><span style="color:var(--err)">${tr("batch.worstTip", { money: bt(bands.min[i]) })}</span>`; } });
   const surv = st.survival.map(v => v * 100);
   Charts.time($("#mc-surv"), $("#mc-surv-tip"), { x, xFmt: xLabel, view: resultView(), onZoom: zoomAbs, yFmt: v => `${v} %`, range: survRange(),
     lines: [{ color: "--ok", values: surv }],
     tip: i => tr("batch.survivalTip", { ymShow: ymShow(bands.months[i]), ageStr: ageStr(x[i]), v: fmtNum(surv[i], 1) }) });
   const h = realView ? st.endTotalReal : st.endTotal;
   const marks = [[0.01, "1."], [0.05, "5."], [0.5, tr("fan.median")], [0.95, "95."], [0.99, "99."]].map(([q, l]) => ({ value: histQuantile(h, q), label: l }));
-  Charts.histogram($("#mc-end"), $("#mc-end-tip"), h, { xFmt: fmtMio, marks });
+  Charts.histogram($("#mc-end"), $("#mc-end-tip"), h, { xFmt: fmtMio, tipFmt: shortfallFmt(fmtMio, "shortfall.tip"), marks }); // #408/AK4
   Charts.histogram($("#mc-ret"), $("#mc-ret-tip"), st.atRetirement, { xFmt: fmtMio, color: "--c2", marks: [{ value: histQuantile(st.atRetirement, 0.5), label: tr("fan.median") }] });
   const runs = b.summary.runs;
   Charts.bars($("#mc-dep"), $("#mc-dep-tip"), { cats: st.depletionAges.map(([a]) => String(a)), yFmt: v => fmtInt(v),

@@ -2462,7 +2462,7 @@
  },
  "batch": {
   "verdict": "In 96 % (hoch) der Läufe reicht das Vermögen bis 06.2065 (Alter 95.0). Im ungünstigsten Lauf ist das Geld mit Alter 87.4 aufgebraucht.Nächster Schritt: Mit Szenarien prüfen Sie, wie stark das Ergebnis von Ausgaben, Aktienanteil oder Kapitalbezug abhängt.",
-  "kpis": "Erfolgsquote96 %Vermögen reicht bis zum Ende Endvermögen Median3.16 MioAktienanteil 100 % Endvermögen 5. Perzentil358kAktienanteil 90 % Endvermögen 1. Perzentil-494kAktienanteil 80 % (reicht nirgends) Schlechtester Lauf-1.58 MioAktienanteil 90 % (reicht nirgends) Endvermögen 95. Perzentil8.1 MioAktienanteil 100 % Endvermögen 99. Perzentil11.86 MioAktienanteil 100 % Früheste ErschöpfungAlter 87.411.2057 · Bootstrap-Pfad 271 Notverkäufe392 Läufe78.4 % der Läufe, davon 12 wegen fehlender Tragbarkeit bei der Erneuerung",
+  "kpis": "Erfolgsquote96 %Vermögen reicht bis zum Ende Endvermögen Median3.16 MioAktienanteil 100 % Endvermögen 5. Perzentil358kAktienanteil 90 % Endvermögen 1. Perzentil: ungedeckter Fehlbetrag494kAktienanteil 80 % (reicht nirgends) Schlechtester Lauf: ungedeckter Fehlbetrag1.58 MioAktienanteil 90 % (reicht nirgends) Endvermögen 95. Perzentil8.1 MioAktienanteil 100 % Endvermögen 99. Perzentil11.86 MioAktienanteil 100 % Früheste ErschöpfungAlter 87.411.2057 · Bootstrap-Pfad 271 Notverkäufe392 Läufe78.4 % der Läufe, davon 12 wegen fehlender Tragbarkeit bei der Erneuerung",
   "table": [
    [
     "Jahr",
@@ -3046,24 +3046,24 @@
     "96 %",
     "3.16 Mio",
     "358k",
-    "-494k",
-    "-1.58 Mio",
+    "ungedeckter Fehlbetrag 494k",
+    "ungedeckter Fehlbetrag 1.58 Mio",
     "11.2057"
    ],
    [
     "93.8 %",
     "1.7 Mio",
-    "-185k",
-    "-1.16 Mio",
-    "-1.97 Mio",
+    "ungedeckter Fehlbetrag 185k",
+    "ungedeckter Fehlbetrag 1.16 Mio",
+    "ungedeckter Fehlbetrag 1.97 Mio",
     "01.2058"
    ]
   ],
   "percentiles": [
    [
     "Perzentil",
-    "Beispielplanung · MC hist. · Standard · 02.12.26, 10:50",
-    "Beispielplanung · MC hist. · Standard · 02.12.26, 10:50"
+    "Beispielplanung · MC hist. · Standard · 03.12.26, 14:36",
+    "Beispielplanung · MC hist. · Standard · 03.12.26, 14:36"
    ],
    [
     "99.",
@@ -3103,17 +3103,17 @@
    [
     "5.",
     "358'160",
-    "-184'601"
+    "ungedeckter Fehlbetrag 184'601"
    ],
    [
     "1.",
-    "-493'555",
-    "-1'156'627"
+    "ungedeckter Fehlbetrag 493'555",
+    "ungedeckter Fehlbetrag 1'156'627"
    ],
    [
     "Schlechtester Lauf",
-    "-1'579'160",
-    "-1'969'698"
+    "ungedeckter Fehlbetrag 1'579'160",
+    "ungedeckter Fehlbetrag 1'969'698"
    ]
   ],
   "depletion": [

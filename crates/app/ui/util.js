@@ -99,6 +99,9 @@ const shortfallCell = (v, fmt) => v < 0
   ? `<span class="shortfall" data-shortfall title="${tr("shortfall.title")}">${tr("shortfall.value", { money: fmt(-v) })}</span>` : fmt(v);
 /** #406: Line of a chart tooltip with the uncovered shortfall of the liquid wealth `liquid` (empty without). */
 const shortfallTip = liquid => liquid < 0 ? `<br><span style="color:var(--err)">${tr("shortfall.tip", { money: fmtMoney(-liquid) })}</span>` : "";
+/** #408: Formatter `fmt` for a wealth as plain text; a negative one as uncovered shortfall with the positive amount
+ * (`key` «shortfall.value» inside a text, «shortfall.tip» at the start of a tooltip line). Order and colors keep the sign. */
+const shortfallFmt = (fmt, key = "shortfall.value") => v => v < 0 ? tr(key, { money: fmt(-v) }) : fmt(v);
 /** Share as a percentage without sign (0.05 → «5»). */
 const fmtPct = v => fmtNum(v * 100, 3);
 /** Share as a percentage with at most one decimal place and the sign (0.05 → «5 %»). */

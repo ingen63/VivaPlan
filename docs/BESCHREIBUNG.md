@@ -483,6 +483,9 @@ einem anderen Lauf gehören. Kennzahlen, Tabelle, Einzelläufe und Jahreswerte g
   Perzentile bleiben nach dem Endvermögen geordnet. Der Rechenkern liefert dazu das Feld `shortfall` der Jahreswerte und
   `shortfallNominal`/`shortfallReal` je Endvermögen des Digests; `vivaplan mcp` (`simulation_run`, `result_get`,
   `evaluate`) und `describe` nennen den Wert «uncovered shortfall». Steuern, Entnahmen und Erfolgsquote bleiben gleich.
+  Seit #408 zeigen auch die Szenarien (Tabelle, Grafik und Heatmap des Endvermögens), der Vergleich (Kennzahlen,
+  Perzentile, Tooltip), die Liste der Läufe, der Run-Picker und die Ergebnisse der Optimierung ein negatives Endvermögen
+  so, ebenso die Tooltips von Bandbreite und Verteilung; Sortierung, Rangfolge, Farbskala und CSV bleiben vorzeichenrichtig.
 
 **Liste der Simulationen:** Jede Simulation wird mit der Planung von damals gespeichert. Der automatische Name nennt
 Planung, Renditequelle und Strategie in Kurzform (z. B. «MC hist. · 3-Topf + Guard»). Die Liste lässt sich umbenennen,

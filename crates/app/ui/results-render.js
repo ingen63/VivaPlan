@@ -150,7 +150,7 @@ function scenarioTable(sc) {
     return `<tr class="${r.successRate === best ? "best" : ""}">${vals}
       <td class="${cls}">${single ? (ok ? "✓" : "✗") : pctTxt(ok)}</td>
       <td>${r.atRetirement != null ? fmtInt(r.atRetirement) : "–"}</td>
-      ${single ? `<td colspan="3">${fmtInt(realView ? r.p50Real : r.p50)}</td>` : `<td>${fmtInt(r.p5)}</td><td><b>${fmtInt(realView ? r.p50Real : r.p50)}</b></td><td>${fmtInt(r.p95)}</td>`}
+      ${single ? `<td colspan="3">${shortfallCell(realView ? r.p50Real : r.p50, fmtInt)}</td>` : `<td>${shortfallCell(r.p5, fmtInt)}</td><td><b>${shortfallCell(realView ? r.p50Real : r.p50, fmtInt)}</b></td><td>${shortfallCell(r.p95, fmtInt)}</td>`}
       <td>${r.earliestDepletion ? tr("kpi.ageAt", { minLiquidM: ageStr(ym2i(r.earliestDepletion)) }) : "–"}</td></tr>`;
   }).join("");
   const heads = sc.params.map(p => `<th class="l">${esc(sweepLabel(p))}</th>`).join("");
@@ -170,7 +170,7 @@ function scenarioChartsHtml(sc) {
       + card(tr("scen.retirePerVariant"), tr("scen.variationMedian", { esc: esc(sweepLabel(sc.params[0])) }), chartBox("sc-ret", 220));
   }
   if (sc.params.length === 2) return variation + card(tr("scen.successRate"), tr("scen.variationsLabel", { sc: sweepNames(sc) }), heat(sc, r => r.successRate, pctTxt, "high"))
-    + card(tr("scen.endMedianTitle"), tr("scen.variationsReal", { sc: sweepNames(sc), realNote: realNote() }), heat(sc, r => realView ? r.p50Real : r.p50, fmtMio, "high"));
+    + card(tr("scen.endMedianTitle"), tr("scen.variationsReal", { sc: sweepNames(sc), realNote: realNote() }), heat(sc, r => realView ? r.p50Real : r.p50, shortfallFmt(fmtMio), "high"));
   return card(tr("scen.charts"), "", `<p class="hint" style="margin:0">${tr("scen.chartsLimit", { length: sc.params.length })}</p>`);
 }
 function heat(sc, f, fmt, good, range) {
@@ -190,7 +190,7 @@ function drawScenarioCharts(sc) {
   Charts.category($("#sc-end"), $("#sc-end-tip"), { xs, yFmt: fmtMio,
     bands: realView ? [] : [{ lo: ok.map(r => r.p5), hi: ok.map(r => r.p95), color: "--c1", opacity: 0.18 }],
     lines: [{ color: "--c1", values: ok.map(r => realView ? r.p50Real : r.p50) }],
-    tip: i => head(i) + (realView ? tr("scen.medianTip", { money: fmtMoney(ok[i].p50Real) }) : tr("scen.bandTip", { money: fmtMoney(ok[i].p95), money2: fmtMoney(ok[i].p50), money3: fmtMoney(ok[i].p5) })) });
+    tip: i => { const m = shortfallFmt(fmtMoney); return head(i) + (realView ? tr("scen.medianTip", { money: m(ok[i].p50Real) }) : tr("scen.bandTip", { money: m(ok[i].p95), money2: m(ok[i].p50), money3: m(ok[i].p5) })); } });
   Charts.category($("#sc-ret"), $("#sc-ret-tip"), { xs, yFmt: fmtMio, lines: [{ color: "--c2", values: ok.map(r => r.atRetirement ?? 0) }],
     tip: i => head(i) + tr("scen.retireTip", { money: fmtMoney(ok[i].atRetirement ?? 0) }) });
 }
@@ -426,11 +426,13 @@ function paramsHtml(plan) {
   return `<p class="hint" style="margin:0 0 10px">${tr("params.snapshotHint")}</p>`
     + paramSections(plan).map(([title, rows]) => card(title, "", `<table class="tbl params">${rows.map(([k, v]) => `<tr><td class="l">${esc(k)}</td><td class="l">${esc(v)}</td></tr>`).join("")}</table>`)).join("");
 }
+/** #408/AK2: Line of the run picker with the end wealth; a negative one as uncovered shortfall. */
+const runPickerInfo = (info, end) => end < 0 ? tr("runPicker.infoShortfall", { info: esc(info), endTotal: fmtMoney(-end) }) : tr("runPicker.info", { info: esc(info), endTotal: fmtMoney(end) });
 /** Selection of the run (percentile) together with the values of the variations; sits above the scrolling area. */
 function runPicker(r, res) {
   const info = [pName(detailP), percentInfo(r, detailP, res.label)].filter(Boolean).join(" · ");
   return card(tr("runPicker.title"), "", `<div class="seg">${detailsOf(r).map(([p]) => `<button class="${p === detailP ? "on" : ""}" data-action="detail" data-p="${p}">${pName(p)}</button>`).join("")}</div>
     ${batchRuns()?.off?.length ? `<p class="hint" style="color:var(--warn,#b45309)">${tr("runPicker.deviates", { batchRuns: batchRuns().off.map(pName).join(", ") })}</p>` : ""}
-    <p class="computed" style="margin-bottom:0">${tr("runPicker.info", { info: esc(info), endTotal: fmtMoney(realView ? res.summary.endTotalReal : res.summary.endTotal) })}${res.summary.depleted ? ` · ${tr("runPicker.depleted", { atAge: atAge(res.summary.depleted) })}` : ""}</p>`);
+    <p class="computed" style="margin-bottom:0">${runPickerInfo(info, realView ? res.summary.endTotalReal : res.summary.endTotal)}${res.summary.depleted ? ` · ${tr("runPicker.depleted", { atAge: atAge(res.summary.depleted) })}` : ""}</p>`);
 }
 function showDetail(p) { detailP = p; bucketOpen.clear(); if (lastRun) renderResults(lastRun); }
