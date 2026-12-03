@@ -3660,6 +3660,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #404/AK2 | Person mit PK und Erwerbseinkommen über die PK-Auszahlung hinaus erhält die Warnung wie bisher (Text und Betrag); im Paar genau einmal für die Person mit PK, mit `noPensionFund: false` auch für die andere. | ☑ | **gilt** | [no_pension_fund.rs](../crates/engine/tests/no_pension_fund.rs) `issue_404_ak2_…` | 03.12.2026 ok (Test grün) |
 | #404/AK3 | Je Kriterium ein Regressionstest mit erfundenen Zahlen; Golden-Dateien unverändert. | ☑ | **gilt** | `issue_404_ak1_…`, `issue_404_ak2_…`; `make test-quiet` | 03.12.2026 ok (1621 Tests grün, Golden unverändert) |
 
+### #405 KI-Server: gleiche Bezeichnungen von Einmalbeträgen im Ereignisprotokoll anders ersetzt als in der Planung
+
+[Issue #405](https://github.com/ingen63/VivaPlan/issues/405) · geschlossen · Umsetzung: d11989a, a9ff85c · Annahme im Issue: zusätzliches Feld `entry` statt Name im `text`
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #405/AK1 | `result_get` (Ereignisliste) und `evaluate` nennen den Einmalbetrag `flows.extras[k]` «Expense k+1» wie `plan_get`, auch wenn mehrere Einträge dieselbe Bezeichnung haben (Test mit drei Beträgen «Ausbildung Kinder»). | ☑ | **gilt** (Rechenkern rechnet mit der neutralen Planung; evaluate: `entry` der Einstellung; Gegenprobe ohne Fix: Test scheitert) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_405_ak1_…` | 03.12.2026 ok (Test grün) |
+| #405/AK2 | Dasselbe in `plan_set`/`plan_apply` (`changes[].text`) und in den Prüfmeldungen: Ändert die KI `flows.extras[1].amount` bei zwei Beträgen «Reise», nennt die Antwort «Expense 2». | ☑ | **gilt** (`changes[].entry` «Expense 2», auch `plan_undo`; Prüfmeldung mit «Expense 2») | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_405_ak2_…` | 03.12.2026 ok (Test grün) |
+| #405/AK3 | Gleiche Bezeichnung über Listen hinweg (Einmalbetrag, Meilenstein und Immobilie je «Haus») ergibt je den neutralen Namen der eigenen Liste. | ☑ | **gilt** (Expense 1, Milestone 4, Property 1) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_405_ak3_…` | 03.12.2026 ok (Test grün) |
+| #405/AK4 | Kein echter Name in einer Antwort: Plan mit drei Einmalbeträgen «Ausbildung Kinder» und Person «Anna Muster»; weder «Ausbildung Kinder» noch «Anna» oder «Muster» erscheinen in `plan_get`, `evaluate`, `result_get`, `plan_validate`. Bestehende Datenschutz-Tests grün. | ☑ | **gilt** | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_405_ak4_…`; `make test-quiet` | 03.12.2026 ok (1625 Tests grün) |
+| #405/AK5 | Je Kriterium ein Regressionstest (`issue_<Nr>_akN_…`). | ☑ | **gilt** | `issue_405_ak1_…` bis `issue_405_ak4_…` | 03.12.2026 ok (4 Tests) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
