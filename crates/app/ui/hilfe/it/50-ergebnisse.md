@@ -33,7 +33,7 @@ Le simulazioni vengono ordinate secondo la loro **sostanza finale**. Il **percen
 | 50° (mediana) | metà termina meglio, metà peggio |
 | 95° e 99° percentile | casi molto buoni |
 
-La tabella indica per ogni riga la **simulazione**, ad esempio il mese d’inizio storico o il numero del percorso. Una sostanza finale **negativa** significa che il denaro **è finito prima della fine** e che in seguito si sono accumulati debiti (spese scoperte).
+La tabella indica per ogni riga la **simulazione**, ad esempio il mese d’inizio storico o il numero del percorso. Se il denaro **è finito prima della fine**, VivaPlan prosegue il calcolo sotto zero. L’app mostra quindi una sostanza finale negativa come **ammanco scoperto** (importo positivo): ciò che manca in totale da quando la sostanza è esaurita, non un debito, ma una lacuna della pianificazione. Gli immobili e la previdenza rimasti alla fine sono computati. I percentili restano ordinati secondo la sostanza finale; anche gli indicatori nominano allora l’ammanco («Sostanza finale mediana: ammanco scoperto»).
 
 **Ordine secondo la visualizzazione:** Le simulazioni sono ordinate secondo la sostanza finale della visualizzazione scelta: al **potere d’acquisto attuale** secondo quella reale, in **nominale** secondo quella nominale. L’inflazione è diversa per ogni simulazione; una simulazione con inflazione alta finisce alta in termini nominali ma bassa in termini reali. Un percentile può quindi corrispondere a **un’altra simulazione** a seconda della visualizzazione, ma in entrambe i valori crescono con il percentile. Indicatori, tabella dei percentili, vendite immobiliari, [simulazioni singole](#r-runs) e valori annuali mostrano sempre le simulazioni dell’ordine scelto; cambiando visualizzazione vengono riordinate. I risultati salvati meno recenti senza questo ordine mostrano, al potere d’acquisto attuale, la sostanza finale reale delle simulazioni dell’ordine nominale e un’avvertenza; ricalcolati, sono ordinati in termini reali.
 
@@ -213,6 +213,7 @@ Una tabella con **una riga per anno** per la simulazione scelta. Importi nella v
 | Colonne | Significato |
 |---|---|
 | Liquida, immobili, previdenza, totale | **sostanza a fine anno**: mezzi liquidi, immobili (netto), previdenza (CP, 3a), somma |
+| Ammanco scoperto | solo se in un anno manca qualcosa: quando la sostanza liquida è esaurita, VivaPlan prosegue il calcolo sotto zero. La colonna mostra l’importo non coperto da allora, **cumulato** (a fine anno); Liquida e Totale mostrano allora almeno 0. Anche il file CSV ha questa colonna, e il grafico della sostanza nomina l’ammanco al passaggio del mouse. |
 | Spese totali | **media mensile dell’anno**: spese pianificate (costo della vita dalla Sua pianificazione) più **affitto o interesse ipotecario**, ammortamento e altre spese d’alloggio degli immobili più **versamento nel pilastro 3a** |
 | Casa di cura | Solo con una [casa di cura](#f-care-home): media mensile delle spese della casa di cura dell’anno, comprese in «Spese totali» |
 | Prelievo | media mensile dell’anno: ciò che viene **prelevato** dalla sostanza (spese effettive meno reddito, prima delle imposte) |

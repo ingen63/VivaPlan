@@ -33,7 +33,7 @@ Die Läufe werden nach ihrem **Endvermögen** sortiert. Das **n-te Perzentil** i
 | 50. (Median) | die Hälfte endet besser, die Hälfte schlechter |
 | 95. und 99. Perzentil | sehr gute Fälle |
 
-Die Tabelle nennt zu jeder Zeile den **Lauf**, zum Beispiel den historischen Startmonat oder die Nummer des Pfades. Ein **negatives** Endvermögen bedeutet, dass das Geld **vor dem Ende ausging** und danach Schulden (offene Ausgaben) aufliefen.
+Die Tabelle nennt zu jeder Zeile den **Lauf**, zum Beispiel den historischen Startmonat oder die Nummer des Pfades. Ist das Geld **vor dem Ende ausgegangen**, rechnet VivaPlan unter null weiter. Ein negatives Endvermögen zeigt die App deshalb als **ungedeckten Fehlbetrag** (positiver Betrag): was seit dem Aufbrauchen insgesamt fehlt, keine Schuld, sondern eine Lücke in der Planung. Immobilien und Vorsorge am Ende sind dabei angerechnet. Die Ordnung der Perzentile folgt weiter dem Endvermögen; auch die Kennzahlen nennen dann den Fehlbetrag («Endvermögen Median: ungedeckter Fehlbetrag»).
 
 **Ordnung nach der Darstellung:** Die Läufe werden nach dem Endvermögen der gewählten Darstellung geordnet: in **heutiger Kaufkraft** nach dem realen, **nominal** nach dem nominalen Endvermögen. Die Inflation ist je Lauf verschieden; ein Lauf mit hoher Inflation endet nominal hoch, real aber tief. Ein Perzentil kann deshalb je Darstellung zu einem **anderen Lauf** gehören, die Werte steigen aber in beiden Darstellungen mit dem Perzentil. Kennzahlen, Perzentil-Tabelle, Immobilienverkäufe, [Einzelne Läufe](#r-runs) und Jahreswerte zeigen immer die Läufe der gewählten Ordnung; beim Umschalten wird neu geordnet. Ältere gespeicherte Ergebnisse ohne diese Ordnung zeigen in heutiger Kaufkraft das reale Endvermögen der nominal geordneten Läufe und einen Hinweis; neu berechnet sind sie real geordnet.
 
@@ -213,6 +213,7 @@ Eine Tabelle mit **einer Zeile pro Jahr** für den gewählten Lauf. Beträge in 
 | Spalten | Bedeutung |
 |---|---|
 | Liquid, Immobilien, Vorsorge, Total | **Vermögen am Jahresende**: liquide Mittel, Immobilien (netto), Vorsorge (PK, 3a), Summe |
+| Ungedeckter Fehlbetrag | nur, wenn in einem Jahr etwas fehlt: Ist das liquide Vermögen aufgebraucht, rechnet VivaPlan unter null weiter. Die Spalte zeigt den seither **kumulierten** Betrag, der nicht gedeckt ist (Stand am Jahresende); Liquid und Total zeigen dann mindestens 0. Auch die CSV-Datei hat diese Spalte, der Vermögensverlauf nennt den Fehlbetrag beim Daraufzeigen. |
 | Ausgaben total | **Monatsdurchschnitt des Jahres**: geplante Ausgaben (Lebenshaltung aus Ihrer Planung) plus **Miete bzw. Hypothekarzins**, Amortisation und übrige Wohnkosten der Immobilien plus **Einzahlung in die Säule 3a** |
 | Heimkosten | Nur mit [Pflegeheim](#f-care-home): Monatsdurchschnitt der Heimkosten des Jahres, in «Ausgaben total» enthalten |
 | Entnahme | Monatsdurchschnitt des Jahres: was dem Vermögen **entnommen** wird (tatsächliche Ausgaben minus Einkommen, vor Steuern) |

@@ -111,6 +111,10 @@ pub(crate) fn verdict_text(d: &Value, currency: &str) -> String {
         }
         None => String::new(),
     };
+    if let Some(gap) = crate::mcp::shortfall::verdict(d, money, currency) {
+        out.push(' ');
+        out.push_str(&gap);
+    }
     match d["next"].as_str() {
         Some("scenarios") => out.push_str(
             " Next step: variations show how strongly the result depends on spending, stock share or lump sum.",
@@ -290,6 +294,9 @@ pub(crate) fn summary_view(
     if let Some(order) = percentile_order(&d) {
         out.insert("percentileOrder".into(), json!(order));
     }
+    if let Some(note) = crate::mcp::shortfall::summary_note(&d) {
+        out.insert("shortfall".into(), json!(note));
+    }
     out.insert("digest".into(), d);
     out.insert("checks".into(), json!(result["issues"].as_array().map_or(0, Vec::len)));
     out.insert(
@@ -319,6 +326,9 @@ pub(crate) fn yearly_view(
         .collect();
     out.insert("percentile".into(), json!(pct));
     out.insert("basis".into(), json!(v.basis()));
+    if let Some(note) = crate::mcp::shortfall::yearly_note(&rows) {
+        out.insert("shortfall".into(), json!(note));
+    }
     out.insert("rows".into(), Value::Array(rows));
     Ok(())
 }

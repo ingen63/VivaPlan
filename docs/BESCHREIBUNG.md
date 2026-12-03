@@ -471,6 +471,14 @@ einem anderen Lauf gehören. Kennzahlen, Tabelle, Einzelläufe und Jahreswerte g
   Lauf, dieselbe Sicht), mit allen Steuerspalten und ohne die 3-Topf-Herleitung, gerundet wie die Tabelle. Format für
   Excel in der Schweiz: Semikolon, Dezimalpunkt, keine Tausendertrennzeichen, UTF-8 mit BOM; Kommentarzeilen nennen
   Planung, Lauf, Sicht mit Bezugsmonat und Währung, unvollständige Jahre stehen in einer eigenen Spalte.
+- **Ungedeckter Fehlbetrag (#406):** Ist das liquide Vermögen aufgebraucht, rechnet VivaPlan unverändert unter null
+  weiter. Die Darstellung zeigt statt negativem Vermögen den **ungedeckten Fehlbetrag** als positiven Betrag: in den
+  Jahreswerten und in der CSV-Datei als eigene Spalte (kumuliert seit dem Aufbrauchen, Stand am Jahresende, nominal
+  oder real; Liquid und Total dann mindestens 0), im Tooltip des Vermögensverlaufs und der Minigrafik und bei den
+  Kennzahlen: ein negatives Endvermögen (auch je Perzentil) heisst «…: ungedeckter Fehlbetrag» mit dem Betrag; die
+  Perzentile bleiben nach dem Endvermögen geordnet. Der Rechenkern liefert dazu das Feld `shortfall` der Jahreswerte und
+  `shortfallNominal`/`shortfallReal` je Endvermögen des Digests; `vivaplan mcp` (`simulation_run`, `result_get`,
+  `evaluate`) und `describe` nennen den Wert «uncovered shortfall». Steuern, Entnahmen und Erfolgsquote bleiben gleich.
 
 **Liste der Simulationen:** Jede Simulation wird mit der Planung von damals gespeichert. Der automatische Name nennt
 Planung, Renditequelle und Strategie in Kurzform (z. B. «MC hist. · 3-Topf + Guard»). Die Liste lässt sich umbenennen,

@@ -257,18 +257,18 @@ function renderResults(r) {
       const end = q => pctEnd(b, pc(q));
       body.innerHTML = verdictHtml(r, null) + `<div class="rkpis">
         ${kpi(tr("scen.successRate"), pctTxt(s.successRate), tr("results.lastsToEnd"), s.successRate >= 0.95 ? "good" : s.successRate < 0.8 ? "bad" : "")}
-        ${kpi(tr("results.endMedian"), fmtMio(end(50)), esc(percentInfo(r, 50, pc(50).label)))}
-        ${kpi(tr("results.endP5"), fmtMio(end(5)), esc(percentInfo(r, 5, pc(5).label)), end(5) > 0 ? "" : "bad")}
-        ${kpi(tr("results.endP1"), fmtMio(end(1)), esc(percentInfo(r, 1, pc(1).label)), end(1) > 0 ? "" : "bad")}
-        ${kpi(tr("fan.worstRun"), fmtMio(end(0)), esc(percentInfo(r, 0, pc(0).label)), end(0) > 0 ? "" : "bad")}
-        ${kpi(tr("results.endP95"), fmtMio(end(95)), esc(percentInfo(r, 95, pc(95).label)))}
-        ${kpi(tr("results.endP99"), fmtMio(end(99)), esc(percentInfo(r, 99, pc(99).label)))}
+        ${kpi(shortfallLabel(tr("results.endMedian"), end(50)), fmtMio(Math.abs(end(50))), esc(percentInfo(r, 50, pc(50).label)), end(50) < 0 ? "bad" : "")}
+        ${kpi(shortfallLabel(tr("results.endP5"), end(5)), fmtMio(Math.abs(end(5))), esc(percentInfo(r, 5, pc(5).label)), end(5) > 0 ? "" : "bad")}
+        ${kpi(shortfallLabel(tr("results.endP1"), end(1)), fmtMio(Math.abs(end(1))), esc(percentInfo(r, 1, pc(1).label)), end(1) > 0 ? "" : "bad")}
+        ${kpi(shortfallLabel(tr("fan.worstRun"), end(0)), fmtMio(Math.abs(end(0))), esc(percentInfo(r, 0, pc(0).label)), end(0) > 0 ? "" : "bad")}
+        ${kpi(shortfallLabel(tr("results.endP95"), end(95)), fmtMio(Math.abs(end(95))), esc(percentInfo(r, 95, pc(95).label)), end(95) < 0 ? "bad" : "")}
+        ${kpi(shortfallLabel(tr("results.endP99"), end(99)), fmtMio(Math.abs(end(99))), esc(percentInfo(r, 99, pc(99).label)), end(99) < 0 ? "bad" : "")}
         ${kpi(tr("scen.earliestDepletion"), ed ? tr("kpi.age") + ageStr(ym2i(ed[0])) : tr("results.none"), ed ? `${ymShow(ed[0])} · ${esc(msgText(ed[1]))}` : tr("results.inNoRun"), ed ? "bad" : "good")}
         ${hasProperties() ? kpi(tr("results.emergencySales"), tr("results.runsN", { runs: fmtInt(s.emergencySaleRuns) }), `${tr("results.ofRuns", { pctTxt: pctTxt(s.emergencySaleRuns / s.runs) })}${s.affordabilitySaleRuns ? tr("results.affordabilityPart", { affordabilitySaleRuns: fmtInt(s.affordabilitySaleRuns) }) : ""}`, s.emergencySaleRuns > 0 ? "bad" : "good") : ""}
         ${hasProperties() && (lastRunPlan || state).realestate.neverSell ? kpi(tr("results.unaffordableRenewals"), tr("results.runsN", { runs: fmtInt(s.unaffordableRenewalRuns || 0) }), tr("results.unaffordableRenewalsSub", { pctTxt: pctTxt((s.unaffordableRenewalRuns || 0) / s.runs) }), s.unaffordableRenewalRuns > 0 ? "bad" : "good") : ""}</div>`
         + card(tr("batch.band"), tr("batch.overRuns", { realNote: realNote() }), chartBox("mc-fan", 300, true) + FAN_LEGEND)
         + card(tr("results.endByPercentile"), realNote(), `<table class="tbl num"><tr><th class="l">${tr("results.percentile")}</th><th>${tr("scen.endWealth")}</th>${hasProperties() ? `<th class="l" title="${tr("results.salesTitle")}">${tr("results.sales")}</th>` : ""}<th class="l">${tr("scen.variation")}</th></tr>
-          ${pcts.map(p => `<tr><td class="l">${p.percent === 0 ? tr("fan.worstRun") : p.percent + "."}</td><td>${fmtInt(pctEnd(b, p))}</td>${hasProperties() ? `<td class="l">${propertySales(batchDetails(b).find(([q]) => q === p.percent)?.[1])}</td>` : ""}<td class="l">${esc(percentInfo(r, p.percent, p.label))}</td></tr>`).join("")}</table>
+          ${pcts.map(p => `<tr><td class="l">${p.percent === 0 ? tr("fan.worstRun") : p.percent + "."}</td><td>${shortfallCell(pctEnd(b, p), fmtInt)}</td>${hasProperties() ? `<td class="l">${propertySales(batchDetails(b).find(([q]) => q === p.percent)?.[1])}</td>` : ""}<td class="l">${esc(percentInfo(r, p.percent, p.label))}</td></tr>`).join("")}</table>
           <p class="hint">${oldOrder(b) ? tr("results.oldOrder") : tr("results.realPctHint")}</p>
           ${r.scenarios ? `<p class="hint">${tr("results.variationHint")}</p>` : ""}`);
       drawBatchCharts(b);

@@ -16,6 +16,7 @@ mod fit;
 mod options;
 mod privacy;
 mod session;
+mod shortfall;
 mod tools;
 
 use std::io::{BufRead, Write};

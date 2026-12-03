@@ -38,6 +38,9 @@ pub struct YearRow {
     /// Pension fund and pillar 3a.
     pub pension: f64,
     pub total: f64,
+    /// #406/AK1: Uncovered shortfall at the end of the year: what the liquid wealth lacks since it is depleted
+    /// (below 0), cumulated and positive; 0 while nothing is missing.
+    pub shortfall: f64,
     /// Monthly average: planned living costs, housing costs, care home costs (#271) and pillar 3a contributions (#52).
     pub spending: f64,
     /// #271: Monthly average of the care home costs; missing without a care home.
@@ -138,6 +141,15 @@ fn is_zero(v: &f64) -> bool {
     *v == 0.0
 }
 
+/// #406: Uncovered shortfall of a wealth value: its amount below 0, positive; 0 for a value of 0 or more.
+pub fn shortfall(wealth: f64) -> f64 {
+    if wealth < 0.0 {
+        -wealth
+    } else {
+        0.0
+    }
+}
+
 /// A run as the user interface keeps it: summary and monthly values.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
@@ -200,6 +212,7 @@ fn year_row(rs: &[MonthRecord], prev_last: Option<&MonthRecord>, start_total: f6
             last,
         ),
         total: q(Quantity::Total, last),
+        shortfall: shortfall(q(Quantity::Liquid, last)),
         spending,
         care,
         draw,
@@ -371,6 +384,26 @@ pub struct EndWealth {
     pub percent: u32,
     pub nominal: Option<f64>,
     pub real: Option<f64>,
+    /// #406/AK3: Uncovered shortfall instead of a negative end wealth (`nominal`, `real`), positive; missing when the
+    /// end wealth is not negative.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shortfall_nominal: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shortfall_real: Option<f64>,
+}
+
+impl EndWealth {
+    /// End wealth of a percentile with the uncovered shortfall of a negative value (#406).
+    fn new(percent: u32, nominal: Option<f64>, real: Option<f64>) -> Self {
+        let gap = |v: Option<f64>| v.map(shortfall).filter(|g| *g > 0.0);
+        EndWealth {
+            percent,
+            nominal,
+            real,
+            shortfall_nominal: gap(nominal),
+            shortfall_real: gap(real),
+        }
+    }
 }
 
 /// Digest of a result: key figures and the verdict.
@@ -532,11 +565,7 @@ impl StoredBatch {
         self.summary
             .percentiles
             .iter()
-            .map(|p| EndWealth {
-                percent: p.percent,
-                nominal: Some(p.end_total),
-                real: real_of(p),
-            })
+            .map(|p| EndWealth::new(p.percent, Some(p.end_total), real_of(p)))
             .collect()
     }
 }
@@ -561,11 +590,7 @@ pub fn digest(result: &StoredResult) -> Option<Digest> {
             runs: 1,
             success_rate: None,
             depleted: s.depleted,
-            end_wealth: vec![EndWealth {
-                percent: 50,
-                nominal: Some(s.end_total),
-                real: Some(s.end_total_real),
-            }],
+            end_wealth: vec![EndWealth::new(50, Some(s.end_total), Some(s.end_total_real))],
             total_at_retirement: s.total_at_retirement,
             taxes_total: Some(s.taxes_total),
             emergency_sale_runs: None,

@@ -231,7 +231,8 @@ function yearTable(run, refills = []) {
   const px = tx && vals.some(v => v.basis?.propertyTaxValue != null), wx = tx && vals.some(v => v.basis?.wealth);
   const cx = vals.some(v => v.care); // #271: column of the care home costs only with a care home
   const yx = tx && vals.some(v => v.taxYield); // #149/AK6: column of the taxable yield only with a yield
-  const cols = 12 + (cx ? 1 : 0) + (yx ? 1 : 0) + (tx ? 6 : 0) + (bx ? 2 : 0) + (px ? 1 : 0) + (wx ? 2 : 0) + (lx ? 1 : 0);
+  const sx = vals.some(v => v.shortfall > 0); // #406/AK2: column of the uncovered shortfall only with a shortfall
+  const cols = 12 + (sx ? 1 : 0) + (cx ? 1 : 0) + (yx ? 1 : 0) + (tx ? 6 : 0) + (bx ? 2 : 0) + (px ? 1 : 0) + (wx ? 2 : 0) + (lx ? 1 : 0);
   // #231/AK5: deductions from wealth with their origin as tooltip and the taxable wealth
   const wealthHeads = () => [[tr("yearTable.wealthDeductions"), tr("yearTable.wealthDeductionsTitle")], [tr("yearTable.taxableWealth"), tr("yearTable.taxableWealthTitle")]]
     .map(([head, title]) => `<th class="tx" title="${title}">${head}</th>`).join("");
@@ -268,7 +269,7 @@ function yearTable(run, refills = []) {
     const y = v.y, part = v.months < 12 ? `<span title="${tr("yearTable.partialYear", { months: v.months })}" style="color:var(--muted)">*</span>` : "";
     const rf = refillsOf(y), open = bucketOpen.has(y);
     const toggle = rf.length ? `<button class="btn ghost small bkbtn" data-action="bk-toggle" data-y="${y}" aria-expanded="${open}" title="${tr("yearTable.bucketTitle", { v: open ? tr("yearTable.bucketHide") : tr("yearTable.bucketShow") })}">${open ? "▾" : "▸"}</button>` : "";
-    return `<tr><td>${toggle}${y}${part}</td><td>${v.age.toFixed(1)}</td><td>${fmtInt(v.liquid)}</td><td>${fmtInt(v.property)}</td><td>${fmtInt(v.pension)}</td><td><b>${fmtInt(v.total)}</b></td>
+    return `<tr><td>${toggle}${y}${part}</td><td>${v.age.toFixed(1)}</td><td>${fmtInt(Math.max(0, v.liquid))}</td><td>${fmtInt(v.property)}</td><td>${fmtInt(v.pension)}</td><td><b>${fmtInt(Math.max(0, v.total))}</b></td>${sx ? `<td data-shortfall>${v.shortfall > 0 ? fmtInt(v.shortfall) : ""}</td>` : ""}
       ${cell(v.spending, true)}${cx ? `<td data-care>${Math.abs(v.care ?? 0) < 0.5 ? "" : fmtInt(v.care)}</td>` : ""}${cell(v.draw)}${cell(v.receipts, true)}<td>${rateTxt(v.rate)}</td>${cell(v.deviation)}<td>${fmtNum(v.inflation * 100, 1, 1)} %</td>
       ${yx ? `<td data-tax-yield>${Math.abs(v.taxYield ?? 0) < 0.5 ? "" : fmtInt(v.taxYield)}</td>` : ""}${tx ? `${taxableCell(v)}${taxCell(v.taxIncome)}${taxCell(v.taxWealth)}${taxCell(v.taxCapital)}${taxCell(v.taxGain)}${taxCell(v.taxTotal, true)}` : ""}${bx ? basisCells(v.basis) : ""}${px ? `<td data-property-tax-value>${v.basis?.propertyTaxValue != null ? fmtInt(v.basis.propertyTaxValue) : ""}</td>` : ""}${wx ? wealthCells(v.basis?.wealth) : ""}${lx ? `<td class="l" data-residence>${v.residence ? esc(locationText(v.residence)) : ""}</td>` : ""}</tr>`
       + (rf.length && open ? `<tr class="bk"><td colspan="${cols}" class="l">${bucketDerivation(rf)}</td></tr>` : "");
@@ -276,11 +277,11 @@ function yearTable(run, refills = []) {
   const taxHint = tx ? ` ${tr("yearTable.taxHint")}` : "";
   return `<div class="yearbar"><div class="seg"><button class="${tx ? "on" : ""}" data-action="tax-cols" aria-pressed="${tx}" title="${tr("yearTable.taxToggleTitle")}">${tx ? tr("yearTable.hideTaxes") : tr("yearTable.showTaxes")}</button></div>
     <button class="btn small" data-action="year-csv" title="${tr("yearTable.saveCsvTitle")}">${tr("yearTable.saveCsv")}</button></div>
-    <div class="tscroll"><table class="tbl num yt"><tr><th>${tr("yearTable.year")}</th><th>${tr("yearTable.age")}</th><th title="${tr("yearTable.liquidTitle")}">${tr("yearTable.liquid")}</th><th title="${tr("yearTable.propertyTitle")}">${tr("yearTable.property")}</th><th title="${tr("yearTable.pensionTitle")}">${tr("yearTable.pension")}</th><th title="${tr("yearTable.totalTitle")}">${tr("yearTable.total")}</th>
+    <div class="tscroll"><table class="tbl num yt"><tr><th>${tr("yearTable.year")}</th><th>${tr("yearTable.age")}</th><th title="${tr("yearTable.liquidTitle")}">${tr("yearTable.liquid")}</th><th title="${tr("yearTable.propertyTitle")}">${tr("yearTable.property")}</th><th title="${tr("yearTable.pensionTitle")}">${tr("yearTable.pension")}</th><th title="${tr("yearTable.totalTitle")}">${tr("yearTable.total")}</th>${sx ? `<th title="${tr("yearTable.shortfallTitle")}">${tr("yearTable.shortfall")}</th>` : ""}
       <th title="${tr("yearTable.spendingTitle")}">${tr("yearTable.spending")}</th>${cx ? `<th title="${tr("yearTable.careTitle")}">${tr("yearTable.care")}</th>` : ""}<th title="${tr("yearTable.withdrawalTitle")}">${tr("yearTable.withdrawal")}</th><th title="${tr("yearTable.incomeTitle")}">${tr("yearTable.income")}</th><th title="${tr("yearTable.rateTitle")}">${tr("yearTable.rate")}</th>
       <th title="${tr("yearTable.deviationTitle")}">${tr("yearTable.deviation")}</th><th title="${tr("yearTable.inflationTitle")}">${tr("yearTable.inflation")}</th>
       ${yx ? `<th class="tx" title="${tr("yearTable.taxYieldTitle")}">${tr("yearTable.taxYield")}</th>` : ""}${tx ? taxableHead() + taxHeads() : ""}${bx ? basisHeads() : ""}${px ? `<th class="tx" title="${tr("yearTable.propertyTaxValueTitle")}">${tr("yearTable.propertyTaxValue")}</th>` : ""}${wx ? wealthHeads() : ""}${lx ? `<th class="tx" title="${tr("yearTable.residenceTitle")}">${tr("yearTable.residence")}</th>` : ""}</tr>${rows}</table></div>
-    <p class="hint">${tr("yearTable.wealthHint", { taxHint })}</p><p class="hint taxline">${taxLine(lastRunPlan)} ${helpLink("tax-accuracy", tr("taxes.accuracyLink"))}</p>${refills.length ? `<p class="hint">${tr("yearTable.bucketsHint")}</p>${bucketHint()}` : ""}`;
+    <p class="hint">${tr("yearTable.wealthHint", { taxHint })}${sx ? ` ${tr("yearTable.shortfallHint")}` : ""}</p><p class="hint taxline">${taxLine(lastRunPlan)} ${helpLink("tax-accuracy", tr("taxes.accuracyLink"))}</p>${refills.length ? `<p class="hint">${tr("yearTable.bucketsHint")}</p>${bucketHint()}` : ""}`;
 }
 /** #108: The run the yearly values show, set when they are drawn: `{ run, runText, short }` (run description for the
  * header and the file name). */
@@ -295,7 +296,8 @@ function yearCsv(run, runText) {
   const field = s => /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   const h = k => tr(`yearTable.${k}`).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, ""); // headers without line breaks
   const cols = [[h("year"), v => v.y], [tr("csv.partialYear"), v => v.months < 12 ? v.months : ""], [h("age"), v => v.age.toFixed(1)],
-    [h("liquid"), v => int(v.liquid)], [h("property"), v => int(v.property)], [h("pension"), v => int(v.pension)], [h("total"), v => int(v.total)],
+    [h("liquid"), v => int(Math.max(0, v.liquid))], [h("property"), v => int(v.property)], [h("pension"), v => int(v.pension)], [h("total"), v => int(Math.max(0, v.total))],
+    [h("shortfall"), v => int(v.shortfall ?? 0)], // #406/AK2
     [h("spending"), v => blank(v.spending)], ...has(v => v.care) ? [[h("care"), v => blank(v.care)]] : [],
     [h("withdrawal"), v => blank(v.draw)], [h("income"), v => blank(v.receipts)], [`${h("rate")} (%)`, v => pct(v.rate)],
     [h("deviation"), v => blank(v.deviation)], [`${h("inflation")} (%)`, v => pct(v.inflation)],
@@ -335,7 +337,7 @@ function singleKpis(s) {
   const dep = s.depleted ? ym2i(s.depleted) : null;
   return `<div class="rkpis">
     ${kpi(tr("kpi.wealthAtRetire"), s.totalAtRetirement != null ? fmtMio(s.totalAtRetirement) : "–", ymShow(i2ym(refMonth(state.pension.pk.at))))}
-    ${kpi(tr("kpi.wealthAtEnd"), fmtMio(realView ? s.endTotalReal : s.endTotal), `${tr("single.ageAt", { ageStr: ageStr(endM()) })} ${realView ? tr("single.todayPower") : tr("results.nominalLower")}`, s.endTotal > 0 ? "good" : "bad")}
+    ${kpi(shortfallLabel(tr("kpi.wealthAtEnd"), realView ? s.endTotalReal : s.endTotal), fmtMio(Math.abs(realView ? s.endTotalReal : s.endTotal)), `${tr("single.ageAt", { ageStr: ageStr(endM()) })} ${realView ? tr("single.todayPower") : tr("results.nominalLower")}`, s.endTotal > 0 ? "good" : "bad")}
     ${kpi(tr("kpi.moneyLasts"), dep !== null ? tr("kpi.age") + ageStr(dep) : tr("kpi.endOk"), dep !== null ? ymShow(s.depleted) : tr("kpi.wholePeriod"), dep !== null ? "bad" : "good")}
     ${kpi(tr("single.pkPension"), fmtMoney(s.pensionFundMonthly), tr("single.pkSub", { lumpsumNet: fmtMio(s.lumpsumNet) }))}
     ${kpi(tr("single.taxesTotal"), fmtMio(s.taxesTotal), tr("single.taxesSub"))}</div>`;
@@ -368,7 +370,7 @@ function drawRunCharts(res, p) {
   const w = k => recs.map(r => rv(r, k(r)));
   Charts.time($(`#${p}-wealth`), $(`#${p}-wealth-tip`), { x, xFmt: xLabel, view: resultView(), onZoom: zoomAbs, yFmt: fmtMio, marks,
     stack: [{ color: "--c3", values: w(r => Math.max(0, r.pensionFund + r.pillar3a)) }, { color: "--c2", values: w(r => Math.max(0, r.propertyEquity)) }, { color: "--c1", values: w(r => Math.max(0, r.liquid)) }],
-    tip: i => tipHead(i) + `${tr("runTip.total", { money: fmtMoney(rv(recs[i], recs[i].total)) })}<br><span style="color:var(--c1)">■</span> ${tr("runTip.liquid", { money: fmtMoney(rv(recs[i], recs[i].liquid)) })}<br><span style="color:var(--c2)">■</span> ${tr("runTip.property", { money: fmtMoney(rv(recs[i], recs[i].propertyEquity)) })}<br><span style="color:var(--c3)">■</span> ${tr("runTip.pension", { money: fmtMoney(rv(recs[i], recs[i].pensionFund + recs[i].pillar3a)) })}` });
+    tip: i => tipHead(i) + `${tr("runTip.total", { money: fmtMoney(Math.max(0, rv(recs[i], recs[i].total))) })}${shortfallTip(rv(recs[i], recs[i].liquid))}<br><span style="color:var(--c1)">■</span> ${tr("runTip.liquid", { money: fmtMoney(Math.max(0, rv(recs[i], recs[i].liquid))) })}<br><span style="color:var(--c2)">■</span> ${tr("runTip.property", { money: fmtMoney(rv(recs[i], recs[i].propertyEquity)) })}<br><span style="color:var(--c3)">■</span> ${tr("runTip.pension", { money: fmtMoney(rv(recs[i], recs[i].pensionFund + recs[i].pillar3a)) })}` });
   Charts.time($(`#${p}-comp`), $(`#${p}-comp-tip`), { x, xFmt: xLabel, view: resultView(), onZoom: zoomAbs, yFmt: fmtMio, percent: compPercent,
     stack: [{ color: "--c3", values: w(r => r.cash) }, { color: "--c2", values: w(r => r.bonds) }, { color: "--c1", values: w(r => r.stocks) }],
     tip: i => { const r = recs[i], t = Math.max(1, r.cash + r.bonds + r.stocks), q = v => compPercent ? `${(Math.max(0, v) / t * 100).toFixed(1)} %` : fmtMoney(rv(r, v));

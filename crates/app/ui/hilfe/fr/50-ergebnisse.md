@@ -33,7 +33,7 @@ Les simulations sont triées selon leur **fortune finale**. Le **n-ième percent
 | 50e (médiane) | la moitié se termine mieux, la moitié plus mal |
 | 95e et 99e percentile | très bons cas |
 
-Le tableau indique pour chaque ligne la **simulation**, par exemple le mois de départ historique ou le numéro de la trajectoire. Une fortune finale **négative** signifie que l’argent **s’est épuisé avant la fin** et que des dettes (dépenses non couvertes) se sont ensuite accumulées.
+Le tableau indique pour chaque ligne la **simulation**, par exemple le mois de départ historique ou le numéro de la trajectoire. Si l’argent **s’est épuisé avant la fin**, VivaPlan poursuit le calcul en dessous de zéro. L’application affiche donc une fortune finale négative comme **déficit non couvert** (montant positif): ce qui manque au total depuis l’épuisement, pas une dette, mais une lacune de la planification. L’immobilier et la prévoyance restant à la fin sont pris en compte. Les percentiles restent classés selon la fortune finale; les indicateurs nomment alors aussi le déficit («Fortune finale médiane: déficit non couvert»).
 
 **Classement selon l’affichage:** Les simulations sont classées selon la fortune finale de l’affichage choisi: en **pouvoir d’achat actuel** selon la fortune finale réelle, en **nominal** selon la nominale. L’inflation diffère d’une simulation à l’autre; une simulation à forte inflation finit haut en nominal mais bas en termes réels. Un percentile peut donc correspondre à une **autre simulation** selon l’affichage, mais dans les deux affichages les valeurs croissent avec le percentile. Indicateurs, tableau des percentiles, ventes immobilières, [simulations individuelles](#r-runs) et valeurs annuelles montrent toujours les simulations du classement choisi; le changement d’affichage reclasse. Les résultats enregistrés plus anciens sans ce classement montrent, en pouvoir d’achat actuel, la fortune finale réelle des simulations du classement nominal, avec une remarque; recalculés, ils sont classés en termes réels.
 
@@ -213,6 +213,7 @@ Un tableau avec **une ligne par année** pour la simulation choisie. Montants da
 | Colonnes | Signification |
 |---|---|
 | Liquide, Immobilier, Prévoyance, Total | **fortune en fin d’année**: liquidités, immobilier (net), prévoyance (CP, 3a), somme |
+| Déficit non couvert | seulement s’il manque quelque chose une année: une fois la fortune liquide épuisée, VivaPlan poursuit le calcul en dessous de zéro. La colonne montre le montant non couvert depuis, **cumulé** (en fin d’année); Liquide et Total affichent alors au moins 0. Le fichier CSV contient aussi cette colonne, et le graphique de la fortune nomme le déficit au survol. |
 | Total des dépenses | **moyenne mensuelle de l’année**: dépenses planifiées (coût de la vie selon votre planification) plus **loyer ou intérêts hypothécaires**, amortissement et autres frais de logement des biens immobiliers plus **versement au pilier 3a** |
 | EMS | Seulement avec un [EMS](#f-care-home): moyenne mensuelle des frais d’EMS de l’année, compris dans «Total des dépenses» |
 | Prélèvement | moyenne mensuelle de l’année: ce qui est **prélevé** sur la fortune (dépenses effectives moins revenus, avant impôts) |

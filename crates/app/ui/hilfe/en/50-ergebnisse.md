@@ -33,7 +33,7 @@ The runs are sorted by their **final wealth**. The **nth percentile** is the fin
 | 50th (median) | half end better, half worse |
 | 95th and 99th percentile | very good cases |
 
-For every row, the table names the **run**, for example the historical start month or the number of the path. A **negative** final wealth means that the money **ran out before the end** and debts (unpaid spending) accumulated afterwards.
+For every row, the table names the **run**, for example the historical start month or the number of the path. If the money **ran out before the end**, VivaPlan computes on below zero. The app therefore shows a negative final wealth as an **uncovered shortfall** (positive amount): what has been missing in total since the wealth was depleted, not a debt but a gap in the plan. Real estate and pension assets at the end are taken into account. The percentiles stay ordered by the final wealth; the key figures then name the shortfall too («Final wealth median: uncovered shortfall»).
 
 **Order by the view:** The runs are ordered by the final wealth of the chosen view: in **today's purchasing power** by the real, **nominal** by the nominal final wealth. Inflation differs from run to run; a run with high inflation ends high nominally but low in real terms. A percentile may therefore belong to a **different run** in each view, but in both views the values rise with the percentile. Key figures, percentile table, property sales, [single runs](#r-runs) and yearly values always show the runs of the chosen order; switching orders them anew. Older saved results without this order show, in today's purchasing power, the real final wealth of the runs in the nominal order and a notice; computed again, they are ordered in real terms.
 
@@ -213,6 +213,7 @@ A table with **one row per year** for the chosen run. Amounts in the project cur
 | Columns | Meaning |
 |---|---|
 | Liquid, Real estate, Pension assets, Total | **wealth at year end**: liquid assets, real estate (net), pension assets (PK, 3a), sum |
+| Uncovered shortfall | only if something is missing in a year: once the liquid wealth is depleted, VivaPlan computes on below zero. The column shows the amount not covered since then, **cumulated** (at year end); Liquid and Total then show at least 0. The CSV file has this column too, and the wealth chart names the shortfall when you point at it. |
 | Total spending | **monthly average of the year**: planned spending (living expenses from your plan) plus **rent or mortgage interest**, amortization and other housing costs of the real estate plus **pillar 3a contributions** |
 | Care home | Only with a [care home](#f-care-home): monthly average of the care home costs of the year, included in “Total spending” |
 | Withdrawal | monthly average of the year: what is **withdrawn** from wealth (actual spending minus income, before taxes) |

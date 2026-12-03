@@ -100,6 +100,7 @@ Wörter in Grossbuchstaben nicht.
 | Vermögen | `wealth` | `Wealth` |
 | Gesamtvermögen | `total` | `end_total`, `start_total` |
 | liquides Vermögen | `liquid` | |
+| ungedeckter Fehlbetrag | `shortfall` | englisch im KI-Server «uncovered shortfall» (#406) |
 | Aktien | `stocks` | einzelner Wert `stock` |
 | Obligationen | `bonds` | einzelner Wert `bond` |
 | Cash, Bargeld | `cash` | |

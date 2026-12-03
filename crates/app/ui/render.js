@@ -283,12 +283,12 @@ function renderKpis() {
   const mini = $("#asideMini");
   if (mini) mini.textContent = !s ? tr("kpi.preview") : `${tr("kpi.moneyLasts")} ${s.depleted !== null ? tr("kpi.age") + ageStr(s.depleted) : tr("kpi.endOk")}`;
   if (!s) { k.innerHTML = `<div class="kpi bad"><div class="k">${tr("kpi.preview")}</div><div class="v">–</div><div class="s">${previewError ? tr("kpi.seeValidation") : tr("kpi.computing")}</div></div>`; return; }
-  const last = s.total[s.total.length - 1], e = endM();
+  const last = s.total[s.total.length - 1], gap = s.shortfall?.[s.shortfall.length - 1] || 0, e = endM();
   k.innerHTML = `
     <div class="kpi"><div class="k">${tr("kpi.wealthAtRetire")}</div><div class="v">${s.totalAtRetire != null ? fmtMio(s.totalAtRetire) : "–"}</div><div class="s">${ymShow(i2ym(s.retireM))}</div></div>
-    <div class="kpi ${last > 0 ? "good" : "bad"}"><div class="k">${tr("kpi.wealthAtEnd")}</div><div class="v">${fmtMio(last)}</div><div class="s">${tr("kpi.ageNominal", { e: ageStr(e) })}</div></div>
+    <div class="kpi ${last > 0 && !gap ? "good" : "bad"}"><div class="k">${shortfallLabel(tr("kpi.wealthAtEnd"), -gap)}</div><div class="v">${fmtMio(gap || last)}</div><div class="s">${tr("kpi.ageNominal", { e: ageStr(e) })}</div></div>
     <div class="kpi ${s.depleted !== null ? "bad" : "good"}"><div class="k">${tr("kpi.moneyLasts")}</div><div class="v">${s.depleted !== null ? tr("kpi.age") + ageStr(s.depleted) : tr("kpi.endOk")}</div><div class="s">${s.depleted !== null ? ymShow(i2ym(s.depleted)) : tr("kpi.wholePeriod")}</div></div>
-    <div class="kpi"><div class="k">${tr("kpi.minLiquid")}</div><div class="v">${fmtMio(s.minLiquid)}</div><div class="s">${tr("kpi.ageAt", { minLiquidM: ageStr(s.minLiquidM) })}</div></div>`;
+    <div class="kpi"><div class="k">${s.minLiquid < 0 ? tr("kpi.maxShortfall") : tr("kpi.minLiquid")}</div><div class="v">${fmtMio(Math.abs(s.minLiquid))}</div><div class="s">${tr("kpi.ageAt", { minLiquidM: ageStr(s.minLiquidM) })}</div></div>`;
 }
 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -324,7 +324,7 @@ function renderChart(svgSel, tipSel, s) {
     const i = clamp(Math.round((px - L) / (W - L - Rr) * (n - 1)), 0, n - 1), hov = svg.querySelector("#hov");
     hov.setAttribute("x1", x(i)); hov.setAttribute("x2", x(i)); hov.setAttribute("visibility", "visible");
     const tip = $(tipSel); tip.style.display = "block";
-    tip.innerHTML = `${tr("chart.tip", { ymShow: ymShow(i2ym(s.m[i])), ageStr: ageStr(s.m[i]), money: fmtMoney(s.total[i]) })}<br><span style="color:var(--c1)">■</span> ${tr("chart.liquid", { money: fmtMoney(s.liquid[i]) })}<br><span style="color:var(--c2)">■</span> ${tr("chart.property", { money: fmtMoney(s.prop[i]) })}<br><span style="color:var(--c3)">■</span> ${tr("chart.pension", { money: fmtMoney(s.pk[i]) })}`;
+    tip.innerHTML = `${tr("chart.tip", { ymShow: ymShow(i2ym(s.m[i])), ageStr: ageStr(s.m[i]), money: fmtMoney(s.total[i]) })}${shortfallTip(-(s.shortfall?.[i] || 0))}<br><span style="color:var(--c1)">■</span> ${tr("chart.liquid", { money: fmtMoney(s.liquid[i]) })}<br><span style="color:var(--c2)">■</span> ${tr("chart.property", { money: fmtMoney(s.prop[i]) })}<br><span style="color:var(--c3)">■</span> ${tr("chart.pension", { money: fmtMoney(s.pk[i]) })}`;
     const left = x(i) * r.width / W; tip.style.left = (left > r.width / 2 ? left - tip.offsetWidth - 10 : left + 10) + "px"; tip.style.top = "8px";
   };
   svg.onmouseleave = () => { $(tipSel).style.display = "none"; svg.querySelector("#hov")?.setAttribute("visibility", "hidden"); };

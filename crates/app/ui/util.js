@@ -91,6 +91,14 @@ function incomeYearly(m) {
 const taxRounded = m => m && typeof m === "object" && m.params && typeof m.params.tax === "number"
   ? { ...m, params: { ...m.params, tax: roundTax(m.params.tax) } } : m;
 function fmtMio(v) { return Math.abs(v) >= 1e6 ? tr("fmt.mio", { v: fmtNum(v / 1e6, 2) }) : `${fmtInt(v / 1000)}k`; }
+/** #406: Once the liquid wealth is depleted the engine computes on below 0; the display names a negative wealth as
+ * uncovered shortfall with the positive amount. Label of a key figure `label` with the wealth `v`. */
+const shortfallLabel = (label, v) => v < 0 ? tr("shortfall.kpi", { label }) : label;
+/** #406: Table cell of a wealth `v` formatted with `fmt`; a negative one as uncovered shortfall. */
+const shortfallCell = (v, fmt) => v < 0
+  ? `<span class="shortfall" data-shortfall title="${tr("shortfall.title")}">${tr("shortfall.value", { money: fmt(-v) })}</span>` : fmt(v);
+/** #406: Line of a chart tooltip with the uncovered shortfall of the liquid wealth `liquid` (empty without). */
+const shortfallTip = liquid => liquid < 0 ? `<br><span style="color:var(--err)">${tr("shortfall.tip", { money: fmtMoney(-liquid) })}</span>` : "";
 /** Share as a percentage without sign (0.05 → «5»). */
 const fmtPct = v => fmtNum(v * 100, 3);
 /** Share as a percentage with at most one decimal place and the sign (0.05 → «5 %»). */

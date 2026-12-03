@@ -462,3 +462,25 @@ fn issue_405_ak4_no_real_name_in_an_answer() {
     }
     assert!(all.contains("Expense 3"), "{all}");
 }
+
+/// #406/AK3: simulation_run, result_get (summary, yearly) and evaluate name a negative wealth «uncovered shortfall».
+// slow: computes the example plan
+#[test]
+fn issue_406_ak3_server_names_the_uncovered_shortfall() {
+    let mut s = session_405(&[], false);
+    let plan = &mut s.plans[0].plan;
+    plan["returns"]["source"] = json!("fixed");
+    plan["scenarios"]["sweeps"] = json!([]);
+    plan["flows"]["spending"] = json!(40_000);
+    let run = answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    assert!(run.contains("the uncovered shortfall is CHF"), "{run}");
+    assert!(run.contains("\"shortfallNominal\""), "{run}");
+    let yearly = answer(&mut s, "result_get", json!({ "result": "r1", "view": "yearly" }));
+    assert!(yearly.contains("Column shortfall: uncovered shortfall"), "{yearly}");
+    let experiment = json!({
+        "metrics": [{ "name": "end", "quantity": "total", "reduce": "atEnd", "aggregate": { "kind": "mean" } }],
+        "vary": [{ "path": "flows.spending", "values": [40_000, 41_000] }],
+    });
+    let e = answer(&mut s, "evaluate", json!({ "plan": "p1", "experiment": experiment }));
+    assert!(e.contains("(end) are an uncovered shortfall"), "{e}");
+}

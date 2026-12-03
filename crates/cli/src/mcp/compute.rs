@@ -267,7 +267,10 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
                 let id = s.add_result(&p.plan_id, "evaluate", kept);
                 let mut result = out["result"].clone();
                 if let Some(o) = result.as_object_mut() {
-                    o.insert("hints".into(), Value::Array(texts(&out["result"]["hints"])));
+                    let mut hints = texts(&out["result"]["hints"]);
+                    // #406/AK3: negative wealth is an uncovered shortfall
+                    hints.extend(super::shortfall::evaluate_hint(&out["result"]).map(Value::from));
+                    o.insert("hints".into(), Value::Array(hints));
                 }
                 in_app_terms(s, &p.plan_id, &exp, &mut result)?;
                 Ok(Answer::results(json!({

@@ -187,11 +187,12 @@ const TICK_KINDS = ["mortgageRenewal", "mortgageRepayment", "amortizationSwitch"
 
 /** Brings the engine result into the form used by charts and displays. */
 function adapt(r) {
-  const out = { m: [], liquid: [], prop: [], pk: [], total: [], pots: [], events: [], p3a: [], label: r.label };
+  const out = { m: [], liquid: [], prop: [], pk: [], total: [], shortfall: [], pots: [], events: [], p3a: [], label: r.label };
   for (const x of r.records) {
     out.pots.push([x.cash, x.bonds, x.stocks]);
     const liquid = Math.max(0, x.liquid), prop = Math.max(0, x.propertyEquity), pk = x.pensionFund + x.pillar3a;
     out.m.push(ym2i(x.month)); out.liquid.push(liquid); out.prop.push(prop); out.pk.push(pk); out.total.push(liquid + prop + pk);
+    out.shortfall.push(Math.max(0, -x.liquid)); // #406: uncovered shortfall once the liquid wealth is depleted
   }
   // #131: basis of the income tax per tax year (only plans with deductions)
   // #241: with the price index of December for the additional amount (prices of the start) in the details of a row
