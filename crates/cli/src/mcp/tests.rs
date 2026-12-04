@@ -1,11 +1,19 @@
 use super::*;
 
+/// #416/AK1: Settings with the language German, so texts in the words of the app do not depend on `LC_ALL`,
+/// `LC_MESSAGES` and `LANG` of the environment.
+fn german() -> Map<String, Value> {
+    let mut settings = Map::new();
+    settings.insert("language".into(), json!("de"));
+    settings
+}
+
 fn server() -> Server {
     let lib = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/data");
     Server::new(Session::new(
         crate::AppData {
             library: Some(lib),
-            settings: Map::new(),
+            settings: german(),
         },
         false,
     ))
@@ -311,7 +319,7 @@ fn session_405(labels: &[&str], names: bool) -> Session {
     let lib = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/data");
     let data = crate::AppData {
         library: Some(lib),
-        settings: Map::new(),
+        settings: german(),
     };
     let mut s = Session::new(data, names);
     answer(&mut s, "plan_open", json!({ "example": true }));
