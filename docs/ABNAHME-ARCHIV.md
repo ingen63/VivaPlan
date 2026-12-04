@@ -3790,6 +3790,25 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #412/AK7 | Texte in vier Sprachen, Hilfe (KI-Anbindung) nachgeführt. | ☑ | **gilt** | e2e AK7, `make ui-texts`, `hilfe/*/60-referenz.md` | 03.12.2026 ok (e2e, Durchsicht) |
 | #412/AK8 | Rust- und e2e-Tests zu den Fällen von AK1–AK6. | ☑ | **gilt** | 12 Rust-, 14 e2e-Tests (#412, #384) | 03.12.2026 ok (Prüflauf); echter Dialog von Claude Desktop nicht geprüft |
 
+### #416 MCP-Test hängt von der Sprache der Umgebung ab (macOS rot)
+
+[Issue #416](https://github.com/ingen63/VivaPlan/issues/416) · geschlossen · Umsetzung: 6ec8fec
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #416/AK1 | MCP-Unit-Tests mit Texten in den Worten der App legen Deutsch fest und bestehen unabhängig von `LC_ALL`, `LC_MESSAGES`, `LANG`. | ☑ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `german()`, `issue_405_ak3_…` | 04.12.2026 ok (70 Tests mit `en_US.UTF-8` grün) |
+| #416/AK2 | Nächtlicher Lauf «Test quality» unter macOS wieder grün. | ☑ | **gilt** | `tests-os (macos-latest)` | 04.12.2026 ok (Run 47315014886, von Hand gestartet, grün) |
+
+### #417 Versionsprüfung lehnt Release-Kandidaten (rc) ab
+
+[Issue #417](https://github.com/ingen63/VivaPlan/issues/417) · geschlossen · Umsetzung: 9071705
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #417/AK1 | Versionsprüfungen in `e2e/unit/docs.test.js` lassen `x.y.z`, `-beta.N` und `-rc.N` zu, sonst nichts; `make ui-unit` mit 1.0.0-rc.1 grün. | ☑ | **gilt** | `e2e/unit/docs.test.js` #417/AK1 | 04.12.2026 ok (52 Tests grün) |
+| #417/AK2 | Changelog-Prüfung lässt `Version 1.0.0-rc.N` zu und schliesst 1.1.x weiter aus. | ☑ | **gilt** | `e2e/unit/docs.test.js` #417/AK2 | 04.12.2026 ok (Durchsicht, Test grün) |
+| #417/AK3 | Job `ui-unit` in «Test quality» wieder grün. | ☑ | **gilt** | `ui-unit` | 04.12.2026 ok (Run 47307322707) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
