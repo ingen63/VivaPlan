@@ -118,7 +118,7 @@ test("README: the package table links the files of one release, the same in all 
     }
   }
   assert.equal(versions.size, 1, `one version in all README: ${[...versions]}`);
-  assert.match([...versions][0], /^\d+\.\d+\.\d+(-beta\.\d+)?$/);
+  assert.match([...versions][0], /^\d+\.\d+\.\d+(-(beta|rc)\.\d+)?$/); // #417/AK1
 });
 
 test("#93/AK1, #93/AK3: all places name the same program version, the changelog starts with it", () => {
@@ -131,7 +131,7 @@ test("#93/AK1, #93/AK3: all places name the same program version, the changelog 
     "crates/app/package.json": JSON.parse(read("crates/app/package.json")).version,
   };
   const v = versions["Cargo.toml"];
-  assert.match(v, /^\d+\.\d+\.\d+(-beta\.\d+)?$/); // Pre-release versions only as «-beta.N»
+  assert.match(v, /^\d+\.\d+\.\d+(-(beta|rc)\.\d+)?$/); // #417/AK1: pre-release versions only as «-beta.N» or «-rc.N»
   for (const [f, x] of Object.entries(versions)) assert.equal(x, v, f);
   // Cargo.lock: the own packages carry the same version
   for (const lock of ["Cargo.lock", "fuzz/Cargo.lock"]) {
@@ -143,8 +143,9 @@ test("#93/AK1, #93/AK3: all places name the same program version, the changelog 
   const heads = [...read("CHANGELOG.md").matchAll(/^## (.+)$/gm)].map(m => m[1]).filter(h => h !== "Nächste Version");
   assert.ok(heads[0].startsWith(`Version ${v}`), `top section: ${heads[0]}`);
   assert.equal(heads.at(-1), "Version 0.8.0: erster öffentlicher Stand");
-  // Since 0.8.0 (restart of the numbering) only 0.8.x and 1.0.0-beta.N; no entries of the earlier project (1.1.x).
-  assert.ok(heads.every(h => /^Version (0\.8\.\d+|1\.0\.0-beta\.\d+)\b/.test(h)), "no entries for earlier versions (1.1.x)");
+  // Since 0.8.0 (restart of the numbering) only 0.8.x, 1.0.0-beta.N and 1.0.0-rc.N (#417/AK2); no entries of the
+  // earlier project (1.1.x).
+  assert.ok(heads.every(h => /^Version (0\.8\.\d+|1\.0\.0-(beta|rc)\.\d+)\b/.test(h)), "no entries for earlier versions (1.1.x)");
   assert.equal(fs.existsSync(path.join(ROOT, "docs/release-notes-1.1.3.md")), false);
 });
 
