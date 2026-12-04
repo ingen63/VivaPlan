@@ -3790,6 +3790,30 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #412/AK7 | Texte in vier Sprachen, Hilfe (KI-Anbindung) nachgeführt. | ☑ | **gilt** | e2e AK7, `make ui-texts`, `hilfe/*/60-referenz.md` | 03.12.2026 ok (e2e, Durchsicht) |
 | #412/AK8 | Rust- und e2e-Tests zu den Fällen von AK1–AK6. | ☑ | **gilt** | 12 Rust-, 14 e2e-Tests (#412, #384) | 03.12.2026 ok (Prüflauf); echter Dialog von Claude Desktop nicht geprüft |
 
+### #413 Test-Agent durch Hooks begrenzen
+
+[Issue #413](https://github.com/ingen63/VivaPlan/issues/413) · geschlossen · Umsetzung: bf510da, Wächter seit f248f2f im Plugin `dev-agents` (#414)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #413/AK1 | `agent_guard.py` lehnt im Agenten Write/Edit ausserhalb der Testpfade ab (Exit 2, Grund auf stderr); erlaubte Produktiv- und Build-Dateien gehen. | ☑ | **gilt** (Skript seit #414 im Plugin) | Plugin `tests/test_agent_guard.py` (Hooks, ConfigExamples) | 04.12.2026 ok (48 Plugin-Tests grün; Hook simuliert: Testdatei und `sim.rs` erlaubt, `docs/`, `.github/`, `/etc` abgelehnt) |
+| #413/AK2 | Bash nur aus der Freigabeliste; `git checkout/stash/reset/clean/push`, `--amend`, `git add -A`, `rm -r`, `curl` abgelehnt, auch zusammengesetzt und in `$(…)`. | ☑ | **gilt** | Plugin `tests/test_agent_guard.py` (Segments, ConfigExamples) | 04.12.2026 ok (Hook simuliert: alle genannten mit Exit 2, `cargo nextest`, `git add <Datei>` erlaubt) |
+| #413/AK3 | Beim Beenden Vergleich mit dem Stand beim ersten Aufruf, einmal Bericht über Produktiv- oder fremde Dateien; ältere Änderungen zählen nicht. | ☑ | **gilt** | Plugin `tests/test_agent_guard.py` (`test_stop_*`) | 04.12.2026 ok (Tests grün) |
+| #413/AK4 | `maxTurns` gesetzt; `tools:` ohne Web und Agent. | ☑ | **gilt** | `.claude/agents/rust-test-agent.md` | 04.12.2026 ok (Durchsicht: `maxTurns: 120`, `tools: Read, Write, Edit, Bash, Grep, Glob`) |
+| #413/AK5 | Tests der Beispiele und Hooks im temporären Repo, in den Make-Zielen der Tool-Tests. | ☑ | **überholt durch #414**: Tests im Plugin, im Projekt `make dev-agents-config` in `make test-quiet` | Plugin-Tests, `make dev-agents-config` | 04.12.2026 ok (beide grün) |
+
+### #414 Prüfschranken aus dem Plugin dev-agents
+
+[Issue #414](https://github.com/ingen63/VivaPlan/issues/414) · geschlossen · Umsetzung: f248f2f
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #414/AK1 | `test_weakening.py` und `agent_guard.py` laufen aus dem Plugin; Kopien und ihre Tests im Projekt entfernt, Konfiguration in `.claude/dev-agents/`. | ☑ | **gilt** | Plugin `hooks/hooks.json` | 04.12.2026 ok (Durchsicht: keine Kopien unter `.claude/hooks/`, `tools/`; zwei JSON in `.claude/dev-agents/`) |
+| #414/AK2 | Wächter greift nur im Test-Agenten des Projekts (`agents`, `agent_type`); Agentendatei ohne eigene Hooks. | ☑ | **gilt** | Plugin `test_main_session_and_other_agents_pass` | 04.12.2026 ok (Hook simuliert: `git stash` in Hauptsession und `Explore` frei, im Test-Agenten abgelehnt; Kopf ohne `hooks:`) |
+| #414/AK3 | `make dev-agents-config` prüft die Beispiele, läuft in den Tool-Tests, ohne Plugin übersprungen mit Meldung. | ☑ | **gilt** | `make dev-agents-config` | 04.12.2026 ok (grün; mit `DEV_AGENTS=/nonexistent` Meldung und Exit 0) |
+| #414/AK4 | `.claude/settings.json` kennt den Marktplatz und aktiviert `dev-agents@projekte`; `claude plugin list` zeigt es aktiviert. | ☑ | **gilt** | `claude plugin list` | 04.12.2026 ok (Scope project, enabled) |
+| #414/AK5 | ADR zu Test-Abschwächung nennt die neue Prüfstelle. | ☑ | **gilt** | `docs/adr/0007-tests-nicht-abschwaechen.md` | 04.12.2026 ok (Durchsicht) |
+
 ### #416 MCP-Test hängt von der Sprache der Umgebung ab (macOS rot)
 
 [Issue #416](https://github.com/ingen63/VivaPlan/issues/416) · geschlossen · Umsetzung: 6ec8fec
