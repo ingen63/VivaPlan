@@ -3833,6 +3833,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #417/AK2 | Changelog-Prüfung lässt `Version 1.0.0-rc.N` zu und schliesst 1.1.x weiter aus. | ☑ | **gilt** | `e2e/unit/docs.test.js` #417/AK2 | 04.12.2026 ok (Durchsicht, Test grün) |
 | #417/AK3 | Job `ui-unit` in «Test quality» wieder grün. | ☑ | **gilt** | `ui-unit` | 04.12.2026 ok (Run 47307322707) |
 
+### #418 Funde von Code Scanning in der Oberfläche beheben
+
+[Issue #418](https://github.com/ingen63/VivaPlan/issues/418) · geschlossen · Umsetzung: 78f3b22
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #418/AK1 | CSV-Kopfzeilen ohne Entfernen von Tags per regulärem Ausdruck (`<br>` als Leerzeichen, Rest `textContent`), Zeichen für Zeichen gleich. | ☑ | **gilt** | `e2e/ui-csv.spec.js` (#108) | 05.12.2026 ok (4 Tests grün; Kopfzeilen aller Sprachen nur mit `<br>`) |
+| #418/AK2 | e2e liest die Kopfzeilen über den Textinhalt statt `innerHTML` und regulären Ausdruck; Vergleich gleich streng. | ☑ | **gilt** | `e2e/ui-csv.spec.js` #418/AK2 | 05.12.2026 ok (grün) |
+| #418/AK3 | `setPath` nur über eigene Eigenschaften (`Object.hasOwn`), Prototypkette abgelehnt. | ☑ | **gilt** | `e2e/unit/util.test.js` #418/AK3 | 05.12.2026 ok (53 Unit-Tests grün) |
+| #418/AK4 | Nach dem CodeQL-Lauf auf `main` Alerts 5, 13, 14 behoben, kein neuer Fund. | ☑ | **gilt** | CodeQL | 05.12.2026 ok (Lauf 47544014121, keine offenen Alerts) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
