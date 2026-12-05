@@ -286,6 +286,14 @@ function yearTable(run, refills = []) {
 /** #108: The run the yearly values show, set when they are drawn: `{ run, runText, short }` (run description for the
  * header and the file name). */
 let yearExport = null;
+/** #418: Text of a translation with markup as the table shows it, without its tags: `<br>` becomes a space, the rest is the
+ * text content of the DOM (no tag removal with a regular expression, code scanning js/incomplete-multi-character-sanitization). */
+function htmlText(html) {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  t.content.querySelectorAll("br").forEach(br => br.replaceWith(" "));
+  return t.content.textContent;
+}
 /** #108: CSV of the yearly values as the table shows them (same run and view, same rounding), always with the tax
  * columns and without the 3-pot derivation. For Excel in Switzerland: semicolon, decimal point, no thousands separator;
  * the app writes it as UTF-8 with BOM. */
@@ -294,7 +302,7 @@ function yearCsv(run, runText) {
   const int = v => String(Math.round(v) || 0), blank = v => Math.abs(v ?? 0) < 0.5 ? "" : int(v), tax = v => blank(roundTax(v));
   const pct = v => v == null ? "" : Number.isNaN(v) ? "–" : (v * 100).toFixed(1);
   const field = s => /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  const h = k => tr(`yearTable.${k}`).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, ""); // headers without line breaks
+  const h = k => htmlText(tr(`yearTable.${k}`)); // headers without line breaks
   const cols = [[h("year"), v => v.y], [tr("csv.partialYear"), v => v.months < 12 ? v.months : ""], [h("age"), v => v.age.toFixed(1)],
     [h("liquid"), v => int(Math.max(0, v.liquid))], [h("property"), v => int(v.property)], [h("pension"), v => int(v.pension)], [h("total"), v => int(Math.max(0, v.total))],
     [h("shortfall"), v => int(v.shortfall ?? 0)], // #406/AK2

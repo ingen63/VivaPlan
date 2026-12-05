@@ -21,9 +21,11 @@ function parse(text) {
  *  marker of the partial year). */
 const tableOf = page => page.evaluate(() => {
   const t = document.querySelector("#resultsBody table.yt");
+  // #418/AK2: header text from the DOM (<br> as a space) instead of innerHTML and a regular expression
+  const text = th => { const c = th.cloneNode(true); c.querySelectorAll("br").forEach(br => br.replaceWith(" ")); return c.textContent.trim(); };
   const norm = s => s.replace(/[▸▾*]/g, "").replace(/[’']/g, "").replace(/\s*%$/, "").trim();
   const rows = [...t.querySelectorAll("tr")].filter(r => r.querySelector("td") && !r.classList.contains("bk"));
-  return { head: [...t.querySelectorAll("tr:first-child th")].map(th => th.innerHTML.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").trim()), rows: rows.map(r => [...r.querySelectorAll("td")].map(td => norm(td.textContent))) };
+  return { head: [...t.querySelectorAll("tr:first-child th")].map(text), rows: rows.map(r => [...r.querySelectorAll("td")].map(td => norm(td.textContent))) };
 });
 /** AK3: every column of the table has the same values in the CSV (rates and inflation with the suffix « (%)»). */
 function sameAsTable(csv, table) {

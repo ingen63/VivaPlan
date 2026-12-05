@@ -137,14 +137,18 @@ function taxAt(table, x, multiplier) {
 // ---------- Paths and file names ----------
 /** Value under a dot path («a.b.0.c»); if a link is missing: undefined. */
 function getPath(obj, path) { return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj); }
-/** Sets the value under a dot path; the links before it must exist. Keys of the prototype chain are refused
- *  (code scanning js/prototype-pollution-utility). */
+/** Sets the value under a dot path; the links before it must exist as own properties. Keys of the prototype chain are
+ *  refused (#418, code scanning js/prototype-pollution-utility). */
 function setPath(obj, path, v) {
   const ks = path.split(".");
-  if (ks.some(k => k === "__proto__" || k === "constructor" || k === "prototype")) throw new Error(`invalid path: ${path}`);
   let o = obj;
-  for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
-  o[ks[ks.length - 1]] = v;
+  for (let i = 0; i < ks.length; i++) {
+    const k = ks[i];
+    if (k === "__proto__" || k === "constructor" || k === "prototype") throw new Error(`invalid path: ${path}`);
+    if (i === ks.length - 1) { o[k] = v; return; }
+    if (o == null || !Object.hasOwn(o, k)) throw new Error(`invalid path: ${path}`);
+    o = o[k];
+  }
 }
 const baseName = p => String(p || "").split(/[\\/]/).pop();
 /** Display name of a time series: without folder, the internal prefix «library:» and the extension «.csv». */

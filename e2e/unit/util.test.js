@@ -95,6 +95,17 @@ test("setPath refuses keys of the prototype chain (code scanning js/prototype-po
   assert.equal({}.polluted, undefined);
 });
 
+test("#418/AK3: setPath only goes through own properties and refuses the prototype chain", () => {
+  for (const path of ["__proto__.x", "constructor.prototype.x", "a.__proto__.x", "a.prototype", "toString.x", "a.missing.x"])
+    assert.throws(() => u.setPath({ a: {} }, path, 1), /invalid path/);
+  assert.equal({}.x, undefined);
+  assert.equal(Object.prototype.x, undefined);
+  const o = { a: { b: [{ c: 1 }] } };
+  u.setPath(o, "a.b.0.c", 7);
+  u.setPath(o, "a.n", 2);
+  assert.deepEqual(o, { a: { b: [{ c: 7 }], n: 2 } });
+});
+
 test("file names: baseName and seriesShort", () => {
   assert.equal(u.baseName("/x/y/Planung.vplan"), "Planung.vplan");
   assert.equal(u.baseName("C:\\x\\Planung.vplan"), "Planung.vplan");
