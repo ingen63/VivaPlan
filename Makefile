@@ -1,4 +1,4 @@
-.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config
+.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config mutants-excludes
 test:        ; cargo nextest run --workspace
 # #160: dieselben Tests, aber nur Fehlschläge, langsame Tests und die Zusammenfassung (für Claude Code: wenig Kontext)
 QUIET = --status-level fail --final-status-level slow --hide-progress-bar --cargo-quiet
@@ -8,7 +8,7 @@ QUIET = --status-level fail --final-status-level slow --hide-progress-bar --carg
 # #188: Release Notes in vier Sprachen gegen CHANGELOG.md, samt Tests des Skripts
 # #63: Tests des Werkzeugs für die Steuerdatei (tools/steuerdaten)
 # #316: keine eingebetteten Testblöcke über 100 Zeilen in crates/*/src (Ausnahmen in tools/check_test_blocks.py)
-test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_check_test_blocks.py tools/test_git_hooks.py tools/test_ki_durchsicht.py tools/test_ki_durchsicht_lauf.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py && $(MAKE) -s dev-agents-config
+test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_check_test_blocks.py tools/test_git_hooks.py tools/test_ki_durchsicht.py tools/test_ki_durchsicht_lauf.py tools/test_check_mutants_excludes.py && python3 tools/check_mutants_excludes.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py && $(MAKE) -s dev-agents-config
 # #316/AK5: Unit-Tests in <modul>/tests.rs statt eingebettet; meldet Testblöcke über 100 Zeilen, samt Tests des Skripts
 test-blocks: ; python3 -m unittest discover -s tools -p 'test_check_test_blocks.py' && python3 tools/check_test_blocks.py
 # #316/AK2: Referenzrechnung (Beispielplanung, Bootstrap, Seed 42, 50'000 Läufe): Median über 5 Läufe, Spitzenspeicher
@@ -44,6 +44,8 @@ coverage-diff:
 # stehen in .cargo/mutants.toml
 mutants:     ; cargo mutants --workspace -j 8 --no-shuffle
 mutants-diff:; git diff origin/main...HEAD > /tmp/pr.diff && cargo mutants --in-diff /tmp/pr.diff
+# #421: Jeder Ausschluss in .cargo/mutants.toml trifft mindestens einen Mutanten (läuft auch in test-quiet)
+mutants-excludes:; python3 -m unittest discover -s tools -p 'test_check_mutants_excludes.py' && python3 tools/check_mutants_excludes.py
 proptest:    ; PROPTEST_CASES=10000 cargo nextest run --workspace -E 'test(/proptest/)'
 fuzz:        ; cd fuzz && for t in $$(cargo +nightly fuzz list); do mkdir -p corpus/$$t; s=; [ -d seeds/$$t ] && s=seeds/$$t; cargo +nightly fuzz run $$t corpus/$$t $$s -- -max_total_time=60; done
 quality:     ; ./tools/test-quality.sh

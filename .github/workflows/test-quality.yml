@@ -417,6 +417,10 @@ jobs:
             exit 2
           fi
           exit "$status"
+      # #421: Ausschlüsse, die nach einem Umbau keinen Mutanten mehr treffen (einmal je Lauf, nach den Mutanten)
+      - name: Mutanten-Ausschlüsse prüfen
+        if: ${{ !cancelled() && matrix.shard == 0 }}
+        run: python3 tools/check_mutants_excludes.py
       - name: Mutations-Zusammenfassung
         if: ${{ !cancelled() }}
         run: |

@@ -46,8 +46,6 @@ exclude_re = [
     "montecarlo\\.rs:\\d+:41: replace - with \\+ in Bootstrap<'_>::path",
     # Ziel 2 ohne geplante Ausgaben: median / 0 ergibt ±∞ oder NaN, max(0) macht daraus in beiden Fällen 0.
     "optimize\\.rs:\\d+:41: replace > with >= in Metrics::violation",
-    # Schwankung: Ausgangswerte von genau 1e-9 kommen nicht vor (Jahreskonsum ist 0 oder mindestens Rappenbeträge).
-    "optimize\\.rs:\\d+:26: replace > with >= in path_stats",
     # Mustersuche: Die Schrittweite 0.2 / 2^k ist nie genau 0.01. #419: seit #400 in optimize/search.rs.
     "optimize/search\\.rs:\\d+:16: replace > with >= in search",
     # #419: Die Stufen enden vor der Pensionierung; ein zusätzlicher Eintrag im Monat der Pensionierung (`<=`) fällt in
@@ -63,9 +61,9 @@ exclude_re = [
     "sim/property\\.rs:\\d+:37: replace \\|\\| with && in Run<'a>::after_sales",
     # Kauf «nach Verkauf» entfällt: Ohne Immobilie im Besitz ist der Monat nach dem Verkauf schon vorgemerkt; mit einer
     # Immobilie im Besitz setzt die anschliessende Prüfung im selben Monat die Vormerkung zurück (ohne Folgen).
-    # Ausnahme von der offenen Zeile: Spalte und Funktion treffen auch andere Bedingungen in after_sales; verschiebt sich
-    # die Zeile, erscheint der Mutant wieder und der Eintrag wird nachgeführt.
-    "sim/property\\.rs:158:20: delete ! in Run<'a>::after_sales",
+    # #421: Die Bedingung ist `!self.props.iter().any(|p| p.active)` nach einem entfallenen Kauf; Spalte 20 trifft in
+    # after_sales nur sie (vorher feste Zeile 158, weil Spalte 20 auch andere Bedingungen traf).
+    "sim/property\\.rs:\\d+:20: delete ! in Run<'a>::after_sales",
     # Amortisation 0: Es kommen 0 Franken dazu (Schätzung, laufende Kosten, Quartalszahlung).
     "sim/mortgage\\.rs:\\d+:34: replace > with >= in Run<'a>::running_estimate",
     "sim/property\\.rs:\\d+:26: replace > with >= in Run<'a>::tranche_month",
@@ -97,15 +95,16 @@ exclude_re = [
     # --- Simulation (sim/), Grenzfälle ---
     # Tragbarkeit bei der Erneuerung: Vermögen nach der Einmalzahlung genau 0 bzw. genau auf dem Notverkaufskriterium.
     "sim/mortgage\\.rs:\\d+:30: replace < with <= in Run<'a>::renewal_obstacle",
-    "sim/mortgage\\.rs:\\d+:62: replace < with <= in Run<'a>::renewal_obstacle",
+    # #421: zweite Bedingung (Reserve nach der Einmalzahlung), seit #365 in Spalte 49 statt 62.
+    "sim/mortgage\\.rs:\\d+:49: replace < with <= in Run<'a>::renewal_obstacle",
     # Kauf: Vermögen genau gleich den Eigenmitteln.
     "sim/mortgage\\.rs:\\d+:19: replace < with <= in Run<'a>::try_buy",
     # Phase 8: Topf 1 genau 0 (≤ statt <).
     "sim/buckets\\.rs:\\d+:42: replace < with <= in Run<'a>::bucket_step",
     # C1: Rundungstoleranz −0.005 statt +0.005.
     "sim/buckets\\.rs:\\d+:49: delete - in Run<'a>::cover_payments",
-    # Guardrails: Vermögen genau 0, Rate genau gleich Start- bzw. Grenzrate.
-    "sim/withdrawal\\.rs:\\d+:50: replace > with >= in Run<'a>::update_budget",
+    # Guardrails: Rate genau gleich Start- bzw. Grenzrate. #421: Der Eintrag für «Vermögen genau 0» (Spalte 50) ist
+    # entfernt; seit #239 endet update_budget ohne liquides Vermögen vorher (`liquid <= 0.0`), die Bedingung gibt es nicht mehr.
     "sim/withdrawal\\.rs:\\d+:73: replace > with >= in Run<'a>::update_budget",
     "sim/withdrawal\\.rs:\\d+:25: replace > with >= in Run<'a>::update_budget",
     "sim/withdrawal\\.rs:\\d+:32: replace < with <= in Run<'a>::update_budget",
@@ -135,8 +134,9 @@ exclude_re = [
     "calibrate\\.rs:\\d+:46: replace < with <= in bootstrap_years",
     # Wohnanteil: Die Schutzgrenze von 1000 Perioden wird nie erreicht. Eine Periode, die genau im Startmonat beginnt, ist
     # im Zweig davor erledigt (m > start statt >=); ohne Abbruch (==) findet die Schleife danach keinen Treffer mehr.
-    "housing\\.rs:\\d+:54: replace < with <= in start_housing",
-    "housing\\.rs:\\d+:30: replace > with (==|>=) in start_housing",
+    # #421: Die Schleife steht seit #264 in start_costs (start_housing ruft sie auf).
+    "housing\\.rs:\\d+:54: replace < with <= in start_costs",
+    "housing\\.rs:\\d+:30: replace > with (==|>=) in start_costs",
     # JST: BIP mal Bevölkerung ist in den Daten nie genau 0.
     "jst\\.rs:\\d+:49: replace > with >= in JstData::gdp_weight",
     # Ein Eintrag genau bei `from` ist schon als at(from) enthalten.
@@ -150,8 +150,8 @@ exclude_re = [
     "upgrade\\.rs:\\d+:21: replace match guard .* with false in pillar3a",
     "upgrade\\.rs:\\d+:49: replace \\|\\| with && in pillar3a",
     "upgrade\\.rs:\\d+:62: replace \\* with [+/] in pillar3a",
-    # Prüfung: Eine indirekte Amortisation von 0 erhöht das Maximum nicht.
-    "validate\\.rs:843:32: replace > with >= in check",
+    # Prüfung: Eine indirekte Amortisation von 0 erhöht das Maximum nicht. #421: seit #317 in validate/realestate.rs.
+    "validate/realestate\\.rs:\\d+:24: replace > with >= in check_periods",
 
     # --- #124, Grenzfälle ---
     # Säule 3a: Wunschbetrag genau Guthaben + 0.005, Rest genau 0.005 (Rundungstoleranz).
@@ -161,14 +161,16 @@ exclude_re = [
     "strategy\\.rs:\\d+:24: replace > with >= in weight_issue",
     # Alter genau auf der Grenze ± 1e-9 (Import und Prüfung).
     "upgrade\\.rs:\\d+:30: replace (< with <=|> with >=) in milestones",
-    "validate\\.rs:352:(20: replace < with <=|39: replace > with >=) in check",
-    # Prüfung: Wohnanteil, Maximalbetrag der 3a mit indirekter Amortisation (Rundungstoleranz 0.005).
-    "validate\\.rs:406:26: replace < with <= in check",
-    "validate\\.rs:1104:40: replace > with >= in check",
-    "validate\\.rs:1202:21: replace > with >= in check",
-    # #152, grosse Säule 3a: Einzahlung genau 20 % des Erwerbseinkommens + 0.005; Kapital der Pensionskasse genau 0.005.
-    "validate\\.rs:\\d+:18: replace > with >= in large_pillar3a_over_income",
-    "validate\\.rs:1232:29: replace > with >= in check",
+    # #421: seit #317 in validate/pension.rs.
+    "validate/pension\\.rs:\\d+:(16: replace < with <=|35: replace > with >=) in check_milestone_limits",
+    # Prüfung: Wohnanteil, Maximalbetrag der 3a mit indirekter Amortisation (Rundungstoleranz 0.005). #421: seit #317
+    # in validate/flows.rs und validate/pillar3a.rs.
+    "validate/flows\\.rs:\\d+:22: replace < with <= in check_spending_covers_housing",
+    "validate/pillar3a\\.rs:\\d+:38: replace > with >= in check_account",
+    "validate/pillar3a\\.rs:\\d+:21: replace > with >= in check_indirect_only",
+    # #152, grosse Säule 3a: Einzahlung genau 20 % des Erwerbseinkommens + 0.005. #421: seit #317 in validate/pillar3a.rs;
+    # der Eintrag zum Kapital der Pensionskasse ist entfernt (die Warnung gibt es seit #253 nicht mehr).
+    "validate/pillar3a\\.rs:\\d+:18: replace > with >= in large_pillar3a_over_income",
     # #106, App (`crates/app/src/main.rs`, seit #397 auch `plans.rs`, `files.rs`, `menu.rs`): Die folgenden Mutanten betreffen Aufrufe, die erst eine laufende Anwendung mit
     # Fenster, Betriebssystem-Dialog oder Ereignisschleife auslöst. Die Mock-Runtime von Tauri (`tauri::test`) kann sie nicht
     # erzeugen (`request_exit` ist dort nicht umgesetzt, `ExitRequestApi` hat keinen öffentlichen Konstruktor). Die
@@ -185,7 +187,8 @@ exclude_re = [
     # Betriebssystem-Dateidialoge (`NativeDialogs`): öffnen ein echtes Fenster; die Auswahl ist über `FakeDialogs` getestet.
     "files\\.rs:\\d+:\\d+: replace <impl Dialogs for NativeDialogs<R>>::(pick_file|pick_files|save_file) -> .* with .*",
     # Menü der echten Anwendung: Tauri gibt das Tastenkürzel eines Eintrags nicht zurück; Tabellen und Kürzel sind getestet.
-    "menu\\.rs:\\d+:\\d+: delete ! in submenu",
+    # #421: Die Bedingung steht seit #397 in add_entries.
+    "menu\\.rs:\\d+:\\d+: delete ! in add_entries",
     "menu\\.rs:\\d+:\\d+: replace install_menu -> .* with .*",
     # Start der echten Anwendung (Fenster aus der Konfiguration, Dialoge, Menü): nur mit laufender Ereignisschleife.
     "main\\.rs:\\d+:\\d+: replace setup_app -> .* with .*",
@@ -207,7 +210,8 @@ exclude_re = [
     "api\\.rs:\\d+:\\d+: replace match guard m\\.file_type\\(\\)\\.is_symlink\\(\\) with true in write_atomic",
     # Speichergrenze: Die Prüfung kommt erst nach «Ende nach Start», es gibt also immer mindestens einen Monat; mit
     # months = 0 wäre das Produkt 0 und die Bedingung ebenfalls falsch.
-    "validate\\.rs:209:19: replace > with >= in check",
+    # #421: seit #317 in validate/household.rs.
+    "validate/household\\.rs:\\d+:19: replace > with >= in check_paths_memory",
     # --- #162, Grenzfälle ---
     # Fallende Steuer: Der Satz der letzten Zeile einer Gruppe liegt genau um die Toleranz EPS (1e-12) unter dem der
     # ersten; bei gerechneten Sätzen kommt das nicht vor.
@@ -232,7 +236,8 @@ exclude_re = [
     "i18n\\.rs:\\d+:(45: replace && with \\|\\||83: replace == with !=) in pick",
     # Menü «Ansicht → Sprache»: muda baut Menüs unter macOS nur im Hauptthread, auch mit der Mock-Runtime (wie
     # `install_menu`); die Einträge sind in `language_entries` getestet.
-    "main\\.rs:\\d+:14: replace == with != in language_menu",
+    # #421: seit #397 in menu.rs.
+    "menu\\.rs:\\d+:14: replace == with != in language_menu",
     # #270, Beta-Token: Beim Zusammensetzen der Bits für base64url überschneiden sich die Teile nie; | und ^ ergeben
     # dasselbe.
     "beta\\.rs:\\d+:40: replace \\| with \\^ in base64url",
