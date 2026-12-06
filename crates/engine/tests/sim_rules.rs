@@ -1798,6 +1798,19 @@ fn issue_367_ak2_proceeds_go_into_bucket_3_despite_a_follow_up_purchase() {
     assert_eq!((buy.property.as_str(), buy.month), ("B", ym(2030, 6)));
 }
 
+/// #419/AK1: The interest due with the emergency sale in the look-ahead C is booked late (`late_bookings`) and still
+/// counts as housing costs in the ledger of the month: the change of the total wealth equals the flows of the ledger.
+#[test]
+fn issue_419_ak1_ledger_counts_the_late_interest_of_the_emergency_sale() {
+    let r = run(issue_367_plan(false, "2061-11"));
+    assert_eq!(issue_367_sale(&r).month, ym(2030, 5));
+    let (april, may) = (rec(&r, 2030, 4), rec(&r, 2030, 5));
+    // Interest of April and May (2 × 300'000 × 2 % / 12), as in the record of the month
+    close(may.ledger.housing, 1_000.0, "Wohnkosten im Monatsbuch");
+    close(may.ledger.housing, may.housing, "Monatsbuch wie Monatszeile");
+    close(may.total - april.total, may.ledger.sum(), "Vermögensänderung = Flüsse");
+}
+
 // ---------------------------------------------------------------------------------------------
 // #369: interest before the first mortgage period
 // ---------------------------------------------------------------------------------------------

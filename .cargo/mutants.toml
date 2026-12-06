@@ -48,8 +48,11 @@ exclude_re = [
     "optimize\\.rs:\\d+:41: replace > with >= in Metrics::violation",
     # Schwankung: Ausgangswerte von genau 1e-9 kommen nicht vor (Jahreskonsum ist 0 oder mindestens Rappenbeträge).
     "optimize\\.rs:\\d+:26: replace > with >= in path_stats",
-    # Mustersuche: Die Schrittweite 0.2 / 2^k ist nie genau 0.01.
-    "optimize\\.rs:\\d+:16: replace > with >= in search",
+    # Mustersuche: Die Schrittweite 0.2 / 2^k ist nie genau 0.01. #419: seit #400 in optimize/search.rs.
+    "optimize/search\\.rs:\\d+:16: replace > with >= in search",
+    # #419: Die Stufen enden vor der Pensionierung; ein zusätzlicher Eintrag im Monat der Pensionierung (`<=`) fällt in
+    # set_from_retirement, dem einzigen Aufrufer, wieder weg (Einträge ab der Pensionierung werden gestrichen).
+    "optimize/adjust\\.rs:\\d+:13: replace < with <= in course_as_steps",
 
     # --- Simulation (sim/), gleichwertig ---
     # Folgekauf und Käufe «nach Verkauf»: «attempted» deckt «active» und «done» ab (gekauft oder entfallen heisst immer
@@ -111,8 +114,9 @@ exclude_re = [
     # Aufgebraucht: Rundungstoleranz 0.005 (≤ statt <).
     "sim/month\\.rs:\\d+:20: replace < with <= in Run<'a>::evaluate",
     # --- #124 (voller Lauf vom 16.11.2026), gleichwertig ---
-    # Säule 3a: Eine Einzahlung von 0 erhöht das Guthaben um 0.
-    "sim/pillar3a\\.rs:\\d+:33: replace > with >= in Run<'a>::pillar3a",
+    # Säule 3a: Eine Einzahlung von 0 erhöht das Guthaben um 0. #419: Die Bedingung steht seit #365 in
+    # p3a_contribution (sim/mortgage.rs); auch die Notfallprüfung zählt dann 0 dazu.
+    "sim/mortgage\\.rs:\\d+:48: replace > with >= in Run<'a>::p3a_contribution",
     # Korrelation: Die Abweichungen vom Mittelwert summieren sich zu 0; (x + mx)·(y − my) und (x − mx)·(y + my) ergeben
     # dieselbe Kovarianz.
     "calibrate\\.rs:\\d+:(52|63): replace - with \\+ in corr",
