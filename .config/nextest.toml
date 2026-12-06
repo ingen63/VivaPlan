@@ -39,10 +39,14 @@ slow-timeout = { period = "120s", terminate-after = 15 }
 #  - goal_two_report_is_sorted_..., goal_two_needs_a_property_...: Optimierung mit Ziel 2 (viele Pfade)
 #  - fixed_parameters_keep_the_plan_value_...: Optimierung mit Bandbreiten (viele Pfade)
 #  - proptest_plans_monte_carlo_...: zufällige Planungen mit Monte Carlo und Zeitreihen (#85, rund 3 s)
+#  - #420: issue_204_ak1_..., issue_204_ak3_...: Optimierung mit festen Grenzen bei VPW und Endowment (lokal 19–21 s)
+#  - #420: issue_197_ak5_compare_...: Vergleich von Strategien mit vollen Läufen (lokal rund 10 s)
+#  - #420: issue_219_ak1_measures_microseconds_..., bench_measures_runs: Leistungsmessungen (prüfen keine Rechenregel)
+#  #420: Gemessen am 6.12.2026 lokal (10 Kerne): Testlauf vorher rund 61 s, ohne diese fünf rund 33 s.
 [profile.mutants]
 retries = 0
 fail-fast = true            # der erste fehlschlagende Test genügt, der Mutant ist erkannt
 # #116: höchstens 4 Testprozesse je Job (sonst so viele wie Kerne). Ein Mutant, der Speicher ohne Ende anfordert, trifft
 # alle laufenden Tests eines Jobs; mit der Speichergrenze je Prozess (engine::test_alloc, 1,5 GB) bleibt ein Job unter 6 GB.
 test-threads = 4
-default-filter = 'not (test(mutated_plans_never_crash) | test(bench_measures_one_run_for_each_source) | test(statistics_are_stable_across_path_counts) | test(parametric_paths_are_finite_and_plausible) | test(progress_counts_and_cancel_stops_simulation_and_optimization) | test(plan_uses_library_reference) | test(goal_two_report_is_sorted_by_emergency_share) | test(goal_two_needs_a_property_and_a_sensible_minimum) | test(fixed_parameters_keep_the_plan_value_and_varied_ones_stay_in_their_range) | test(proptest_plans_monte_carlo_keep_books_balanced))'
+default-filter = 'not (test(mutated_plans_never_crash) | test(bench_measures_one_run_for_each_source) | test(statistics_are_stable_across_path_counts) | test(parametric_paths_are_finite_and_plausible) | test(progress_counts_and_cancel_stops_simulation_and_optimization) | test(plan_uses_library_reference) | test(goal_two_report_is_sorted_by_emergency_share) | test(goal_two_needs_a_property_and_a_sensible_minimum) | test(fixed_parameters_keep_the_plan_value_and_varied_ones_stay_in_their_range) | test(proptest_plans_monte_carlo_keep_books_balanced) | test(issue_204_ak1_vpw_and_endowment_list_both_limits_as_fixed_parameters) | test(issue_204_ak3_adopting_vpw_or_endowment_keeps_the_limits_of_the_plan) | test(issue_197_ak5_compare_gives_the_figures_of_run) | test(issue_219_ak1_measures_microseconds_per_run) | test(bench_measures_runs))'

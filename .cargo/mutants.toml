@@ -239,10 +239,14 @@ exclude_re = [
 ]
 
 # #43: Laufzeit begrenzen. Das Zeitlimit eines Mutanten ist max(Mindestzeit, Dauer des unveränderten Testlaufs × Faktor).
-# Der Testlauf mit dem Profil «mutants» dauert wenige Sekunden; mit Mindestzeit 60 s und Faktor 1 gilt faktisch eine feste
-# Höchstdauer von 1 Minute (#116: vorher 120 s; eine Endlosschleife belastet den Rechner so nur halb so lange). Ein Timeout zählt als erkannt (Endlosschleife). Mutationsläufe verwenden das nextest-Profil «mutants» (.config/nextest.toml) ohne die schweren Tests.
+# Ein Timeout zählt als erkannt (Endlosschleife). Mutationsläufe verwenden das nextest-Profil «mutants»
+# (.config/nextest.toml) ohne die schweren Tests. #116: Mindestzeit 60 s (vorher 120 s).
+# #420: Der Testlauf dauert nicht mehr wenige Sekunden, sondern lokal rund 33 s und auf dem Runner von GitHub 37–60 s
+# (gemessen 6.12.2026, vor dem Ausschluss weiterer schwerer Tests). Mit Faktor 1 lag die Grenze kaum über der normalen
+# Dauer; zwei gleichzeitige Mutanten (-j 2) überschritten sie oft ohne Endlosschleife (rund 390 Timeouts in einem Lauf).
+# Faktor 3 lässt Platz für die Last paralleler Mutanten; eine echte Endlosschleife kostet dafür bis zu 3 Testläufe.
 minimum_test_timeout = 60.0
-timeout_multiplier = 1.0
+timeout_multiplier = 3.0
 additional_cargo_test_args = ["--profile", "mutants"]
 
 # #43: eigenes Build-Profil (Cargo.toml, [profile.mutants]): ohne Debug-Informationen und mit leichter Optimierung.

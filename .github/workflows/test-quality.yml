@@ -345,10 +345,15 @@ jobs:
     # Mutanten bei rund 75 s je Mutant, mit 4 Teilen rund 2½ Stunden je Teil; eine Woche des ganzen Workspace könnte die
     # 6-Stunden-Grenze eines Jobs überschreiten, daher nur der Rechenkern. App und Kommandozeile prüft der volle Lauf von
     # Hand (`mutation-full.yml`, `make mutants`). Ein Pull Request mutiert wie bisher alle geänderten Rust-Zeilen.
+    # #420: Am 6.12.2026 ergab eine Woche Änderungen rund 4100 Mutanten (1030 je Teil); nach 3½ Stunden waren die Teile
+    # bei 550–750 und hätten die 6-Stunden-Grenze überschritten (rund 180 Mutanten pro Stunde je Teil, dazu rund 390
+    # Timeouts, weil die Zeitgrenze kaum über der Testdauer lag). Deshalb 8 Teile (öffentliches Repository: die Minuten
+    # der Standard-Runner kosten nichts) und Zeitgrenze relativ zur Testdauer (.cargo/mutants.toml). Ein Teil mit mehr
+    # als 800 Mutanten (rund 4 Stunden) meldet den Umfang vor dem Start; Ersatz ist der volle Lauf von Hand.
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     runs-on: ubuntu-24.04      # cargo-mutants braucht glibc 2.39 (22.04 hat 2.35)
     timeout-minutes: 360       # #202: Höchstwert eines Jobs bei GitHub
     steps:
@@ -386,15 +391,23 @@ jobs:
             [ -n "$base" ] || base="HEAD~1"
             paths='crates/engine/*.rs'
           fi
-          echo "Basis für den Vergleich: $base, Dateien \`$paths\` (Teil ${{ matrix.shard }} von 4)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Basis für den Vergleich: $base, Dateien \`$paths\` (Teil ${{ matrix.shard }} von 8)" >> "$GITHUB_STEP_SUMMARY"
           # Nur Rust-Dateien: cargo mutants kann den Kopf einer umbenannten Markdown-Datei mit Umlaut nicht lesen
           # (git setzt den Pfad in Anführungszeichen mit Oktalcodes).
           git diff "$base"...HEAD -- "$paths" > pr.diff
           if ! grep -q '\.rs$' <(git diff --name-only "$base"...HEAD -- "$paths"); then
             echo "Keine Rust-Änderungen – keine Mutanten." >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
+          # #420: Umfang vor dem Start prüfen (eine Woche mit sehr vielen Änderungen passt nicht in die Grenze)
+          count=$(cargo mutants --in-diff pr.diff --no-shuffle --shard ${{ matrix.shard }}/8 --list | wc -l)
+          echo "Mutanten in diesem Teil: $count" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$count" -gt 800 ]; then
+            msg="Teil ${{ matrix.shard }} hat $count Mutanten (über 800, rund 4 Stunden); er kann die 6-Stunden-Grenze überschreiten. Ersatz: make mutants lokal oder mutation-full.yml von Hand (docs/TESTS.md)."
+            echo "::warning::$msg"
+            echo "**Warnung:** $msg" >> "$GITHUB_STEP_SUMMARY"
+          fi
           status=0
-          cargo mutants --in-diff pr.diff --no-shuffle -j 2 --shard ${{ matrix.shard }}/4 || status=$?
+          cargo mutants --in-diff pr.diff --no-shuffle -j 2 --shard ${{ matrix.shard }}/8 || status=$?
           # #159: Ein Timeout zählt als erkannt (docs/TESTS.md, Endlosschleife). cargo mutants endet bei Timeouts mit
           # Code 3, auch wenn es zusätzlich nicht erkannte Mutanten gibt (dann ebenfalls 3, sonst 2). Massgebend ist
           # deshalb die Zahl der nicht erkannten Mutanten; andere Codes (z. B. 4, Basislauf rot) bleiben Fehler.
@@ -409,7 +422,7 @@ jobs:
         run: |
           f=local/mutants.out/outcomes.json
           [ -f "$f" ] || exit 0
-          jq -r '"### Mutation testing (Teil ${{ matrix.shard }} von 4)\ncaught: \(.caught)  missed: \(.missed)  timeout: \(.timeout)  unviable: \(.unviable)"' "$f" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"### Mutation testing (Teil ${{ matrix.shard }} von 8)\ncaught: \(.caught)  missed: \(.missed)  timeout: \(.timeout)  unviable: \(.unviable)"' "$f" >> "$GITHUB_STEP_SUMMARY"
           if [ -s local/mutants.out/missed.txt ]; then
             echo '#### Nicht erkannte Mutanten' >> "$GITHUB_STEP_SUMMARY"
             sed 's/^/- /' local/mutants.out/missed.txt >> "$GITHUB_STEP_SUMMARY"
