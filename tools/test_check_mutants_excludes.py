@@ -4,9 +4,11 @@ Usage: python3 -m unittest discover -s tools -p 'test_check_mutants_excludes.py'
 """
 import contextlib
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -57,6 +59,19 @@ class CheckMutantsExcludes(unittest.TestCase):
 
     def test_issue_421_ak3_no_entries_no_findings(self):
         self.assertEqual(check.unmatched([], NAMES.splitlines()), [])
+
+    def test_issue_421_lists_the_mutants_without_colors(self):
+        # CI sets CARGO_TERM_COLOR=always; colored names matched no entry (run 47819542960)
+        calls = []
+
+        def run(args, **kwargs):
+            calls.append(args)
+            return subprocess.CompletedProcess(args, 0, stdout=NAMES, stderr="")
+
+        with mock.patch.object(check.shutil, "which", return_value="/bin/cargo-mutants"), \
+                mock.patch.object(check.subprocess, "run", run):
+            self.assertEqual(check.list_mutants(), NAMES.splitlines())
+        self.assertEqual(calls[0][-2:], ["--colors", "never"])
 
 
 if __name__ == "__main__":

@@ -39,7 +39,8 @@ def list_mutants() -> list[str]:
     if shutil.which("cargo-mutants") is None:
         sys.exit("cargo-mutants fehlt (cargo install cargo-mutants); Prüfung der Ausschlüsse nicht möglich.")
     out = subprocess.run(
-        ["cargo", "mutants", "--workspace", "--list", "--no-config"],
+        # without colors: CI sets CARGO_TERM_COLOR=always, the escape codes would break every match
+        ["cargo", "mutants", "--workspace", "--list", "--no-config", "--colors", "never"],
         cwd=ROOT,
         capture_output=True,
         text=True,
