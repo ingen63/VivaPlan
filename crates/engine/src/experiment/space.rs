@@ -41,10 +41,30 @@ fn tidy(x: f64) -> f64 {
     (x * 1e12).round() / 1e12
 }
 
+/// Index of the last value of a range [from, to, step]; 0 for a range without a valid step (step 0, negative or
+/// not finite), which the check reports.
+fn last_index([from, to, step]: [f64; 3]) -> u64 {
+    let n = ((to - from) / step + 1e-9).floor();
+    if n.is_finite() && n > 0.0 {
+        n as u64
+    } else {
+        0
+    }
+}
+
+/// Value number `i` of a range [from, to, step].
+fn step_value([from, _, step]: [f64; 3], i: u64) -> f64 {
+    tidy(from + i as f64 * step)
+}
+
 /// Values of a range [from, to, step].
-pub(super) fn steps([from, to, step]: [f64; 3]) -> Vec<f64> {
-    let n = ((to - from) / step + 1e-9).floor() as usize;
-    (0..=n).map(|i| tidy(from + i as f64 * step)).collect()
+pub(super) fn steps(r: [f64; 3]) -> Vec<f64> {
+    (0..=last_index(r)).map(|i| step_value(r, i)).collect()
+}
+
+/// Last value of a range [from, to, step], without listing the values before it.
+pub(super) fn last_step(r: [f64; 3]) -> f64 {
+    step_value(r, last_index(r))
 }
 
 /// Number of variants of the grid (saturating).
@@ -55,7 +75,7 @@ pub(super) fn count(vary: &[Variation]) -> u128 {
         } else if let Some(v) = &d.values {
             v.len() as u128
         } else if let Some(r) = d.range {
-            steps(r).len() as u128
+            u128::from(last_index(r)) + 1
         } else {
             1
         };

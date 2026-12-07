@@ -130,3 +130,20 @@ fn issue_401_ak2_messages_of_evaluate_unchanged() {
         assert_eq!(got, want, "{case}");
     }
 }
+
+/// #423/AK3: Values, last value and count of a range at the limits: noise of the binary fractions removed, equal
+/// bounds give one value, a count above u64 saturates instead of overflowing.
+#[test]
+fn issue_423_ak3_range_values_and_count_at_the_limits() {
+    let range = |r: [f64; 3]| -> Vec<Variation> {
+        serde_json::from_value(serde_json::json!([ { "path": "wealth.stockShare", "range": r } ])).unwrap()
+    };
+    assert_eq!(space::steps([0.1, 0.3, 0.1]), [0.1, 0.2, 0.3]);
+    assert_eq!(space::last_step([0.1, 0.3, 0.1]), 0.3);
+    assert_eq!(space::count(&range([0.1, 0.3, 0.1])), 3);
+    assert_eq!(space::steps([0.0, 1.0, 1.0]), [0.0, 1.0]);
+    assert_eq!(space::steps([0.0, 0.0, 1.0]), [0.0]);
+    assert_eq!(space::last_step([0.0, 1.0, 0.25]), 1.0);
+    assert_eq!(space::count(&range([0.0, 1e30, 1.0])), u128::from(u64::MAX));
+    assert_eq!(space::count(&range([0.0, 1.0, 0.0])), 1);
+}

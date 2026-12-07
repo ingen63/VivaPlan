@@ -90,8 +90,25 @@ fn issue_422_ak2_range_needs_three_entries() {
     assert_eq!(errors(vary(json!([0.1, 0.2]))), ["experiment_items_count"]);
     assert_eq!(errors(vary(json!([0.1, 0.2, 0.1, 0.4]))), ["experiment_items_count"]);
     assert!(!errors(vary(json!([0.1, 0.2, 0.1]))).contains(&"experiment_items_count"));
-    // a negative step is wrong; a step of 0 crashes the count of the variants (new issue, see #422)
+    // a negative step is wrong; a step of 0 too (#423, below)
     assert_eq!(errors(vary(json!([0.1, 0.2, -0.1]))), ["experiment_range_invalid"]);
+}
+
+/// #423/AK1: A range with step 0 is reported as wrong instead of crashing the count of the variants, also with
+/// equal bounds.
+#[test]
+fn issue_423_ak1_range_with_step_zero_is_invalid() {
+    let vary = |r: Value| json!({ "vary": [ { "path": "wealth.stockShare", "range": r } ] });
+    assert_eq!(errors(vary(json!([0.1, 0.2, 0.0]))), ["experiment_range_invalid"]);
+    assert_eq!(errors(vary(json!([0.2, 0.2, 0.0]))), ["experiment_range_invalid"]);
+}
+
+/// #423/AK2: A range with a tiny step is counted without listing its values: a billion variants are too many
+/// for the grid (before, the check listed all values and needed gigabytes of memory).
+#[test]
+fn issue_423_ak2_tiny_step_is_counted_without_listing_the_values() {
+    let exp = json!({ "vary": [ { "path": "wealth.stockShare", "range": [0.0, 1.0, 1e-9] } ] });
+    assert_eq!(errors(exp), ["experiment_too_many_variants"]);
 }
 
 /// #422/AK2: A group stands alone: with a path, a form or an offset the variation is wrong.

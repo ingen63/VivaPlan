@@ -245,7 +245,7 @@ fn check_vary(base: &Value, vary: &[Variation], at: &str, known: &BTreeSet<Strin
             if !(from <= to && step > 0.0 && step.is_finite() && from.is_finite() && to.is_finite()) {
                 out.push(msg!(experiment_range_invalid, path = format!("{here}.range")));
             } else {
-                for (j, v) in [from, *steps(r).last().unwrap_or(&from)].into_iter().enumerate() {
+                for (j, v) in [from, last_step(r)].into_iter().enumerate() {
                     check_value(base, &format!("{here}.range[{j}]"), path, &json!(v), out);
                 }
             }
