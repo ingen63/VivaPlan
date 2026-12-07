@@ -45,7 +45,8 @@ fn tidy(x: f64) -> f64 {
 /// not finite), which the check reports.
 fn last_index([from, to, step]: [f64; 3]) -> u64 {
     let n = ((to - from) / step + 1e-9).floor();
-    if n.is_finite() && n > 0.0 {
+    // `as` turns a negative count into 0 and caps a huge one at u64::MAX
+    if n.is_finite() {
         n as u64
     } else {
         0
