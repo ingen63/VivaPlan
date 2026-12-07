@@ -245,6 +245,23 @@ exclude_re = [
     # #270: Das Feature beta-token ist bis 1.0.0 standardmässig an; «required → true» ist im Standard-Build gleichwertig
     # (der Test issue_270_ak11_… fängt «→ false»).
     "beta\\.rs:\\d+:5: replace required -> bool with true",
+    # #422: Liquidität genau −0.005 ist die Toleranz selbst; «<» und «<=» unterscheiden sich nur bei diesem einen Wert.
+    "sim/month\\.rs:\\d+:19: replace < with <= in Run<'a>::evaluate",
+    # #422: Bei gleichem Anfang und Ende zählt quarter_ends 0 Quartale; «<=» liefert dasselbe.
+    "sim/schedule_view\\.rs:\\d+:32: replace < with <= in tranche_view",
+    # #422: Gleiche Grenzen ergeben ein Segment der Länge 0, das keinen Betrag beiträgt.
+    "sim/withdrawal\\.rs:\\d+:(22|33): replace < with <= in Run<'a>::remaining_gap",
+    # #422: Der Kontostand ist beim Kompilieren schon auf den Bedarf begrenzt (#373, compile_property); die Differenz ist
+    # dort 0, «+» und «/» ändern nichts.
+    "sim/withdrawal\\.rs:\\d+:57: replace - with [+/] in Run<'a>::add_indirect_amortization",
+    # #422: Eine Amortisation von 0 addiert 0; «>=» ändert kein Ergebnis.
+    "sim/withdrawal\\.rs:\\d+:30: replace > with >= in Run<'a>::add_indirect_amortization",
+    # #422: Die Wiederverwendung der Pfade spart nur Zeit; ohne den Zweig werden dieselben Pfade neu erzeugt.
+    "experiment\\.rs:\\d+:13: delete match arm \\(Some\\(a\\), Some\\(b\\)\\) in Context<'_>::run",
+    "experiment\\.rs:\\d+:13: delete match arm \\(None, None\\) in Context<'_>::run",
+    # #422: Jedes Objekt im Schema der Experimente ist geschlossen (Test issue_422_ak2_every_object_of_the_schema_is_closed);
+    # «closed → true» ist darum gleichwertig.
+    "experiment/check\\.rs:\\d+:29: replace match guard closed with true in check_nodes",
 ]
 
 # #43: Laufzeit begrenzen. Das Zeitlimit eines Mutanten ist max(Mindestzeit, Dauer des unveränderten Testlaufs × Faktor).

@@ -1869,6 +1869,20 @@ fn issue_369_ak1_market_period_takes_its_entered_rate_before_its_start() {
     );
 }
 
+/// #422/AK1: In the first month of a period «Fest (Markt)» the rate of the environment applies already: quarter to
+/// December 2027 = October at the entered 1 %, November and December at 3 % + margin 1.2 %.
+#[test]
+fn issue_422_ak1_market_period_takes_the_environment_from_its_first_month() {
+    let mut v = issue_369_plan(json!({"type": "market", "term": 5, "rate": 0.01}));
+    v["returns"]["fixed"]["bonds"] = json!(0.03);
+    let r = run(&v);
+    close(
+        rec(&r, 2027, 12).housing,
+        500_000.0 * (0.01 + 2.0 * 0.042) / 12.0,
+        "Zins Oktober bis Dezember 2027",
+    );
+}
+
 /// #369/AK1: The rate of a renewal weights a tranche that has not begun yet with the rate of its first period.
 #[test]
 fn issue_369_ak1_renewal_rate_uses_the_first_period_of_a_later_tranche() {

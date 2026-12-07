@@ -737,3 +737,6 @@ pub fn compare(inputs: &[CompareInput]) -> Comparison {
         depletion_ages,
     }
 }
+
+#[cfg(test)]
+mod tests;

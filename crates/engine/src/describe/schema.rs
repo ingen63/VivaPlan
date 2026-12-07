@@ -271,3 +271,6 @@ pub fn fields() -> Vec<Field> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;

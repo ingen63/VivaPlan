@@ -524,3 +524,36 @@ fn issue_274_ak2_no_pension_fund_payout_but_earned_income() {
     assert_eq!(rows.as_array().unwrap().len(), 2, "{rows}");
     assert_eq!(rows[1]["from"], "2031-01");
 }
+
+/// #422/AK1: without a pension fund payout and without an end of the earned income the household is retired before
+/// the start only without any earned income: none at all → retired; earned income until the end → not retired.
+#[test]
+fn issue_422_ak1_retired_without_payout_and_end_of_earned_income() {
+    let mut v = plan("2026-01");
+    v["pension"]["pk"]["at"] = json!("never");
+    v["flows"]["income"] = json!({ "mode": "const", "value": 0 });
+    let r = result(&v, &bill(2025, 80_000.0, 62_000.0, 600_000.0, None));
+    assert!(r.retired_before_start);
+    let mut v = plan("2026-01");
+    v["pension"]["pk"]["at"] = json!("never");
+    let end = v["milestones"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|m| m["id"] == "end")
+        .unwrap();
+    v["milestones"][end] = json!({ "id": "end", "kind": "date", "date": "2028-12" });
+    let r = result(&v, &bill(2025, 120_000.0, 95_000.0, 600_000.0, None));
+    assert!(!r.retired_before_start);
+}
+
+/// #422/AK1: a plan that cannot be computed still gets the errors at the fields of the dialog.
+#[test]
+fn issue_422_ak1_errors_at_the_fields_also_without_a_computable_plan() {
+    let mut v = plan("2026-01");
+    v["taxes"]["location"] = json!({ "canton": "", "church": "none" });
+    let out = take(&v, &bill(2025, -1.0, 1.0, 1.0, None));
+    assert!(out.error.is_some() && out.result.is_none());
+    let fields: Vec<_> = out.issues.iter().filter_map(|i| i.field.clone()).collect();
+    assert_eq!(fields, vec!["totalIncome".to_string()]);
+}

@@ -116,3 +116,19 @@ fn issue_264_ak1_housing_share_without_amortization() {
         assert!((8000.0 - w(house(amort, mode)) - 6500.0).abs() < 1e-9, "{amort} {mode}");
     }
 }
+
+// #422/AK1: the housing share in the entered living costs counts the factor of a variation: 8000 × 0.9 - 6000.
+#[test]
+fn issue_422_ak1_spending_housing_share_with_factor() {
+    let mut v = serde_json::to_value(plan(json!([]))).unwrap();
+    v["flows"]["spendingIncludesHousing"] = json!(true);
+    v["flows"]["spendingFactor"] = json!(0.9);
+    let p: Plan = serde_json::from_value(v).unwrap();
+    let first = crate::sim::MonthRecord {
+        month: YearMonth::new(2040, 1),
+        planned_spending: 6_000.0,
+        ..Default::default()
+    };
+    let share = spending_housing_share(&p, &[first]);
+    assert!((share - 1_200.0).abs() < 1e-9, "{share}");
+}

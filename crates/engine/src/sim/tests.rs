@@ -471,3 +471,6 @@ mod issue_407_tests {
         assert_eq!(threshold_months(18.26), 18.3);
     }
 }
+
+/// #422/AK1: cases of the mutation test of 6.12.2026 in the simulation.
+mod issue_422;

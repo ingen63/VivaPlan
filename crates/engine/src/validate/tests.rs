@@ -704,3 +704,6 @@ fn review_messages_name_person_without_name() {
         .cloned();
     assert!(over.as_deref().is_some_and(|x| x.contains("Person 2")), "{m:?}");
 }
+
+/// #422/AK3: cases of the mutation test of 6.12.2026 in the checks.
+mod issue_422;

@@ -1264,3 +1264,6 @@ fn issue_400_ak2_results_of_the_optimization_unchanged() {
         .collect();
     assert_eq!(got, [0x1a42_f61c_a7ba_9c02, 0xc18f_b426_bb80_b55c], "{got:x?}");
 }
+
+/// #422/AK3: cases of the mutation test of 6.12.2026 in the optimization.
+mod issue_422;

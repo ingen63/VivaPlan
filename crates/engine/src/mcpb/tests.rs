@@ -83,3 +83,14 @@ fn issue_412_ak1_reads_the_version_of_the_record() {
     std::fs::write(dir.path().join(RECORD_FILE), "not json").unwrap();
     assert_eq!(recorded_version(dir.path()), None);
 }
+
+/// #422/AK3: A numeric part has digits only (no sign); an identifier of a pre-release may contain `-`.
+#[test]
+fn issue_422_ak3_number_and_identifier_of_a_version() {
+    assert_eq!(number("12"), Some(12));
+    assert_eq!(number("+1"), None);
+    assert_eq!(number(""), None);
+    assert_eq!(ident("rc-1"), Some(Ident::Text("rc-1".into())));
+    assert_eq!(ident("7"), Some(Ident::Num(7)));
+    assert_eq!(ident("a+b"), None);
+}

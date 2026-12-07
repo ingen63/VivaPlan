@@ -172,3 +172,6 @@ pub(super) fn experiment_forms() -> ExperimentForms {
         confirm_seconds: crate::experiment::CONFIRM_SECONDS,
     }
 }
+
+#[cfg(test)]
+mod tests;

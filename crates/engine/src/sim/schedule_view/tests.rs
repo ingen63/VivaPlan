@@ -150,3 +150,26 @@ fn issue_396_ak1_sale_and_span() {
     let v = mortgage_views(&plan(house, json!({ "milestones": reversed })), &[]);
     assert!(v[0].tranches[0].is_empty());
 }
+
+// #422/AK1: a pillar 3a that ends exactly with the period does not end within it; a plan whose end is its start
+// (rejected by the validation, end_before_start) has empty tranches.
+#[test]
+fn issue_422_ak1_pillar3a_end_at_the_period_end_and_plan_of_no_length() {
+    let props = json!([{ "name": "H", "status": "owned", "price": 1, "fixCosts": 0,
+        "mortgage": { "tranches": [ { "amount": 300_000, "start": "2040-01", "after": "repay", "pillar3a": "A",
+            "periods": [ { "term": 6, "rate": 0.02, "amort": 2000, "amortMode": "indirect" } ] } ] } }]);
+    let p = plan(props.clone(), json!({}));
+    let v = mortgage_views(&p, &[("A".into(), Some(ym("2046-01")))]);
+    let t = &v[0].tranches[0][0];
+    assert_eq!(t.end, ym("2046-01"));
+    assert!(!t.direct && !t.to_pillar3a_end);
+    let v = mortgage_views(&p, &[("A".into(), Some(ym("2045-12")))]);
+    assert!(v[0].tranches[0][0].to_pillar3a_end);
+    let short = plan(
+        props,
+        json!({ "milestones": [ { "id": "start", "name": "S", "kind": "date", "date": "2040-01" },
+                                { "id": "end", "name": "E", "kind": "date", "date": "2040-01" } ] }),
+    );
+    let v = mortgage_views(&short, &[]);
+    assert_eq!(v[0].tranches, vec![Vec::<PeriodView>::new()]);
+}

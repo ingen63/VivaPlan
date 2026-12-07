@@ -87,7 +87,6 @@ pub fn performance(plan: Option<&Value>, base_dir: &Path, library: Option<&Path>
     let t0 = Instant::now();
     let measured = crate::api::bench(v, base_dir, library);
     let measured_ms = (t0.elapsed().as_secs_f64() * 1e3).round();
-    let tenth = |x: f64| (x * 10.0).round() / 10.0;
     let mut out = Performance {
         plan: which,
         us_per_run: None,
@@ -111,6 +110,11 @@ pub fn performance(plan: Option<&Value>, base_dir: &Path, library: Option<&Path>
     out
 }
 
+/// A value rounded to one decimal place.
+fn tenth(x: f64) -> f64 {
+    (x * 10.0).round() / 10.0
+}
+
 /// Limits of the model (analysis, section 9).
 pub const LIMITS: &[&str] = &[
     "Parametric returns are drawn independently each year: rules betting on recovery after crashes (curve over \
@@ -127,3 +131,6 @@ pub const LIMITS: &[&str] = &[
     "What the model does not know (care, inheritances, tax law beyond the tables) parametrization does not fix.",
     "Model calculation without guarantee. No tax or investment advice. Taxes are estimates.",
 ];
+
+#[cfg(test)]
+mod tests;

@@ -465,3 +465,6 @@ impl StrategyRun<'_> {
         Ok((outcomes, reference, fit.len(), check.len()))
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -1041,6 +1041,72 @@ fn issue_191_ak7_adjustment_per_person_with_cap_and_thirteenth() {
     assert_eq!((view[0].capped, view[0].capped_from), (None, None));
 }
 
+/// #422/AK1: The plan starts after the start of A's early payout (A at 63 = 01.2028, plan from 07.2028), B reaches 65
+/// during it (07.2029), married with cap 3'780. The months of the early payout before the start count with the
+/// pension of the first month: average (18 × 2'520 + 6 × 1'890) / 24 = 2'362.50, reduction 13.6 % = 321.30 → 321;
+/// from A's 65 (01.2030) A 1'890 − 321 = 1'569, B 1'890.
+#[test]
+fn issue_422_ak1_early_payout_before_the_start_counts_from_the_first_month() {
+    let mut v = ahv_flex(2_520.0, 63.0);
+    v["milestones"][0]["date"] = json!("2028-07");
+    v["household"]["persons"] = json!([
+        { "id": "A", "name": "A", "birth": "1965-01" },
+        { "id": "B", "name": "B", "birth": "1964-07" }
+    ]);
+    v["household"]["married"] = json!(true);
+    v["household"]["ahvCoupleCap"] = json!(3_780);
+    v["milestones"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "id": "ahv2", "kind": "age", "person": "B", "years": 65 }));
+    v["partner"] = json!({
+        "income": 0,
+        "pk": { "capital": 0, "at": "retire", "lumpsum": 0, "conversion": 0 },
+        "ahv": { "monthly": 2_520, "at": "ahv2" }
+    });
+    let view = engine::sim::ahv_view(&plan(v.clone()));
+    assert_eq!(view[0].capped_from, Some(YearMonth::new(2029, 7)));
+    assert_eq!((view[0].capped, view[1].capped), (Some(1_569.0), Some(1_890.0)));
+    let res = run(v);
+    close(month(&res, 2028, 7).ahv, 2_177.0, "Juli 2028, nur A");
+    close(
+        month(&res, 2029, 11).ahv,
+        1_633.0 + 1_890.0,
+        "November 2029, plafoniert",
+    );
+    close(month(&res, 2030, 11).ahv, 1_569.0 + 1_890.0, "November 2030, A nach 65");
+}
+
+/// #422/AK1: The preview caps only a married couple whose pensions exceed the cap: not a single married person, not
+/// a couple exactly at the cap.
+#[test]
+fn issue_422_ak1_preview_caps_only_two_pensions_above_the_cap() {
+    let mut v = ahv_flex(4_000.0, 65.0);
+    v["household"]["married"] = json!(true);
+    v["household"]["ahvCoupleCap"] = json!(3_780);
+    let view = engine::sim::ahv_view(&plan(v));
+    assert_eq!(view.len(), 1);
+    assert_eq!((view[0].capped_from, view[0].capped), (None, None));
+    let mut v = ahv_flex(1_890.0, 65.0);
+    v["household"]["persons"] = json!([
+        { "id": "A", "name": "A", "birth": "1965-01" },
+        { "id": "B", "name": "B", "birth": "1966-01" }
+    ]);
+    v["household"]["married"] = json!(true);
+    v["household"]["ahvCoupleCap"] = json!(3_780);
+    v["milestones"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "id": "ahv2", "kind": "age", "person": "B", "years": 65 }));
+    v["partner"] = json!({
+        "income": 0,
+        "pk": { "capital": 0, "at": "retire", "lumpsum": 0, "conversion": 0 },
+        "ahv": { "monthly": 1_890, "at": "ahv2" }
+    });
+    let view = engine::sim::ahv_view(&plan(v));
+    assert_eq!((view[0].capped_from, view[1].capped), (None, None));
+}
+
 fn warning_codes(v: Value) -> Vec<&'static str> {
     validate::validate(&plan(v))
         .into_iter()
