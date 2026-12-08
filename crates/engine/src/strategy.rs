@@ -32,6 +32,7 @@ pub fn stock_name(s: StockIndex) -> Message {
         StockIndex::WorldJst => msg!(index_world_jst),
         StockIndex::WorldCustom => msg!(index_world_custom),
         StockIndex::Sp500 => msg!(index_sp500),
+        StockIndex::ChPictet => msg!(index_ch_pictet),
     }
 }
 
@@ -41,6 +42,7 @@ pub fn bond_name(b: BondIndex) -> Message {
         BondIndex::Ch => msg!(index_confed_10),
         BondIndex::Usa => msg!(index_us_10),
         BondIndex::ChShort => msg!(index_confed_short),
+        BondIndex::ChPictet => msg!(index_ch_pictet),
     }
 }
 
@@ -83,6 +85,11 @@ fn builtin_series(file: &str, lib: Option<&Path>) -> Result<DataSet> {
         .find(|(f, _)| *f == file)
         .ok_or_else(|| invalid(msg!(series_not_shipped, file = file)))?;
     DataSet::parse_csv(file.trim_end_matches(".csv"), text)
+}
+
+/// #424: The bundled Pictet table, never a copy in the data library: the permission covers the unchanged values.
+fn pictet_series() -> Result<DataSet> {
+    builtin_series(library::PICTET_FILE, None)
 }
 
 /// Annual values from a year.
@@ -302,6 +309,14 @@ fn stocks_and_inflation(
             yearly_rates(shiller.first, &shiller.inflation, true),
         ));
     }
+    if s.stocks == StockIndex::ChPictet {
+        sources.push(msg!(series_source_pictet));
+        let pictet = pictet_series()?;
+        return Ok((
+            yearly_of(&pictet, &pictet.stocks),
+            yearly_of(&pictet, &pictet.inflation),
+        ));
+    }
     sources.push(msg!(series_source_jst));
     let stocks = match s.stocks {
         StockIndex::ChJst => region(jst, jst::SWITZERLAND.countries)?,
@@ -344,6 +359,11 @@ fn bond_series(
             ));
             let (first, values) = jst::ch_bonds_yearly(jst, snb)?;
             Yearly { first, values }
+        }
+        BondIndex::ChPictet => {
+            sources.push(msg!(series_source_pictet));
+            let pictet = pictet_series()?;
+            yearly_of(&pictet, &pictet.bonds)
         }
         BondIndex::ChShort => {
             sources.push(msg!(
@@ -393,6 +413,14 @@ fn notes(s: &Investment, jst: &JstData) -> Vec<Message> {
     ) || matches!(s.bonds, BondIndex::Ch | BondIndex::ChShort)
     {
         notes.push(msg!(investment_note_jst_license));
+    }
+    // #424: source and disclaimer of the Pictet data
+    if s.stocks == StockIndex::ChPictet || s.bonds == BondIndex::ChPictet {
+        notes.push(msg!(series_note_pictet_values));
+        if s.stocks == StockIndex::ChPictet {
+            notes.push(msg!(series_note_pictet_inflation));
+        }
+        notes.push(msg!(series_note_pictet_disclaimer));
     }
     notes
 }

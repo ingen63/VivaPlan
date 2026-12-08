@@ -11,7 +11,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/engine/` | Bibliothek: Datenmodell, Simulation, Zeitreihen, Steuern, Prüfung, Import alter Konfigurationen; Tests unter `tests/` |
 | `crates/engine/src/model/` | Datenmodell der Planung (#398): `model.rs` (Planung als Ganzes `Plan`, Format, Ziel, Optimierung, Projekt, Zeitreihen `Series`, Szenarien) und je Bereich ein Modul, über `pub use` unter `model::…` erreichbar: `household.rs` (Haushalt und Personen: Personen, Partner, Pflegeheim, Meilensteine, Pensionskasse, AHV, Einkommen und Ausgaben `Flows`), `wealth.rs` (Vermögen und Renditen), `withdrawal.rs` (Entnahme: Strategien und Parameter), `taxes.rs` (Steuern, Abzüge, Grundstückgewinnsteuer), `real_estate.rs` (Immobilien, Tragbarkeit, Hypotheken, Tranchen), `pillar3a.rs` (Säule 3a: Konten, Tranchen, Bezug), Unit-Tests in `tests.rs` |
 | `crates/engine/src/sim/` | Monatliche Simulation (#319): `mod.rs` (Simulator), `run.rs` (Zustand des Laufs: `Run`, `PersonState`, `PropState`, #394), `compile.rs` (Planung übersetzen), `compile_property.rs` (Liegenschaften übersetzen, #394), `month.rs` (Monatsschritt in der Reihenfolge der Modulbeschreibung), `property.rs` und `mortgage.rs` (Immobilien, Hypothek, Tragbarkeit), `pillar3a.rs`, `withdrawal.rs` und `buckets.rs` (Entnahme, «3-Topf»), `taxes.rs`, `result.rs` (Ergebnisse), `views.rs` (Ansichten AHV und Säule 3a), `schedule_view.rs` (Tilgungsplan der Vorschau, #396), Unit-Tests in `tests.rs` |
-| `crates/engine/data/` | Datenbibliothek: ausgelieferte Zeitreihen (`Shiller CHF.csv`, `Shiller USD.csv`, `Welt (JST).csv`), die Steuerdatei `steuern-<Jahr>.json` (#63) sowie in `crates/engine/data/quellen/` SNB-Auszüge und die JST-Tabelle mit Auszug (die Shiller-Originaldatei wird nicht mitgeliefert, siehe `QUELLEN.md`) |
+| `crates/engine/data/` | Datenbibliothek: ausgelieferte Zeitreihen (`Shiller CHF.csv`, `Shiller USD.csv`, `Welt (JST).csv`, `Pictet CH.csv`), die Steuerdatei `steuern-<Jahr>.json` (#63) sowie in `crates/engine/data/quellen/` SNB-Auszüge und die JST-Tabelle mit Auszug (die Shiller-Originaldatei wird nicht mitgeliefert, siehe `QUELLEN.md`) |
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver); `main.rs` verteilt die Befehle, `args.rs` (Optionen, JSON-Ausgabe), `data.rs` (Datenordner der App, Projektdatei laden: `project`), Befehle in `cmd/` (`run`, `bench`, `validate`, `set`, `diff`, `import`, `library`, #397), `optimize.rs`, `evaluate.rs`, `describe.rs`, MCP-Server in `mcp/` |
 | `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
@@ -488,8 +488,8 @@ tools/ui-smoke.sh                                # Oberflächentest
 cargo llvm-cov --workspace --exclude vivaplan-app --summary-only   # Testabdeckung
 ```
 
-`returns.strategy` (#69) wählt die Indizes: `{"stocks": "worldJst" | "worldCustom" | "chJst" | "sp500",
-"bonds": "ch" | "usa" | "chShort", "weights": {"ch", "usa", "eu", "apac"}}` (Gewichte nur für `worldCustom`, zusammen 1).
+`returns.strategy` (#69) wählt die Indizes: `{"stocks": "worldJst" | "worldCustom" | "chJst" | "chPictet" | "sp500",
+"bonds": "ch" | "usa" | "chShort" | "chPictet", "weights": {"ch", "usa", "eu", "apac"}}` (Gewichte nur für `worldCustom`, zusammen 1).
 Daraus entsteht die Zeitreihe (`crates/engine/src/strategy.rs`); ein gesetztes `returns.series` (ältere Planungen,
 Kommandozeile) hat Vorrang und wird beim Öffnen in der App zur Strategie.
 
@@ -732,6 +732,7 @@ ausgelieferte Reihen an; Kommandozeile und Entwicklungsserver verwenden `crates/
 | `Shiller CHF.csv` | Monatlich ab 01.1922: dieselben Anlagen in CHF (Monatsmittel USD/CHF der SNB, ohne Absicherung), Schweizer Landesindex der Konsumentenpreise, SARON ab 06.1999 |
 | `Shiller CHF + CH-Obligationen.csv` | Monatlich 02.1988 – 07.2025: Aktien und Inflation wie `Shiller CHF`, Obligationen = 10-jährige Obligationen der Eidgenossenschaft |
 | `Welt (JST).csv` | Jährlich 1900 – 2020: Welt-Aktienindex aus den JST-Daten (11 Länder, nach realem BIP gewichtet) in CHF, Obligationen der Eidgenossenschaft (JST bis 1988, danach SNB), Schweizer Teuerung; Lizenz CC BY-NC-SA 4.0 |
+| `Pictet CH.csv` | Jährlich 1926 – 2024 (#424): Schweizer Aktien und Obligationen aus Tabelle 3 der Studie von Pictet Wealth Management, unverändert und mit Erlaubnis; Teuerung BFS. Die Strategie «Schweiz (Pictet)» (`chPictet`) rechnet immer mit der eingebauten Tabelle, nicht mit der Kopie im Datenordner |
 
 - **Shiller-Import:** Monatsrendite = Veränderung von realem Gesamtrendite-Index × CPI gegenüber dem Vormonat
   (Aktien entsprechen (P + D/12) / P₋₁ − 1, Obligationen Shillers «Monthly Total Bond Returns», dort um einen Monat

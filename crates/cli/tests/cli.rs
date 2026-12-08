@@ -1234,3 +1234,53 @@ fn issue_409_ak7_validate_warns_about_contributions_after_payout() {
         "{t}"
     );
 }
+
+/// #424/AK5: The command line computes with Switzerland (Pictet): run (historical and Monte Carlo, bootstrap), the
+/// comparison of strategies and the optimization.
+// slow: runs the binary six times
+#[test]
+fn issue_424_ak5_cli_runs_compares_and_optimizes_with_pictet() {
+    let (_tmp, d) = tmp("pictet");
+    let pictet = |v: &mut serde_json::Value| {
+        v["returns"]["strategy"] = serde_json::json!({ "stocks": "chPictet", "bonds": "chPictet" });
+    };
+    let end_total = |f: &str, src: &str| {
+        let json = d.join(format!("{src}.json"));
+        let o = run(&["run", f, "--json", json.to_str().unwrap()]);
+        assert!(o.status.success(), "{src}: {}", text(&o));
+        let r: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&json).unwrap()).unwrap();
+        r.to_string()
+    };
+    for src in ["historical", "bootstrap"] {
+        // The same plan with Switzerland (JST) gives another result: the run computes with Pictet.
+        let jst = end_total(
+            &plan_file(&d, src, |v| {
+                v["returns"]["strategy"] = serde_json::json!({ "stocks": "chJst", "bonds": "ch" });
+            }),
+            src,
+        );
+        let with_pictet = end_total(&plan_file(&d, src, pictet), src);
+        assert_ne!(with_pictet, jst, "{src}");
+    }
+    let f = plan_file(&d, "bootstrap", pictet);
+    let o = run(&["optimize", "--compare", &f, "--strategy", "standard,guardrails"]);
+    assert!(o.status.success(), "{}", text(&o));
+    let json = d.join("opt.json");
+    let o = run(&[
+        "optimize",
+        &f,
+        "--strategy",
+        "fixed_rate",
+        "--paths",
+        "50",
+        "--check-paths",
+        "50",
+        "--samples",
+        "2",
+        "--json",
+        json.to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", text(&o));
+    let r: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&json).unwrap()).unwrap();
+    assert!(r[0]["validated"]["median"].as_f64().unwrap() >= 0.0);
+}

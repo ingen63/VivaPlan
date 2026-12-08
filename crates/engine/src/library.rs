@@ -22,13 +22,17 @@ pub const WORLD_FILE: &str = "Welt (JST).csv";
 /// Subfolder of the library with the SNB source data.
 pub const SOURCES_DIR: &str = "quellen";
 
-/// Series bundled with the program. #90: «Pictet CH» is no longer part of it (no open
-/// licence); a copy created earlier in the library folder stays untouched.
-pub const BUILTIN: [(&str, &str); 4] = [
+/// #424: Swiss stocks and bonds of Pictet Wealth Management (table 3 of the study, with permission), annual 1926–2024.
+pub const PICTET_FILE: &str = "Pictet CH.csv";
+
+/// Series bundled with the program. #424: «Pictet CH» is part of it again; a copy created earlier in the library
+/// folder stays untouched.
+pub const BUILTIN: [(&str, &str); 5] = [
     ("Shiller CHF.csv", include_str!("../data/Shiller CHF.csv")),
     (CH_BONDS_FILE, include_str!("../data/Shiller CHF + CH-Obligationen.csv")),
     ("Shiller USD.csv", include_str!("../data/Shiller USD.csv")),
     (WORLD_FILE, include_str!("../data/Welt (JST).csv")),
+    (PICTET_FILE, include_str!("../data/Pictet CH.csv")),
 ];
 
 /// `# Info:` of the bundled series with this name (file name without extension); for files created before the field existed.

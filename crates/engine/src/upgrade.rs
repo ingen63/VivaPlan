@@ -83,7 +83,6 @@ pub fn upgrade(v: &mut Value) -> Vec<Message> {
     pension_refs(v, &births, &mut notes);
     pillar3a(v, &births, &mut notes);
     strategy(v, &mut notes);
-    pictet(v, &mut notes);
     parametric(v, &mut notes);
     sampler(v, &mut notes);
     thirteenth_ahv(v, &mut notes);
@@ -250,33 +249,6 @@ fn reference_amount(paid: f64, offset: i32) -> f64 {
         .unwrap_or(base)
 }
 
-/// #90: The index «Schweiz (Pictet)» is no longer bundled. Stocks «Schweiz (Pictet)» become
-/// «Schweiz (JST)», bonds «Schweiz (Pictet)» become «Eidgenossenschaft 10 Jahre», with a note.
-fn pictet(v: &mut Value, notes: &mut Vec<Message>) {
-    let Some(s) = v.pointer_mut("/returns/strategy").and_then(Value::as_object_mut) else {
-        return;
-    };
-    let mut parts = vec![];
-    if s.get("stocks").and_then(Value::as_str) == Some(PICTET_KEY) {
-        s.insert("stocks".into(), json!("chJst"));
-        parts.push(msg!(note_pictet_stocks));
-    }
-    if s.get("bonds").and_then(Value::as_str) == Some(PICTET_KEY) {
-        s.insert("bonds".into(), json!("ch"));
-        parts.push(msg!(note_pictet_bonds));
-    }
-    if !parts.is_empty() {
-        notes.push(if parts.len() > 1 {
-            msg!(note_pictet_both, first = parts[0], second = parts[1])
-        } else {
-            msg!(note_pictet, parts = parts[0])
-        });
-    }
-}
-
-/// #90: Key of the former index «Schweiz (Pictet)» in the plan file.
-const PICTET_KEY: &str = "chPictet";
-
 /// #69: The series of an older plan becomes the investment strategy with the same values. Series without
 /// a matching strategy (in USD or own files) are replaced, with a note.
 fn strategy(v: &mut Value, notes: &mut Vec<Message>) {
@@ -290,8 +262,8 @@ fn strategy(v: &mut Value, notes: &mut Vec<Message>) {
     let (stocks, bonds) = match series.as_deref() {
         None | Some("library:Shiller CHF.csv") => ("sp500", "usa"),
         Some("library:Shiller CHF + CH-Obligationen.csv") => ("sp500", "ch"),
-        // #90: replaced afterwards in `pictet` (with a note).
-        Some("library:Pictet CH.csv") => (PICTET_KEY, PICTET_KEY),
+        // #424: the index «Schweiz (Pictet)» is bundled again.
+        Some("library:Pictet CH.csv") => ("chPictet", "chPictet"),
         Some("library:Welt (JST).csv") => ("worldJst", "ch"),
         Some("library:Shiller USD.csv") => {
             notes.push(msg!(note_strategy_usd));

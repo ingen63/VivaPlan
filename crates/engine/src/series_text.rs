@@ -77,6 +77,30 @@ pub const STORED_DE: &[(Code, &str)] = &[
         Code::series_source_jst,
         "Jordà-Schularick-Taylor Macrohistory Database, Release 6 (macrohistory.net/database, abgerufen 13.11.2026), Lizenz CC BY-NC-SA 4.0. Zitate: Jordà, Schularick, Taylor (2017), «Macrofinancial History and the New Business Cycle Facts», NBER Macroeconomics Annual 2016; Jordà, Knoll, Kuvshinov, Schularick, Taylor (2019), «The Rate of Return on Everything, 1870–2015», Quarterly Journal of Economics",
     ),
+    (
+        Code::series_title_pictet,
+        "Pictet: Schweizer Aktien und Obligationen (jährlich, 1926–2024)",
+    ),
+    (
+        Code::series_info_pictet,
+        "Pictet Wealth Management: Gesamtrenditen Schweizer Aktien (seit 1992 SPI) und Schweizer Obligationen, Jahreswerte in CHF. Teuerung: BFS.",
+    ),
+    (
+        Code::series_note_pictet_values,
+        "Werte aus Tabelle 3 der Studie (Stand 31.12.2024), unverändert. Aktien: Gesamtrendite (seit 1992 Swiss Performance Index SPI); Obligationen: Gesamtrendite (bis 2003 Pictet Bond Index, ab 2004 Swiss Bond AAA-BBB Total Return).",
+    ),
+    (
+        Code::series_note_pictet_inflation,
+        "Teuerung: Landesindex der Konsumentenpreise des Bundesamts für Statistik (BFS), Dezember gegenüber Dezember des Vorjahres; nicht Teil der Pictet-Daten.",
+    ),
+    (
+        Code::series_note_pictet_disclaimer,
+        "Pictet übernimmt keine Verantwortung für die Nutzung dieser Daten.",
+    ),
+    (
+        Code::series_source_pictet,
+        "Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024)",
+    ),
     (Code::series_source_as_of, "{source} (Stand {dates})"),
     (Code::series_source_snb, "{source}; SNB (data.snb.ch): {cubes}"),
     (Code::series_source_list, "{source}; {other}"),

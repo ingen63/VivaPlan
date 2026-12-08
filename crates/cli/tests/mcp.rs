@@ -1560,3 +1560,49 @@ fn issue_409_ak7_plan_validate_warns_about_contributions_after_payout() {
     );
     assert!(!t.contains("pk.contribution"), "{t}");
 }
+
+/// #424/AK5, AK6: The AI server knows «Schweiz (Pictet)» with the label of the app (describe, plan_set) and computes
+/// with it (simulation_run, evaluate).
+// slow: starts the program and computes over stdio
+#[test]
+fn issue_424_ak5_ak6_pictet_over_the_ai_server() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (file, _) = plan_file(tmp.path(), "plan.vplan", "bootstrap", 100, json!([]));
+    let mut s = Server::start(tmp.path(), &[]);
+    s.initialize_asking();
+    let (t, error) = s.tool("plan_open", json!({ "path": file.to_str().unwrap() }));
+    assert!(!error, "{t}");
+    let (t, _) = s.tool("describe", json!({ "section": "choices" }));
+    assert!(t.contains("«Schweiz (Pictet)»"), "{t}");
+    let changes = json!([
+        { "path": "returns.strategy.stocks", "value": "chPictet" },
+        { "path": "returns.strategy.bonds", "value": "chPictet" },
+    ]);
+    let (t, error) = s.tool("plan_set", json!({ "plan": "p1", "changes": changes }));
+    assert!(!error, "{t}");
+    let texts: Vec<String> = data(&t)["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["text"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(texts.len(), 2, "{t}");
+    for text in &texts {
+        assert!(
+            text.ends_with("→ Schweiz (Pictet)") && !text.contains("chPictet"),
+            "{text}"
+        );
+    }
+    let (t, error) = s.tool("simulation_run", json!({ "plan": "p1", "paths": 100 }));
+    assert!(!error, "{t}");
+    assert_eq!(data(&t)["digest"]["runs"], 100);
+    let experiment = json!({
+        "budget": { "paths": 100 },
+        "metrics": [{ "name": "ruin", "quantity": "depleted", "reduce": "any", "aggregate": { "kind": "probability" } }],
+        "vary": [{ "path": "wealth.stockShare", "values": [0.3, 0.6] }],
+    });
+    let (t, error) = s.tool("evaluate", json!({ "plan": "p1", "experiment": experiment }));
+    assert!(!error, "{t}");
+    assert_eq!(data(&t)["status"], "done", "{t}");
+    s.close();
+}

@@ -40,7 +40,8 @@ fn builtin_series_are_valid() {
         let ds = DataSet::parse_csv(name, text).unwrap();
         assert_eq!(
             ds.freq,
-            if name == WORLD_FILE {
+            // #424: the Pictet table is annual like the world series
+            if name == WORLD_FILE || name == PICTET_FILE {
                 Freq::Yearly
             } else {
                 Freq::Monthly

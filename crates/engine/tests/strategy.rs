@@ -182,8 +182,8 @@ fn issue_69_ak5_old_series_become_strategies() {
     for (series, stocks, bonds, note) in [
         (Some("library:Shiller CHF.csv"), "sp500", "usa", false),
         (Some("library:Shiller CHF + CH-Obligationen.csv"), "sp500", "ch", false),
-        // #90/AK4: Pictet is no longer bundled: Switzerland (JST) with Swiss Confederation bonds, with a note.
-        (Some("library:Pictet CH.csv"), "chJst", "ch", true),
+        // #424/AK4: Pictet is bundled again: Switzerland (Pictet) for stocks and bonds, without a note.
+        (Some("library:Pictet CH.csv"), "chPictet", "chPictet", false),
         (Some("library:Welt (JST).csv"), "worldJst", "ch", false),
         (Some("library:Shiller USD.csv"), "sp500", "usa", true),
         (Some("/irgendwo/MSCI.csv"), "worldJst", "ch", true),
@@ -476,15 +476,15 @@ fn issue_69_preview_uses_the_averages_of_the_strategy_series() {
     assert!(api::preview(&v, Path::new("."), Some(&lib())).basis.is_none());
 }
 
-/// #90/AK3: Plans with the former index «Schweiz (Pictet)» open without error. The stocks become
-/// «Schweiz (JST)», the bonds «Eidgenossenschaft 10 Jahre»; a note names the change, and the
-/// plan taken over computes.
+/// #424/AK4 (formerly #90/AK3): Plans with the index «Schweiz (Pictet)» open unchanged and without a note and
+/// compute; plans saved after #90 with Switzerland (JST) and Swiss Confederation bonds stay as they are.
 #[test]
-fn issue_90_ak3_pictet_strategies_are_replaced_with_a_note() {
-    for (stocks, bonds, want_stocks, want_bonds, with_stocks, with_bonds) in [
-        ("chPictet", "chPictet", "chJst", "ch", true, true),
-        ("chPictet", "usa", "chJst", "usa", true, false),
-        ("sp500", "chPictet", "sp500", "ch", false, true),
+fn issue_424_ak4_pictet_strategies_open_unchanged_without_a_note() {
+    for (stocks, bonds) in [
+        ("chPictet", "chPictet"),
+        ("chPictet", "usa"),
+        ("sp500", "chPictet"),
+        ("chJst", "ch"),
     ] {
         let mut v = plan_with(None);
         // Bootstrap: also the short monthly series S&P 500 with Swiss Confederation bonds (from 1988) gives runs.
@@ -494,35 +494,26 @@ fn issue_90_ak3_pictet_strategies_are_replaced_with_a_note() {
         let out = api::upgrade_plan(&v);
         assert_eq!(
             out.plan["returns"]["strategy"],
-            json!({ "stocks": want_stocks, "bonds": want_bonds })
+            json!({ "stocks": stocks, "bonds": bonds })
         );
-        let notes: Vec<&engine::message::Message> = out
-            .notes
-            .iter()
-            .filter(|n| n.contains("“Switzerland (Pictet)”"))
-            .collect();
-        assert_eq!(notes.len(), 1, "{:?}", out.notes);
-        assert_eq!(
-            notes[0].contains("“Switzerland (JST)” for the stocks"),
-            with_stocks,
-            "{}",
-            notes[0]
-        );
-        assert_eq!(
-            notes[0].contains("“Swiss Confederation 10 years” for the bonds"),
-            with_bonds,
-            "{}",
-            notes[0]
+        assert!(
+            out.notes
+                .iter()
+                .all(|n| !n.contains("Pictet") && !n.contains("Switzerland (JST)")),
+            "{:?}",
+            out.notes
         );
         assert!(!end_totals(&out.plan).is_empty(), "{stocks}/{bonds}");
     }
-    // Without Pictet no note.
-    let mut v = plan_with(None);
-    v["returns"]["strategy"] = json!({ "stocks": "chJst", "bonds": "ch" });
-    assert!(api::upgrade_plan(&v).notes.iter().all(|n| !n.contains("Pictet")));
-    // Without the takeover the former key is no longer a valid index.
-    assert!(serde_json::from_value::<StockIndex>(json!("chPictet")).is_err());
-    assert!(serde_json::from_value::<BondIndex>(json!("chPictet")).is_err());
+    // The key is a valid index again.
+    assert_eq!(
+        serde_json::from_value::<StockIndex>(json!("chPictet")).unwrap(),
+        StockIndex::ChPictet
+    );
+    assert_eq!(
+        serde_json::from_value::<BondIndex>(json!("chPictet")).unwrap(),
+        BondIndex::ChPictet
+    );
 }
 
 /// Library with a Shiller series only for the calendar year `year` (12 months, 1 % each, SARON 2 %); deleted when

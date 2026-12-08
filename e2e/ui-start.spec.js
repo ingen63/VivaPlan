@@ -139,8 +139,8 @@ test.describe("Start and navigation", () => {
     const errors = await open(page, "wealth");
     const card = page.locator("#main .card", { has: page.locator("h3", { hasText: "Anlagestrategie" }) });
     const stocks = card.locator('select[data-path="returns.strategy.stocks"]'), bonds = card.locator('select[data-path="returns.strategy.bonds"]');
-    expect(await stocks.locator("option").allInnerTexts()).toEqual(["Welt (JST)", "Welt individuell (JST)", "Schweiz (JST)", "S&P 500 (Shiller)"]);
-    expect(await bonds.locator("option").allInnerTexts()).toEqual(["Eidgenossenschaft 10 Jahre", "USA 10 Jahre (Shiller)", "Eidgenossenschaft kurzfristig"]);
+    expect(await stocks.locator("option").allInnerTexts()).toEqual(["Welt (JST)", "Welt individuell (JST)", "Schweiz (JST)", "Schweiz (Pictet)", "S&P 500 (Shiller)"]); // #424/AK2: with Pictet
+    expect(await bonds.locator("option").allInnerTexts()).toEqual(["Eidgenossenschaft 10 Jahre", "USA 10 Jahre (Shiller)", "Eidgenossenschaft kurzfristig", "Schweiz (Pictet)"]);
     await stocks.selectOption("worldJst");
     await bonds.selectOption("ch");
     await expect(card).toContainText("Jährlich 01.1900 – 12.2020");
@@ -168,7 +168,7 @@ test.describe("Start and navigation", () => {
     const card = page.locator("#main .card", { has: page.locator("h3", { hasText: "Anlagestrategie" }) });
     const stocks = card.locator('select[data-path="returns.strategy.stocks"]'), bonds = card.locator('select[data-path="returns.strategy.bonds"]');
     const clip = card.locator(".cliphint");
-    // S&P 500 with US bonds: both parts 1922–2025, no notice (#90: instead of Pictet with Pictet)
+    // S&P 500 with US bonds: both parts 1922–2025, no notice
     await stocks.selectOption("sp500");
     await bonds.selectOption("usa");
     await expect(card).toContainText("Mittlere Jahresrendite im gemeinsamen Zeitraum 1922–2025 von Aktien und Obligationen");
@@ -218,26 +218,12 @@ test.describe("Start and navigation", () => {
       }
       return r;
     });
-    // #90/AK4: Pictet is no longer shipped: Switzerland (JST) with Swiss federal bonds, with notice
-    expect(out[0].strategy).toMatchObject({ stocks: "chJst", bonds: "ch" });
+    // #424/AK4: Pictet is shipped again: Switzerland (Pictet) for stocks and bonds, without notice
+    expect(out[0].strategy).toMatchObject({ stocks: "chPictet", bonds: "chPictet" });
     expect(out[0].series).toBeUndefined();
-    expect(out[0].notes.join(" ")).toContain("«Schweiz (Pictet)» wird aus Lizenzgründen nicht mehr mitgeliefert");
+    expect(out[0].notes.join(" ")).not.toContain("Pictet");
     expect(out[1].strategy).toMatchObject({ stocks: "worldJst", bonds: "ch" });
     expect(out[1].notes.join(" ")).toContain("«/tmp/x/Eigene.csv» wird nicht mehr unterstützt");
-    await noErrors(page, errors);
-  });
-
-  test("#90/AK2, AK3: no Pictet choice; a plan with Pictet opens with Switzerland (JST) and Swiss federal bonds and a notice", async ({ page }) => {
-    const errors = await open(page, "wealth");
-    await expect(page.locator('select[data-path^="returns.strategy"] option[value="chPictet"]')).toHaveCount(0);
-    const out = await page.evaluate(async () => {
-      const plan = JSON.parse(JSON.stringify(state));
-      plan.returns.strategy = { stocks: "chPictet", bonds: "chPictet" };
-      const notes = await adopt(plan);
-      return { strategy: state.returns.strategy, notes: notes.map(msgText) }; // #171: notes are messages
-    });
-    expect(out.strategy).toMatchObject({ stocks: "chJst", bonds: "ch" });
-    expect(out.notes.join(" ")).toContain("für die Aktien «Schweiz (JST)» und für die Obligationen «Eidgenossenschaft 10 Jahre»");
     await noErrors(page, errors);
   });
 
@@ -472,6 +458,37 @@ test.describe("Start and navigation", () => {
     await expect(page.locator("#ask .kbd kbd").first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("#ask")).not.toBeVisible();
+    await noErrors(page, errors);
+  });
+});
+
+test.describe("Index Schweiz (Pictet) (#424)", () => {
+  test("AK2, AK3, AK4: Pictet can be chosen for stocks and bonds, the info names source and note; a plan with Pictet opens unchanged without notice", async ({ page }) => {
+    const errors = await open(page, "wealth");
+    const card = page.locator("#main .card", { has: page.locator("h3", { hasText: "Anlagestrategie" }) });
+    const stocks = card.locator('select[data-path="returns.strategy.stocks"]'), bonds = card.locator('select[data-path="returns.strategy.bonds"]');
+    await expect(stocks.locator('option[value="chPictet"]')).toHaveText("Schweiz (Pictet)");
+    await expect(bonds.locator('option[value="chPictet"]')).toHaveText("Schweiz (Pictet)");
+    // Without Pictet the info does not name it
+    await expect(card.locator("h3 .infobody")).not.toContainText("Pictet");
+    await stocks.selectOption("chPictet");
+    await bonds.selectOption("chPictet");
+    await expect(card).toContainText("Jährlich 01.1926 – 12.2024");
+    await expect(card.locator("h3 .infobody")).toContainText("Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024). Pictet übernimmt keine Verantwortung für die Nutzung dieser Daten.");
+    // AK4: a plan with Pictet and one saved after #90 with Switzerland (JST) open unchanged, without notice
+    const out = await page.evaluate(async () => {
+      const r = [];
+      for (const strategy of [{ stocks: "chPictet", bonds: "chPictet" }, { stocks: "chJst", bonds: "ch" }]) {
+        const plan = JSON.parse(JSON.stringify(state));
+        plan.returns.strategy = strategy;
+        const notes = await adopt(plan);
+        r.push({ strategy: state.returns.strategy, notes: notes.map(msgText) }); // #171: notes are messages
+      }
+      return r;
+    });
+    expect(out[0].strategy).toMatchObject({ stocks: "chPictet", bonds: "chPictet" });
+    expect(out[1].strategy).toMatchObject({ stocks: "chJst", bonds: "ch" });
+    for (const o of out) expect(o.notes.join(" ")).not.toMatch(/Pictet|Schweiz \(JST\)/);
     await noErrors(page, errors);
   });
 });

@@ -42,6 +42,8 @@ pub enum StockIndex {
     WorldCustom,
     /// S&P 500 (Shiller) in CHF, monthly from 1922.
     Sp500,
+    /// #424: Swiss stocks (Pictet Wealth Management, table 3), annual 1926–2024.
+    ChPictet,
 }
 
 /// #69: Index for the bonds of the investment strategy.
@@ -54,6 +56,8 @@ pub enum BondIndex {
     Usa,
     /// #76: short-term Swiss Confederation paper (about 3 months): JST until 2020, SARON afterwards.
     ChShort,
+    /// #424: Swiss bonds (Pictet Wealth Management, table 3), annual 1926–2024.
+    ChPictet,
 }
 
 /// #69: Weights of the regions for «Welt individuell» (shares, together 1).

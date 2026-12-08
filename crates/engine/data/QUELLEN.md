@@ -16,6 +16,7 @@ entstehen, steht in `docs/ENTWICKLUNG.md` (Abschnitt «Datenbibliothek»).
 | `Shiller CHF.csv` | wie `Shiller USD.csv`, umgerechnet mit dem Monatsmittel USD/CHF der Schweizerischen Nationalbank (SNB, data.snb.ch); Teuerung: Landesindex der Konsumentenpreise (Bundesamt für Statistik, über data.snb.ch); SARON: SNB |
 | `Shiller CHF + CH-Obligationen.csv` | wie `Shiller CHF.csv`; Obligationen aus der Rendite 10-jähriger Obligationen der Eidgenossenschaft (SNB) |
 | `Welt (JST).csv` | Jordà-Schularick-Taylor Macrohistory Database, Release 6 (macrohistory.net/database, abgerufen 13.11.2026): Aktienrenditen von 11 Ländern, nach realem BIP gewichtet und in CHF umgerechnet; Obligationen der Eidgenossenschaft (JST bis 1988, danach SNB `rendoblim`); Teuerung Schweiz (JST). Zitate: Jordà, Schularick, Taylor (2017), «Macrofinancial History and the New Business Cycle Facts», NBER Macroeconomics Annual 2016; Jordà, Knoll, Kuvshinov, Schularick, Taylor (2019), «The Rate of Return on Everything, 1870–2015», Quarterly Journal of Economics. **Lizenz CC BY-NC-SA 4.0** (siehe unten). |
+| `Pictet CH.csv` | Pictet Wealth Management, «Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024)», Tabelle 3 (Stand 31.12.2024): Jahresrenditen Schweizer Aktien und Obligationen, unverändert. Teuerung: Landesindex der Konsumentenpreise des Bundesamts für Statistik (BFS), nicht von Pictet. **Mit Erlaubnis von Pictet** (siehe unten). |
 
 ## Steuerdatei (#63)
 
@@ -45,10 +46,26 @@ Die Obligationen «Eidgenossenschaft kurzfristig» (#76) entstehen in der Strate
 SARON (SNB, data.snb.ch, Würfel `zimoma`, Datei `quellen/snb-zimoma.csv`); der Auszug `quellen/jst-r6.csv` enthält dazu
 die Spalte `bill_rate`.
 
-Die Schweizer Aktienreihe der JST-Daten beruht ab 1926 auf Pictet und Cie (1998).
+Die Schweizer Aktienreihe der JST-Daten beruht ab 1926 auf Pictet und Cie (1998). Diese Quelle gehört zu den
+JST-Daten und fällt unter deren Lizenz; die Erlaubnis von Pictet Wealth Management (nächster Abschnitt) gilt dafür nicht.
 
-Die frühere Reihe `Pictet CH.csv` wird seit #90 nicht mehr mitgeliefert: Für die Tabelle von Pictet Wealth
-Management liegt keine offene Lizenz vor.
+## Erlaubnis für die Pictet-Reihe (#424)
+
+Pictet Wealth Management hat am 8.12.2026 schriftlich erlaubt, die Jahreswerte der Studie «Die langfristige
+Performance von Schweizer Aktien und Obligationen (1926–2024)», **nur Tabelle 3**, unverändert in VivaPlan zu
+verwenden (`Pictet CH.csv`, Index «Schweiz (Pictet)» für Aktien und Obligationen). Bedingungen: die Quelle nennen und
+darauf hinweisen, dass Pictet keine Verantwortung übernimmt. Die Angabe in der Datei, in der Hilfe und im Info-Popup der
+Anlagestrategie lautet:
+
+> Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024). Pictet übernimmt keine Verantwortung für die Nutzung dieser Daten.
+
+- Die Werte werden nicht verändert; die App rechnet immer mit der mitgelieferten Tabelle, nicht mit einer Kopie im
+  Datenordner.
+- Die Teuerungsspalte stammt vom Bundesamt für Statistik (BFS), nicht von Pictet; die Erlaubnis betrifft sie nicht.
+- Die Erlaubnis gilt nur für Tabelle 3 dieser Studie; sie ist getrennt von der Quelle Pictet und Cie (1998) der
+  Schweizer JST-Reihe (oben). Die Datei fällt nicht unter die GPL. Die schriftliche Zustimmung liegt beim Autor vor
+  und ist nicht Teil des Repositorys.
+- Pictet veröffentlicht die Studie jährlich neu; eine neue Ausgabe wird von Hand übernommen.
 
 ## Haftungsausschluss der Shiller-Daten
 

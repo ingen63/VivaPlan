@@ -639,3 +639,13 @@ fn issue_304_ak1_fields_point_to_the_choices() {
     assert!(row("withdrawal", "strategy").contains("describe choices"));
     assert!(f.notes.iter().any(|n| n.contains("describe choices")));
 }
+
+/// #424/AK6: «Schweiz (Pictet)» appears for the AI with the label of the app, for stocks and bonds.
+#[test]
+fn issue_424_ak6_pictet_with_the_label_of_the_app() {
+    for field in ["returns.strategy.stocks", "returns.strategy.bonds"] {
+        let text = choice_text(field, "chPictet");
+        assert!(text.starts_with("«Schweiz (Pictet)» – "), "{field}: {text}");
+        assert!(!text.contains("chPictet"), "{field}: {text}");
+    }
+}

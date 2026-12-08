@@ -438,12 +438,16 @@ Die Renditen stammen aus den Indizes der Anlagestrategie. Dahinter stehen diese 
   1988, danach SNB). Daraus auch «Schweiz (JST)» und «Welt individuell». Lizenz CC BY-NC-SA 4.0 (nicht kommerziell).
   Der Index liegt rund 1,3 Prozentpunkte pro Jahr über dem Weltindex von Dimson, Marsh und Staunton (Begründung in
   `docs/Weltindex JST.md`).
+- **Schweiz (Pictet):** Schweizer Aktien und Obligationen aus Tabelle 3 der Studie «Die langfristige Performance von
+  Schweizer Aktien und Obligationen (1926–2024)» von Pictet Wealth Management, jährlich 1926–2024, unverändert und mit
+  Erlaubnis von Pictet (#424); Teuerung vom Bundesamt für Statistik. Wählbar für Aktien und für Obligationen. Pictet
+  übernimmt keine Verantwortung für die Nutzung dieser Daten.
 - **Shiller USD und CHF:** Robert Shillers US-Daten ab 1872 (Aktien inklusive Dividenden, Staatsanleihen, Inflation),
   dieselben Daten in Franken umgerechnet mit dem Schweizer Landesindex der Konsumentenpreise und dem SARON, dazu eine
   Variante mit 10-jährigen Obligationen der Eidgenossenschaft.
 
 Neuere Shiller- und SNB-Dateien lassen sich selbst herunterladen und importieren. Eigene Zeitreihen im CSV-Format
-verwendet die App nicht mehr. Die Reihe «Pictet CH» wird aus Lizenzgründen nicht mehr mitgeliefert (#90); ältere Planungen erhalten beim Öffnen die passende Anlagestrategie. Alle Indizes sind in
+verwendet die App nicht mehr. Ältere Planungen mit der Reihe «Pictet CH» erhalten beim Öffnen «Schweiz (Pictet)» für Aktien und Obligationen. Alle Indizes sind in
 CHF; die App weist darauf hin, wenn die Planung in einer anderen Währung ist.
 
 Die Zeitreihen fallen nicht unter die Lizenz des Programms (GPL v3). Die Rechte an den Grunddaten liegen bei den

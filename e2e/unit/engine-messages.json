@@ -4421,6 +4421,12 @@
     "text": "Switzerland (JST)"
   },
   {
+    "code": "index_ch_pictet",
+    "params": {},
+    "template": "Switzerland (Pictet)",
+    "text": "Switzerland (Pictet)"
+  },
+  {
     "code": "index_world_jst",
     "params": {},
     "template": "World (JST)",
@@ -4641,6 +4647,12 @@
     "text": "US stocks in CHF and Swiss federal bonds"
   },
   {
+    "code": "series_title_pictet",
+    "params": {},
+    "template": "Pictet: Swiss stocks and bonds (annual, 1926–2024)",
+    "text": "Pictet: Swiss stocks and bonds (annual, 1926–2024)"
+  },
+  {
     "code": "series_title_world",
     "params": {},
     "template": "World (JST): stocks weighted by GDP, Swiss Confederation bonds, in CHF",
@@ -4663,6 +4675,12 @@
     "params": {},
     "template": "Shiller: US stocks (S&P Composite) in CHF, without currency hedging. Bonds: 10-year Swiss federal bonds (SNB). Inflation: Swiss CPI, SARON from 06.1999.",
     "text": "Shiller: US stocks (S&P Composite) in CHF, without currency hedging. Bonds: 10-year Swiss federal bonds (SNB). Inflation: Swiss CPI, SARON from 06.1999."
+  },
+  {
+    "code": "series_info_pictet",
+    "params": {},
+    "template": "Pictet Wealth Management: total returns of Swiss stocks (SPI since 1992) and Swiss bonds, annual values in CHF. Inflation: FSO.",
+    "text": "Pictet Wealth Management: total returns of Swiss stocks (SPI since 1992) and Swiss bonds, annual values in CHF. Inflation: FSO."
   },
   {
     "code": "series_info_world",
@@ -4739,6 +4757,24 @@
     "text": "Bonds: JST until Person 2, then from the monthly SNB yields (10 years); 1915 coupon instead of yield (stock exchange closed)."
   },
   {
+    "code": "series_note_pictet_values",
+    "params": {},
+    "template": "Values of table 3 of the study (as of 31.12.2024), unchanged. Stocks: total return (Swiss Performance Index SPI since 1992); bonds: total return (Pictet Bond Index until 2003, Swiss Bond AAA-BBB Total Return from 2004).",
+    "text": "Values of table 3 of the study (as of 31.12.2024), unchanged. Stocks: total return (Swiss Performance Index SPI since 1992); bonds: total return (Pictet Bond Index until 2003, Swiss Bond AAA-BBB Total Return from 2004)."
+  },
+  {
+    "code": "series_note_pictet_inflation",
+    "params": {},
+    "template": "Inflation: Swiss consumer price index of the Federal Statistical Office (FSO), December compared with December of the previous year; not part of the Pictet data.",
+    "text": "Inflation: Swiss consumer price index of the Federal Statistical Office (FSO), December compared with December of the previous year; not part of the Pictet data."
+  },
+  {
+    "code": "series_note_pictet_disclaimer",
+    "params": {},
+    "template": "Pictet assumes no responsibility for the use of these data.",
+    "text": "Pictet assumes no responsibility for the use of these data."
+  },
+  {
     "code": "series_note_world_license",
     "params": {},
     "template": "License: CC BY-NC-SA 4.0 (non-commercial, share alike).",
@@ -4755,6 +4791,12 @@
     "params": {},
     "template": "Jordà-Schularick-Taylor Macrohistory Database, Release 6 (macrohistory.net/database, retrieved 13.11.2026), license CC BY-NC-SA 4.0. Citations: Jordà, Schularick, Taylor (2017), “Macrofinancial History and the New Business Cycle Facts”, NBER Macroeconomics Annual 2016; Jordà, Knoll, Kuvshinov, Schularick, Taylor (2019), “The Rate of Return on Everything, 1870–2015”, Quarterly Journal of Economics",
     "text": "Jordà-Schularick-Taylor Macrohistory Database, Release 6 (macrohistory.net/database, retrieved 13.11.2026), license CC BY-NC-SA 4.0. Citations: Jordà, Schularick, Taylor (2017), “Macrofinancial History and the New Business Cycle Facts”, NBER Macroeconomics Annual 2016; Jordà, Knoll, Kuvshinov, Schularick, Taylor (2019), “The Rate of Return on Everything, 1870–2015”, Quarterly Journal of Economics"
+  },
+  {
+    "code": "series_source_pictet",
+    "params": {},
+    "template": "Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024)",
+    "text": "Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024)"
   },
   {
     "code": "series_source_snb",
@@ -6491,53 +6533,6 @@
     },
     "template": "The AHV pension{who} is now entered as the pension at 65 (reference age); the app itself increases it by {rate:pct1} % for the deferral. The previous amount of {old:fix2} has therefore been converted to {new:fix2} per month. The reduction and supplement are now rounded to francs and, for married couples, applied after the cap as the AHV does; the result may therefore change slightly.",
     "text": "The AHV pensionPerson 2 is now entered as the pension at 65 (reference age); the app itself increases it by 3.7 % for the deferral. The previous amount of 12345.68 has therefore been converted to 12345.68 per month. The reduction and supplement are now rounded to francs and, for married couples, applied after the cap as the AHV does; the result may therefore change slightly."
-  },
-  {
-    "code": "note_pictet_stocks",
-    "params": {},
-    "template": "“Switzerland (JST)” for the stocks",
-    "text": "“Switzerland (JST)” for the stocks"
-  },
-  {
-    "code": "note_pictet_bonds",
-    "params": {},
-    "template": "“Swiss Confederation 10 years” for the bonds",
-    "text": "“Swiss Confederation 10 years” for the bonds"
-  },
-  {
-    "code": "note_pictet",
-    "params": {
-      "parts": {
-        "code": "person_n",
-        "params": {
-          "n": 2
-        },
-        "text": "Person 2"
-      }
-    },
-    "template": "The index “Switzerland (Pictet)” is no longer included for licensing reasons. The investment strategy now uses {parts}; please check under “Wealth & investment”. The result changes.",
-    "text": "The index “Switzerland (Pictet)” is no longer included for licensing reasons. The investment strategy now uses Person 2; please check under “Wealth & investment”. The result changes."
-  },
-  {
-    "code": "note_pictet_both",
-    "params": {
-      "first": {
-        "code": "person_n",
-        "params": {
-          "n": 2
-        },
-        "text": "Person 2"
-      },
-      "second": {
-        "code": "person_n",
-        "params": {
-          "n": 2
-        },
-        "text": "Person 2"
-      }
-    },
-    "template": "The index “Switzerland (Pictet)” is no longer included for licensing reasons. The investment strategy now uses {first} and {second}; please check under “Wealth & investment”. The result changes.",
-    "text": "The index “Switzerland (Pictet)” is no longer included for licensing reasons. The investment strategy now uses Person 2 and Person 2; please check under “Wealth & investment”. The result changes."
   },
   {
     "code": "note_own_series",

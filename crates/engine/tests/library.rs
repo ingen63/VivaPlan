@@ -117,6 +117,7 @@ fn seed_and_list() {
         names,
         [
             "Kaputt.csv",
+            library::PICTET_FILE,
             library::CH_BONDS_FILE,
             "Shiller CHF.csv",
             "Shiller USD.csv",
@@ -124,10 +125,11 @@ fn seed_and_list() {
         ]
     );
     assert!(list[0].error.is_some());
-    let chf = list[2].info.as_ref().unwrap();
+    // #424: «Pictet CH» comes before «Shiller CHF»
+    let chf = list[3].info.as_ref().unwrap();
     assert_eq!(chf.currency.as_deref(), Some("CHF"));
     assert_eq!(chf.saron_range.unwrap().0, YearMonth::new(1999, 6));
-    assert_eq!(list[2].reference, "library:Shiller CHF.csv");
+    assert_eq!(list[3].reference, "library:Shiller CHF.csv");
     // Existing files stay unchanged when created again.
     std::fs::write(dir.join("Shiller USD.csv"), "eigene Daten").unwrap();
     library::seed(&dir).unwrap();
@@ -139,22 +141,22 @@ fn seed_and_list() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-/// #90/AK1, AK5: Pictet is no longer bundled and no longer created. A copy created earlier in the
-/// library folder stays unchanged and no longer counts as a bundled series (no short info from there).
+/// #424/AK1 (formerly #90/AK1, AK5): Pictet is bundled again and created in the library folder. A copy created earlier
+/// stays unchanged.
 #[test]
-fn issue_90_ak5_pictet_is_not_seeded_and_an_old_copy_stays() {
-    assert!(library::BUILTIN.iter().all(|(f, _)| !f.contains("Pictet")));
+fn issue_424_ak1_pictet_is_seeded_and_an_old_copy_stays() {
+    assert!(library::BUILTIN.iter().any(|(f, _)| *f == library::PICTET_FILE));
     let _tmp_dir = tempfile::Builder::new().prefix("pp-").tempdir().unwrap();
     let dir = _tmp_dir.path().to_path_buf();
-    let _ = std::fs::remove_dir_all(&dir);
     library::seed(&dir).unwrap();
-    assert!(!dir.join("Pictet CH.csv").exists());
+    let seeded = DataSet::load_csv(&dir.join("Pictet CH.csv")).unwrap();
+    assert_eq!((seeded.first.year(), seeded.last().year()), (1926, 2024));
     let old = "Years,Stocks,Bonds,Inflation\n2000,0.01,0.02,0.01\n2001,0.03,0.01,0.0\n";
     std::fs::write(dir.join("Pictet CH.csv"), old).unwrap();
     library::seed(&dir).unwrap();
     assert_eq!(std::fs::read_to_string(dir.join("Pictet CH.csv")).unwrap(), old);
+    // The old copy without its own info gets the info of the bundled series.
     let list = library::list(&dir).unwrap();
     let entry = list.iter().find(|e| e.file == "Pictet CH.csv").unwrap();
-    assert_eq!(entry.info.as_ref().unwrap().info, None);
-    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(entry.info.as_ref().unwrap().info.is_some());
 }

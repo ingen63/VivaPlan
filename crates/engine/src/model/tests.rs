@@ -161,9 +161,10 @@ fn issue_398_ak2_schema_and_project_files_unchanged() {
         .to_json();
     let new = Plan::from_json(EXAMPLE).unwrap().to_json();
     let got = [fnv1a(&schema), fnv1a(&example), fnv1a(&new)];
+    // #424: the schema knows the index «Schweiz (Pictet)» (`chPictet`) for stocks and bonds again.
     assert_eq!(
         got,
-        [0x1e20_e826_e73e_f46b, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
+        [0x977c_79b3_b48c_f8cc, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
         "{got:x?}"
     );
     // Writing what was read again gives the same bytes.

@@ -191,13 +191,15 @@ onLanguage(() => STOCK_INDICES = [
   ["worldJst", tr("index.world"), tr("index.worldDesc")],
   ["worldCustom", tr("index.worldCustom"), tr("index.worldCustomDesc")],
   ["chJst", tr("index.swiss"), tr("index.swissDesc")],
+  ["chPictet", tr("index.swissPictet"), tr("index.swissPictetDesc")],
   ["sp500", tr("index.sp500"), tr("index.sp500Desc")]
 ]);
 let BOND_INDICES;
 onLanguage(() => BOND_INDICES = [
   ["ch", tr("index.confed10"), tr("index.confed10Desc")],
   ["usa", tr("index.us10"), tr("index.us10Desc")],
-  ["chShort", tr("index.confedShort"), tr("index.confedShortDesc")]
+  ["chShort", tr("index.confedShort"), tr("index.confedShortDesc")],
+  ["chPictet", tr("index.swissPictet"), tr("index.swissPictetBondsDesc")]
 ]);
 const REGION_KEYS = ["ch", "usa", "eu", "apac"];
 function strategyCard() {
@@ -208,7 +210,8 @@ function strategyCard() {
     <p class="hint">${tr("strategy.weightsHint", { c: C("wsum") })}</p>`;
   const info = infoPop(`<p>${tr("strategy.info")}</p>
     <p>${tr("strategy.annualHint")}</p>
-    <p>${tr("strategy.jstLicense")}</p>`);
+    <p>${tr("strategy.jstLicense")}</p>
+    ${s.stocks === "chPictet" || s.bonds === "chPictet" ? `<p>${tr("strategy.pictetSource")}</p>` : ""}`);
   return `<div class="card"><h3>${tr("strategy.title", { info })}</h3>
     <div class="grid2"><label class="field"><span>${tr("strategy.stocks")}</span>${Sel("returns.strategy.stocks", STOCK_INDICES.map(([k, l]) => [k, l]), { rerender: 1 })}<span class="computed">${desc(STOCK_INDICES, s.stocks)}</span></label>
       <label class="field"><span>${tr("strategy.bonds")}</span>${Sel("returns.strategy.bonds", BOND_INDICES.map(([k, l]) => [k, l]), { rerender: 1 })}<span class="computed">${desc(BOND_INDICES, s.bonds)}</span></label></div>

@@ -371,6 +371,97 @@
       "check": "terms",
       "subject": "Pfad",
       "reason": "«Pfad» meint hier den Pfad einer Datei oder des Programms (#210), nicht den Renditepfad; französisch «chemin»"
+    },
+    {
+      "file": "crates/app/ui/i18n/en.json",
+      "where": "engine.series_source_pictet",
+      "check": "terms",
+      "subject": "Aktien",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/en.json",
+      "where": "engine.series_source_pictet",
+      "check": "terms",
+      "subject": "Obligationen",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/en.json",
+      "where": "strategy.pictetSource",
+      "check": "terms",
+      "subject": "Aktien",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/en.json",
+      "where": "strategy.pictetSource",
+      "check": "terms",
+      "subject": "Obligationen",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/en.json",
+      "where": "engine.series_source_pictet",
+      "check": "leftover",
+      "subject": "text",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/fr.json",
+      "where": "engine.series_source_pictet",
+      "check": "terms",
+      "subject": "Aktien",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/fr.json",
+      "where": "strategy.pictetSource",
+      "check": "terms",
+      "subject": "Aktien",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/fr.json",
+      "where": "engine.series_source_pictet",
+      "check": "leftover",
+      "subject": "text",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/it.json",
+      "where": "engine.series_source_pictet",
+      "check": "terms",
+      "subject": "Aktien",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/it.json",
+      "where": "engine.series_source_pictet",
+      "check": "terms",
+      "subject": "Obligationen",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/it.json",
+      "where": "strategy.pictetSource",
+      "check": "terms",
+      "subject": "Aktien",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/it.json",
+      "where": "strategy.pictetSource",
+      "check": "terms",
+      "subject": "Obligationen",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/i18n/it.json",
+      "where": "engine.series_source_pictet",
+      "check": "leftover",
+      "subject": "text",
+      "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
     }
   ]
 }
