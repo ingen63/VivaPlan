@@ -4769,12 +4769,6 @@
     "text": "Inflation: Swiss consumer price index of the Federal Statistical Office (FSO), December compared with December of the previous year; not part of the Pictet data."
   },
   {
-    "code": "series_note_pictet_disclaimer",
-    "params": {},
-    "template": "Pictet assumes no responsibility for the use of these data.",
-    "text": "Pictet assumes no responsibility for the use of these data."
-  },
-  {
     "code": "series_note_world_license",
     "params": {},
     "template": "License: CC BY-NC-SA 4.0 (non-commercial, share alike).",

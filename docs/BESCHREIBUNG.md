@@ -440,8 +440,7 @@ Die Renditen stammen aus den Indizes der Anlagestrategie. Dahinter stehen diese 
   `docs/Weltindex JST.md`).
 - **Schweiz (Pictet):** Schweizer Aktien und Obligationen aus Tabelle 3 der Studie «Die langfristige Performance von
   Schweizer Aktien und Obligationen (1926–2024)» von Pictet Wealth Management, jährlich 1926–2024, unverändert und mit
-  Erlaubnis von Pictet (#424); Teuerung vom Bundesamt für Statistik. Wählbar für Aktien und für Obligationen. Pictet
-  übernimmt keine Verantwortung für die Nutzung dieser Daten.
+  Erlaubnis von Pictet (#424); Teuerung vom Bundesamt für Statistik. Wählbar für Aktien und für Obligationen.
 - **Shiller USD und CHF:** Robert Shillers US-Daten ab 1872 (Aktien inklusive Dividenden, Staatsanleihen, Inflation),
   dieselben Daten in Franken umgerechnet mit dem Schweizer Landesindex der Konsumentenpreise und dem SARON, dazu eine
   Variante mit 10-jährigen Obligationen der Eidgenossenschaft.

@@ -474,7 +474,9 @@ test.describe("Index Schweiz (Pictet) (#424)", () => {
     await stocks.selectOption("chPictet");
     await bonds.selectOption("chPictet");
     await expect(card).toContainText("Jährlich 01.1926 – 12.2024");
-    await expect(card.locator("h3 .infobody")).toContainText("Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024). Pictet übernimmt keine Verantwortung für die Nutzung dieser Daten.");
+    await expect(card.locator("h3 .infobody")).toContainText("Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024).");
+    // AK3 (change of 8.12.2026): the source without the disclaimer of Pictet
+    await expect(card.locator("h3 .infobody")).not.toContainText("Verantwortung");
     // AK4: a plan with Pictet and one saved after #90 with Switzerland (JST) open unchanged, without notice
     const out = await page.evaluate(async () => {
       const r = [];

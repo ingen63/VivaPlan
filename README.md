@@ -186,8 +186,7 @@ Geld reicht.
 
 Die Renditen stammen aus der Jordà-Schularick-Taylor Macrohistory Database (CC BY-NC-SA 4.0), den Daten von
 Robert J. Shiller, der Schweizerischen Nationalbank, dem Bundesamt für Statistik und, mit Erlaubnis, aus Tabelle 3
-der Studie von Pictet Wealth Management (Index «Schweiz (Pictet)»; Pictet übernimmt keine Verantwortung für die
-Nutzung dieser Daten). Sie fallen nicht unter die Lizenz des Programms. Bedingungen und Zitate stehen in [QUELLEN.md](crates/engine/data/QUELLEN.md). Wegen der
+der Studie von Pictet Wealth Management (Index «Schweiz (Pictet)»). Sie fallen nicht unter die Lizenz des Programms. Bedingungen und Zitate stehen in [QUELLEN.md](crates/engine/data/QUELLEN.md). Wegen der
 JST-Lizenz bleibt VivaPlan kostenlos.
 
 ## Entwicklung

@@ -47,7 +47,7 @@ fn issue_424_ak1_bundled_table_with_the_key_years() {
     assert_eq!(at(2024), (0.0618, 0.053489, 0.006537));
     // Title, source and the note of Pictet are texts with their code (translated by the user interface).
     assert_eq!(t.meta.source.as_ref().unwrap().code(), "series_source_pictet");
-    assert!(t.meta.notes.iter().any(|n| n.code() == "series_note_pictet_disclaimer"));
+    assert!(t.meta.notes.iter().any(|n| n.code() == "series_note_pictet_values"));
     assert!(
         t.meta.notes.iter().all(|n| n.code() != "plain_text"),
         "{:?}",
@@ -113,8 +113,8 @@ fn issue_424_ak3_source_and_note_in_the_info_and_the_documents() {
         ),
         "{source}"
     );
-    assert!(i.notes.iter().any(|n| n.code() == "series_note_pictet_disclaimer"));
-    let sentence = "Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024). Pictet übernimmt keine Verantwortung für die Nutzung dieser Daten.";
+    assert!(i.notes.iter().any(|n| n.code() == "series_note_pictet_values"));
+    let sentence = "Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024).";
     for file in [
         "crates/engine/data/QUELLEN.md",
         "crates/app/ui/hilfe/de/20-renditen.md",
@@ -127,6 +127,43 @@ fn issue_424_ak3_source_and_note_in_the_info_and_the_documents() {
     let r = format!("{}{}", strategy::PREFIX, json!({ "stocks": "chJst", "bonds": "ch" }));
     let i = api::series_info(&r, Path::new("."), None, 1950).unwrap();
     assert!(i.notes.iter().all(|n| !n.contains("Pictet")));
+}
+
+/// #424/AK3 (change of 8.12.2026): Pictet wants the source only. The disclaimer appears nowhere: not in the info of
+/// the series, the bundled table, `QUELLEN.md`, the help or the texts of the user interface, in no language.
+#[test]
+fn issue_424_ak3_source_without_the_disclaimer() {
+    let r = format!(
+        "{}{}",
+        strategy::PREFIX,
+        json!({ "stocks": "chPictet", "bonds": "chPictet" })
+    );
+    let i = api::series_info(&r, Path::new("."), None, 1950).unwrap();
+    let mut texts: Vec<String> = vec![i.source.map(|s| s.to_string()).unwrap_or_default()];
+    texts.extend(i.notes.iter().map(|n| n.to_string()));
+    texts.push(include_str!("../data/Pictet CH.csv").to_string());
+    for file in ["crates/engine/data/QUELLEN.md", "README.md", "docs/BESCHREIBUNG.md"] {
+        texts.push(std::fs::read_to_string(root().join(file)).unwrap());
+    }
+    for lang in ["de", "en", "fr", "it"] {
+        for file in [
+            format!("crates/app/ui/hilfe/{lang}/20-renditen.md"),
+            format!("crates/app/ui/i18n/{lang}.json"),
+        ] {
+            texts.push(std::fs::read_to_string(root().join(file)).unwrap());
+        }
+    }
+    let disclaimers = [
+        "keine Verantwortung",
+        "no responsibility",
+        "décline toute responsabilité",
+        "declina ogni responsabilità",
+    ];
+    for text in &texts {
+        for d in disclaimers {
+            assert!(!text.contains(d), "{d}: {}", &text[..text.len().min(80)]);
+        }
+    }
 }
 
 fn plan(stocks: &str, bonds: &str, source: &str) -> Value {

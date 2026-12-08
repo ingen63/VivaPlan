@@ -94,10 +94,6 @@ pub const STORED_DE: &[(Code, &str)] = &[
         "Teuerung: Landesindex der Konsumentenpreise des Bundesamts für Statistik (BFS), Dezember gegenüber Dezember des Vorjahres; nicht Teil der Pictet-Daten.",
     ),
     (
-        Code::series_note_pictet_disclaimer,
-        "Pictet übernimmt keine Verantwortung für die Nutzung dieser Daten.",
-    ),
-    (
         Code::series_source_pictet,
         "Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024)",
     ),

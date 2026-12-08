@@ -4,7 +4,6 @@
 # Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024)
 # Hinweis: Values of table 3 of the study (as of 31.12.2024), unchanged. Stocks: total return (Swiss Performance Index SPI since 1992); bonds: total return (Pictet Bond Index until 2003, Swiss Bond AAA-BBB Total Return from 2004).
 # Hinweis: Inflation: Swiss consumer price index of the Federal Statistical Office (FSO), December compared with December of the previous year; not part of the Pictet data.
-# Hinweis: Pictet assumes no responsibility for the use of these data.
 Years,Stocks,Bonds,Inflation
 1926,0.217000,0.062000,-0.035000
 1927,0.261298,0.053672,0.006218

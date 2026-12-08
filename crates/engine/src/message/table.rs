@@ -460,7 +460,6 @@ codes! {
     series_note_world_bonds => "Bonds: JST until {year}, then from the monthly SNB yields (10 years); 1915 coupon instead of yield (stock exchange closed).",
     series_note_pictet_values => "Values of table 3 of the study (as of 31.12.2024), unchanged. Stocks: total return (Swiss Performance Index SPI since 1992); bonds: total return (Pictet Bond Index until 2003, Swiss Bond AAA-BBB Total Return from 2004).",
     series_note_pictet_inflation => "Inflation: Swiss consumer price index of the Federal Statistical Office (FSO), December compared with December of the previous year; not part of the Pictet data.",
-    series_note_pictet_disclaimer => "Pictet assumes no responsibility for the use of these data.",
     series_note_world_license => "License: CC BY-NC-SA 4.0 (non-commercial, share alike).",
     series_source_shiller => "Robert J. Shiller, “Irrational Exuberance”, online data (ie_data)",
     series_source_jst => "Jordà-Schularick-Taylor Macrohistory Database, Release 6 (macrohistory.net/database, retrieved 13.11.2026), license CC BY-NC-SA 4.0. Citations: Jordà, Schularick, Taylor (2017), “Macrofinancial History and the New Business Cycle Facts”, NBER Macroeconomics Annual 2016; Jordà, Knoll, Kuvshinov, Schularick, Taylor (2019), “The Rate of Return on Everything, 1870–2015”, Quarterly Journal of Economics",

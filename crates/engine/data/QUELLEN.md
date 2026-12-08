@@ -53,11 +53,10 @@ JST-Daten und fällt unter deren Lizenz; die Erlaubnis von Pictet Wealth Managem
 
 Pictet Wealth Management hat am 8.12.2026 schriftlich erlaubt, die Jahreswerte der Studie «Die langfristige
 Performance von Schweizer Aktien und Obligationen (1926–2024)», **nur Tabelle 3**, unverändert in VivaPlan zu
-verwenden (`Pictet CH.csv`, Index «Schweiz (Pictet)» für Aktien und Obligationen). Bedingungen: die Quelle nennen und
-darauf hinweisen, dass Pictet keine Verantwortung übernimmt. Die Angabe in der Datei, in der Hilfe und im Info-Popup der
-Anlagestrategie lautet:
+verwenden (`Pictet CH.csv`, Index «Schweiz (Pictet)» für Aktien und Obligationen). Bedingung: die Quelle nennen. Die
+Angabe in der Datei, in der Hilfe und im Info-Popup der Anlagestrategie lautet:
 
-> Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024). Pictet übernimmt keine Verantwortung für die Nutzung dieser Daten.
+> Quelle: Pictet Wealth Management, Die langfristige Performance von Schweizer Aktien und Obligationen (1926–2024).
 
 - Die Werte werden nicht verändert; die App rechnet immer mit der mitgelieferten Tabelle, nicht mit einer Kopie im
   Datenordner.

@@ -414,13 +414,12 @@ fn notes(s: &Investment, jst: &JstData) -> Vec<Message> {
     {
         notes.push(msg!(investment_note_jst_license));
     }
-    // #424: source and disclaimer of the Pictet data
+    // #424: notes on the Pictet data (the source names Pictet, without a disclaimer)
     if s.stocks == StockIndex::ChPictet || s.bonds == BondIndex::ChPictet {
         notes.push(msg!(series_note_pictet_values));
         if s.stocks == StockIndex::ChPictet {
             notes.push(msg!(series_note_pictet_inflation));
         }
-        notes.push(msg!(series_note_pictet_disclaimer));
     }
     notes
 }
