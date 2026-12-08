@@ -1,5 +1,26 @@
 # Changelog
 
+## Version 1.0.0-rc.2
+
+Zweiter Release-Kandidat von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.7; Installationspakete gibt es für macOS, Windows und Linux.
+
+### Kann Ergebnisse ändern
+
+- **Schweiz (Pictet) wieder da (#424):** Die Reihe «Schweiz (Pictet)» steht für Aktien und Obligationen wieder in der Anlagestrategie, mit Erlaubnis von Pictet Wealth Management. Planungen mit dieser Reihe rechnen wieder mit ihr statt mit dem Ersatz aus 1.0.0-beta.1 (#90); Planungen, die seither mit dem Ersatz gespeichert wurden, bleiben unverändert.
+
+### Neu, geändert, behoben
+
+- **Ohne Aktivierung (#425):** App, Kommandozeile und KI-Paket brauchen kein Beta-Token mehr.
+- **KI-Paket nach einem Update (#412):** Ist das KI-Paket in Claude Desktop älter als die App, bietet die App beim Start das passende Paket zur Installation an.
+- **Experimente (#423):** Ein Bereich mit Schrittweite 0 bringt den Rechenkern nicht mehr zum Absturz, sondern wird als ungültig gemeldet; sehr feine Bereiche werden gezählt, ohne alle Werte anzulegen.
+- **Release-Kandidaten (#417):** Die Versionsprüfung lässt Versionen wie 1.0.0-rc.2 zu.
+- **Sicherheit (#418):** Funde von Code Scanning in der Oberfläche behoben (Kopfzeilen des CSV-Exports, Setzen von Feldpfaden).
+
+### Tests und Entwicklung
+
+- Mutationstests: Wochenlauf in 8 Teilen mit Zeitgrenze relativ zur Testdauer, Prüfung der Ausschlüsse ohne Treffer, Tests für die nicht erkannten Mutanten vom 6.12.2026 (#419–#422).
+- Test-Agent durch Hooks begrenzt, Prüfschranken aus dem Plugin dev-agents, MCP-Tests unabhängig von der Sprache der Umgebung (#413, #414, #416).
+
 ## Version 1.0.0-rc.1
 
 Erster Release-Kandidat von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.6; Installationspakete gibt es für macOS, Windows und Linux.

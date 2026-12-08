@@ -2,6 +2,27 @@
 
 English translation of `CHANGELOG.md` (German, authoritative) from version 1.0.0-beta.1 on.
 
+## Version 1.0.0-rc.2
+
+Second release candidate of 1.0. The Windows installer `.msi` carries the version number 1.0.0.7; installers are built for macOS, Windows and Linux.
+
+### May change results
+
+- **Switzerland (Pictet) is back (#424):** The series «Switzerland (Pictet)» is again available for stocks and bonds in the investment strategy, with the permission of Pictet Wealth Management. Plans with this series compute with it again instead of the replacement from 1.0.0-beta.1 (#90); plans saved with the replacement since then stay unchanged.
+
+### New, changed, fixed
+
+- **No activation (#425):** The app, the command line and the AI package no longer need a beta token.
+- **AI package after an update (#412):** If the AI package in Claude Desktop is older than the app, the app offers the matching package for installation at start.
+- **Experiments (#423):** A range with step 0 no longer crashes the engine but is reported as invalid; very fine ranges are counted without creating all values.
+- **Release candidates (#417):** The version check accepts versions like 1.0.0-rc.2.
+- **Security (#418):** Code scanning findings in the interface fixed (headers of the CSV export, setting field paths).
+
+### Tests and development
+
+- Mutation tests: weekly run in 8 parts with a time limit relative to the test duration, check of exclusions without a match, tests for the mutants missed on 6.12.2026 (#419–#422).
+- Test agent limited by hooks, check gates from the plugin dev-agents, MCP tests independent of the language of the environment (#413, #414, #416).
+
 ## Version 1.0.0-rc.1
 
 First release candidate of 1.0. The Windows installer `.msi` carries the version number 1.0.0.6; installers are built for macOS, Windows and Linux.

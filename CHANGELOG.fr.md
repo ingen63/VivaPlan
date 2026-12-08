@@ -2,6 +2,27 @@
 
 Traduction française de `CHANGELOG.md` (allemand, version de référence) à partir de la version 1.0.0-beta.1.
 
+## Version 1.0.0-rc.2
+
+Deuxième version candidate de 1.0. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.7; les paquets d'installation sont disponibles pour macOS, Windows et Linux.
+
+### Peut modifier les résultats
+
+- **Suisse (Pictet) de retour (#424):** La série «Suisse (Pictet)» est de nouveau disponible pour les actions et les obligations dans la stratégie de placement, avec l'autorisation de Pictet Wealth Management. Les planifications avec cette série calculent de nouveau avec elle au lieu du remplacement de 1.0.0-beta.1 (#90); les planifications enregistrées depuis avec le remplacement restent inchangées.
+
+### Nouveautés, modifications, corrections
+
+- **Sans activation (#425):** L'application, la ligne de commande et le paquet IA n'ont plus besoin d'un jeton bêta.
+- **Paquet IA après une mise à jour (#412):** Si le paquet IA dans Claude Desktop est plus ancien que l'application, celle-ci propose au démarrage d'installer le paquet correspondant.
+- **Expériences (#423):** Une plage avec un pas de 0 ne fait plus planter le moteur de calcul, elle est signalée comme invalide; les plages très fines sont comptées sans créer toutes les valeurs.
+- **Versions candidates (#417):** Le contrôle des versions accepte des versions comme 1.0.0-rc.2.
+- **Sécurité (#418):** Constats de Code Scanning corrigés dans l'interface (en-têtes de l'export CSV, définition de chemins de champs).
+
+### Tests et développement
+
+- Tests de mutation: exécution hebdomadaire en 8 parties avec une limite de temps relative à la durée des tests, contrôle des exclusions sans correspondance, tests pour les mutants non détectés du 6.12.2026 (#419–#422).
+- Agent de test limité par des hooks, barrières de contrôle du plugin dev-agents, tests MCP indépendants de la langue de l'environnement (#413, #414, #416).
+
 ## Version 1.0.0-rc.1
 
 Première version candidate de 1.0. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.6; les paquets d'installation sont disponibles pour macOS, Windows et Linux.

@@ -2,6 +2,27 @@
 
 Traduzione italiana di `CHANGELOG.md` (tedesco, versione di riferimento) a partire dalla versione 1.0.0-beta.1.
 
+## Versione 1.0.0-rc.2
+
+Seconda versione candidata di 1.0. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.7; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux.
+
+### Può modificare i risultati
+
+- **Svizzera (Pictet) di nuovo disponibile (#424):** La serie «Svizzera (Pictet)» è di nuovo disponibile per azioni e obbligazioni nella strategia d'investimento, con il permesso di Pictet Wealth Management. Le pianificazioni con questa serie calcolano di nuovo con essa invece che con la sostituzione di 1.0.0-beta.1 (#90); le pianificazioni salvate da allora con la sostituzione restano invariate.
+
+### Novità, modifiche, correzioni
+
+- **Senza attivazione (#425):** L'app, la riga di comando e il pacchetto IA non hanno più bisogno di un token beta.
+- **Pacchetto IA dopo un aggiornamento (#412):** Se il pacchetto IA in Claude Desktop è più vecchio dell'app, l'app propone all'avvio di installare il pacchetto corrispondente.
+- **Esperimenti (#423):** Un intervallo con passo 0 non fa più bloccare il motore di calcolo, ma viene segnalato come non valido; gli intervalli molto fini vengono contati senza creare tutti i valori.
+- **Versioni candidate (#417):** Il controllo delle versioni accetta versioni come 1.0.0-rc.2.
+- **Sicurezza (#418):** Risultati di Code Scanning corretti nell'interfaccia (intestazioni dell'esportazione CSV, impostazione dei percorsi dei campi).
+
+### Test e sviluppo
+
+- Test di mutazione: esecuzione settimanale in 8 parti con limite di tempo relativo alla durata dei test, controllo delle esclusioni senza corrispondenza, test per i mutanti non rilevati del 6.12.2026 (#419–#422).
+- Agente di test limitato da hook, barriere di controllo dal plugin dev-agents, test MCP indipendenti dalla lingua dell'ambiente (#413, #414, #416).
+
 ## Versione 1.0.0-rc.1
 
 Prima versione candidata di 1.0. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.6; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux.

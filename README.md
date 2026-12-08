@@ -139,15 +139,15 @@ einzelne Datei (`.vplan`), die Sie speichern, kopieren und archivieren wie jedes
 
 ## Installation
 
-Die Links laden die Pakete der Version 1.0.0-rc.1 direkt herunter; alle Versionen stehen auf der
+Die Links laden die Pakete der Version 1.0.0-rc.2 direkt herunter; alle Versionen stehen auf der
 [Release-Seite](https://github.com/ingen63/VivaPlan/releases):
 
 | System | Paket |
 |---|---|
-| macOS (Apple-Chip) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_aarch64.dmg) |
-| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_x64_de-DE.msi) oder [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_x64-setup.exe) |
-| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_amd64.deb) oder [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_amd64.AppImage) (`.rpm` nur bei Versionen ohne «beta») |
-| Claude Desktop unter macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.1/VivaPlan_1.0.0-rc.1_aarch64.mcpb), das Ein-Klick-Paket für die KI-Anbindung |
+| macOS (Apple-Chip) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_aarch64.dmg) |
+| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_x64_de-DE.msi) oder [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_x64-setup.exe) |
+| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_amd64.deb) oder [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_amd64.AppImage) (`.rpm` nur bei Versionen ohne «beta») |
+| Claude Desktop unter macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_aarch64.mcpb), das Ein-Klick-Paket für die KI-Anbindung |
 
 Die Pakete sind nicht signiert. Beim ersten Start warnt das Betriebssystem deshalb:
 
