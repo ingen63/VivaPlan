@@ -365,7 +365,8 @@ Alter bei Erschöpfung. Szenarien: Erfolgsquote und Endvermögen je Variante (ei
 
 ## Beta-Token (#270)
 
-Während der geschlossenen Beta brauchen die Desktop-App und `vivaplan mcp` eine einmalige Aktivierung. Die übrigen
+Seit 1.0.0-rc.2 abgeschaltet (#425, siehe unten). Nur in einem Build mit dem Cargo-Feature `beta-token` brauchen die
+Desktop-App und `vivaplan mcp` eine einmalige Aktivierung. Die übrigen
 Befehle der Kommandozeile und der Entwicklungsserver bleiben frei. Das Token ist eine Hürde, kein Schutz (GPL).
 
 - **Rechenkern** `crates/engine/src/beta.rs`: Format `VP1.beta.<Kennung>.<Kürzel>.<JJJJ-MM-TT>.<Signatur>`; signiert ist
@@ -388,8 +389,12 @@ Befehle der Kommandozeile und der Entwicklungsserver bleiben frei. Das Token ist
 - **Testschlüssel:** `beta::TEST_SEED`; Tests und Entwicklungsserver verwenden nur ihn. Ein Debug-Build prüft mit
   gesetzter Umgebungsvariable `VIVAPLAN_BETA_TEST_KEY=1` gegen den Testschlüssel (Tests von `vivaplan mcp`,
   `tools/test_mcpb.py`); ein Release-Build beachtet sie nicht.
-- **Abschalten ab 1.0.0:** Cargo-Feature `beta-token` des Rechenkerns, standardmässig an. Ohne es (aus `default` in
-  `crates/engine/Cargo.toml` entfernen) braucht nichts eine Aktivierung; danach Dialog, Befehle und Feld entfernen.
+- **Abgeschaltet seit 1.0.0-rc.2 (#425):** Cargo-Feature `beta-token` des Rechenkerns, standardmässig aus (nicht mehr
+  in `default` von `crates/engine/Cargo.toml`): `beta_status` meldet `required: false`, nichts braucht eine
+  Aktivierung, ein Token aus `--beta-token=` wird übergangen. Die Tests der Aktivierung (`issue_270_…`) prüfen sie nur
+  mit dem Feature, im Standard-Build prüfen `issue_425_…` den Start ohne Aktivierung: `cargo nextest run --workspace
+  --features vivaplan-engine/beta-token` (in CI über `--all-features` im Abdeckungslauf). Dialog, Befehle und Feld entfernen ist
+  ein eigenes Issue.
 
 **Schlüssel erzeugen und einsetzen (einmal):** Das Werkzeug `beta-token` (`crates/cli/src/beta_token.rs`) ist ein
 eigenes Programm für Entwickler und kommt nicht in die Pakete (`tools/cli-sidecar.mjs` kopiert nur `vivaplan`).

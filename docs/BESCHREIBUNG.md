@@ -20,7 +20,7 @@ des 1. und 99. Perzentils und des schlechtesten Laufs.
 Die App läuft auf macOS, Windows und Linux. Berechnen und Speichern laufen ohne Internet: Die App, der Rechenkern und
 der MCP-Server `vivaplan mcp` laden nichts und senden nichts; Planungen, Zeitreihen und Ergebnisse liegen auf dem
 eigenen Rechner (#238). Einzige Ausnahme ist die Suche nach Updates in der App, und nur mit
-Zustimmung (#309): Beim ersten Start (nach der Beta-Aktivierung; bestehende Installationen einmal nach dem Update) fragt
+Zustimmung (#309): Beim ersten Start (bestehende Installationen einmal nach dem Update) fragt
 die App, ob sie beim Start nach neuen Versionen suchen darf. Mit «Ja» fragt sie bei jedem Start im Hintergrund das
 Manifest der Releases von VivaPlan auf GitHub ab (übertragen werden nur Version und Betriebssystem, keine
 Planungsdaten) und zeigt eine neue Version mit ihren Änderungen, «Jetzt installieren» und «Später»; installiert wird nur
@@ -707,8 +707,10 @@ zeigen deshalb beim ersten Start eine Warnung. Unter macOS ist das ganze Bundle 
 Signatur meldet macOS eine aus dem Netz geladene App als «beschädigt» und bietet kein «Dennoch öffnen» an; der Workflow
 prüft die Signatur des `.app` im `.dmg` und im Update-Paket.
 
-**Beta-Token (#270):** Während der geschlossenen Beta lassen sich die Desktop-App und die KI-Anbindung (`vivaplan mcp`)
-erst nach einer einmaligen Aktivierung mit einem persönlichen, signierten Beta-Token benutzen (eine Zeile
+**Beta-Token (#270, abgeschaltet seit 1.0.0-rc.2, #425):** Die Desktop-App und die KI-Anbindung (`vivaplan mcp`)
+brauchen keine Aktivierung mehr; das Feld «Beta token» des Ein-Klick-Pakets bleibt leer und hat keine Wirkung. Dialog,
+Befehle und Feld sind noch vorhanden und werden in einem eigenen Schritt entfernt. Bis 1.0.0-beta liessen sich App und
+KI-Anbindung erst nach einer einmaligen Aktivierung mit einem persönlichen, signierten Beta-Token benutzen (eine Zeile
 `VP1.beta.<Kennung>.<Kürzel>.<Einlösefrist>.<Signatur>`, Ed25519). Ohne Aktivierung zeigt die App nur den Dialog
 «Beta-Token eingeben»; der MCP-Server beantwortet jeden Werkzeugaufruf mit dem Hinweis, VivaPlan sei nicht aktiviert.
 Das Datum im Token ist eine **Einlösefrist**: Nur bis dann (einschliesslich) lässt sich das Token eingeben; eine
@@ -718,7 +720,8 @@ Installation nach dem Feld «Beta token» (freiwillig, wenn die App schon aktivi
 dann auch die App. «Über VivaPlan» zeigt Kürzel und Tag der Aktivierung. Die Prüfung läuft im Rechenkern, ohne
 Netzwerk. Die übrigen Befehle der Kommandozeile und der Entwicklungsserver brauchen keine Aktivierung. Das Token ist
 eine Hürde, kein Schutz: Der Code ist öffentlich (GPL), die Uhr lässt sich beim Einlösen zurückstellen und eine
-kopierte Aktivierungsdatei aktiviert auch einen anderen Rechner. Ab Version 1.0.0 entfällt die Prüfung.
+kopierte Aktivierungsdatei aktiviert auch einen anderen Rechner. Die Prüfung gibt es nur noch in einem Build mit dem
+Cargo-Feature `beta-token`.
 
 ## Verlässlichkeit
 

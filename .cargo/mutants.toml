@@ -242,9 +242,9 @@ exclude_re = [
     # dasselbe.
     "beta\\.rs:\\d+:40: replace \\| with \\^ in base64url",
     "beta\\.rs:\\d+:68: replace \\| with \\^ in from_base64url",
-    # #270: Das Feature beta-token ist bis 1.0.0 standardmässig an; «required → true» ist im Standard-Build gleichwertig
-    # (der Test issue_270_ak11_… fängt «→ false»).
-    "beta\\.rs:\\d+:5: replace required -> bool with true",
+    # #270, #425: Das Feature beta-token ist seit 1.0.0-rc.2 standardmässig aus; «required → false» ist im
+    # Standard-Build gleichwertig (die Tests issue_270_ak11_… und issue_425_ak1_… fangen «→ true»).
+    "beta\\.rs:\\d+:5: replace required -> bool with false",
     # #422: Liquidität genau −0.005 ist die Toleranz selbst; «<» und «<=» unterscheiden sich nur bei diesem einen Wert.
     "sim/month\\.rs:\\d+:19: replace < with <= in Run<'a>::evaluate",
     # #422: Bei gleichem Anfang und Ende zählt quarter_ends 0 Quartale; «<=» liefert dasselbe.

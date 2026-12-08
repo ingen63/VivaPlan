@@ -24,6 +24,10 @@ APP = BINARY.parent  # #383: a folder with vivaplan stands for the app
 # #270/AK11: the debug build checks the beta tokens against the test key of the engine (engine::beta::TEST_SEED)
 os.environ["VIVAPLAN_BETA_TEST_KEY"] = "1"
 TEST_SEED = b"vivaplan-beta-test-key-NOT-REAL!"
+# #425: the standard build needs an activation only if the feature beta-token is in `default` of the engine (off since
+# 1.0.0-rc.2); the activation itself is tested in Rust with `--features vivaplan-engine/beta-token`.
+BETA_REQUIRED = any(line.startswith("default") and "beta-token" in line
+                    for line in (mcpb.ROOT / "crates" / "engine" / "Cargo.toml").read_text().splitlines())
 
 
 def cli() -> Path:
@@ -64,7 +68,7 @@ class McpbTest(unittest.TestCase):
         self.assertEqual(mcpb.check_manifest(self.manifest, self.names), [])
         notes = []
         self.assertEqual(mcpb.check(self.package, APP, notes=notes), [])
-        self.assertTrue(any("needs an activation" in n for n in notes), notes)
+        self.assertEqual(any("needs an activation" in n for n in notes), BETA_REQUIRED, notes)
         # #270: with a beta token the plan checks run as well
         notes = []
         self.assertEqual(mcpb.check(self.package, APP, test_token(), notes), [])
@@ -308,6 +312,12 @@ class McpbTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)
             plain = [str(cli()), "mcp", "--data-dir", str(data)]
+            if not BETA_REQUIRED:
+                # #425/AK2: without the feature no call is refused, a token is ignored and nothing is saved
+                for token in ("", test_token("2020-01-01"), test_token()):
+                    self.assertFalse(mcpb.is_locked([*plain, f"--beta-token={token}"]), token)
+                self.assertEqual(list(data.iterdir()), [])
+                return
             self.assertTrue(mcpb.is_locked(plain))
             self.assertTrue(mcpb.is_locked([*plain, f"--beta-token={test_token('2020-01-01')}"]))
             self.assertTrue(mcpb.is_locked([*plain, f"--beta-token={test_token(seed=bytes(32))}"]))

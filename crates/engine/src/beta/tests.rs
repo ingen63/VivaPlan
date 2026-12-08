@@ -204,7 +204,25 @@ fn issue_270_ak11_test_key_only_with_the_variable() {
     std::env::remove_var(TEST_KEY_VAR);
     assert_eq!(key(), parse_key(PUBLIC_KEY));
     assert_eq!(required(), cfg!(feature = "beta-token"));
-    assert!(required(), "on by default until 1.0.0");
+}
+
+// #425/AK1: the feature `beta-token` is no longer in `default`; the standard build needs no activation.
+#[test]
+fn issue_425_ak1_no_activation_by_default() {
+    let manifest = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
+    let default = manifest
+        .lines()
+        .find(|l| l.trim_start().starts_with("default"))
+        .expect("default features");
+    assert!(!default.contains("beta-token"), "{default}");
+    assert!(
+        manifest.lines().any(|l| l.trim() == "beta-token = []"),
+        "the feature stays"
+    );
+    if !cfg!(feature = "beta-token") {
+        assert!(!required());
+        assert!(Status::of(None, None).active);
+    }
 }
 
 // #270: dates and base64url.

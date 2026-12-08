@@ -1459,6 +1459,10 @@ fn issue_270_ak7_runs_without_token_when_the_app_is_activated() {
 // slow: starts the program over stdio
 #[test]
 fn issue_270_ak8_token_of_the_installation_activates() {
+    // #425: the activation only exists with `--features vivaplan-engine/beta-token`; without it issue_425_ak2_… applies.
+    if !engine::beta::required() {
+        return;
+    }
     let tmp = tempfile::tempdir().unwrap();
     let home = tmp.path();
     let data = app_data_in(home);
@@ -1485,6 +1489,10 @@ fn issue_270_ak8_token_of_the_installation_activates() {
 // slow: starts the program over stdio
 #[test]
 fn issue_270_ak9_without_activation_every_call_is_refused() {
+    // #425: the activation only exists with `--features vivaplan-engine/beta-token`; without it issue_425_ak2_… applies.
+    if !engine::beta::required() {
+        return;
+    }
     let tmp = tempfile::tempdir().unwrap();
     let home = tmp.path();
     let expired = format!("--beta-token={}", test_token("2020-01-01"));
@@ -1519,6 +1527,34 @@ fn issue_270_ak9_without_activation_every_call_is_refused() {
             );
         }
         assert!(s.request("ping", json!({}))["result"].is_object());
+        s.close();
+    }
+    assert!(!app_data_in(home).join(engine::beta::ACTIVATION_FILE).exists());
+}
+
+/// #425/AK2: Without the feature `beta-token`, `vivaplan mcp` works without an activation and without a token; a token
+/// of the installation field is ignored and nothing is saved.
+// slow: starts the program over stdio
+#[test]
+fn issue_425_ak2_mcp_works_without_token() {
+    if engine::beta::required() {
+        return;
+    }
+    let tmp = tempfile::tempdir().unwrap();
+    let home = tmp.path();
+    let expired = format!("--beta-token={}", test_token("2020-01-01"));
+    for args in [
+        vec![],
+        vec!["--beta-token="],
+        vec!["--beta-token=${user_config.beta_token}"],
+        vec![expired.as_str()],
+    ] {
+        let mut s = Server::start_as_is(home, &args);
+        s.initialize();
+        for (name, a) in [("plan_open", json!({ "example": true })), ("describe", json!({}))] {
+            let (text, error) = s.tool(name, a);
+            assert!(!error, "{args:?} {name}: {text}");
+        }
         s.close();
     }
     assert!(!app_data_in(home).join(engine::beta::ACTIVATION_FILE).exists());

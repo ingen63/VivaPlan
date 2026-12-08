@@ -163,8 +163,10 @@ fn check_contract(contract: &Value) -> bool {
     assert!(saved.is_file(), "plan folder applies: {args:?}");
     assert!(r[2].1 && !outside.exists(), "outside the plan folder: {args:?}: {r:?}");
     let data = app_data_in(home);
-    assert!(
+    // #425: the token activates only in a build with the feature `beta-token`; without it the field is ignored.
+    assert_eq!(
         data.join(engine::beta::ACTIVATION_FILE).is_file(),
+        engine::beta::required(),
         "token activates: {args:?}"
     );
     let record: Value = serde_json::from_str(&std::fs::read_to_string(data.join("mcpb.json")).unwrap()).unwrap();

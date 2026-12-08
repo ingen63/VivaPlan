@@ -9,10 +9,10 @@ autotests = false
 [lib]
 name = "engine"
 
-# #270: the desktop app and `vivaplan mcp` need an activation with a beta token. On by default until 1.0.0; to
-# switch it off, remove it from `default`.
+# #270: with this feature the desktop app and `vivaplan mcp` need an activation with a beta token. Off by default
+# since 1.0.0-rc.2 (#425); tests of the activation build with `--features vivaplan-engine/beta-token`.
 [features]
-default = ["beta-token"]
+default = []
 beta-token = []
 
 [lints]

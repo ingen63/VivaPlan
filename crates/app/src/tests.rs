@@ -1852,6 +1852,26 @@ fn issue_270_ak1_ak10_activate_and_status() {
     assert_eq!(after["activated"], json!(engine::beta::today()));
 }
 
+/// #425/AK1, AK2: the standard build needs no activation: `beta_status` reports `required: false` and active, so the
+/// app starts without the activation dialog (`betaGate` in app.js returns at once).
+#[test]
+fn issue_425_ak1_ak2_app_starts_without_activation() {
+    if engine::beta::required() {
+        return;
+    }
+    let (app, w, _g) = setup();
+    let status = call(&w, "beta_status", json!({})).unwrap();
+    assert_eq!(
+        (status["required"].clone(), status["active"].clone()),
+        (json!(false), json!(true))
+    );
+    assert!(status["who"].is_null(), "{status}");
+    let dir = app.path().app_data_dir().unwrap();
+    assert!(!dir.join(engine::beta::ACTIVATION_FILE).exists());
+    let gate = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/ui/app.js")).unwrap();
+    assert!(gate.contains("if (!status.required || status.active) return;"));
+}
+
 /// #270/AK2, AK3: an expired, a changed and a foreign token are refused with a message of the engine; nothing is
 /// saved.
 #[test]
