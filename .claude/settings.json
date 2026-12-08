@@ -59,8 +59,8 @@
     "autoAllowBashIfSandboxed": true,
     "allowUnsandboxedCommands": true,
     "network": {
-      "allowedDomains": [],
-      "allowLocalBinding": true
+  	"allowedDomains": ["github.com", "api.github.com", "*.githubusercontent.com"],
+  	"allowLocalBinding": true
     },
     "filesystem": {
       "allowWrite": [
