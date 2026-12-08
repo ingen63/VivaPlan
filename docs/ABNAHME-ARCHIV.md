@@ -3844,6 +3844,31 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #418/AK3 | `setPath` nur über eigene Eigenschaften (`Object.hasOwn`), Prototypkette abgelehnt. | ☑ | **gilt** | `e2e/unit/util.test.js` #418/AK3 | 05.12.2026 ok (53 Unit-Tests grün) |
 | #418/AK4 | Nach dem CodeQL-Lauf auf `main` Alerts 5, 13, 14 behoben, kein neuer Fund. | ☑ | **gilt** | CodeQL | 05.12.2026 ok (Lauf 47544014121, keine offenen Alerts) |
 
+### #424 Pictet-Reihe «Schweiz (Pictet)» wieder mitliefern
+
+[Issue #424](https://github.com/ingen63/VivaPlan/issues/424) · geschlossen · Umsetzung: eb3c3d2, 20ec32d
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #424/AK1 | `Pictet CH.csv` wieder mitgeliefert: 99 Jahre (1926–2024), CHF, nominal, unverändert; Test der Jahre 1926, 1975, 2024. | ☑ | **gilt** | `tests/pictet.rs` #424/AK1, `tests/library.rs` #424/AK1 | 08.12.2026 ok (grün; verglichen mit der bis #90 mitgelieferten Datei) |
+| #424/AK2 | «Schweiz (Pictet)» bei Aktien und Obligationen in Oberfläche und Strategieangaben. | ☑ | **gilt** | `tests/pictet.rs` #424/AK2, e2e `ui-start.spec.js` #424 | 08.12.2026 ok (grün) |
+| #424/AK3 | Quellenangabe in `QUELLEN.md`, Hilfe und Info-Popup, seit 8.12.2026 ohne Haftungssatz (Kommentar im Issue); getrennt von Pictet und Cie (1998). | ☑ | **gilt** (geändert) | `tests/pictet.rs` #424/AK3 (2), e2e `ui-start.spec.js` #424 | 08.12.2026 ok (grün; Hilfe de, en, fr, it) |
+| #424/AK4 | Umstellungsschritt und `note_pictet*` entfallen; Planungen mit Pictet oder `chJst`/`ch` öffnen unverändert ohne Hinweis. | ☑ | **gilt** | `tests/strategy.rs` #424/AK4, e2e `ui-start.spec.js` #424 | 08.12.2026 ok (grün; Commit mit `Test: #424`) |
+| #424/AK5 | Reihe rechnet in Simulation, Monte Carlo, Vergleich, Optimierung, CLI und KI-Server. | ☑ | **gilt** | `tests/pictet.rs` #424/AK5, `cli` #424/AK5, `mcp` #424/AK5 | 08.12.2026 ok (grün; Vergleich und Optimierung nur über die CLI) |
+| #424/AK6 | Für die KI mit der Bezeichnung der App; Texte als Schlüssel in `de.json`. | ☑ | **gilt** | `tests/describe.rs` #424/AK6, `make ui-texts` | 08.12.2026 ok (grün) |
+| #424/AK7 | Hilfe, README, `BESCHREIBUNG.md` nachgeführt; Golden unverändert; `make test` und e2e grün. | ☑ | **gilt** | Golden, `make test`, e2e | 08.12.2026 ok (Golden seit 91d3373 unverändert; CI auf aa5b74b grün) |
+
+### #425 Beta-Token vor dem Release abschalten
+
+[Issue #425](https://github.com/ingen63/VivaPlan/issues/425) · geschlossen · Umsetzung: 2d5a0f6
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #425/AK1 | `beta-token` nicht mehr in `default`; `beta_status` meldet `required: false`. | ☑ | **gilt** | `beta/tests.rs` #425/AK1 | 08.12.2026 ok (grün; `default = []`) |
+| #425/AK2 | App startet ohne Aktivierungsdialog, `vivaplan mcp` ohne Token. | ☑ | **gilt** | app `tests.rs` #425/AK1/AK2, `mcp` #425/AK2 | 08.12.2026 ok (grün; Release-Build nicht von Hand gestartet) |
+| #425/AK3 | Aktivierungstests laufen mit dem Feature; Mutanten-Ausschlüsse zu `beta.rs` nachgeführt. | ☑ | **gilt** | `issue_270_*` mit `--features vivaplan-engine/beta-token`, `make mutants-excludes` | 08.12.2026 ok (19 Tests grün; 105 Ausschlüsse treffen) |
+| #425/AK4 | `ENTWICKLUNG.md`, Hilfe und `BESCHREIBUNG.md` ohne Aktivierung; `make test` und e2e grün. | ☑ | **gilt** | Durchsicht, CI | 08.12.2026 ok (CI auf aa5b74b grün) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
