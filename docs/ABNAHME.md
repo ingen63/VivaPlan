@@ -882,3 +882,20 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
 | #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
 
+### #427 Skill über den KI-Server ausliefern (Skills over MCP)
+
+[Issue #427](https://github.com/ingen63/VivaPlan/issues/427) · offen · Umsetzung: a85ad0e · Kriterien AK2, AK3, AK4, AK8 nach dem Abgleich mit der Spezifikation (AK1) per Kommentar angepasst
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #427/AK1 | Feldnamen, Methoden, Fehlercodes und Fassung vor der Umsetzung mit der Spezifikation abgeglichen; Abweichungen als Kommentar, Kriterien angepasst. | ☑ | **gilt** | kein Test (Kommentar im Issue) | 10.12.2026 ok (Kommentar mit Abgleich und angepassten Kriterien) |
+| #427/AK2 | Fassung 2026-07-28 vollständig unterstützt (discover, `_meta`, `resultType`, Fehlercodes, Rückfrage als `input_required`, Werkzeuge wie mit 2025-11-25). | ☑ | **gilt** (in diesem Issue, Entscheid des Menschen) | `mcp::modern::tests::issue_427_ak2_…` (4), [mcp_modern.rs](../crates/cli/tests/mcp_modern.rs) `issue_427_ak2_…` (2) | 10.12.2026 ok (Tests: plan_open, simulation_run mit Fortschritt und Abbruch, evaluate, plan_save mit Ablehnen, Annehmen, fremdem Zustand) |
+| #427/AK3 | Bei Fassung 2026-07-28 meldet der Server Erweiterung und `resources`; `skills/list` liefert genau die Skill `vivaplan` mit Frontmatter und Manifest. | ☑ | **gilt** (Auslöser allein die Fassung) | `mcp::modern::tests::issue_427_ak2_ak3_discover`, `…_ak3_ak4_skill_methods`, `mcp::skills::tests::issue_427_ak3_…`, [mcp_modern.rs](../crates/cli/tests/mcp_modern.rs) `issue_427_ak3_ak4_ak7_…` | 10.12.2026 ok (Tests) |
+| #427/AK4 | `skills/get` und `resources/read` liefern den Text; SHA-256 und Grösse stimmen; Frontmatter gültig (`name` `vivaplan`, `description` ≤ 1024). | ☑ | **gilt** | `mcp::skills::tests::issue_427_ak4_…` (2), `mcp::sha256::tests::issue_427_ak4_…` (Prüfwerte FIPS 180-4) | 10.12.2026 ok (Tests) |
+| #427/AK5 | Eigene Fassung der Skill: nur Werkzeuge des Servers, kein Aufruf der Kommandozeile, Worte der App. | ☑ | **gilt** | `mcp::skills::tests::issue_427_ak5_…` | 10.12.2026 ok (Test; zusätzlich: jedes Werkzeug ist genannt) |
+| #427/AK6 | Regeln zu Datenschutz, Beratung und Plantexten lauten in `INSTRUCTIONS` und Skill gleich. | ☑ | **gilt** | `mcp::skills::tests::issue_427_ak6_…` | 10.12.2026 ok (Test, vier Sätze) |
+| #427/AK7 | Mit älterer Fassung `initialize` unverändert, `skills/list` -32601, bestehende MCP-Tests grün. | ☑ | **gilt** | `mcp::modern::tests::issue_427_ak7_…`, [mcp_modern.rs](../crates/cli/tests/mcp_modern.rs) `issue_427_ak3_ak4_ak7_…`, `make test-quiet` | 10.12.2026 ok (Tests, 1763 grün) |
+| #427/AK8 | Fremde und unbekannte URIs geben -32602 mit der gültigen URI; Skill eingebaut, kein Dateizugriff, kein Netz. | ☑ | **gilt** | `mcp::skills::tests::issue_427_ak8_…`, `mcp::modern::tests::issue_427_ak8_…`, `make network-free` | 10.12.2026 ok (Tests; `include_str!`) |
+| #427/AK9 | Skill lesbar auch gesperrt (#270) und schreibgeschützt. | ☑ | **gilt** | `mcp::modern::tests::issue_427_ak9_…` | 10.12.2026 ok (Test, drei Zustände) |
+| #427/AK10 | Handtest mit Claude Code ≥ 2.1.331, über `.mcpb` und über `vivaplan mcp`: Skill als `vivaplan:vivaplan` unter `/skills`. | ☐ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: Skill über den KI-Server (#427)» | offen (Prüfung von Hand) |
+| #427/AK11 | Hilfe, `BESCHREIBUNG.md`, `ENTWICKLUNG.md`, `TESTS.md` nachgeführt; `make ui-texts` und Hilfeprüfung grün; `vivaplan-skill` bleibt. | ☑ | **gilt** | `make ui-texts`, `vivaplan-app::help`, `tools/check_i18n.py`, Durchsicht 4 Sprachen | 10.12.2026 ok (dazu Konzept «VivaPlan in Claude (MCP)» und QA.md) |
