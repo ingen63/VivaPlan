@@ -6,17 +6,22 @@
 //! reports the progress (`notifications/progress`, when the call gives a `progressToken`) and is cancelled by
 //! `notifications/cancelled` or by the end of the input.
 //!
-//! #212: Before `plan_save` replaces a file, the server asks the user through the program of the AI
-//! (`elicitation/create`, rule 2 of section 7) and writes only when the answer accepts.
+//! #212: Before `plan_save` replaces a file, the server asks the user through the program of the AI (`ask.rs`).
+//!
+//! #427: Protocol revision 2026-07-28 next to the older ones (`modern.rs`) with the skill `vivaplan` (`skills.rs`).
 
+mod ask;
 mod compute;
 mod contract;
 mod edit;
 mod fit;
+mod modern;
 mod options;
 mod privacy;
 mod session;
+mod sha256;
 mod shortfall;
+mod skills;
 mod tools;
 
 use std::io::{BufRead, Write};
@@ -27,6 +32,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Map, Value};
 
+use modern::Era;
 use session::{dispatch, Session};
 
 // #397: options of the command and the shortening of answers in modules of their own.
@@ -36,7 +42,8 @@ pub(crate) use fit::fit;
 use options::*;
 pub(crate) use options::{home_folder, with_home};
 
-/// Versions of the protocol the server speaks, newest first; another request gets the newest.
+/// Versions of the protocol with `initialize` the server speaks, newest first; another request gets the newest. #427:
+/// 2026-07-28 without handshake: `modern.rs`.
 pub(crate) const PROTOCOL_VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 /// #210/AK5: No text of a tool result is longer (concept, section 5).
@@ -46,7 +53,7 @@ pub(crate) const MAX_CHARS: usize = 20_000;
 pub(crate) const DISCLAIMER: &str =
     "Model calculation without guarantee. No tax or investment advice. Taxes are estimates.";
 
-/// Description of the server for the AI (`instructions` of `initialize`).
+/// Description of the server for the AI (`instructions` of `initialize` and of `server/discover`).
 const INSTRUCTIONS: &str = "VivaPlan computes Swiss retirement plans (AHV, pension fund, pillar 3a, taxes, real estate, \
 withdrawal of the wealth) on this computer. Open a project file with plan_open, read its values with plan_get, check it \
 with plan_validate. To compute with the user's own figures without a file, start with plan_open new: true (an empty plan \
@@ -149,6 +156,8 @@ struct Running {
     job: u64,
     /// Cancelled by the client: no answer to the request.
     cancelled: bool,
+    /// #427: How the request is answered.
+    era: Era,
 }
 
 type Slot = Arc<Mutex<Option<Running>>>;
@@ -166,6 +175,8 @@ pub(crate) struct Server {
     can_ask: bool,
     /// #212: Files to replace, waiting for the answer of the user: id of the question, id of the call, what to write.
     asked: Vec<(Value, Value, edit::Pending)>,
+    /// #427: Files to replace, waiting for the call with the answer of the user (2026-07-28).
+    waiting: Vec<ask::Waiting>,
     questions: u64,
 }
 
@@ -174,7 +185,16 @@ fn response(id: Value, result: Value) -> String {
 }
 
 fn error(id: Value, code: i64, message: &str) -> String {
-    json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message } }).to_string()
+    error_with(id, code, message, None)
+}
+
+/// An error with `data` (#427: the supported versions, the unknown URI).
+fn error_with(id: Value, code: i64, message: &str, data: Option<Value>) -> String {
+    let mut e = json!({ "code": code, "message": message });
+    if let Some(data) = data {
+        e["data"] = data;
+    }
+    json!({ "jsonrpc": "2.0", "id": id, "error": e }).to_string()
 }
 
 impl Server {
@@ -190,6 +210,7 @@ impl Server {
             worker: None,
             can_ask: false,
             asked: Vec::new(),
+            waiting: Vec::new(),
             questions: 0,
         }
     }
@@ -241,6 +262,9 @@ impl Server {
                 "The id must be a string or an integer",
             ));
         }
+        if modern::names_version(&params) {
+            return self.modern(id, method, &params);
+        }
         Some(match method {
             "initialize" => {
                 self.can_ask = params["capabilities"].get("elicitation").is_some_and(Value::is_object);
@@ -248,39 +272,50 @@ impl Server {
             }
             "ping" => response(id, json!({})),
             "tools/list" => response(id, json!({ "tools": tools::listed(&lock(&self.session)) })),
-            "tools/call" => {
-                let Some(name) = params.get("name").and_then(Value::as_str) else {
-                    return Some(error(id, INVALID_PARAMS, "Tool name missing"));
-                };
-                let args = params.get("arguments").cloned().unwrap_or(Value::Null);
-                // #270/AK9: not activated: every tool call gets the reason.
-                let session = lock(&self.session);
-                if let Some(text) = session.locked.clone() {
-                    return Some(response(id, tool_result(&session, Err(text))));
-                }
-                drop(session);
-                if compute::NAMES.contains(&name) {
-                    let token = params["_meta"].get("progressToken").cloned();
-                    return self.start(id, name, &args, token);
-                }
-                if name == "plan_save" && !lock(&self.session).read_only {
-                    return Some(self.save(id, &args));
-                }
-                let mut session = lock(&self.session);
-                match tools::call(&mut session, name, &args) {
-                    Some(outcome) => response(id, tool_result(&session, outcome)),
-                    None => error(id, INVALID_PARAMS, &format!("Unknown tool {name}")),
-                }
-            }
+            "tools/call" => return self.call_tool(id, &params, Era::Legacy),
             other => error(id, METHOD_NOT_FOUND, &format!("Method not found: {other}")),
+        })
+    }
+
+    /// `tools/call`; `None` while a computation runs (its thread answers).
+    fn call_tool(&mut self, id: Value, params: &Value, era: Era) -> Option<String> {
+        let Some(name) = params.get("name").and_then(Value::as_str) else {
+            return Some(error(id, INVALID_PARAMS, "Tool name missing"));
+        };
+        let args = params.get("arguments").cloned().unwrap_or(Value::Null);
+        // #270/AK9: not activated: every tool call gets the reason.
+        let session = lock(&self.session);
+        if let Some(text) = session.locked.clone() {
+            return Some(response(id, era.complete(tool_result(&session, Err(text)))));
+        }
+        let saving = name == "plan_save" && !session.read_only;
+        drop(session);
+        if era != Era::Legacy && !saving && params.get("requestState").is_some() {
+            return Some(error(
+                id,
+                INVALID_PARAMS,
+                &format!("{name} asks no questions; call it without requestState"),
+            ));
+        }
+        if compute::NAMES.contains(&name) {
+            let token = params["_meta"].get("progressToken").cloned();
+            return self.start(id, name, &args, token, era);
+        }
+        if saving {
+            return Some(self.save(id, params, era));
+        }
+        let mut session = lock(&self.session);
+        Some(match tools::call(&mut session, name, &args) {
+            Some(outcome) => response(id, era.complete(tool_result(&session, outcome))),
+            None => error(id, INVALID_PARAMS, &format!("Unknown tool {name}")),
         })
     }
 
     /// #211: Starts a computing tool in a thread of its own; an immediate answer if the arguments are wrong or another
     /// computation is running.
-    fn start(&mut self, id: Value, name: &str, args: &Value, token: Option<Value>) -> Option<String> {
+    fn start(&mut self, id: Value, name: &str, args: &Value, token: Option<Value>, era: Era) -> Option<String> {
         let session = lock(&self.session);
-        let refuse = |text: String| Some(response(id.clone(), tool_result(&session, Err(text))));
+        let refuse = |text: String| Some(response(id.clone(), era.complete(tool_result(&session, Err(text)))));
         let args = match tools::checked(name, args).expect("a listed tool") {
             Ok(a) => a,
             Err(e) => return refuse(e),
@@ -301,6 +336,7 @@ impl Server {
             request: id.clone(),
             job,
             cancelled: false,
+            era,
         });
         drop(running);
         drop(session);
@@ -312,69 +348,6 @@ impl Server {
             work(&state, &slot, &out, id, prepared, job, token)
         }));
         None
-    }
-
-    /// #212: `plan_save`: the answer, or the question to the user before a file is replaced (rule 2).
-    fn save(&mut self, id: Value, args: &Value) -> String {
-        let mut session = lock(&self.session);
-        let args = match tools::checked("plan_save", args).expect("a listed tool") {
-            Ok(a) => a,
-            Err(e) => return response(id, tool_result(&session, Err(e))),
-        };
-        match edit::save(&mut session, &args, self.can_ask) {
-            edit::Save::Done(outcome) => response(id, tool_result(&session, outcome)),
-            edit::Save::Ask(pending) => {
-                drop(session);
-                self.questions += 1;
-                let question = json!(format!("vivaplan-save-{}", self.questions));
-                let request = json!({
-                    "jsonrpc": "2.0",
-                    "id": question,
-                    "method": "elicitation/create",
-                    "params": {
-                        "message": pending.message,
-                        "requestedSchema": {
-                            "type": "object",
-                            "properties": {
-                                "replace": {
-                                    "type": "boolean",
-                                    "title": "Replace the file",
-                                    "description": "Yes: the file is replaced, a backup .bak is kept.",
-                                },
-                            },
-                            "required": ["replace"],
-                        },
-                    },
-                });
-                self.asked.push((question, id, pending));
-                request.to_string()
-            }
-        }
-    }
-
-    /// #212: The answer of the user to a question of `plan_save`: writes only on accept with `replace: true`.
-    fn answered(&mut self, question: &Value, msg: &Value) -> Option<String> {
-        let at = self.asked.iter().position(|(q, _, _)| q == question)?;
-        let (_, request, pending) = self.asked.remove(at);
-        let mut session = lock(&self.session);
-        let file = pending.plan.clone();
-        let outcome = if msg.get("error").is_some() {
-            Err(
-                "The program of your AI could not ask the user; nothing was written. Save without path and overwrite: \
-                 a new file next to the plan (rule 1)"
-                    .to_string(),
-            )
-        } else if msg["result"]["action"] == "accept" && msg["result"]["content"]["replace"] == true {
-            edit::write(&mut session, pending)
-        } else {
-            Ok(tools::Answer::data(json!({
-                "plan": file,
-                "saved": null,
-                "message": "The user did not agree to replace the file; nothing was written. Save without path and \
-                            overwrite for a new file next to the plan.",
-            })))
-        };
-        Some(response(request, tool_result(&session, outcome)))
     }
 
     /// #211/AK2: Cancels the running computation if it belongs to the request `request`.
@@ -442,8 +415,10 @@ fn work(
         thread.join()
     });
     // Free before answering, so that the client can start the next computation as soon as it has the answer.
-    let cancelled = lock(running).take().is_some_and(|r| r.cancelled);
-    if cancelled {
+    let Some(done) = lock(running).take() else {
+        return;
+    };
+    if done.cancelled {
         return;
     }
     let mut session = lock(session);
@@ -451,7 +426,7 @@ fn work(
         Ok(v) => compute::finish(&mut session, prepared, v),
         Err(_) => Err("The computation failed".into()),
     };
-    out.send(&response(id, tool_result(&session, outcome)));
+    out.send(&response(id, done.era.complete(tool_result(&session, outcome))));
 }
 
 /// Text of a tool result: names and paths replaced (AK5), at most [`MAX_CHARS`] characters (AK5), with the disclaimer

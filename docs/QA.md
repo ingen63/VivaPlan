@@ -342,6 +342,21 @@ Auf einem Mac mit Claude Desktop und der App der Version mit dem Starter (oder n
    Version. `~/Library/Application Support/ch.vivaplan-app.desktop/mcpb.json` nennt `mcpbApi` und die Version des Pakets.
 6. Ergebnis mit Datum und Versionen im Issue festhalten.
 
+## Prüfung von Hand: Skill über den KI-Server (#427)
+
+Voraussetzung: eine App mit #427 (oder `vivaplan` aus `cargo build --release`), Claude Code ab Version 2.1.331 (die
+Version, die Skills über MCP lädt; Fassung 2026-07-28) und Claude Desktop mit dem Paket `.mcpb`.
+
+1. Claude Code: `claude mcp add --scope user vivaplan -- <Pfad zu vivaplan> mcp --allow-dir ~/Documents`, neue
+   Sitzung, `/skills` aufrufen. Erwartet (AK10): die Skill `vivaplan:vivaplan` mit ihrer Beschreibung.
+2. Die Skill laden (Eingabe `/vivaplan:vivaplan` oder eine Frage zu einer Planung). Erwartet: Claude liest
+   `skill://vivaplan/SKILL.md` und nennt vor dem ersten Lesen einer Planung den Datenschutzhinweis.
+3. Bitten, eine Planung mit `overwrite` zu ersetzen. Erwartet: Claude Code fragt mit einem Formular «Replace the
+   file»; «Nein» schreibt nichts, «Ja» ersetzt die Datei mit Sicherung `.bak`.
+4. Dasselbe über das Paket `.mcpb` in Claude Desktop (Schritt 1 mit dessen Skill-Liste, sofern Claude Desktop Skills
+   über MCP anzeigt).
+5. Gegenprobe mit einem älteren KI-Programm (z. B. LM Studio): Werkzeuge wie bisher, keine Skill.
+
 ## Offene Punkte
 
 1. ~~**Cashflow-Invariante mit Immobilien, Pensionskasse und 3a**~~ – erledigt mit #133: Der Monatsdatensatz führt intern

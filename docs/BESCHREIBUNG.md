@@ -619,6 +619,15 @@ sechs Regeln: ohne Pfad eine neue Datei `<name> (AI).vplan` neben der geöffnete
 Sicherungskopie `<datei>.bak`, geschrieben über eine Zwischendatei; keine seit dem Öffnen geänderte Datei; nie eine
 `.rplan`-Datei; nur in den Ordner der Planung oder einen mit `--allow-dir` freigegebenen. `--read-only` bietet
 `plan_save` nicht an.
+Fassung 2026-07-28 und Skill (#427): Neben den Fassungen mit Anmeldung (`initialize`, bis 2025-11-25) spricht der
+Server die Fassung 2026-07-28 ohne Anmeldung: Jede Anfrage nennt Fassung und Fähigkeiten des Clients in `_meta`,
+`server/discover` ersetzt `initialize`, jedes Ergebnis trägt `resultType`. Die Rückfrage vor dem Ersetzen einer Datei
+kommt dort als Ergebnis `input_required`, die KI ruft `plan_save` mit der Antwort erneut auf. In dieser Fassung liefert
+der Server die Skill `vivaplan` (Erweiterung «Skills», Beta): eine Anleitung für seine Werkzeuge in den Worten der App,
+mit denselben Regeln zu Datenschutz, Plantexten und Beratung wie seine Beschreibung. Sie ist im Programm eingebaut
+(`skill://vivaplan/SKILL.md`, über `skills/list`, `skills/get` und `resources/read`) und auch im gesperrten oder
+schreibgeschützten Zustand lesbar. Ältere Clients sehen weder Skill noch Ressourcen. Die Skill `vivaplan-skill` im
+Paket (#208) bleibt für KIs mit Befehlszeile.
 Neue Planung (#269): `plan_open` mit `new: true` öffnet eine leere Planung ohne Datei, dieselbe wie *Datei → Neu* in
 der App; beide baut der Rechenkern (`api::blank_plan`, Befehl `blank_plan`). Die Antwort nennt die noch fehlenden
 Angaben mit Feldpfad (`missing`: Name der Person, Einkommen, Ausgaben, Vermögen, Pensionskasse, AHV), die angenommenen

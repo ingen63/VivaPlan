@@ -227,6 +227,19 @@ Ordner fallen weg. Die Werkzeugliste ist in `crates/cli/tests/mcp-tools.json` fe
 Schnittstelle lässt `crates/cli/tests/mcp.rs` fehlschlagen, die neue Liste steht in der Meldung. Ändern und Speichern:
 #212.
 
+**Fassung 2026-07-28 und Skill (#427):** Nennt eine Anfrage in `_meta` die Fassung
+(`io.modelcontextprotocol/protocolVersion`), beantwortet sie `modern.rs` ohne Anmeldung: Fassung 2026-07-28 und
+`clientCapabilities` sind Pflicht (sonst -32022 mit `supported`/`requested` bzw. -32602), `server/discover` statt
+`initialize`, kein `ping`, `resultType` in jedem Ergebnis (`Era::complete`), `ttlMs`/`cacheScope` in Listen und
+Lesungen. Ohne diese Angabe gilt das alte Protokoll unverändert (Test `issue_427_ak7_…`). Die Rückfrage von
+`plan_save` steht in `ask.rs`: alt `elicitation/create` vom Server, neu `input_required` mit `inputRequests.replace`
+und `requestState` (Schlüssel einer serverseitigen Warteliste, höchstens 16; die Wiederholung muss dieselben Argumente
+tragen). `skills.rs` liefert die Skill (`skills/vivaplan/SKILL.md`, per `include_str!` eingebaut; `name` = letzter
+Teil des Pfads) mit Frontmatter und Manifest (`digest` = `sha256:` + Hex, von Hand in `sha256.rs`, keine neue Crate).
+Neue oder umbenannte Werkzeuge in dieser Skill nachführen: `skills::tests::issue_427_ak5_…` verlangt, dass sie jedes
+Werkzeug nennt und nur solche; die Regeln zu Datenschutz, Plantexten und Beratung müssen gleich lauten wie in
+`INSTRUCTIONS` (`issue_427_ak6_…`). Prozesstests der neuen Fassung: `crates/cli/tests/mcp_modern.rs`.
+
 **Rechnende Werkzeuge im MCP-Server (#211):** `compute.rs`: `simulation_run` (Schätzung wie die App: `bench_plan` ×
 Pfade × Kombinationen der Variationen, dann `run_simulation` über `dispatch::call`; das Ergebnis liegt als `RunOut` in
 der Sitzung) und `evaluate` (`experiment::evaluate_as` mit Kennung, Schätzung und `confirm` aus #216; Ergebnis in der

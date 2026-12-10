@@ -122,6 +122,12 @@ und was der Server braucht, wandert in `engine::api`, und die Oberfläche ruft e
 Protokoll wird wie der Entwicklungsserver ohne zusätzliche Abhängigkeit geschrieben; die Kommandozeile bleibt bei `serde`
 und `serde_json`. Damit ist auch prüfbar, dass das Programm keine Netzwerkbibliothek enthält. Entscheid E4.
 
+**Fassung 2026-07-28 und Skill (#427).** Ab dieser Fassung des Protokolls gibt es keine Anmeldung mehr: Jede Anfrage
+nennt Fassung und Fähigkeiten in `_meta`, `server/discover` ersetzt `initialize`, Rückfragen an den Nutzer kommen als
+Ergebnis `input_required` statt als Anfrage des Servers. Der Server spricht beide Fassungen und entscheidet je Anfrage.
+In der neuen Fassung liefert er zusätzlich die Skill `vivaplan` (Erweiterung «Skills», Beta) mit, eine Anleitung für
+seine Werkzeuge, die im Programm eingebaut ist; die KI braucht dafür keine Einrichtung.
+
 **Eine Berechnung aufs Mal.** `engine::progress` gilt für den ganzen Prozess. Der Server liest die Eingabe in einem
 eigenen Thread und rechnet in einem zweiten; ein zweiter Rechenaufruf während einer laufenden Berechnung wird mit einer
 klaren Meldung abgelehnt.
