@@ -10,3 +10,5 @@ e2e/unit/engine-messages.json text eol=lf
 vivaplan-skill/SKILL.md text eol=lf
 # issue_317_ak1_validation_messages_unchanged vergleicht die Meldungen als ganzen Text (#317).
 crates/engine/tests/fixtures/validate-messages.txt text eol=lf
+# issue_427_ak3_ak4_ak7_skill_over_stdio prüft den Kopf und die Grösse der eingebauten Skill mit LF (#427).
+crates/cli/src/mcp/skills/vivaplan/SKILL.md text eol=lf
