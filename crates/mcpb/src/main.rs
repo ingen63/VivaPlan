@@ -3,7 +3,8 @@
 //! The package contains no engine of its own: the starter finds the installed VivaPlan app and replaces itself with
 //! its command line (`exec`), so that the AI always computes with the version of the app, also after an update. Order
 //! of the search: the field «VivaPlan app folder» (`--app-dir=<folder>`), `/Applications/VivaPlan.app`,
-//! `~/Applications/VivaPlan.app`. All other arguments go unchanged to `vivaplan` (contract: `tools/mcpb-contract/`).
+//! `~/Applications/VivaPlan.app`; on Windows (#321) `%LOCALAPPDATA%\VivaPlan`, `%ProgramFiles%\VivaPlan`. All other
+//! arguments go unchanged to `vivaplan` (contract: `tools/mcpb-contract/`).
 //!
 //! Without an app the starter answers as MCP server itself: sign-on and tool list work, every tool call gets a message
 //! saying how to install the app or where to give its folder. It downloads nothing and opens no network connection.
@@ -18,8 +19,8 @@ pub(crate) const RELEASES: &str = "https://github.com/ingen63/VivaPlan/releases"
 /// Argument of the starter with the field «VivaPlan app folder»; not passed on to `vivaplan`.
 const APP_DIR: &str = "--app-dir=";
 
-/// For the checks only (`tools/mcpb.py check`, tests): app bundles searched instead of the usual places, separated by
-/// `:`; empty = none, so that an installed app is not found.
+/// For the checks only (`tools/mcpb.py check`, tests): apps searched instead of the usual places, separated like `PATH`
+/// (`:`, on Windows `;`); empty = none, so that an installed app is not found.
 pub(crate) const SEARCH_VAR: &str = "VIVAPLAN_MCPB_SEARCH";
 
 /// Text of every tool call when no app is found (AK4).
@@ -52,24 +53,62 @@ pub(crate) fn split_args(args: &[String]) -> (Option<String>, Vec<String>) {
     (given, rest)
 }
 
-/// The usual places of the app: `/Applications/VivaPlan.app`, `<home>/Applications/VivaPlan.app`; with
+/// The program inside an installed app: in the macOS bundle, or (#321) in the Windows installation folder.
+const APP_PROGRAM: &str = if cfg!(windows) {
+    "vivaplan.exe"
+} else {
+    "Contents/MacOS/vivaplan"
+};
+
+/// The usual places of the app on macOS: `/Applications/VivaPlan.app`, `<home>/Applications/VivaPlan.app`; with
 /// [`SEARCH_VAR`] its list instead.
 pub(crate) fn search_places(var: Option<String>, home: Option<PathBuf>) -> Vec<PathBuf> {
     match var {
-        Some(list) => list.split(':').filter(|p| !p.is_empty()).map(PathBuf::from).collect(),
+        Some(list) => from_list(&list),
         None => std::iter::once(PathBuf::from("/Applications/VivaPlan.app"))
             .chain(home.map(|h| h.join("Applications").join("VivaPlan.app")))
             .collect(),
     }
 }
 
+/// #321: the usual places of the app on Windows: the installation for the user (`%LOCALAPPDATA%\VivaPlan`, NSIS),
+/// then for all users (`%ProgramFiles%\VivaPlan`, MSI); with [`SEARCH_VAR`] its list instead.
+pub(crate) fn windows_places(var: Option<String>, local: Option<PathBuf>, programs: Option<PathBuf>) -> Vec<PathBuf> {
+    match var {
+        Some(list) => from_list(&list),
+        None => [local, programs]
+            .into_iter()
+            .flatten()
+            .map(|d| d.join("VivaPlan"))
+            .collect(),
+    }
+}
+
+/// The places of [`SEARCH_VAR`], separated like `PATH`.
+fn from_list(list: &str) -> Vec<PathBuf> {
+    std::env::split_paths(list)
+        .filter(|p| !p.as_os_str().is_empty())
+        .collect()
+}
+
+/// The places of this system.
+fn places() -> Vec<PathBuf> {
+    let var = std::env::var(SEARCH_VAR).ok();
+    let path = |name| std::env::var_os(name).map(PathBuf::from);
+    if cfg!(windows) {
+        windows_places(var, path("LOCALAPPDATA"), path("ProgramFiles"))
+    } else {
+        search_places(var, path("HOME"))
+    }
+}
+
 /// The program `vivaplan` of a given folder: the app bundle itself, a folder holding `VivaPlan.app`, or a folder with
-/// `vivaplan` (as `tools/mcpb.py check` uses it).
+/// `vivaplan` (as `tools/mcpb.py check` uses it; on Windows `vivaplan.exe`, the installation folder, #321).
 fn in_folder(dir: &Path) -> Option<PathBuf> {
     [
         dir.join("Contents/MacOS/vivaplan"),
         dir.join("VivaPlan.app/Contents/MacOS/vivaplan"),
-        dir.join("vivaplan"),
+        dir.join(format!("vivaplan{}", std::env::consts::EXE_SUFFIX)),
     ]
     .into_iter()
     .find(|p| executable(p))
@@ -82,7 +121,7 @@ pub(crate) fn locate(given: Option<&str>, places: &[PathBuf]) -> Result<PathBuf,
         Some(dir) => in_folder(Path::new(dir)).ok_or_else(|| wrong_folder(dir)),
         None => places
             .iter()
-            .map(|app| app.join("Contents/MacOS/vivaplan"))
+            .map(|app| app.join(APP_PROGRAM))
             .find(|p| executable(p))
             .ok_or_else(not_found),
     }
@@ -119,11 +158,7 @@ fn start(program: &Path, args: &[String]) -> std::io::Error {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (given, rest) = split_args(&args);
-    let places = search_places(
-        std::env::var(SEARCH_VAR).ok(),
-        std::env::var_os("HOME").map(PathBuf::from),
-    );
-    let text = match locate(given.as_deref(), &places) {
+    let text = match locate(given.as_deref(), &places()) {
         Ok(program) => {
             eprintln!("vivaplan-mcpb: starting {}", program.display());
             let e = start(&program, &rest);

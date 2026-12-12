@@ -199,6 +199,8 @@ target/release/bundle/mcpb`), `VivaPlan.app` nach `/Applications` kopiert. Beisp
 3. Unter *Settings → Extensions* ist VivaPlan eingeschaltet; Prüfung 4 oben gelingt. In der Aktivitätsanzeige läuft
    `vivaplan mcp` aus dem Erweiterungsordner von Claude Desktop.
 4. Erweiterung deaktivieren: Der Prozess `vivaplan mcp` endet.
+5. #321/AK1: Unter Windows mit installierter App dasselbe mit `VivaPlan_<Version>_x64.mcpb` (Doppelklick im
+   Explorer); im Task-Manager läuft `vivaplan.exe` aus dem Installationsordner der App.
 
 **Claude Desktop, von Hand**
 

@@ -531,3 +531,33 @@ test.describe("Offer of the package after an update of the app (#412)", () => {
     await noErrors(page, errors);
   });
 });
+
+test.describe("Package for Claude Desktop per platform (#321)", () => {
+  /** The dialog as on another system: navigator.platform set before the scripts of the app read it. */
+  async function claudeSection(page, platformName) {
+    await page.addInitScript(p => Object.defineProperty(Navigator.prototype, "platform", { get: () => p }), platformName);
+    const errors = await openApp(page, platformName === "Win32" ? WIN_CLI : MAC_CLI);
+    await openDialog(page);
+    return { errors, claude: page.locator('#connectAi section[data-program="claudeDesktop"]') };
+  }
+
+  test("AK5: Windows names the package of its own platform, macOS keeps its own", async ({ page }) => {
+    const { errors, claude } = await claudeSection(page, "Win32");
+    await expect(claude).toContainText("VivaPlan_1.2.3_x64.mcpb");
+    await expect(claude).not.toContainText("aarch64");
+    await noErrors(page, errors);
+  });
+
+  test("AK5: macOS still names the aarch64 package", async ({ page }) => {
+    const { errors, claude } = await claudeSection(page, "MacIntel");
+    await expect(claude).toContainText("VivaPlan_1.2.3_aarch64.mcpb");
+    await noErrors(page, errors);
+  });
+
+  test("AK5: Linux has no package and no hint", async ({ page }) => {
+    const { errors, claude } = await claudeSection(page, "Linux x86_64");
+    await expect(claude).toBeVisible();
+    await expect(claude).not.toContainText(".mcpb");
+    await noErrors(page, errors);
+  });
+});

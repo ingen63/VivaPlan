@@ -10,15 +10,16 @@ Python standard library, no network access.
 
 Usage:
   python3 tools/mcpb.py build --starter target/release/vivaplan-mcpb --binary target/release/vivaplan \
-          --out target/release/bundle/mcpb
-      writes VivaPlan_<version>_<arch>.mcpb and prints its path; the tool list comes from the server `--binary`
-  python3 tools/mcpb.py check FILE.mcpb --app VivaPlan.app
+          --out target/release/bundle/mcpb [--platform darwin|win32]
+      writes VivaPlan_<version>_<arch>.mcpb (#321: Windows VivaPlan_<version>_x64.mcpb with vivaplan-mcpb.exe) and
+      prints its path; the tool list comes from the server `--binary`; platform by default the one of this computer
+  python3 tools/mcpb.py check FILE.mcpb --app VivaPlan.app [--platform darwin|win32]
       checks the manifest, unpacks the package into a temporary folder and starts the starter as Claude Desktop would,
       with the app `--app` (an app bundle or a folder with `vivaplan`) in the field «VivaPlan app folder»:
       initialize, tools/list, the tools compared, the version of the app answers; #263: with a temporary plan folder as
       the chosen folder it saves and opens a plan there, is refused a plan outside it and offers no plan_save with «read
       only»; always with a fresh data folder (--data-dir). #383: also app missing, wrong folder, package too old and
-      app too old; the package is recorded in the data folder.
+      app too old; the package is recorded in the data folder. #321: a package for another platform is refused.
       exit code 0 = in order, 1 = error
 """
 import argparse
@@ -38,6 +39,9 @@ APP = ROOT / "crates" / "app"
 ICON = APP / "icons" / "128x128@2x.png"  # 256 × 256
 MANIFEST_VERSION = "0.2"
 ENTRY = "server/vivaplan-mcpb"
+# #321: platforms of Claude Desktop with a package (manifest `compatibility.platforms`) and their starter; no Linux,
+# because there is no official Claude Desktop for Linux (reason in #321)
+PLATFORMS = {"darwin": ENTRY, "win32": ENTRY + ".exe"}
 # #383: contract number of this package (rules in docs/ENTWICKLUNG.md); what it sends is recorded per number in
 # tools/mcpb-contract/<n>.json. 2: without the field «Beta token» and `--beta-token=` (#426)
 MCPB_API = 2
@@ -92,13 +96,23 @@ APP_OUTDATED = "VivaPlan app outdated"
 
 def app_version() -> str:
     """Version of the app (tauri.conf.json), the same as the command line's (workspace version)."""
-    return json.loads((APP / "tauri.conf.json").read_text())["version"]
+    return json.loads((APP / "tauri.conf.json").read_text(encoding="utf-8"))["version"]
 
 
 def arch() -> str:
     """Architecture in the naming of the Tauri packages (aarch64, x86_64)."""
     m = platform.machine().lower()
     return {"arm64": "aarch64", "amd64": "x86_64"}.get(m, m)
+
+
+def host_platform() -> str:
+    """#321: platform of this computer in the naming of the manifest; any other than Windows builds for macOS."""
+    return "win32" if sys.platform == "win32" else "darwin"
+
+
+def package_name(version: str, platform_: str) -> str:
+    """#321: name of the package file; macOS per architecture of the build (#213), Windows x64 like the installer."""
+    return f"VivaPlan_{version}_{'x64' if platform_ == 'win32' else arch()}.mcpb"
 
 
 def first_sentence(text: str) -> str:
@@ -117,7 +131,7 @@ def talk(command: list[str], calls: list[tuple[str, dict]], timeout: float = 60,
         *({"jsonrpc": "2.0", "id": i + 1, "method": m, "params": p} for i, (m, p) in enumerate(calls)),
     ]
     stdin = "".join(json.dumps(m) + "\n" for m in lines)
-    run = subprocess.run(command, input=stdin, capture_output=True, text=True, timeout=timeout,
+    run = subprocess.run(command, input=stdin, capture_output=True, text=True, encoding="utf-8", timeout=timeout,
                          env={**os.environ, **env} if env else None)
     answers = {}
     for line in run.stdout.splitlines():
@@ -168,7 +182,7 @@ def mcp_args(version: str) -> list[str]:
 
 def contract(n: int = MCPB_API) -> dict:
     """#383/AK9: what the package with contract number n sends (tools/mcpb-contract/<n>.json)."""
-    return json.loads((CONTRACTS / f"{n}.json").read_text())
+    return json.loads((CONTRACTS / f"{n}.json").read_text(encoding="utf-8"))
 
 
 def check_contract() -> list[str]:
@@ -186,8 +200,20 @@ def check_contract() -> list[str]:
     return []
 
 
-def manifest(version: str, tools: list[dict]) -> dict:
-    """Manifest of the package; texts in English like the server's."""
+def user_config(platform_: str) -> dict:
+    """The settings of the package; #321: on Windows the app folder is the installation folder with vivaplan.exe."""
+    if platform_ != "win32":
+        return USER_CONFIG
+    app = {**USER_CONFIG["app_folder"],
+           "description": "Only needed if the VivaPlan app is not installed in the usual place: the installation folder "
+                          "that holds vivaplan.exe. The extension uses the VivaPlan app installed on this computer and "
+                          "needs no reinstallation after an update of the app."}
+    return {**USER_CONFIG, "app_folder": app}
+
+
+def manifest(version: str, tools: list[dict], platform_: str = "darwin") -> dict:
+    """Manifest of the package for the platform; texts in English like the server's."""
+    entry = PLATFORMS[platform_]
     return {
         "manifest_version": MANIFEST_VERSION,
         "name": "vivaplan",
@@ -209,18 +235,21 @@ def manifest(version: str, tools: list[dict]) -> dict:
         "keywords": ["retirement", "pension", "switzerland", "planning", "simulation"],
         "server": {
             "type": "binary",
-            "entry_point": ENTRY,
-            "mcp_config": {"command": "${__dirname}/" + ENTRY, "args": mcp_args(version)},
+            "entry_point": entry,
+            "mcp_config": {"command": "${__dirname}/" + entry, "args": mcp_args(version)},
         },
-        "user_config": USER_CONFIG,
+        "user_config": user_config(platform_),
         "tools": [{"name": t["name"], "description": first_sentence(t.get("description", ""))} for t in tools],
-        "compatibility": {"platforms": ["darwin"]},
+        "compatibility": {"platforms": [platform_]},
     }
 
 
-def build(starter: Path, binary: Path, out_dir: Path) -> Path:
-    """Writes the package with the starter; the tool list is read from the server `binary` of the app (which proves
-    that it starts). #383/AK9: only with the contract of MCPB_API unchanged."""
+def build(starter: Path, binary: Path, out_dir: Path, platform_: str | None = None) -> Path:
+    """Writes the package with the starter for the platform (#321, by default this computer's); the tool list is read
+    from the server `binary` of the app (which proves that it starts). #383/AK9: only with the contract of MCPB_API
+    unchanged."""
+    platform_ = platform_ or host_platform()
+    entry_name = PLATFORMS[platform_]
     for program in (starter, binary):
         if not os.access(program, os.X_OK):
             raise SystemExit(f"not an executable program: {program}")
@@ -231,11 +260,12 @@ def build(starter: Path, binary: Path, out_dir: Path) -> Path:
     if info.get("serverInfo", {}).get("version") != version:
         raise SystemExit(f"version of the program {info.get('serverInfo')} differs from the app's {version}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / f"VivaPlan_{version}_{arch()}.mcpb"
+    target = out_dir / package_name(version, platform_)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("manifest.json", json.dumps(manifest(version, tools), indent=2, ensure_ascii=False) + "\n")
+        z.writestr("manifest.json",
+                   json.dumps(manifest(version, tools, platform_), indent=2, ensure_ascii=False) + "\n")
         z.write(ICON, "icon.png")
-        entry = zipfile.ZipInfo(ENTRY, date_time=(2020, 1, 1, 0, 0, 0))
+        entry = zipfile.ZipInfo(entry_name, date_time=(2020, 1, 1, 0, 0, 0))
         entry.create_system = 3  # Unix, so that the permissions below count
         entry.external_attr = (stat.S_IFREG | 0o755) << 16
         entry.compress_type = zipfile.ZIP_DEFLATED
@@ -243,8 +273,9 @@ def build(starter: Path, binary: Path, out_dir: Path) -> Path:
     return target
 
 
-def check_manifest(m: dict, names: set[str]) -> list[str]:
-    """Errors of the manifest against the specification (as far as known locally) and the package contents."""
+def check_manifest(m: dict, names: set[str], platform_: str = "darwin") -> list[str]:
+    """Errors of the manifest against the specification (as far as known locally), the package contents and (#321)
+    the platform."""
     errors = []
     for key, typ in REQUIRED.items():
         if not isinstance(m.get(key), typ):
@@ -265,6 +296,8 @@ def check_manifest(m: dict, names: set[str]) -> list[str]:
     entry = server.get("entry_point")
     if entry not in names:
         errors.append(f"server.entry_point {entry!r} is not in the package")
+    if entry != PLATFORMS[platform_]:
+        errors.append(f"server.entry_point {entry!r} is not the starter for {platform_} ({PLATFORMS[platform_]})")
     cfg = server.get("mcp_config", {})
     if cfg.get("command") != "${__dirname}/" + str(entry):
         errors.append(f"mcp_config.command {cfg.get('command')!r} does not start the entry point")
@@ -290,8 +323,8 @@ def check_manifest(m: dict, names: set[str]) -> list[str]:
             errors.append(f"user_config.{key} without title or description")
     if m.get("icon") and m["icon"] not in names:
         errors.append(f"icon {m['icon']!r} is not in the package")
-    if m.get("compatibility", {}).get("platforms") != ["darwin"]:
-        errors.append("compatibility.platforms must be ['darwin']")
+    if m.get("compatibility", {}).get("platforms") != [platform_]:
+        errors.append(f"compatibility.platforms must be ['{platform_}'] (package for another platform)")
     for t in m.get("tools", []):
         if not (t.get("name") and t.get("description")):
             errors.append(f"tool without name or description: {t}")
@@ -301,15 +334,16 @@ def check_manifest(m: dict, names: set[str]) -> list[str]:
 def app_program(app: Path) -> Path | None:
     """#383: the `vivaplan` of an app bundle or of a folder (the same places as the starter looks at)."""
     for p in (app / "Contents" / "MacOS" / "vivaplan", app / "VivaPlan.app" / "Contents" / "MacOS" / "vivaplan",
-              app / "vivaplan"):
+              app / "vivaplan", app / "vivaplan.exe"):
         if os.access(p, os.X_OK) and p.is_file():
             return p
     return None
 
 
-def check(package: Path, app: Path) -> list[str]:
+def check(package: Path, app: Path, platform_: str | None = None) -> list[str]:
     """Checks the package like Claude Desktop would install it: unpack, manifest, start, tool list. #383: the starter
-    starts the app `app`, with a fresh data folder."""
+    starts the app `app`, with a fresh data folder. #321: the package must be for `platform_` (by default this
+    computer's)."""
     program = app_program(app)
     if program is None:
         return [f"no VivaPlan app (VivaPlan.app or a folder with vivaplan): {app}"]
@@ -318,7 +352,7 @@ def check(package: Path, app: Path) -> list[str]:
         if "manifest.json" not in names:
             return ["manifest.json missing at the root of the package"]
         m = json.loads(z.read("manifest.json"))
-        errors = check_manifest(m, names)
+        errors = check_manifest(m, names, platform_ or host_platform())
         if errors:
             return errors
         entry = z.getinfo(m["server"]["entry_point"])
@@ -350,7 +384,8 @@ def check_started(m: dict, tmp: str, app: Path, program: Path) -> list[str]:
     errors += check_plan_folder(command(), plans, other)
     if "plan_save" in [t["name"] for t in ask_server(command(read_only=True))[1]]:
         errors.append("with «read only» the server still offers plan_save")
-    version = subprocess.run([str(program), "--version"], capture_output=True, text=True, check=True).stdout.split()[-1]
+    version = subprocess.run([str(program), "--version"], capture_output=True, text=True, encoding="utf-8",
+                             check=True).stdout.split()[-1]
     if info.get("serverInfo", {}).get("name") != "vivaplan":
         errors.append(f"unexpected server {info.get('serverInfo')}")
     if info.get("serverInfo", {}).get("version") != version:
@@ -364,7 +399,7 @@ def check_started(m: dict, tmp: str, app: Path, program: Path) -> list[str]:
 def check_record(data: Path, version: str) -> list[str]:
     """#383/AK6: the server recorded the contract number and the version of the package in the data folder."""
     try:
-        record = json.loads((data / "mcpb.json").read_text())
+        record = json.loads((data / "mcpb.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
         return [f"package not recorded in the data folder: {e}"]
     if record.get("mcpbApi") != MCPB_API or record.get("version") != version:
@@ -433,11 +468,13 @@ def main(argv: list[str]) -> int:
     c = sub.add_parser("check")
     c.add_argument("package", type=Path)
     c.add_argument("--app", type=Path, required=True, help="VivaPlan.app or a folder with vivaplan (#383)")
+    for sp in (b, c):
+        sp.add_argument("--platform", choices=sorted(PLATFORMS), help="default: this computer's (#321)")
     a = p.parse_args(argv)
     if a.cmd == "build":
-        print(build(a.starter, a.binary, a.out))
+        print(build(a.starter, a.binary, a.out, a.platform))
         return 0
-    errors = check(a.package, a.app)
+    errors = check(a.package, a.app, a.platform)
     for e in errors:
         print(f"mcpb: {e}", file=sys.stderr)
     if not errors:

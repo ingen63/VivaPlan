@@ -277,6 +277,73 @@ class McpbTest(unittest.TestCase):
         errors = mcpb.check_manifest({**self.manifest, "user_config": old}, self.names)
         self.assertTrue(any("user_config.beta_token" in e for e in errors), errors)
 
+    def test_issue_321_ak6_platform_file_name_and_program_per_platform(self):
+        # #321/AK6: macOS darwin with server/vivaplan-mcpb, file per architecture; Windows win32 with
+        # server/vivaplan-mcpb.exe, file x64; no Linux (AK3)
+        self.assertEqual(mcpb.PLATFORMS, {"darwin": "server/vivaplan-mcpb", "win32": "server/vivaplan-mcpb.exe"})
+        self.assertEqual(mcpb.package_name("1.2.3", "win32"), "VivaPlan_1.2.3_x64.mcpb")
+        self.assertEqual(mcpb.package_name("1.2.3", "darwin"), f"VivaPlan_1.2.3_{mcpb.arch()}.mcpb")
+        self.assertIn(mcpb.host_platform(), mcpb.PLATFORMS)
+        m = mcpb.manifest("1.2.3", [], "win32")
+        self.assertEqual(m["compatibility"]["platforms"], ["win32"])
+        self.assertEqual(m["server"]["entry_point"], "server/vivaplan-mcpb.exe")
+        self.assertEqual(m["server"]["mcp_config"]["command"], "${__dirname}/server/vivaplan-mcpb.exe")
+        self.assertIn("vivaplan.exe", m["user_config"]["app_folder"]["description"])
+        self.assertEqual(m["user_config"]["app_folder"]["type"], "directory")
+        self.assertEqual(m["server"]["mcp_config"]["args"], mcpb.mcp_args("1.2.3"))
+
+    def test_issue_321_ak4_macos_package_unchanged(self):
+        # #321/AK4: by default (on macOS) the package keeps its name, its starter without .exe, its texts and darwin
+        self.assertEqual(self.package.name, f"VivaPlan_{mcpb.app_version()}_{mcpb.arch()}.mcpb")
+        self.assertEqual(self.names, {"manifest.json", "icon.png", "server/vivaplan-mcpb"})
+        self.assertEqual(self.manifest["compatibility"]["platforms"], ["darwin"])
+        self.assertEqual(self.manifest["user_config"], mcpb.USER_CONFIG)
+        self.assertEqual(mcpb.manifest(self.manifest["version"], self.manifest["tools"]), self.manifest)
+
+    def test_issue_321_ak1_ak2_windows_package_passes_the_check(self):
+        # #321/AK1: the Windows package holds the starter as .exe and is meant for win32; AK2: the check of the Windows
+        # run (manifest, start, tool list, plan folder, read only, refusals) passes; the starter of this computer
+        # stands in for the Windows one
+        with tempfile.TemporaryDirectory() as tmp:
+            pkg = mcpb.build(STARTER, BINARY, Path(tmp), "win32")
+            self.assertEqual(pkg.name, f"VivaPlan_{mcpb.app_version()}_x64.mcpb")
+            with zipfile.ZipFile(pkg) as z:
+                self.assertEqual(set(z.namelist()), {"manifest.json", "icon.png", "server/vivaplan-mcpb.exe"})
+                m = json.loads(z.read("manifest.json"))
+            self.assertEqual(m["compatibility"]["platforms"], ["win32"])
+            self.assertEqual(mcpb.check(pkg, APP, "win32"), [])
+            # AK6: checked as a package for macOS it is refused
+            errors = mcpb.check(pkg, APP, "darwin")
+            self.assertTrue(any("another platform" in e for e in errors), errors)
+
+    def test_issue_321_ak6_check_rejects_wrong_platform_or_missing_program(self):
+        # #321/AK6: the macOS package is refused as a Windows package; a Windows manifest without its program too
+        errors = mcpb.check(self.package, APP, "win32")
+        self.assertTrue(any("compatibility.platforms must be ['win32']" in e for e in errors), errors)
+        self.assertTrue(any("is not the starter for win32" in e for e in errors), errors)
+        win = mcpb.manifest(self.manifest["version"], self.manifest["tools"], "win32")
+        errors = mcpb.check_manifest(win, {"manifest.json", "icon.png", "server/vivaplan-mcpb"}, "win32")
+        self.assertTrue(any("'server/vivaplan-mcpb.exe' is not in the package" in e for e in errors), errors)
+        self.assertEqual(mcpb.check_manifest(win, {"manifest.json", "icon.png", "server/vivaplan-mcpb.exe"}, "win32"), [])
+        with self.assertRaises(SystemExit):
+            mcpb.main(["check", str(self.package), "--app", str(APP), "--platform", "linux"])
+
+    def test_issue_321_ak1_ak2_ak3_windows_run_builds_and_checks_the_package(self):
+        # #321/AK1, AK2: the Windows run builds the package for win32 and checks it; a failing check fails the run
+        # (set -e with pipefail); AK3: no package and no check in the Linux run
+        flow = (mcpb.ROOT / ".github" / "workflows" / "pakete.yml").read_text()
+        step = flow[flow.index("name: Ein-Klick-Paket für Claude Desktop unter Windows"):]
+        step = step[: step.index("- name:", 1)]
+        self.assertIn("if: matrix.name == 'windows'", step)
+        self.assertIn("set -euo pipefail", step)
+        self.assertIn("cargo build --release -p vivaplan-cli -p vivaplan-mcpb", step)
+        self.assertIn("tools/mcpb.py build --platform win32 --starter target/release/vivaplan-mcpb.exe", step)
+        self.assertIn("--binary target/release/vivaplan.exe --out target/release/bundle/mcpb", step)
+        self.assertIn('tools/mcpb.py check "$mcpb" --platform win32 --app target/release', step)
+        self.assertNotIn("linux", [line.split("==")[-1].strip(" '") for line in flow.splitlines()
+                                   if "mcpb" in line and "matrix.name" in line])
+        self.assertNotIn("linux", mcpb.PLATFORMS)
+
     def test_first_sentence(self):
         self.assertEqual(mcpb.first_sentence("Open a plan. Then more."), "Open a plan.")
         self.assertEqual(mcpb.first_sentence("No full stop"), "No full stop")

@@ -672,7 +672,12 @@ enthält jede Version das Ein-Klick-Paket `VivaPlan_<Version>_aarch64.mcpb` (MCP
 Starter `vivaplan-mcpb` und dem Symbol); ein Doppelklick installiert VivaPlan als Erweiterung. Das Paket enthält keinen
 Rechenkern (#383): Der Starter sucht die App im Feld «VivaPlan app folder» (freiwillig, ohne Vorgabe; das Bundle, der
 Ordner mit `VivaPlan.app` oder ein Ordner mit `vivaplan`), sonst unter `/Applications/VivaPlan.app` und
-`~/Applications/VivaPlan.app`, und ersetzt sich durch deren `vivaplan mcp` mit den Argumenten des Pakets. Die KI rechnet
+`~/Applications/VivaPlan.app`, und ersetzt sich durch deren `vivaplan mcp` mit den Argumenten des Pakets. Für
+Claude Desktop unter Windows enthält jede Version ebenso `VivaPlan_<Version>_x64.mcpb` (Starter
+`vivaplan-mcpb.exe`, Plattform `win32`, #321); er sucht `vivaplan.exe` unter `%LOCALAPPDATA%\VivaPlan` (Installation
+pro Benutzer) und `%ProgramFiles%\VivaPlan` (für alle Benutzer) und startet es mit denselben Argumenten. Dieses Paket
+liegt nur dem Release bei, nicht dem Installationspaket. Ein Linux-Paket gibt es nicht, weil es Claude Desktop nicht
+offiziell für Linux gibt. Die KI rechnet
 so immer mit der Version der App (`serverInfo.version`); nach einem App-Update genügt ein Neustart von Claude Desktop.
 Wer das Paket von 1.0.0-beta.4 oder früher hat, installiert das neue Paket einmal. Findet der Starter keine App, meldet
 er sich selbst als Server an und beantwortet jeden Werkzeugaufruf mit dem Hinweis, die App zu installieren (Adresse der

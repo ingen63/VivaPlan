@@ -268,9 +268,13 @@ die Antwort des Programms (`accept` mit `replace: true`) löst `edit::write` aus
 --allow-dir ${user_config.plan_folder} --read-only=${user_config.read_only} --mcpb-api=<n>
 --mcpb-version=<Version>`, `user_config` Planordner, «nur lesen» und Ordner der App,
 `compatibility.platforms` `darwin`), dem Starter unter `server/vivaplan-mcpb` (Unix-Rechte 755 im ZIP) und `icon.png`.
+#321: `--platform win32` (Vorgabe: das System des Laufs) baut `VivaPlan_<Version>_x64.mcpb` mit
+`server/vivaplan-mcpb.exe` und `compatibility.platforms` `win32`; `check --platform` weist ein Paket einer anderen
+Plattform oder ohne deren Starter ab. Der Starter sucht unter Windows `vivaplan.exe` in `%LOCALAPPDATA%\VivaPlan`
+und `%ProgramFiles%\VivaPlan`. Kein Linux-Paket, solange es Claude Desktop nicht offiziell für Linux gibt.
 Die Werkzeugliste des Manifests fragt das Skript beim Server `--binary` ab (`tools/list`, erster Satz der
 Beschreibung). `tools/mcpb.py check <paket> --app <VivaPlan.app oder Ordner mit vivaplan>` prüft das Manifest, packt
-aus und startet den Starter wie Claude Desktop gegen diese App; `pakete.yml` baut und prüft das Paket unter macOS, Tests in
+aus und startet den Starter wie Claude Desktop gegen diese App; `pakete.yml` baut und prüft das Paket unter macOS und Windows, Tests in
 `tools/test_mcpb.py` (in `make test-quiet`). Nur Python-Standardbibliothek. Der Dialog (`showConnectAi` in `commands.js`)
 nimmt den Pfad des Programms aus `app_info.cliPath` (`cli_next_to`: das Programm neben `current_exe`, nicht bei
 AppImage und App Translocation), sonst den Standardpfad des Systems; kopiert wird mit `navigator.clipboard`.

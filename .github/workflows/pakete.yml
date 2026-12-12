@@ -1,5 +1,6 @@
 # Baut die Installationspakete: Windows (.msi, .exe), Linux (.deb, .AppImage; .rpm nur ohne Vorabversion) und macOS
-# (.dmg, dazu das Ein-Klick-Paket .mcpb für Claude Desktop, #213). Ein Versions-Tag (v0.3.0) baut alle drei und legt
+# (.dmg), dazu für macOS und Windows das Ein-Klick-Paket .mcpb für Claude Desktop (#213, #321; ohne Linux, weil es
+# Claude Desktop nicht offiziell für Linux gibt). Ein Versions-Tag (v0.3.0) baut alle drei und legt
 # einen Entwurf unter «Releases» an, mit den Release Notes in vier Sprachen (#188, #203) und den signierten
 # Update-Dateien samt Manifest latest.json für die Update-Suche der App (#309). Von Hand (Actions →
 # «Installationspakete» → Run workflow, oder `gh workflow run pakete.yml -f tag=v1.0.0-beta.3 -f plattformen=windows,linux`)
@@ -192,6 +193,18 @@ jobs:
           mcpb=$(ls target/release/bundle/mcpb/*.mcpb)
           cmp "$mcpb" "$app/Contents/Resources/VivaPlan.mcpb"
           python3 tools/mcpb.py check "$mcpb" --app "$app" | tee -a "$GITHUB_STEP_SUMMARY"
+      # #321/AK1, AK2: dasselbe Paket für Windows (VivaPlan_<Version>_x64.mcpb, Starter vivaplan-mcpb.exe, Plattform
+      # win32), nach dem Bundle gebaut (es kommt nicht ins Installationspaket) und wie unter macOS geprüft; der Ordner
+      # target/release mit vivaplan.exe steht für die installierte App. Ein Fehler bricht den Lauf ab.
+      - name: Ein-Klick-Paket für Claude Desktop unter Windows
+        if: matrix.name == 'windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release -p vivaplan-cli -p vivaplan-mcpb
+          mcpb=$(python tools/mcpb.py build --platform win32 --starter target/release/vivaplan-mcpb.exe \
+            --binary target/release/vivaplan.exe --out target/release/bundle/mcpb)
+          python tools/mcpb.py check "$mcpb" --platform win32 --app target/release | tee -a "$GITHUB_STEP_SUMMARY"
       # #141: Rauchtest vor dem Release-Entwurf: Die gebaute App öffnet Fenster und Webansicht, rechnet die
       # Beispielplanung und beendet sich (Code 0 = in Ordnung). Unter Linux in einer virtuellen Anzeige (xvfb);
       # unter Windows hat die App keine Konsole, die Meldung steht deshalb in VIVAPLAN_SMOKE_OUT.

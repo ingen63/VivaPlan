@@ -39,6 +39,29 @@ fn issue_383_ak1_search_places() {
     );
 }
 
+/// #321/AK1: on Windows the installation for the user, then for all users; the variable of the checks replaces it and
+/// is separated like `PATH`.
+#[test]
+fn issue_321_ak1_windows_places() {
+    assert_eq!(
+        windows_places(None, Some(PathBuf::from("/Local")), Some(PathBuf::from("/Programs"))),
+        vec![PathBuf::from("/Local/VivaPlan"), PathBuf::from("/Programs/VivaPlan")]
+    );
+    assert_eq!(
+        windows_places(None, None, Some(PathBuf::from("/Programs"))),
+        vec![PathBuf::from("/Programs/VivaPlan")]
+    );
+    assert_eq!(
+        windows_places(Some(String::new()), Some(PathBuf::from("/Local")), None),
+        Vec::<PathBuf>::new()
+    );
+    let list = std::env::join_paths(["/a/VivaPlan", "/b/VivaPlan"]).unwrap();
+    assert_eq!(
+        windows_places(Some(list.into_string().unwrap()), None, None),
+        vec![PathBuf::from("/a/VivaPlan"), PathBuf::from("/b/VivaPlan")]
+    );
+}
+
 /// A fake app bundle `<dir>/VivaPlan.app` with an executable `vivaplan`; its program.
 fn fake_app(dir: &Path) -> PathBuf {
     let macos = dir.join("VivaPlan.app/Contents/MacOS");

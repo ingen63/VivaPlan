@@ -104,10 +104,14 @@ let aiLines = [];
 const aiSetup = { cli: "", version: "…", dir: "", readOnly: false, bundled: false };
 /** Arguments of the server: #263/AK4 the plan folder as --allow-dir, AK5 «read only» as --read-only. */
 const aiArgs = (dir, readOnly) => ["mcp", "--allow-dir", dir, ...(readOnly ? ["--read-only"] : [])];
-/** #384/AK4: Claude Desktop: the package of the app bundle with one click, otherwise the download (macOS only). */
+/** #321: name of the package for Claude Desktop of this system (as tools/mcpb.py names it); "" without a package. */
+const mcpbFile = version => IS_MAC ? `VivaPlan_${version}_aarch64.mcpb` : IS_WIN ? `VivaPlan_${version}_x64.mcpb` : "";
+/** #384/AK4: Claude Desktop: the package of the app bundle with one click, otherwise the download (#321: macOS and
+ * Windows; Linux has no Claude Desktop and no package). */
 function claudePackage(version, bundled) {
   if (bundled) return `${tr("ai.claudeDesktop.bundled")} <button type="button" class="btn" data-action="mcpb-install">${tr("ai.claudeDesktop.install")}</button>`;
-  return IS_MAC ? tr("ai.claudeDesktop.mcpb", { file: `VivaPlan_${version}_aarch64.mcpb` }) : "";
+  const file = mcpbFile(version);
+  return file ? tr("ai.claudeDesktop.mcpb", { file }) : "";
 }
 /** Setup per AI program: name (product names, not translated), text key, configuration file, line to copy. */
 function aiPrograms({ cli, version, dir, readOnly, bundled }) {

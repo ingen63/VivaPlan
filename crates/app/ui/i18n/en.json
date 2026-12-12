@@ -2339,7 +2339,7 @@
   "ai.copy": "Copy",
   "ai.copied": "Copied ✓",
   "ai.copyTitle": "Copy to the clipboard",
-  "ai.claudeDesktop.mcpb": "Easiest: download the package <code>{file}</code> from the download page of the version and open it with a double click. Claude Desktop then asks whether to install VivaPlan, and for the plan folder (Plan folder) and the switch “Read only”. Claude Desktop shows the warning that the extension gets access to everything on the computer for every extension; VivaPlan itself opens and saves plans only in the plan folder.",
+  "ai.claudeDesktop.mcpb": "Easiest: download the package for your system <code>{file}</code> (macOS and Windows each have their own package) from the download page of the version and open it with a double click. Claude Desktop then asks whether to install VivaPlan, and for the plan folder (Plan folder) and the switch “Read only”. Claude Desktop shows the warning that the extension gets access to everything on the computer for every extension; VivaPlan itself opens and saves plans only in the plan folder.",
   "ai.claudeDesktop.bundled": "Easiest: the matching package comes with VivaPlan. Claude Desktop then asks whether to install VivaPlan, for the plan folder and for the switch «Read only». Claude Desktop shows the warning that the extension gets access to everything on the computer for every extension; VivaPlan itself opens and saves plans only in the plan folder.",
   "ai.claudeDesktop.install": "Install AI package",
   "ai.claudeDesktop.steps": "By hand: in Claude Desktop open the file {config} under Settings → Developer → Edit Config, paste the entry below and restart Claude Desktop. If the file already has entries under <code>mcpServers</code>, add only the part <code>\"vivaplan\": {…}</code>.",
