@@ -3927,6 +3927,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #425/AK3 | Aktivierungstests laufen mit dem Feature; Mutanten-Ausschlüsse zu `beta.rs` nachgeführt. | ☑ | **gilt** | `issue_270_*` mit `--features vivaplan-engine/beta-token`, `make mutants-excludes` | 08.12.2026 ok (19 Tests grün; 105 Ausschlüsse treffen) |
 | #425/AK4 | `ENTWICKLUNG.md`, Hilfe und `BESCHREIBUNG.md` ohne Aktivierung; `make test` und e2e grün. | ☑ | **gilt** | Durchsicht, CI | 08.12.2026 ok (CI auf aa5b74b grün) |
 
+### #426 Beta-Token ausbauen
+
+[Issue #426](https://github.com/ingen63/VivaPlan/issues/426) · geschlossen · Umsetzung: 67d26c6
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #426/AK1 | Rechenkern ohne `beta.rs` und ohne Feature `beta-token`; Meldungscodes `beta_*` und ihre Texte (de, en, fr, it) entfernt. | ☑ | **gilt** | `message::tests::issue_171_ak3_…` (Beispiele neu geschrieben), UI-Unit `#171`, Durchsicht | 12.12.2026 ok (Tests, Durchsicht; `ed25519-dalek` entfällt) |
+| #426/AK2 | App ohne Dialog `#beta`, ohne `betaGate` und ohne Befehle `beta_status`/`beta_activate` (`ipc-commands.json`, Entwicklungsserver); «Über VivaPlan» zeigt kein Kürzel mehr. | ☑ | **gilt** | app `tests.rs` `issue_426_ak2_app_without_beta_activation` | 12.12.2026 ok (Test, e2e 541 grün) |
+| #426/AK3 | `vivaplan mcp` ohne `--beta-token`; ein altes `.mcpb`, das `--beta-token=…` noch übergibt, startet weiter. Neues Paket ohne Feld «Beta token». | ☑ | **gilt** (neues Paket = Vertrag 2, `mcpb_api` 2; Vertrag 1 weiter angenommen) | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_426_ak3_…`, [mcpb.rs](../crates/cli/tests/mcpb.rs) `issue_383_ak9_…` (Verträge 1 und 2), `tools/test_mcpb.py` `test_issue_426_ak3_…` | 12.12.2026 ok (Tests; Paket nicht von Hand in Claude Desktop installiert) |
+| #426/AK4 | Werkzeug `beta-token` und Tests dazu entfernt; Mutanten-Ausschlüsse zu `beta.rs` entfernt (`make mutants-excludes` grün). | ☑ | **gilt** | `make mutants-excludes` | 12.12.2026 ok (102 Ausschlüsse treffen) |
+| #426/AK5 | Hilfe (Abschnitt `@beta`), `docs/BESCHREIBUNG.md`, `docs/ENTWICKLUNG.md` und README nachgeführt; `make test` und e2e grün. | ☑ | **gilt** | `help.rs` `issue_173_…`, `make test-quiet`, e2e, `tools/ui-smoke.sh` | 12.12.2026 ok (1743 Rust auch mit `--all-features`, e2e 541, Rauchtest) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
