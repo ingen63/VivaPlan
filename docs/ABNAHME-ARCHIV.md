@@ -3966,6 +3966,14 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #426/AK4 | Werkzeug `beta-token` und Tests dazu entfernt; Mutanten-Ausschlüsse zu `beta.rs` entfernt (`make mutants-excludes` grün). | ☑ | **gilt** | `make mutants-excludes` | 12.12.2026 ok (102 Ausschlüsse treffen) |
 | #426/AK5 | Hilfe (Abschnitt `@beta`), `docs/BESCHREIBUNG.md`, `docs/ENTWICKLUNG.md` und README nachgeführt; `make test` und e2e grün. | ☑ | **gilt** | `help.rs` `issue_173_…`, `make test-quiet`, e2e, `tools/ui-smoke.sh` | 12.12.2026 ok (1743 Rust auch mit `--all-features`, e2e 541, Rauchtest) |
 
+### #428 Hilfetest #183/AK5 hält Grenzen von cma für Anzahl Kombinationen
+
+[Issue #428](https://github.com/ingen63/VivaPlan/issues/428) · geschlossen · Umsetzung: b6a10a8
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
