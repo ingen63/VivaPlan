@@ -80,3 +80,137 @@ fn issue_326_ak2_without_generations_the_starting_point() {
     .unwrap();
     assert_eq!((x, evals), (vec![1.0, 0.0], 1));
 }
+
+fn close(a: &[f64], b: &[f64]) {
+    assert_eq!(a.len(), b.len());
+    for (x, y) in a.iter().zip(b) {
+        assert!((x - y).abs() < 1e-12, "{a:?} != {b:?}");
+    }
+}
+
+/// One update of the distribution as in Hansen's tutorial: reference values from an independent computation (numpy,
+/// `eigh` for C^(-1/2)) with three parents in 2 dimensions; once with h = 1, once with a long path ps (h = 0).
+#[test]
+fn issue_326_ak2_update_of_the_distribution() {
+    let best = [[0.5, 0.55], [0.45, 0.7], [0.3, 0.62]];
+    let parents: Vec<&[f64]> = best.iter().map(|x| x.as_slice()).collect();
+    let k = Constants::new(2, 3);
+    let state = |ps: [f64; 2]| State {
+        mean: vec![0.4, 0.6],
+        sigma: 0.3,
+        cov: vec![vec![1.2, 0.3], vec![0.3, 0.8]],
+        pc: vec![0.05, -0.02],
+        ps: ps.to_vec(),
+    };
+    type Expected = ([f64; 2], f64, [f64; 2], [f64; 2], [f64; 3]);
+    let cases: [([f64; 2], usize, Expected); 4] = [
+        (
+            [0.1, 0.2],
+            2,
+            (
+                [0.4700940528639483, 0.5981726406081574],
+                0.2386052304053176,
+                [0.3183766582557138, 0.05702800151216314],
+                [0.32720909992773295, -0.015549890006828906],
+                [0.9664227579202236, 0.23417617196819918, 0.6327712980482113],
+            ),
+        ),
+        (
+            [3.0, -2.0],
+            0,
+            (
+                [0.4700940528639483, 0.5981726406081574],
+                0.3830400932375249,
+                [1.9243821948585942, -1.1613210262555391],
+                [0.01877227304865868, -0.007508909219463471],
+                [1.1094931571954232, 0.2748398793161413, 0.7391367772157346],
+            ),
+        ),
+        // Near the threshold of h: below in the first generation, above with a longer path.
+        (
+            [2.5, 1.2],
+            0,
+            (
+                [0.4700940528639483, 0.5981726406081574],
+                0.3394970556448013,
+                [1.6474846885477525, 0.610823014133846],
+                [0.32720909992773295, -0.015549890006828906],
+                [0.9664227579202236, 0.23417617196819918, 0.6327712980482113],
+            ),
+        ),
+        (
+            [3.5, 1.8],
+            0,
+            (
+                [0.4700940528639483, 0.5981726406081574],
+                0.39715942650631575,
+                [2.2012797011694354, 0.9431000217068557],
+                [0.01877227304865868, -0.007508909219463471],
+                [1.1094931571954232, 0.2748398793161413, 0.7391367772157346],
+            ),
+        ),
+    ];
+    for (ps, generation, (mean, sigma, ps_after, pc, cov)) in cases {
+        let mut st = state(ps);
+        let (b, d) = eigen(&st.cov);
+        st.update(&k, &parents, (&b, &d), generation);
+        close(&st.mean, &mean);
+        close(&[st.sigma], &[sigma]);
+        close(&st.ps, &ps_after);
+        close(&st.pc, &pc);
+        close(&[st.cov[0][0], st.cov[0][1], st.cov[1][1]], &cov);
+        assert_eq!(st.cov[0][1], st.cov[1][0]);
+    }
+}
+
+/// The eigensystem of a matrix with equal diagonal (rotation by 45°).
+#[test]
+fn issue_326_ak2_eigen_with_equal_diagonal() {
+    let (b, d) = eigen(&[vec![2.0, 1.0], vec![1.0, 2.0]]);
+    let mut d = d;
+    d.sort_by(f64::total_cmp);
+    close(&d, &[1.0, 3.0_f64.sqrt()]);
+    close(&[b[0][0].abs(), b[1][0].abs()], &[0.5_f64.sqrt(), 0.5_f64.sqrt()]);
+}
+
+/// The samples come from the seed of the search with a salt: the first sample of a generation is mean + σ · z with
+/// z from the normal distribution (Box-Muller); normal numbers have about 68.3 % within one standard deviation.
+#[test]
+fn issue_326_ak2_samples_from_the_salted_seed() {
+    let mut z = Normal(optimize::Rng(1 ^ SAMPLE_SALT));
+    let first = (0.5 + SIGMA_START * z.sample()).clamp(0.0, 1.0);
+    let mut seen = vec![];
+    cma_maximize(&[0.5], 1, 1, |x| {
+        seen.push(x[0]);
+        Ok(((), 0.0))
+    })
+    .unwrap();
+    assert_eq!(seen[1], first);
+    // Reference values of an independent computation (splitmix64 and Box-Muller in Python).
+    let mut z = Normal(optimize::Rng(7));
+    close(
+        &[z.sample(), z.sample(), z.sample()],
+        &[0.9884743323187353, -1.8642558067312274, 0.00392020721518934],
+    );
+    let inside = (0..100_000).filter(|_| z.sample().abs() < 1.0).count();
+    assert!((67_300..69_300).contains(&inside), "{inside}");
+}
+
+/// With a flat function the starting point stays the best: a sample must be better, not equal.
+#[test]
+fn issue_326_ak2_flat_function_keeps_the_start() {
+    let (x, (), _) = cma_maximize(&[0.3, 0.7], 5, 2, |_| Ok(((), 1.0))).unwrap();
+    assert_eq!(x, vec![0.3, 0.7]);
+}
+
+/// The search stops early when the distribution has contracted (σ times the largest axis below 1e-4).
+#[test]
+fn issue_326_ak2_stops_when_the_distribution_has_contracted() {
+    let mut evals = 0;
+    cma_maximize(&[0.5], 1000, 1, |x| {
+        evals += 1;
+        bowl(&[0.3])(x)
+    })
+    .unwrap();
+    assert!(evals < 1 + 4 * 1000, "{evals}");
+}

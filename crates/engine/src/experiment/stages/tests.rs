@@ -52,3 +52,25 @@ fn issue_326_ak4_side_of_a_monthly_series() {
     assert_eq!(after.saron.as_ref().map(Vec::len), Some(28));
     assert_eq!(side_data(&ds, split(2001, Side::After)).first, YearMonth::new(2001, 1));
 }
+
+/// The stock index of a series is split as well, annual and monthly, each with its first month.
+#[test]
+fn issue_326_ak4_side_of_the_stock_index() {
+    let mut ds = yearly();
+    for (freq, first, len, before, after) in [
+        (Freq::Yearly, YearMonth::new(1990, 1), 10, 4, YearMonth::new(1994, 1)),
+        (Freq::Monthly, YearMonth::new(1999, 11), 30, 2, YearMonth::new(2000, 1)),
+    ] {
+        let year = after.year();
+        ds.stock_series = Some(market::StockSeries {
+            freq,
+            first,
+            values: (0..len).map(f64::from).collect(),
+        });
+        let b = side_data(&ds, split(year, Side::Before)).stock_series.unwrap();
+        let a = side_data(&ds, split(year, Side::After)).stock_series.unwrap();
+        assert_eq!((b.first, b.values.len(), b.freq), (first, before as usize, freq));
+        assert_eq!((a.first, a.values.len()), (after, (len - before) as usize));
+        assert_eq!(a.values[0], f64::from(before));
+    }
+}

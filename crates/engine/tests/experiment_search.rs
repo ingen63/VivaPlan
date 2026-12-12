@@ -227,6 +227,31 @@ fn issue_326_ak3_cma_finds_the_optimum_of_the_fixed_rate() {
     assert!(f >= g - 1.0, "{f} < {g}");
 }
 
+/// #326/AK2: `cma` starts at the value of the plan, scaled into the range and back: the smoothing of the endowment
+/// changes nothing for the fixed rate, so the starting point stays the best variant.
+#[test]
+fn issue_326_ak2_cma_starts_at_the_value_of_the_plan() {
+    let mut p = calm();
+    p["withdrawal"]["endowment"]["smoothing"] = json!(0.35);
+    let exp = json!({
+        "vary": [ { "path": "withdrawal.endowment.smoothing", "range": [0.2, 0.8, 0.1] } ],
+        "metrics": [ end50() ],
+        "objective": { "maximize": "end50" },
+        "search": { "method": "cma", "generations": 3 },
+        "budget": { "paths": 1, "top": 1 }
+    });
+    let r = done(&p, &exp);
+    let smoothing = number(&r.ranking[0], "withdrawal.endowment.smoothing");
+    assert!((smoothing - 0.35).abs() < 1e-12, "{smoothing}");
+    // A range of width 0 keeps its single value.
+    let mut exp = exp;
+    exp["vary"][0]["range"] = json!([0.4, 0.4, 0.1]);
+    assert_eq!(
+        number(&done(&p, &exp).ranking[0], "withdrawal.endowment.smoothing"),
+        0.4
+    );
+}
+
 // ---------------------------------------------------------------------------------------------
 // AK4: test outside the sample
 // ---------------------------------------------------------------------------------------------
