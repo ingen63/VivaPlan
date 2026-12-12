@@ -102,8 +102,25 @@ fn issue_326_ak2_update_of_the_distribution() {
         pc: vec![0.05, -0.02],
         ps: ps.to_vec(),
     };
-    type Expected = ([f64; 2], f64, [f64; 2], [f64; 2], [f64; 3]);
-    let cases: [([f64; 2], usize, Expected); 4] = [
+    for (ps, generation, (mean, sigma, ps_after, pc, cov)) in update_cases() {
+        let mut st = state(ps);
+        let (b, d) = eigen(&st.cov);
+        st.update(&k, &parents, (&b, &d), generation);
+        close(&st.mean, &mean);
+        close(&[st.sigma], &[sigma]);
+        close(&st.ps, &ps_after);
+        close(&st.pc, &pc);
+        close(&[st.cov[0][0], st.cov[0][1], st.cov[1][1]], &cov);
+        assert_eq!(st.cov[0][1], st.cov[1][0]);
+    }
+}
+
+/// Expected mean, sigma, ps, pc and the covariance (upper triangle) after one update.
+type Expected = ([f64; 2], f64, [f64; 2], [f64; 2], [f64; 3]);
+
+/// Cases of `issue_326_ak2_update_of_the_distribution`: start path ps, generation and the reference values.
+fn update_cases() -> [([f64; 2], usize, Expected); 4] {
+    [
         (
             [0.1, 0.2],
             2,
@@ -149,18 +166,7 @@ fn issue_326_ak2_update_of_the_distribution() {
                 [1.1094931571954232, 0.2748398793161413, 0.7391367772157346],
             ),
         ),
-    ];
-    for (ps, generation, (mean, sigma, ps_after, pc, cov)) in cases {
-        let mut st = state(ps);
-        let (b, d) = eigen(&st.cov);
-        st.update(&k, &parents, (&b, &d), generation);
-        close(&st.mean, &mean);
-        close(&[st.sigma], &[sigma]);
-        close(&st.ps, &ps_after);
-        close(&st.pc, &pc);
-        close(&[st.cov[0][0], st.cov[0][1], st.cov[1][1]], &cov);
-        assert_eq!(st.cov[0][1], st.cov[1][0]);
-    }
+    ]
 }
 
 /// The eigensystem of a matrix with equal diagonal (rotation by 45°).

@@ -33,8 +33,10 @@ fn issue_383_ak1_search_places() {
         vec![PathBuf::from("/Applications/VivaPlan.app")]
     );
     assert_eq!(search_places(Some(String::new()), None), Vec::<PathBuf>::new());
+    // Separated like `PATH` («:», on Windows «;», #321).
+    let list = std::env::join_paths(["/a/V.app", "/b/V.app"]).unwrap();
     assert_eq!(
-        search_places(Some("/a/V.app:/b/V.app".into()), None),
+        search_places(Some(list.into_string().unwrap()), None),
         vec![PathBuf::from("/a/V.app"), PathBuf::from("/b/V.app")]
     );
 }
@@ -76,6 +78,20 @@ fn fake_app(dir: &Path) -> PathBuf {
     program
 }
 
+/// A place of the search with the app in it, and its program: the bundle on macOS, on Windows the installation folder
+/// with `vivaplan.exe` (#321).
+fn fake_place(dir: &Path) -> (PathBuf, PathBuf) {
+    if cfg!(windows) {
+        let place = dir.join("VivaPlan");
+        std::fs::create_dir_all(&place).unwrap();
+        let program = place.join(APP_PROGRAM);
+        std::fs::write(&program, "").unwrap();
+        (place, program)
+    } else {
+        (dir.join("VivaPlan.app"), fake_app(dir))
+    }
+}
+
 /// #383/AK1, AK4, AK5: the given folder first (bundle, folder with the bundle, folder with `vivaplan`), without falling
 /// back on the search; then the places in order; otherwise the text that the app is missing.
 #[test]
@@ -83,14 +99,11 @@ fn issue_383_ak1_ak4_ak5_locate() {
     let tmp = tempfile::tempdir().unwrap();
     let (a, b, empty) = (tmp.path().join("a"), tmp.path().join("b"), tmp.path().join("empty"));
     std::fs::create_dir(&empty).unwrap();
-    let in_a = fake_app(&a);
     let in_b = fake_app(&b);
-    let places = [
-        empty.join("VivaPlan.app"),
-        a.join("VivaPlan.app"),
-        b.join("VivaPlan.app"),
-    ];
-    assert_eq!(locate(None, &places), Ok(in_a.clone()));
+    let (place_a, run_a) = fake_place(&a);
+    let (place_b, _) = fake_place(&b);
+    let places = [empty.join("VivaPlan.app"), place_a, place_b];
+    assert_eq!(locate(None, &places), Ok(run_a.clone()));
     assert_eq!(locate(Some(b.to_str().unwrap()), &places), Ok(in_b.clone()));
     let bundle = b.join("VivaPlan.app");
     assert_eq!(locate(Some(bundle.to_str().unwrap()), &places), Ok(in_b.clone()));
@@ -104,7 +117,7 @@ fn issue_383_ak1_ak4_ak5_locate() {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&in_a, std::fs::Permissions::from_mode(0o644)).unwrap();
+        std::fs::set_permissions(&run_a, std::fs::Permissions::from_mode(0o644)).unwrap();
         assert_eq!(locate(None, &places[..2]), Err(not_found()), "not executable");
     }
 }

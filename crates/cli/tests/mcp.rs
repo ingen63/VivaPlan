@@ -1361,7 +1361,8 @@ fn issue_345_ak3_ak5_unusable_plan_folder_releases_nothing() {
 #[test]
 fn issue_345_ak4_ak5_only_the_usable_folder_counts() {
     let tmp = tempfile::tempdir().unwrap();
-    let (a, b) = (tmp.path().join("A"), tmp.path().join("B"));
+    // Not «A»: on Windows the note on the missing data folder names `…\AppData\…` below the same temporary folder.
+    let (a, b) = (tmp.path().join("plans-a"), tmp.path().join("plans-b"));
     std::fs::create_dir(&a).unwrap();
     std::fs::create_dir(&b).unwrap();
     let (inside, _) = plan_file(&a, "plan.vplan", "bootstrap", 300, json!([]));
