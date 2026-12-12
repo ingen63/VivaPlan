@@ -3844,6 +3844,64 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #418/AK3 | `setPath` nur über eigene Eigenschaften (`Object.hasOwn`), Prototypkette abgelehnt. | ☑ | **gilt** | `e2e/unit/util.test.js` #418/AK3 | 05.12.2026 ok (53 Unit-Tests grün) |
 | #418/AK4 | Nach dem CodeQL-Lauf auf `main` Alerts 5, 13, 14 behoben, kein neuer Fund. | ☑ | **gilt** | CodeQL | 05.12.2026 ok (Lauf 47544014121, keine offenen Alerts) |
 
+### #419 Nicht erkannte Mutanten aus dem Wochenlauf vom 6.12.2026
+
+[Issue #419](https://github.com/ingen63/VivaPlan/issues/419) · geschlossen · Umsetzung: 2df3e1e
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #419/AK1 | Test mit erfundenen Zahlen prüft die Wohnkosten im Monatsbuch bei Zins aus einem Notverkauf (`late_bookings`); Mutant `month.rs:490` erkannt. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_419_ak1_…` | 12.12.2026 ok (grün) |
+| #419/AK2 | Test prüft `course_as_steps` mit Wechsel genau im Pensionierungsmonat; Mutant `adjust.rs:67` erkannt. | ☑ | **gilt** in neuer Fassung: Mutant gleichwertig, mit Begründung ausgeschlossen (Kommentar im Issue) | `.cargo/mutants.toml`, `make mutants-excludes` | 12.12.2026 ok (Ausschluss trifft) |
+| #419/AK3 | Mutanten `search.rs:123` und `mortgage.rs:90` getestet oder begründet ausgeschlossen. | ☑ | **gilt** | `.cargo/mutants.toml` | 12.12.2026 ok (Pfade nachgeführt, Ausschlüsse treffen) |
+| #419/AK4 | Gezielter Lauf über die vier Stellen ohne nicht erkannten Mutanten. | ☑ | **gilt** | `mutants-diff` | 12.12.2026 ok (Lauf 47918970501 von Hand, 8 Teile, 0 missed) |
+| #419/AK5 | `docs/TESTS.md` nennt den Stand. | ☑ | **gilt** | kein Test (Durchsicht) | 12.12.2026 ok |
+
+### #420 Wochenlauf mutants-diff passt nicht ins 6-Stunden-Limit
+
+[Issue #420](https://github.com/ingen63/VivaPlan/issues/420) · geschlossen · Umsetzung: 08ead8e
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #420/AK1 | Ursache der Zeitüberschreitungen geklärt und in `docs/TESTS.md` festgehalten (Testdauer, Stichprobe echter Endlosschleifen). | ☑ | **gilt** | kein Test (Durchsicht, Lauf 47918970501) | 12.12.2026 ok (Ursache in TESTS.md; Stichprobe im Issue-Kommentar: 6 von 6 Zeitüberschreitungen echte Endlosschleifen) |
+| #420/AK2 | Ein nur verlangsamender Mutant zählt auf dem Runner nicht mehr als Zeitüberschreitung. | ☑ | **gilt** | `.cargo/mutants.toml` (`timeout_multiplier = 3.0`), `.config/nextest.toml` | 12.12.2026 ok (Grenze 114 s bei Testlauf 37 s; 6 statt rund 390 Zeitüberschreitungen) |
+| #420/AK3 | Lauf von Hand mit rund 4 000 Mutanten in allen Teilen innerhalb der Grenze, oder Warnung vor dem Start. | ☑ | **gilt** | `mutants-diff` | 12.12.2026 ok (Lauf 47918970501: 8 × 498 Mutanten, längster Teil 3 h 33 min) |
+| #420/AK4 | Kommentar am Job und `docs/TESTS.md` geben Teile, Grenze und Dauer wieder. | ☑ | **gilt** | kein Test (Durchsicht) | 12.12.2026 ok |
+
+### #421 Mutanten-Ausnahmen, die keinen Mutanten mehr treffen
+
+[Issue #421](https://github.com/ingen63/VivaPlan/issues/421) · geschlossen · Umsetzung: d42b132, 91d3373
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #421/AK1 | Die 16 Einträge neu beurteilt: nachgeführt, durch Test ersetzt oder entfernt; Begründung nennt #Nr. | ☑ | **gilt** | kein Test (Durchsicht `.cargo/mutants.toml`) | 12.12.2026 ok |
+| #421/AK2 | Jeder Eintrag in `exclude_re` trifft mindestens einen Mutanten. | ☑ | **gilt** | `make mutants-excludes` | 12.12.2026 ok (alle 105 treffen, lokal und Lauf 47918970501) |
+| #421/AK3 | Skript mit `make`-Ziel meldet Einträge ohne Treffer und endet mit Fehler; Test belegt das. | ☑ | **gilt** | `tools/test_check_mutants_excludes.py` `test_issue_421_ak3_…` | 12.12.2026 ok (5 Tests grün) |
+| #421/AK4 | Prüfung läuft regelmässig; `docs/TESTS.md` nennt sie. | ☑ | **gilt** | `make test-quiet`, `mutants-diff` Teil 0 | 12.12.2026 ok (Schritt im Lauf 47918970501 grün) |
+| #421/AK5 | Einträge mit fester Zeilennummer auf `\d+` umgestellt. | ☑ | **gilt** | kein Test (Durchsicht) | 12.12.2026 ok |
+
+### #422 Nicht erkannte Mutanten aus dem Probelauf vom 6.12.2026 (#420)
+
+[Issue #422](https://github.com/ingen63/VivaPlan/issues/422) · geschlossen · Umsetzung: a2176a8, a815299
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #422/AK1 | Mutanten in `digest.rs`, `sim/*`, `taxbill.rs`, `housing.rs` erkannt oder begründet ausgeschlossen. | ☑ | **gilt** | `issue_422_ak1_…` | 12.12.2026 ok (grün) |
+| #422/AK2 | Dasselbe für `experiment/*` und `experiment.rs`. | ☑ | **gilt** | [experiment_checks.rs](../crates/engine/tests/experiment_checks.rs) `issue_422_ak2_…` | 12.12.2026 ok (grün) |
+| #422/AK3 | Dasselbe für `describe/*`, `validate/*`, `optimize/*`, `mcpb.rs`. | ☑ | **gilt** | `issue_422_ak3_…` | 12.12.2026 ok (grün) |
+| #422/AK4 | Kein «missed» mehr für diese Mutanten; nächster Wochenlauf in allen 8 Teilen grün. | ☑ | **gilt** | `mutants-diff` | 12.12.2026 ok (Lauf 47918970501 von Hand mit `nightly`, gleicher Job, 0 missed) |
+| #422/AK5 | Neue Ausschlüsse treffen je einen Mutanten. | ☑ | **gilt** | `make mutants-excludes` | 12.12.2026 ok |
+
+### #423 Absturz bei einem Bereich mit Schrittweite 0 im Experiment
+
+[Issue #423](https://github.com/ingen63/VivaPlan/issues/423) · geschlossen · Umsetzung: a815299, 189beb0
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #423/AK1 | Schrittweite 0 ergibt `experiment_range_invalid`, kein Absturz. | ☑ | **gilt** | [experiment_checks.rs](../crates/engine/tests/experiment_checks.rs) `issue_423_ak1_…` | 12.12.2026 ok (grün) |
+| #423/AK2 | Zahl der Varianten ohne alle Werte anzulegen; `[0, 1, 1e-9]` ergibt `experiment_too_many_variants`. | ☑ | **gilt** | [experiment_checks.rs](../crates/engine/tests/experiment_checks.rs) `issue_423_ak2_…` | 12.12.2026 ok (grün) |
+| #423/AK3 | Richtige Werte an den Grenzen, Anzahl über `u64` begrenzt. | ☑ | **gilt** | `experiment::tests::issue_423_ak3_…` | 12.12.2026 ok (grün) |
+| #423/AK4 | Gezielter Mutantenlauf erkennt `check_vary` (`>` → `>=`); Wochenlauf meldet ihn nicht mehr. | ☑ | **gilt** | `cargo mutants -F check_vary` | 12.12.2026 ok (20 von 20 erkannt; Lauf 47918970501 ohne missed) |
+
 ### #424 Pictet-Reihe «Schweiz (Pictet)» wieder mitliefern
 
 [Issue #424](https://github.com/ingen63/VivaPlan/issues/424) · geschlossen · Umsetzung: eb3c3d2, 20ec32d
