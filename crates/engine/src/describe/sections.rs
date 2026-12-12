@@ -153,11 +153,15 @@ pub(super) fn experiment_forms() -> ExperimentForms {
             ),
             item(
                 "{\"path\", \"range\": [from, to, step]}",
-                "grid in steps; pattern search: the interval",
+                "grid in steps; pattern search and cma: the interval",
             ),
             item(
                 "{\"path\", \"follows\": <path>, \"offset\": x}",
                 "coupled: value of another path plus offset",
+            ),
+            item(
+                "{\"simplex\": [paths..], \"total\": 1, \"step\": 0.1}",
+                "weights adding up to total: grid in steps; pattern search and cma: any shares",
             ),
             item(
                 "{\"group\": [{\"set\", \"vary\"}..]}",

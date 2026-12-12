@@ -164,9 +164,10 @@ fn issue_398_ak2_schema_and_project_files_unchanged() {
     // #424: the schema knows the index «Schweiz (Pictet)» (`chPictet`) for stocks and bonds again.
     // #323: the strategy «Eigene Regel» (`custom`) with `withdrawal.custom` and the expression tree; the example plans
     // stay the same bytes.
+    // #326: the experiment schema knows `simplex`, the search `cma`, `generations`, `maxRuns` and `holdout`.
     assert_eq!(
         got,
-        [0x5d0c_d142_e5b0_e606, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
+        [0x2a0e_dc42_5fbd_a515, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
         "{got:x?}"
     );
     // Writing what was read again gives the same bytes.

@@ -4325,6 +4325,85 @@
     "text": "Person 2: the pattern search needs an objective"
   },
   {
+    "code": "experiment_cma_objective",
+    "params": {
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: the search “cma” needs an objective",
+    "text": "Person 2: the search “cma” needs an objective"
+  },
+  {
+    "code": "experiment_cma_dimensions",
+    "params": {
+      "count": 12345.678,
+      "max": 12345.678,
+      "variant": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "Variant {variant}: the search “cma” takes at most {max:int} continuous dimensions (ranges and weights of a simplex), not {count:int}",
+    "text": "Variant Person 2: the search “cma” takes at most 12'346 continuous dimensions (ranges and weights of a simplex), not 12'346"
+  },
+  {
+    "code": "experiment_simplex_form",
+    "params": {
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: a “simplex” needs a list of field paths, a “total” above 0 and in the grid a “step” of which the total is a multiple (without “path”, “values”, “range”, “follows” or “group”)",
+    "text": "Person 2: a “simplex” needs a list of field paths, a “total” above 0 and in the grid a “step” of which the total is a multiple (without “path”, “values”, “range”, “follows” or “group”)"
+  },
+  {
+    "code": "experiment_holdout_source",
+    "params": {
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: the test outside the sample needs returns from a time series (“All historical start dates”, “Historical from start date” or “Monte Carlo · historical”)",
+    "text": "Person 2: the test outside the sample needs returns from a time series (“All historical start dates”, “Historical from start date” or “Monte Carlo · historical”)"
+  },
+  {
+    "code": "experiment_holdout_empty",
+    "params": {
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "year": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: the time series has no paths before {year} or none from {year} on for the period of the plan",
+    "text": "Person 2: the time series has no paths before Person 2 or none from Person 2 on for the period of the plan"
+  },
+  {
     "code": "experiment_budget_invalid",
     "params": {
       "path": {

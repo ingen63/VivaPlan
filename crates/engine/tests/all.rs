@@ -28,6 +28,7 @@ mod digest;
 mod example_neu;
 mod experiment;
 mod experiment_checks;
+mod experiment_search;
 mod files;
 mod gain_location;
 mod golden;

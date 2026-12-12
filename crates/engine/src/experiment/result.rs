@@ -101,6 +101,9 @@ pub struct PathsInfo {
     pub confirm_seed: Option<u64>,
     /// The confirmation runs on other paths than the search.
     pub independent: bool,
+    /// #326: Split year of the test outside the sample: search on the years before it, confirmation from it on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub holdout: Option<i32>,
 }
 
 #[derive(Clone, Debug, Serialize)]

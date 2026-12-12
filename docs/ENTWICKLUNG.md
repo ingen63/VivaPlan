@@ -607,14 +607,16 @@ beschreibt alle Bausteine samt Doku-Kommentaren (für `describe`, #219).
 ## Experiment (#216)
 
 `engine::experiment`: Ein `Experiment` (JSON, Schema unter `definitions.Experiment` in `schema_json()`) hat `set`,
-`vary` (`Variation`: `values`, `range` [von, bis, Schritt], `follows`/`offset` oder `group` aus `GroupMember`),
-`metrics` (Messebene), `constraints`, `objective` (`maximize`, `minimize`, `weighted`, `score`), `search` (`grid`,
-`pattern`; `samples`, `seed`), `budget` (`paths` 1'000, `margin` 2, `top` 5, `confirmPaths` 10'000) und `confirm`.
+`vary` (`Variation`: `values`, `range` [von, bis, Schritt], `follows`/`offset`, `group` aus `GroupMember` oder
+`simplex` mit `total`/`step`, #326), `metrics` (Messebene), `constraints`, `objective` (`maximize`, `minimize`,
+`weighted`, `score`), `search` (`grid`, `pattern`, `cma`; `samples`, `seed`, `generations`), `budget` (`paths` 1'000,
+`margin` 2, `top` 5, `confirmPaths` 10'000, `maxRuns`, `holdout`) und `confirm`.
 Code in `crates/engine/src/experiment.rs` (Grenzen, Schätzung der Dauer, Bewertung einer Variante, `evaluate`) und je
 Abschnitt ein Modul in `experiment/` (#401): `format.rs` (Format: `Experiment` und Teile, `schema`), `result.rs`
 (Ergebnis: `Status`, `EvaluateOut`, `ExperimentResult` und Teile), `check.rs` (Prüfung gegen das Schema mit `parse`
-und Prüfung des Inhalts), `space.rs` (Variationsraum: `Branch`, `expand`, `count`, `settings_of`), `evaluate.rs`
-(Ablauf von `evaluate_as`).
+und Prüfung des Inhalts), `space.rs` (Variationsraum: `Branch`, `expand`, `count`, `settings_of`, Simplex),
+`stages.rs` (Pfade der beiden Stufen, Holdout), `evaluate.rs` (Ablauf von `evaluate_as`) mit `evaluate/cma.rs`
+(CMA-ES).
 
 - **Prüfung:** `experiment::parse` prüft erst gegen das eigene Schema (unbekannte Schlüssel, Typen, feste Werte, mit
   Pfad wie `vary[0].values[1]` und gültigen Werten), dann den Inhalt: jeder Wert per `fieldpath::set` gegen die Planung,
@@ -632,11 +634,26 @@ und Prüfung des Inhalts), `space.rs` (Variationsraum: `Branch`, `expand`, `coun
   `samples` Zufallspunkte mit `Rng(seed ^ START_SALT)`), je Zweig. Mit `score` rechnet jede Variante zusätzlich
   `optimize::evaluate` und nutzt `Metrics::fitness`; so ergibt sie dieselben Zahlen wie die Optimierung (Test
   `experiment::issue_216_ak8_…`).
+- **Simplex (#326):** Im Raster alle Punkte aus Vielfachen von `step` mit der Summe `total` (C(n + k − 1, k − 1));
+  in den Suchen eine Koordinate in [0, 1] je Gewicht, geteilt durch ihre Summe mal `total` (Summe 0: gleiche Teile).
+  Die Koordinaten folgen in `Branch::bounds` auf die Bereiche.
+- **cma (#326):** CMA-ES nach Hansens Anleitung in den auf [0, 1] skalierten Dimensionen (höchstens
+  `CMA_MAX_DIMENSIONS` = 30 je Zweig), Population 4 + ⌊3 ln n⌋, Start beim Wert der Planung (sonst Mitte), Schrittweite
+  0.3, Eigenzerlegung der Kovarianz mit dem Jacobi-Verfahren. Proben ausserhalb werden auf den Rand gesetzt und zählen
+  dort, auch für die Anpassung der Verteilung. Abbruch nach `generations` (Standard `CMA_GENERATIONS` = 40) oder wenn
+  die grösste Schrittweite unter 1e-4 fällt. Die Proben kommen aus `Rng(seed ^ SAMPLE_SALT)`; die Varianten einer
+  Generation rechnen nacheinander auf den Pfaden der Stufe, gleicher `seed` ergibt dasselbe Ergebnis.
+- **Holdout (#326):** `budget.holdout.splitYear`: Monte Carlo · historisch zieht die Blöcke der Suche aus den Werten der
+  Zeitreihe vor dem 1. Januar des Jahres, die der Bestätigung aus den Werten ab dann (`stages::side_data`); rollierend
+  und historisch nehmen alle Startzeitpunkte der Zeitreihe, die Suche die Startjahre davor, die Bestätigung die ab dem
+  Jahr. Andere Renditequellen oder eine leere Seite: Meldung. `paths.holdout` nennt das Jahr, `independent` ist wahr.
 - **Dauer:** Läufe = Varianten × Suchpfade + `top` × Bestätigungspfade (× Durchgänge: Kennzahlen, `score`); Sekunden aus
   `api::bench` (ohne Pfaderzeugung, die einmal je Pfad gezählt wird; ein Lauf zählt mindestens die Hälfte der
   gemessenen Zeit, weil die kurze Messung der Erzeugung unter Last fast den ganzen Lauf ausmachen kann, #311). Ab
   `CONFIRM_SECONDS` = 60 ohne `confirm`:
-  `status: needsConfirmation` mit `estimate`. Höchstens `optimize::MAX_RUNS`. Fortschritt und Abbruch über `progress`.
+  `status: needsConfirmation` mit `estimate`. Höchstens `budget.maxRuns`, sonst und als Obergrenze
+  `optimize::MAX_RUNS`; bei `cma` zählt je Zweig Startpunkt plus Population × Generationen, und die Generationen werden
+  so gekürzt, dass die Läufe in `maxRuns` passen. Fortschritt und Abbruch über `progress`.
 - **Ergebnis:** `ranking` (je `settings`, `search`, `confirm`), ohne Ziel `listed` (höchstens 50), `hints`
   (`experiment_edge_low/high`, `experiment_confirm_same_paths`), `paths` (Anzahl, Startwerte, `independent`), das
   vollständige `experiment` und `version`. `api::evaluate` und `vivaplan evaluate` (`--json`, `--yes`); der MCP-Server

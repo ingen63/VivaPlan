@@ -174,6 +174,19 @@ pub fn parse(v: &Value) -> std::result::Result<Experiment, Vec<Message>> {
 
 // Checks of the content (after the schema)
 
+/// #326: In the grid every simplex needs a `step`.
+fn check_grid_steps(vary: &[Variation], at: &str, out: &mut Vec<Message>) {
+    for (i, d) in vary.iter().enumerate() {
+        let here = format!("{at}[{i}]");
+        if d.simplex.is_some() && d.step.is_none() {
+            out.push(msg!(experiment_simplex_form, path = here.as_str()));
+        }
+        for (j, m) in d.group.iter().flatten().enumerate() {
+            check_grid_steps(&m.vary, &format!("{here}.group[{j}].vary"), out);
+        }
+    }
+}
+
 /// Field paths set or varied (for couplings).
 fn known_paths(set: &BTreeMap<String, Value>, vary: &[Variation], out: &mut BTreeSet<String>) {
     out.extend(set.keys().cloned());
@@ -181,6 +194,7 @@ fn known_paths(set: &BTreeMap<String, Value>, vary: &[Variation], out: &mut BTre
         if let Some(p) = &d.path {
             out.insert(p.clone());
         }
+        out.extend(d.simplex.iter().flatten().cloned());
         for m in d.group.iter().flatten() {
             known_paths(&m.set, &m.vary, out);
         }
@@ -208,6 +222,10 @@ fn check_vary(base: &Value, vary: &[Variation], at: &str, known: &BTreeSet<Strin
             .iter()
             .filter(|x| **x)
             .count();
+        if d.simplex.is_some() || d.total.is_some() || d.step.is_some() {
+            check_simplex(base, d, forms, &here, out);
+            continue;
+        }
         if let Some(g) = &d.group {
             if d.path.is_some() || forms > 0 || d.offset.is_some() {
                 out.push(msg!(experiment_variation_form, path = here));
@@ -241,14 +259,8 @@ fn check_vary(base: &Value, vary: &[Variation], at: &str, known: &BTreeSet<Strin
                 check_value(base, &format!("{here}.values[{j}]"), path, v, out);
             }
         }
-        if let Some(r @ [from, to, step]) = d.range {
-            if !(from <= to && step > 0.0 && step.is_finite() && from.is_finite() && to.is_finite()) {
-                out.push(msg!(experiment_range_invalid, path = format!("{here}.range")));
-            } else {
-                for (j, v) in [from, last_step(r)].into_iter().enumerate() {
-                    check_value(base, &format!("{here}.range[{j}]"), path, &json!(v), out);
-                }
-            }
+        if let Some(r) = d.range {
+            check_range(base, r, &here, path, out);
         }
         if let Some(f) = &d.follows {
             if !known.contains(f) || f == path {
@@ -258,6 +270,45 @@ fn check_vary(base: &Value, vary: &[Variation], at: &str, known: &BTreeSet<Strin
                     follows = f.as_str()
                 ));
             }
+        }
+    }
+}
+
+/// Checks a range [from, to, step] and its first and last value at the field path `path`.
+fn check_range(base: &Value, r @ [from, to, step]: [f64; 3], here: &str, path: &str, out: &mut Vec<Message>) {
+    if !(from <= to && step > 0.0 && step.is_finite() && from.is_finite() && to.is_finite()) {
+        out.push(msg!(experiment_range_invalid, path = format!("{here}.range")));
+    } else {
+        for (j, v) in [from, last_step(r)].into_iter().enumerate() {
+            check_value(base, &format!("{here}.range[{j}]"), path, &json!(v), out);
+        }
+    }
+}
+
+/// #326: Checks a simplex: only field paths with `total` and `step`, a total above 0 that is a multiple of the step,
+/// and the values 0 and `total` at every field path.
+fn check_simplex(base: &Value, d: &Variation, forms: usize, here: &str, out: &mut Vec<Message>) {
+    let total = d.total.unwrap_or(1.0);
+    let paths = d.simplex.as_deref().unwrap_or_default();
+    let step_ok = d.step.is_none_or(|step| {
+        let n = total / step;
+        n.is_finite() && n.round() >= 1.0 && (n - n.round()).abs() <= 1e-9 * n
+    });
+    let ok = forms == 0
+        && d.path.is_none()
+        && d.offset.is_none()
+        && d.group.is_none()
+        && !paths.is_empty()
+        && total > 0.0
+        && total.is_finite()
+        && step_ok;
+    if !ok {
+        out.push(msg!(experiment_simplex_form, path = here));
+        return;
+    }
+    for (j, p) in paths.iter().enumerate() {
+        for v in [0.0, total] {
+            check_value(base, &format!("{here}.simplex[{j}]"), p, &json!(v), out);
         }
     }
 }
@@ -279,6 +330,23 @@ fn check_metric_ref(names: &[String], at: &str, name: &str, out: &mut Vec<Messag
             metric = name,
             valid = arg(&names.to_vec())
         ));
+    }
+}
+
+/// Checks the numbers of the budget and of the search.
+fn check_budget(exp: &Experiment, out: &mut Vec<Message>) {
+    let b = &exp.budget;
+    for (k, ok) in [
+        ("budget.paths", b.paths > 0),
+        ("budget.top", b.top > 0),
+        ("budget.confirmPaths", b.confirm_paths > 0),
+        ("budget.margin", b.margin >= 0.0 && b.margin.is_finite()),
+        ("budget.maxRuns", b.max_runs != Some(0)),
+        ("search.generations", exp.search.generations != Some(0)),
+    ] {
+        if !ok {
+            out.push(msg!(experiment_budget_invalid, path = k));
+        }
     }
 }
 
@@ -323,18 +391,13 @@ pub(super) fn check(exp: &Experiment, base: &Value, out: &mut Vec<Message>) {
         }
     } else if exp.search.method == Method::Pattern {
         out.push(msg!(experiment_pattern_objective, path = "objective"));
+    } else if exp.search.method == Method::Cma {
+        out.push(msg!(experiment_cma_objective, path = "objective"));
     }
-    let b = &exp.budget;
-    for (k, ok) in [
-        ("budget.paths", b.paths > 0),
-        ("budget.top", b.top > 0),
-        ("budget.confirmPaths", b.confirm_paths > 0),
-        ("budget.margin", b.margin >= 0.0 && b.margin.is_finite()),
-    ] {
-        if !ok {
-            out.push(msg!(experiment_budget_invalid, path = k));
-        }
+    if exp.search.method == Method::Grid {
+        check_grid_steps(&exp.vary, "vary", out);
     }
+    check_budget(exp, out);
     if exp.metrics.is_empty() && exp.objective.as_ref().is_none_or(|o| o.score.is_none()) {
         out.push(msg!(experiment_values_empty, path = "metrics"));
     }

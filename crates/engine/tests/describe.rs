@@ -182,8 +182,8 @@ fn catalog_experiment_examples_limits(c: &Catalog) {
         names(&e.objective),
         ["maximize", "minimize", "score", "weighted"].map(String::from).into()
     );
-    assert_eq!(names(&e.methods), ["grid", "pattern"].map(String::from).into());
-    assert_eq!(e.vary.len(), 4);
+    assert_eq!(names(&e.methods), ["cma", "grid", "pattern"].map(String::from).into());
+    assert_eq!(e.vary.len(), 5);
     assert!(names(&e.keys).contains("vary") && names(&e.keys).contains("budget"));
     assert_eq!(e.defaults["budget"]["paths"], 1000);
     assert_eq!(e.max_variants, experiment::MAX_VARIANTS);

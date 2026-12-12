@@ -44,6 +44,11 @@ pub fn evaluate_as(
         Err(e) => return invalid(e),
     };
     let branches = expand(&exp.vary, exp.search.method == Method::Grid);
+    if exp.search.method == Method::Cma {
+        if let Err(e) = check_dimensions(&branches) {
+            return invalid(e);
+        }
+    }
     // Every variant of the grid (pattern search: the corners of every branch) must give a valid plan.
     let ctx = Context {
         exp: &exp,
@@ -65,7 +70,11 @@ pub fn evaluate_as(
         Ok(d) => d,
         Err(e) => return invalid(vec![e.message()]),
     };
-    let sources = match sources(&ctx, &p, &sim, data.as_ref()) {
+    // #326: with a test outside the sample each stage has its own series (Monte Carlo · historical).
+    let fit_data = stage_data(&p, data.as_ref(), split_of(&exp, Side::Before));
+    let check_data = stage_data(&p, data.as_ref(), split_of(&exp, Side::After));
+    let stage_series = (fit_data.as_deref(), check_data.as_deref());
+    let sources = match sources(&ctx, &p, &sim, stage_series) {
         Ok(s) => s,
         Err(e) => return invalid(e),
     };
@@ -74,7 +83,8 @@ pub fn evaluate_as(
         branches: &branches,
         plan: &p,
         sim: &sim,
-        data: data.as_ref(),
+        data: stage_series,
+        generations: std::cell::Cell::new(0),
     };
     run.compute(job, sources, t0)
 }
@@ -126,12 +136,13 @@ fn prepare(plan: &Value, exp: &Experiment) -> std::result::Result<(Value, Plan, 
 fn check_variants(ctx: &Context, branches: &[Branch]) -> std::result::Result<(), Vec<Message>> {
     let mut errors = vec![];
     for (i, b) in branches.iter().enumerate() {
-        let corners: Vec<Vec<f64>> = if b.ranges.is_empty() {
+        let bounds = b.bounds();
+        let corners: Vec<Vec<f64>> = if bounds.is_empty() {
             vec![vec![]]
         } else {
             vec![
-                b.ranges.iter().map(|r| r.1).collect(),
-                b.ranges.iter().map(|r| r.2).collect(),
+                bounds.iter().map(|r| r.0).collect(),
+                bounds.iter().map(|r| r.1).collect(),
             ]
         };
         for x in corners {
@@ -156,63 +167,6 @@ fn check_variants(ctx: &Context, branches: &[Branch]) -> std::result::Result<(),
     } else {
         Err(errors)
     }
-}
-
-/// Plans and paths of the search and of the confirmation.
-struct Sources<'a> {
-    fit_plan: Plan,
-    check_plan: Plan,
-    fit: Paths<'a>,
-    check: Paths<'a>,
-}
-
-/// Plans and paths of both stages; with Monte Carlo paths at most as many paths as fit into memory.
-fn sources<'a>(
-    ctx: &Context,
-    p: &Plan,
-    sim: &'a Simulator,
-    data: Option<&'a DataSet>,
-) -> std::result::Result<Sources<'a>, Vec<Message>> {
-    let budget = &ctx.exp.budget;
-    let stage_plan = |n: usize, offset: u64| -> Result<Plan> {
-        serde_json::from_value(optimize::with_paths(&ctx.base, n, offset))
-            .map_err(|e| Error::Invalid(msg!(raw_error, detail = e.to_string())))
-    };
-    let (fit_plan, check_plan) = match (
-        stage_plan(budget.paths, 0),
-        stage_plan(budget.confirm_paths, optimize::CHECK_SEED_OFFSET),
-    ) {
-        (Ok(a), Ok(b)) => (a, b),
-        (Err(e), _) | (_, Err(e)) => return Err(vec![e.message()]),
-    };
-    let (fit, check) = batch::path_source(&fit_plan, sim, data)
-        .and_then(|f| batch::path_source(&check_plan, sim, data).map(|c| (f, c)))
-        .map_err(|e| vec![e.message()])?;
-    let max_paths = crate::validate::MAX_PATH_MONTHS / sim.months().max(1) as u64;
-    if monte_carlo(p) {
-        if let Some(&n) = [budget.paths, budget.confirm_paths]
-            .iter()
-            .find(|&&n| n as u64 > max_paths)
-        {
-            return Err(vec![msg!(
-                paths_memory,
-                paths = n as u64,
-                months = sim.months(),
-                max = max_paths
-            )]);
-        }
-    }
-    Ok(Sources {
-        fit_plan,
-        check_plan,
-        fit,
-        check,
-    })
-}
-
-/// The paths are generated (Monte Carlo): the confirmation runs on other paths than the search.
-fn monte_carlo(p: &Plan) -> bool {
-    matches!(p.returns.source, ReturnSource::Bootstrap | ReturnSource::Parametric)
 }
 
 /// Settings as the result lists them.
@@ -241,7 +195,10 @@ struct Run<'a> {
     branches: &'a [Branch],
     plan: &'a Plan,
     sim: &'a Simulator,
-    data: Option<&'a DataSet>,
+    /// Series of the search and of the confirmation.
+    data: (Option<&'a DataSet>, Option<&'a DataSet>),
+    /// #326: Generations of `cma` within the budget (set by the estimate).
+    generations: std::cell::Cell<usize>,
 }
 
 impl<'a> Run<'a> {
@@ -259,7 +216,8 @@ impl<'a> Run<'a> {
             check,
         } = sources;
         let mut budget = batch::PATH_CACHE_BYTES;
-        let fit_stage = self.stage(fit, self.ctx.exp.budget.paths, 0, &mut budget);
+        let check_len = check.len();
+        let fit_stage = self.stage(fit, self.ctx.exp.budget.paths, Side::Before, &mut budget);
         let (ranking, listed, omitted, evaluated, mut hints) = match self.outcome(&fit_stage, check, budget) {
             Ok(x) => x,
             Err(Error::Cancelled) => return stopped(Status::Cancelled, msg!(cancelled), estimate),
@@ -267,21 +225,19 @@ impl<'a> Run<'a> {
         };
         let exp = self.ctx.exp;
         let has_objective = exp.objective.is_some();
-        let independent = monte_carlo(self.plan);
+        let holdout = exp.budget.holdout.map(|h| h.split_year);
+        let independent = monte_carlo(self.plan) || holdout.is_some();
         if has_objective && !independent {
             hints.push(msg!(experiment_confirm_same_paths));
         }
         let paths = PathsInfo {
             source: format!("{:?}", self.plan.returns.source).to_lowercase(),
             search: fit_stage.paths.len(),
-            confirm: if has_objective {
-                check_src_len(&check_plan, self.sim, self.data)
-            } else {
-                0
-            },
+            confirm: if has_objective { check_len } else { 0 },
             search_seed: seed_of(&fit_plan),
             confirm_seed: if has_objective { seed_of(&check_plan) } else { None },
             independent: independent && has_objective,
+            holdout,
         };
         EvaluateOut {
             status: Status::Done,
@@ -307,25 +263,28 @@ impl<'a> Run<'a> {
         let exp = self.ctx.exp;
         let (fit, check_src) = (&sources.fit, &sources.check);
         let passes = (u64::from(!exp.metrics.is_empty()) + u64::from(self.ctx.score.is_some())).max(1);
-        let search_variants: usize = if exp.search.method == Method::Grid {
-            self.branches.len()
-        } else {
-            self.branches.iter().map(|b| pattern_evals(b, exp.search.samples)).sum()
-        };
         let confirmed = if exp.objective.is_some() {
             exp.budget.top.min(self.branches.len())
         } else {
             0
         };
-        let runs = (search_variants as u64)
-            .saturating_mul(fit.len() as u64)
-            .saturating_add(confirmed as u64 * check_src.len() as u64)
-            .saturating_mul(passes);
-        if runs > optimize::MAX_RUNS {
+        let max_runs = exp
+            .budget
+            .max_runs
+            .map_or(optimize::MAX_RUNS, |m| m.min(optimize::MAX_RUNS));
+        let runs_of = |variants: usize| {
+            (variants as u64)
+                .saturating_mul(fit.len() as u64)
+                .saturating_add(confirmed as u64 * check_src.len() as u64)
+                .saturating_mul(passes)
+        };
+        let search_variants = self.search_variants(&runs_of, max_runs);
+        let runs = runs_of(search_variants);
+        if runs > max_runs {
             return Err(Box::new(invalid(vec![msg!(
                 experiment_too_many_runs,
                 runs = runs.min(i64::MAX as u64),
-                max = optimize::MAX_RUNS
+                max = max_runs
             )])));
         }
         let mut estimate = Estimate {
@@ -355,16 +314,41 @@ impl<'a> Run<'a> {
         Ok(estimate)
     }
 
-    /// Stage on the paths `source` (`n` paths, seeds shifted by `seed_offset`), prepared within the cache `budget`.
-    fn stage(&self, source: Paths<'a>, n: usize, seed_offset: u64, budget: &mut usize) -> Stage<'a> {
+    /// Variants of the search: the grid, the expected evaluations of the pattern search, or those of `cma` with as many
+    /// generations as fit into `max_runs` (#326/AK5; `runs_of`: runs of a number of variants).
+    fn search_variants(&self, runs_of: &dyn Fn(usize) -> u64, max_runs: u64) -> usize {
+        let exp = self.ctx.exp;
+        match exp.search.method {
+            Method::Grid => self.branches.len(),
+            Method::Pattern => self.branches.iter().map(|b| pattern_evals(b, exp.search.samples)).sum(),
+            Method::Cma => {
+                let most = exp.search.generations.unwrap_or(CMA_GENERATIONS);
+                let g = (1..=most)
+                    .rev()
+                    .find(|&g| runs_of(cma_evals(self.branches, g)) <= max_runs)
+                    .unwrap_or(1);
+                self.generations.set(g);
+                cma_evals(self.branches, g)
+            }
+        }
+    }
+
+    /// Stage on the paths `source` (`n` paths; the confirmation `side` with seeds shifted), prepared within the cache
+    /// `budget`.
+    fn stage(&self, source: Paths<'a>, n: usize, side: Side, budget: &mut usize) -> Stage<'a> {
         Stage {
             key: source.key(),
             n,
-            seed_offset,
+            seed_offset: if side == Side::Before {
+                0
+            } else {
+                optimize::CHECK_SEED_OFFSET
+            },
             start: self.sim.start,
             months: self.sim.months(),
             fixed: self.sim.fixed.clone(),
-            data: self.data,
+            data: if side == Side::Before { self.data.0 } else { self.data.1 },
+            split: split_of(self.ctx.exp, side),
             paths: batch::prepare(source, budget),
         }
     }
@@ -396,12 +380,7 @@ impl<'a> Run<'a> {
         found.sort_by(|a, b| b.fitness.total_cmp(&a.fitness));
         found.truncate(exp.budget.top);
         let mut budget = budget;
-        let check_stage = self.stage(
-            check,
-            exp.budget.confirm_paths,
-            optimize::CHECK_SEED_OFFSET,
-            &mut budget,
-        );
+        let check_stage = self.stage(check, exp.budget.confirm_paths, Side::After, &mut budget);
         let ranked = self.confirm(found, &check_stage)?;
         if let Some(best) = ranked.first() {
             grid_edge_hints(&self.branches[best.branch], &best.settings, &mut hints);
@@ -421,12 +400,12 @@ impl<'a> Run<'a> {
 
     /// Stage 1: the best variant of every branch on the paths of the search, the number of evaluations and the hints.
     fn search(&self, stage: &Stage) -> Result<SearchResult> {
-        let grid = self.ctx.exp.search.method == Method::Grid;
+        let method = self.ctx.exp.search.method;
         let mut found: Vec<Found> = vec![];
         let mut evaluations = 0usize;
         let mut hints = vec![];
         for (bi, b) in self.branches.iter().enumerate() {
-            if grid || b.ranges.is_empty() {
+            if method == Method::Grid || b.bounds().is_empty() {
                 let s = settings_of(b, &[], &self.ctx.exp.set)?;
                 let v = self.ctx.run(&self.ctx.plan(&s)?, stage)?;
                 evaluations += 1;
@@ -438,7 +417,11 @@ impl<'a> Run<'a> {
                     branch: bi,
                 });
             } else {
-                let (s, v, fitness) = self.pattern_search(b, stage, &mut evaluations, &mut hints)?;
+                let (s, v, fitness) = if method == Method::Cma {
+                    self.cma_search(b, stage, &mut evaluations, &mut hints)?
+                } else {
+                    self.pattern_search(b, stage, &mut evaluations, &mut hints)?
+                };
                 found.push(Found {
                     settings: s,
                     values: v,
@@ -464,9 +447,8 @@ impl<'a> Run<'a> {
     ) -> Result<(Settings, Values, f64)> {
         let (ctx, exp) = (self.ctx, self.ctx.exp);
         // Starting points as the optimization: the plan's value, the middle, random points.
-        let bounds: Vec<(f64, f64)> = b.ranges.iter().map(|r| (r.1, r.2)).collect();
-        let start_plan = ctx.plan(&b.fixed)?;
-        let values: Vec<Option<f64>> = b.ranges.iter().map(|(path, _, _)| current(&start_plan, path)).collect();
+        let bounds = b.bounds();
+        let values = start_values(b, &ctx.plan(&b.fixed)?);
         let starts = starting_points(&bounds, &values, exp.search.seed, exp.search.samples);
         let (x, (s, v), f) = optimize::search(starts, &bounds, |x| {
             *evaluations += 1;
@@ -514,6 +496,17 @@ fn starting_points(bounds: &[(f64, f64)], current: &[Option<f64>], seed: u64, sa
     starts
 }
 
+/// #326: Values of the plan `plan` in the continuous dimensions of the branch `b`: at a range the value of its field
+/// path, at a weight of a simplex the share of the value in the total.
+fn start_values(b: &Branch, plan: &Value) -> Vec<Option<f64>> {
+    let ranges = b.ranges.iter().map(|(path, _, _)| current(plan, path));
+    let weights = b
+        .simplexes
+        .iter()
+        .flat_map(|s| s.paths.iter().map(move |p| current(plan, p).map(|v| v / s.total)));
+    ranges.chain(weights).collect()
+}
+
 /// Return paths generated by the runs of the estimate (#216/AK7): with Monte Carlo those of the search and, with a
 /// confirmation, those of the confirmation; none with fixed or historical returns.
 fn generated_paths(monte_carlo: bool, fit: usize, check: usize, confirmed: usize) -> f64 {
@@ -553,9 +546,8 @@ fn grid_edge_hints(branch: &Branch, s: &[(String, Value)], hints: &mut Vec<Messa
     }
 }
 
-fn check_src_len(p: &Plan, sim: &Simulator, data: Option<&DataSet>) -> usize {
-    batch::path_source(p, sim, data).map_or(0, |s| s.len())
-}
+mod cma;
+use cma::*;
 
 #[cfg(test)]
 mod tests;

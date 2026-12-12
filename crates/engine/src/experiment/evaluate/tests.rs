@@ -88,3 +88,16 @@ fn issue_422_ak2_generated_paths_of_the_estimate() {
     assert_eq!(generated_paths(true, 100, 400, 3), 500.0);
     assert_eq!(generated_paths(false, 100, 400, 3), 0.0);
 }
+
+/// #326/AK1: The pattern search starts at the values of the plan: a range at its value, a weight at its share in the
+/// total of the simplex.
+#[test]
+fn issue_326_ak1_start_values_of_a_simplex() {
+    let mut b = branch(&[(0.0, 1.0)], &[]);
+    b.simplexes = vec![Simplex {
+        paths: vec!["w0".into(), "w1".into()],
+        total: 2.0,
+    }];
+    let plan = serde_json::json!({ "p0": 0.4, "w0": 2.0, "w1": 0.5 });
+    assert_eq!(start_values(&b, &plan), [Some(0.4), Some(1.0), Some(0.25)]);
+}

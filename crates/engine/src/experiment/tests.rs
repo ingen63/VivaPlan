@@ -100,7 +100,7 @@ fn issue_401_ak2_messages_of_evaluate_unchanged() {
             ("experiment_key_unknown", "varry: unknown key; valid: budget, confirm, constraints, metrics, objective, search, set, vary"),
         ],
         &[
-            ("experiment_value_wrong", "search.method: \"random\" does not fit; expected: grid, pattern"),
+            ("experiment_value_wrong", "search.method: \"random\" does not fit; expected: cma, grid, pattern"),
             ("experiment_value_wrong", "vary: \"x\" does not fit; expected: array"),
         ],
         &[

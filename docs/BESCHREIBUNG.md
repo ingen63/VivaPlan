@@ -581,8 +581,10 @@ Experiment (#216): `vivaplan evaluate <planung> <experiment.json>` stellt eine F
 (`set`), Variationen (`vary`: Liste, Bereich, gekoppelter Wert, Gruppe; Feldpfade auch mit Zeitpunkt), Kennzahlen,
 Nebenbedingungen (`{"metric", "op", "value"}`) und Ziel (maximieren, minimieren, gewichtete Liste oder das Ziel der
 Optimierung). Das Experiment wird vor dem Rechnen vollständig geprüft (Fehlerliste mit Pfad, Grund, gültigen Werten).
-Gesucht wird im Raster oder mit der Mustersuche auf wenigen Pfaden mit einer Marge auf die Nebenbedingungen; die besten
-Varianten werden auf unabhängigen Pfaden bestätigt. Das Ergebnis ist eine kurze Rangliste mit beiden Werten,
+Gesucht wird im Raster, mit der Mustersuche oder mit `cma` (CMA-ES, bis 30 stetige Dimensionen, #326) auf wenigen
+Pfaden mit einer Marge auf die Nebenbedingungen; die besten Varianten werden auf unabhängigen Pfaden bestätigt.
+Gewichte mit fester Summe variiert ein Simplex; `budget.maxRuns` begrenzt die Läufe, `budget.holdout` trennt die
+Zeitreihe in Jahre der Suche und der Bestätigung (Test ausserhalb der Stichprobe). Das Ergebnis ist eine kurze Rangliste mit beiden Werten,
 Standardfehlern, Hinweisen («am Rand des Rasters») und dem vollständigen Experiment mit Version und Startwert. Ab 60 s
 geschätzter Dauer rechnet `evaluate` nur mit `--yes`. Variationen, Strategievergleich und Optimierung sind Spezialfälle.
 

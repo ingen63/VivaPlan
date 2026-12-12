@@ -31,7 +31,7 @@ pub struct Experiment {
     pub confirm: bool,
 }
 
-/// A variation: a field path with a list of values, a range or a coupling, or a group.
+/// A variation: a field path with a list of values, a range or a coupling, a group, or weights on a simplex.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Variation {
@@ -52,6 +52,16 @@ pub struct Variation {
     /// Group: alternatives that are not combined with each other.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<Vec<GroupMember>>,
+    /// #326: Weights on a simplex: field paths whose values add up to `total` (without `path`). The grid takes all
+    /// combinations of multiples of `step`; the searches stay on the simplex.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub simplex: Option<Vec<String>>,
+    /// Sum of the weights of `simplex` (default 1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total: Option<f64>,
+    /// Step of the weights of `simplex` in the grid; `total` must be a multiple of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub step: Option<f64>,
 }
 
 /// A member of a group: its own changes and variations.
@@ -147,6 +157,9 @@ pub enum Method {
     Grid,
     /// Pattern search within the ranges (as the optimization), per combination of the other values.
     Pattern,
+    /// #326: CMA-ES (evolution strategy with an adapted covariance) within the ranges and simplexes, up to 30
+    /// continuous dimensions, per combination of the other values.
+    Cma,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -155,8 +168,11 @@ pub struct ExperimentSearch {
     pub method: Method,
     /// Pattern search: random starting points in addition to the plan's value and the middle.
     pub samples: usize,
-    /// Pattern search: seed of the random starting points.
+    /// Pattern search: seed of the random starting points; `cma`: seed of the random samples.
     pub seed: u64,
+    /// #326: `cma`: most generations (default 40).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generations: Option<usize>,
 }
 
 impl Default for ExperimentSearch {
@@ -165,6 +181,7 @@ impl Default for ExperimentSearch {
             method: Method::Grid,
             samples: 30,
             seed: 1,
+            generations: None,
         }
     }
 }
@@ -181,7 +198,28 @@ pub struct ExperimentBudget {
     pub top: usize,
     /// Paths of the confirmation, with another seed than the search.
     pub confirm_paths: usize,
+    /// #326: Most runs of search and confirmation (default and upper limit: the limit of the optimization).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_runs: Option<u64>,
+    /// #326: Test outside the sample: search on the paths of the years before `splitYear`, confirm on the years from
+    /// then on (returns from a series only).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub holdout: Option<Holdout>,
 }
+
+/// #326: Split of the series for the test outside the sample.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Holdout {
+    /// First year of the confirmation; the search uses the years before it.
+    pub split_year: i32,
+}
+
+/// #326: Default number of generations of `cma`.
+pub const CMA_GENERATIONS: usize = 40;
+
+/// #326: Most continuous dimensions of `cma` per branch.
+pub const CMA_MAX_DIMENSIONS: usize = 30;
 
 impl Default for ExperimentBudget {
     fn default() -> Self {
@@ -190,6 +228,8 @@ impl Default for ExperimentBudget {
             margin: 2.0,
             top: 5,
             confirm_paths: 10_000,
+            max_runs: None,
+            holdout: None,
         }
     }
 }

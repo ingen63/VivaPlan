@@ -33,12 +33,14 @@ mod evaluate;
 mod format;
 mod result;
 mod space;
+mod stages;
 
 pub use check::*;
 pub use evaluate::evaluate_as;
 pub use format::*;
 pub use result::*;
 use space::*;
+use stages::*;
 
 /// Most variants of a grid.
 pub const MAX_VARIANTS: usize = 10_000;
@@ -92,6 +94,8 @@ struct Stage<'a> {
     fixed: crate::market::FixedCurves,
     n: usize,
     seed_offset: u64,
+    /// #326: Side of the test outside the sample.
+    split: Option<Split>,
 }
 
 impl Context<'_> {
@@ -108,14 +112,16 @@ impl Context<'_> {
         let q = read(v.clone())?;
         let sim = Simulator::new(&q)?;
         let same_inputs = serde_json::to_value(&q.returns).ok().as_ref() == Some(&self.base_returns);
-        let own_data;
+        let (own_data, own_side);
         let data = if same_inputs {
             stage.data
         } else {
             own_data = batch::load_series(&q, self.base_dir, self.library)?;
-            own_data.as_ref()
+            own_side = stage_data(&q, own_data.as_ref(), stage.split);
+            own_side.as_deref()
         };
-        let mine = batch::path_source(&read(optimize::with_paths(v, stage.n, stage.seed_offset))?, &sim, data)?;
+        let stage_plan = read(optimize::with_paths(v, stage.n, stage.seed_offset))?;
+        let mine = stage_source(&stage_plan, &sim, data, stage.split)?;
         let reuse = match (mine.key(), &stage.key) {
             (Some(a), Some(b)) => a == *b,
             (None, None) => {
