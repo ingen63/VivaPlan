@@ -1,5 +1,22 @@
 # Changelog
 
+## Version 1.0.0-rc.3
+
+Dritter Release-Kandidat von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.8; Installationspakete gibt es für macOS, Windows und Linux.
+
+### Neu, geändert, behoben
+
+- **Eigene Regel (#323, #328):** Neue Entnahmestrategie «Eigene Regel»: Die angebundene KI beschreibt die jährliche Entnahme als Ausdrucksbaum mit Parametern und Gedächtnis. Die App zeigt die Regel als Formel mit einer Tabelle der Parameter, nur lesend; Unter- und Obergrenze gelten wie bei den anderen Strategien.
+- **Optimierung über viele Dimensionen (#326):** Experimente suchen mit `cma` (Evolutionsstrategie CMA-ES) über bis zu 30 stetige Dimensionen, variieren Gewichte auf einem Simplex, prüfen das Ergebnis auf einem zurückgehaltenen Teil der Daten (`holdout`) gegen Überanpassung und begrenzen den Aufwand mit `maxRuns`. Hilfe «Optimieren mit KI» (#328).
+- **Hinweise für die KI (#327):** Der Katalog `describe` hat die Abschnitte `rules` und `recipes`, die Antwort von `evaluate` schlägt nächste Schritte vor (`next`).
+- **Skill über den KI-Server (#427):** `vivaplan mcp` liefert die Skill «vivaplan» an KI-Programme, die Skills über MCP laden.
+- **KI-Paket für Windows (#321):** Das Ein-Klick-Paket `.mcpb` für Claude Desktop gibt es auch für Windows.
+- **Beta-Token entfernt (#426):** Aktivierungsdialog, Werkzeug und Feld «Beta token» im KI-Paket sind weg; ältere KI-Pakete starten weiter.
+
+### Tests und Entwicklung
+
+- CI-Fehler der Tests zur Skill über den KI-Server behoben (#427); Hilfetest zu den Grenzen der Kombinationen wieder grün (#428).
+
 ## Version 1.0.0-rc.2
 
 Zweiter Release-Kandidat von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.7; Installationspakete gibt es für macOS, Windows und Linux.

@@ -2,6 +2,23 @@
 
 Traduction française de `CHANGELOG.md` (allemand, version de référence) à partir de la version 1.0.0-beta.1.
 
+## Version 1.0.0-rc.3
+
+Troisième version candidate de 1.0. Le paquet d’installation Windows `.msi` porte le numéro de version 1.0.0.8; des paquets d’installation existent pour macOS, Windows et Linux.
+
+### Nouveautés, modifications, corrections
+
+- **Règle propre (#323, #328):** Nouvelle stratégie de prélèvement «Règle propre»: l’IA connectée décrit le prélèvement annuel comme arbre d’expression avec paramètres et mémoire. L’app affiche la règle comme formule avec un tableau des paramètres, en lecture seule; les limites inférieure et supérieure s’appliquent comme pour les autres stratégies.
+- **Optimisation sur de nombreuses dimensions (#326):** Les expériences cherchent avec `cma` (stratégie d’évolution CMA-ES) sur jusqu’à 30 dimensions continues, varient des poids sur un simplexe, vérifient le résultat sur une partie retenue des données (`holdout`) contre le surajustement et limitent l’effort avec `maxRuns`. Aide «Optimiser avec l’IA» (#328).
+- **Indications pour l’IA (#327):** Le catalogue `describe` a les sections `rules` et `recipes`, la réponse de `evaluate` propose des étapes suivantes (`next`).
+- **Skill via le serveur IA (#427):** `vivaplan mcp` fournit la skill «vivaplan» aux programmes d’IA qui chargent des skills via MCP.
+- **Paquet IA pour Windows (#321):** Le paquet en un clic `.mcpb` pour Claude Desktop existe aussi pour Windows.
+- **Jeton bêta supprimé (#426):** Dialogue d’activation, outil et champ «Beta token» du paquet IA ont disparu; les anciens paquets IA démarrent toujours.
+
+### Tests et développement
+
+- Erreurs CI des tests de la skill via le serveur IA corrigées (#427); test de l’aide sur les limites des combinaisons à nouveau vert (#428).
+
 ## Version 1.0.0-rc.2
 
 Deuxième version candidate de 1.0. Le paquet d'installation Windows `.msi` porte le numéro de version 1.0.0.7; les paquets d'installation sont disponibles pour macOS, Windows et Linux.

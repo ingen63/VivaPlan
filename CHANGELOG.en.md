@@ -2,6 +2,23 @@
 
 English translation of `CHANGELOG.md` (German, authoritative) from version 1.0.0-beta.1 on.
 
+## Version 1.0.0-rc.3
+
+Third release candidate of 1.0. The Windows installer `.msi` carries the version number 1.0.0.8; installers are built for macOS, Windows and Linux.
+
+### New, changed, fixed
+
+- **Own rule (#323, #328):** New withdrawal strategy «Own rule»: the connected AI describes the yearly withdrawal as an expression tree with parameters and memory. The app shows the rule as a formula with a table of the parameters, read-only; lower and upper limit apply as with the other strategies.
+- **Optimization over many dimensions (#326):** Experiments search with `cma` (evolution strategy CMA-ES) over up to 30 continuous dimensions, vary weights on a simplex, check the result on a held-back part of the data (`holdout`) against overfitting and limit the effort with `maxRuns`. Help «Optimizing with AI» (#328).
+- **Hints for the AI (#327):** The catalog `describe` has the sections `rules` and `recipes`, the answer of `evaluate` suggests next steps (`next`).
+- **Skill over the AI server (#427):** `vivaplan mcp` provides the skill «vivaplan» to AI programs that load skills over MCP.
+- **AI package for Windows (#321):** The one-click package `.mcpb` for Claude Desktop is also available for Windows.
+- **Beta token removed (#426):** Activation dialog, tool and field «Beta token» in the AI package are gone; older AI packages keep starting.
+
+### Tests and development
+
+- CI failures of the tests for the skill over the AI server fixed (#427); help test for the limits of the combinations green again (#428).
+
 ## Version 1.0.0-rc.2
 
 Second release candidate of 1.0. The Windows installer `.msi` carries the version number 1.0.0.7; installers are built for macOS, Windows and Linux.

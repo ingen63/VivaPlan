@@ -140,15 +140,16 @@ document.
 
 ## Installation
 
-Les liens téléchargent directement les paquets de la version 1.0.0-rc.2; toutes les versions se trouvent sur la
+Les liens téléchargent directement les paquets de la version 1.0.0-rc.3; toutes les versions se trouvent sur la
 [page des versions](https://github.com/ingen63/VivaPlan/releases):
 
 | Système | Paquet |
 |---|---|
-| macOS (puce Apple) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_aarch64.dmg) |
-| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_x64_de-DE.msi) ou [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_x64-setup.exe) |
-| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_amd64.deb) ou [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_amd64.AppImage) (`.rpm` uniquement pour les versions sans «beta») |
-| Claude Desktop sous macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.2/VivaPlan_1.0.0-rc.2_aarch64.mcpb), le paquet en un clic pour la connexion à une IA |
+| macOS (puce Apple) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.3/VivaPlan_1.0.0-rc.3_aarch64.dmg) |
+| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.3/VivaPlan_1.0.0-rc.3_x64_de-DE.msi) ou [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.3/VivaPlan_1.0.0-rc.3_x64-setup.exe) |
+| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.3/VivaPlan_1.0.0-rc.3_amd64.deb) ou [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.3/VivaPlan_1.0.0-rc.3_amd64.AppImage) (`.rpm` uniquement pour les versions sans «beta») |
+| Claude Desktop sous macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.3/VivaPlan_1.0.0-rc.3_aarch64.mcpb), le paquet en un clic pour la connexion à une IA |
+| Claude Desktop sous Windows | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0-rc.3/VivaPlan_1.0.0-rc.3_x64.mcpb), le paquet en un clic pour la connexion à une IA |
 
 Les paquets ne sont pas signés. Au premier démarrage, le système d’exploitation affiche donc un avertissement:
 

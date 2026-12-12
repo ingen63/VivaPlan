@@ -2,6 +2,23 @@
 
 Traduzione italiana di `CHANGELOG.md` (tedesco, versione di riferimento) a partire dalla versione 1.0.0-beta.1.
 
+## Versione 1.0.0-rc.3
+
+Terza versione candidata di 1.0. Il pacchetto di installazione Windows `.msi` porta il numero di versione 1.0.0.8; i pacchetti di installazione esistono per macOS, Windows e Linux.
+
+### Novità, modifiche, correzioni
+
+- **Regola propria (#323, #328):** Nuova strategia di prelievo «Regola propria»: l’IA collegata descrive il prelievo annuo come albero di espressione con parametri e memoria. L’app mostra la regola come formula con una tabella dei parametri, in sola lettura; i limiti inferiore e superiore valgono come per le altre strategie.
+- **Ottimizzazione su molte dimensioni (#326):** Gli esperimenti cercano con `cma` (strategia evolutiva CMA-ES) su al massimo 30 dimensioni continue, variano pesi su un simplesso, verificano il risultato su una parte trattenuta dei dati (`holdout`) contro il sovradattamento e limitano lo sforzo con `maxRuns`. Aiuto «Ottimizzare con l’IA» (#328).
+- **Indicazioni per l’IA (#327):** Il catalogo `describe` ha le sezioni `rules` e `recipes`, la risposta di `evaluate` propone i passi successivi (`next`).
+- **Skill tramite il server IA (#427):** `vivaplan mcp` fornisce la skill «vivaplan» ai programmi di IA che caricano skill tramite MCP.
+- **Pacchetto IA per Windows (#321):** Il pacchetto con un clic `.mcpb` per Claude Desktop esiste anche per Windows.
+- **Token beta rimosso (#426):** Dialogo di attivazione, strumento e campo «Beta token» nel pacchetto IA sono stati rimossi; i pacchetti IA meno recenti continuano ad avviarsi.
+
+### Test e sviluppo
+
+- Errori CI dei test della skill tramite il server IA corretti (#427); test dell’aiuto sui limiti delle combinazioni di nuovo verde (#428).
+
 ## Versione 1.0.0-rc.2
 
 Seconda versione candidata di 1.0. Il pacchetto d'installazione Windows `.msi` porta il numero di versione 1.0.0.7; i pacchetti d'installazione sono disponibili per macOS, Windows e Linux.
