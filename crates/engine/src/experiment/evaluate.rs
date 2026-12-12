@@ -26,8 +26,8 @@ struct SearchResult {
     hints: Vec<Message>,
 }
 
-/// Like [`evaluate`], as a computation with the id `job` (progress and cancellation).
-pub fn evaluate_as(
+/// Checks and computes the experiment (#327: the hints on the next step come in [`evaluate_as`]).
+pub(super) fn compute_experiment(
     job: Option<crate::progress::JobId>,
     plan: &Value,
     experiment: &Value,
@@ -186,6 +186,7 @@ fn stopped(status: Status, error: Message, estimate: Estimate) -> EvaluateOut {
         errors: vec![error],
         estimate: Some(estimate),
         result: None,
+        next: vec![],
     }
 }
 
@@ -255,6 +256,7 @@ impl<'a> Run<'a> {
                 elapsed_ms: t0.elapsed().as_secs_f64() * 1e3,
             }),
             estimate: Some(estimate),
+            next: vec![],
         }
     }
 
@@ -309,6 +311,7 @@ impl<'a> Run<'a> {
                 errors: vec![msg!(experiment_confirm, seconds = seconds, runs = runs)],
                 estimate: Some(estimate),
                 result: None,
+                next: vec![],
             }));
         }
         Ok(estimate)

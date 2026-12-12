@@ -31,13 +31,16 @@ use crate::{Error, Result};
 mod check;
 mod evaluate;
 mod format;
+mod next;
 mod result;
 mod space;
 mod stages;
 
 pub use check::*;
-pub use evaluate::evaluate_as;
+use evaluate::compute_experiment;
 pub use format::*;
+pub use next::evaluate_as;
+pub use next::NEXT_DIMENSIONS;
 pub use result::*;
 use space::*;
 use stages::*;
@@ -277,6 +280,7 @@ fn invalid(errors: Vec<Message>) -> EvaluateOut {
         errors,
         estimate: None,
         result: None,
+        next: vec![],
     }
 }
 

@@ -47,6 +47,8 @@ fn issue_399_ak1_one_module_per_section_and_files_short() {
         ("schema.rs", include_str!("schema.rs")),
         ("sections.rs", include_str!("sections.rs")),
         ("examples.rs", include_str!("examples.rs")),
+        ("rules.rs", include_str!("rules.rs")),
+        ("recipes.rs", include_str!("recipes.rs")),
     ];
     let has = |name: &str, text: &str| files.iter().any(|(n, s)| *n == name && s.contains(text));
     assert!(has("answer.rs", "pub struct Catalog"));
@@ -72,7 +74,11 @@ fn issue_399_ak2_whole_catalog_equals_single_sections() {
     let base = Path::new(".");
     let whole = serde_json::to_value(describe(None, None, base, None, "de")).expect("JSON");
     for s in Section::ALL {
-        if matches!(s, Section::Performance | Section::Choices) {
+        // #327: rules and recipes, like choices, only when asked for.
+        if matches!(
+            s,
+            Section::Performance | Section::Choices | Section::Rules | Section::Recipes
+        ) {
             continue;
         }
         let single = serde_json::to_value(describe(Some(s), None, base, None, "de")).expect("JSON");

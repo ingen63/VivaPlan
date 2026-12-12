@@ -85,9 +85,9 @@ fn issue_219_ak1_catalog_has_all_parts() {
 fn catalog_head_and_fields(c: &Catalog) {
     assert!(c.performance.as_ref().is_some_and(|p| p.us_per_run.is_some()));
     assert_eq!(c.format, "vivaplan-describe/1");
-    // #304: the ninth section `choices` only when asked for.
-    assert_eq!(c.sections.len(), 9);
-    assert!(c.choices.is_none());
+    // #304: the ninth section `choices` only when asked for; #327: also `rules` and `recipes`.
+    assert_eq!(c.sections.len(), 11);
+    assert!(c.choices.is_none() && c.rules.is_none() && c.recipes.is_none());
 
     // Fields: the meaning only in the section (the whole catalog stays small).
     let f = c.fields.as_ref().unwrap();
@@ -415,6 +415,123 @@ fn issue_219_ak3_example_strategy_runs() {
 fn issue_219_ak3_three_examples() {
     let names: BTreeSet<&str> = describe::examples().iter().map(|e| e.name).collect();
     assert_eq!(names, ["lumpSum", "spending", "strategy"].into());
+}
+
+// ---------------------------------------------------------------------------------------------
+// #327: rules, recipes, overview, limits
+// ---------------------------------------------------------------------------------------------
+
+/// #327/AK1: The section `rules` names every node with its number of arguments, every variable of a rule with its
+/// meaning, the limits and the four fixed strategies as trees; each tree is a valid rule.
+#[test]
+fn issue_327_ak1_rules_nodes_variables_limits_and_strategies() {
+    let r = catalog(Some(Section::Rules), None).rules.expect("rules");
+    let nodes = names(&r.nodes);
+    for op in engine::expr::Op::ALL {
+        assert!(nodes.contains(op.name()), "{}", op.name());
+    }
+    assert!(r
+        .nodes
+        .iter()
+        .any(|n| n.name == "if" && n.meaning.starts_with("(3) [condition")));
+    assert_eq!(
+        names(&r.variables),
+        engine::custom::var_names().map(String::from).into()
+    );
+    assert!(r
+        .variables
+        .iter()
+        .all(|v| !v.meaning.is_empty() && !v.meaning.contains('#')));
+    assert_eq!(r.limits["maxNodes"], engine::expr::MAX_NODES);
+    assert_eq!(r.limits["maxDepth"], engine::expr::MAX_DEPTH);
+    assert_eq!(r.limits["maxParams"], engine::expr::MAX_PARAMS);
+    let strategies: Vec<&str> = r.strategies.keys().copied().collect();
+    assert_eq!(strategies, ["endowment", "fixed_rate", "guardrails", "vpw"]);
+    let mut trees: Vec<Value> = r.strategies.values().cloned().collect();
+    trees.push(r.shape["withdrawal.custom"].clone());
+    for tree in trees {
+        let rule: engine::model::CustomRule = serde_json::from_value(tree.clone()).expect("rule");
+        assert!(engine::custom::compile(&rule, "withdrawal.custom").is_ok(), "{tree}");
+    }
+    assert_eq!(r.shape["withdrawal.strategy"], "custom");
+    assert!(r.notes.iter().any(|n| n.contains("withdrawal.custom.params.<name>")));
+}
+
+/// #327/AK1: The recipe `name` passes the check of `evaluate` and runs on the example plan without errors, under the
+/// time that needs a confirmation, with the best variant confirmed and no hint on overfitting.
+fn recipe_runs(name: &str) {
+    let plan = engine::api::example_plan();
+    let e = describe::recipes().into_iter().find(|e| e.name == name).expect(name);
+    let out = experiment::evaluate(&plan, &e.experiment, &library(), Some(&library()));
+    assert_eq!(out.status, Status::Done, "{name}: {:?}", out.errors);
+    assert!(
+        out.errors.is_empty() && out.next.is_empty(),
+        "{name}: {:?} {:?}",
+        out.errors,
+        out.next
+    );
+    let r = out.result.expect("result");
+    assert_eq!(r.paths.holdout, Some(1970), "{name}");
+    assert!(r.ranking[0].confirm.is_some(), "{name}");
+    let seconds = out.estimate.and_then(|x| x.seconds).unwrap_or(0.0);
+    assert!(seconds < experiment::CONFIRM_SECONDS, "{name}: {seconds} s");
+}
+
+/// #327/AK1: Recipe «ownRule»: an own rule with varied parameters.
+// slow: runs the recipe on the example plan with its own budget
+#[test]
+fn issue_327_ak1_recipe_own_rule_runs() {
+    recipe_runs("ownRule");
+}
+
+/// #327/AK1: Recipe «simplexBlend»: weights of an own rule on a simplex.
+// slow: runs the recipe on the example plan with its own budget
+#[test]
+fn issue_327_ak1_recipe_simplex_runs() {
+    recipe_runs("simplexBlend");
+}
+
+/// #327/AK1: Recipe «cmaHoldout»: `cma` over five dimensions with a test outside the sample.
+// slow: runs the recipe on the example plan with its own budget
+#[test]
+fn issue_327_ak1_recipe_cma_holdout_runs() {
+    recipe_runs("cmaHoldout");
+}
+
+/// #327/AK1: Three recipes with their own names: own rule, simplex, cma with holdout.
+#[test]
+fn issue_327_ak1_three_recipes() {
+    let r = describe::recipes();
+    let names: BTreeSet<&str> = r.iter().map(|e| e.name).collect();
+    assert_eq!(names, ["cmaHoldout", "ownRule", "simplexBlend"].into());
+    let text = |n: &str| r.iter().find(|e| e.name == n).unwrap().experiment.to_string();
+    assert!(text("ownRule").contains("withdrawal.custom.params.rate"));
+    assert!(text("simplexBlend").contains("\"simplex\""));
+    assert!(text("cmaHoldout").contains("\"cma\"") && text("cmaHoldout").contains("holdout"));
+}
+
+/// #327/AK2: The overview names every section with one sentence on its purpose, in the whole catalog and in a single
+/// section.
+#[test]
+fn issue_327_ak2_overview_names_every_section_with_its_purpose() {
+    for c in [whole().clone(), catalog(Some(Section::Rules), None)] {
+        let v = serde_json::to_value(&c).unwrap();
+        let o = v["sections"].as_object().expect("object");
+        let keys: BTreeSet<&str> = o.keys().map(String::as_str).collect();
+        assert_eq!(keys, Section::ALL.map(Section::name).into());
+        for (name, purpose) in o {
+            let p = purpose.as_str().unwrap();
+            assert!(p.ends_with('.') && p.len() > 15 && p.len() < 80, "{name}: {p}");
+        }
+    }
+}
+
+/// #327/AK4: The limits name the overfitting and the test outside the sample.
+#[test]
+fn issue_327_ak4_limits_name_overfitting() {
+    let limits = whole().limits.as_ref().unwrap();
+    let l = limits.iter().find(|l| l.contains("overfitting")).expect("overfitting");
+    assert!(l.contains("own rule") && l.contains("budget.holdout"), "{l}");
 }
 
 // ---------------------------------------------------------------------------------------------

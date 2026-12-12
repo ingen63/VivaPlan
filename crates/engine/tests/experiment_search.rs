@@ -415,3 +415,28 @@ fn issue_326_ak5_max_runs_limits_the_runs() {
     zero["budget"]["maxRuns"] = json!(0);
     assert_eq!(codes(&evaluate(&p, &zero)), ["experiment_budget_invalid"]);
 }
+
+// ---------------------------------------------------------------------------------------------
+// #327/AK3: hints on the next step in the answer
+// ---------------------------------------------------------------------------------------------
+
+/// #327/AK3: The answer of `evaluate` carries `next`, also when the grid is too large and nothing is computed; as
+/// JSON under the key `next`.
+#[test]
+fn issue_327_ak3_answer_carries_next() {
+    let p = engine::api::example_plan();
+    let ranges: Vec<Value> = [
+        "wealth.stockShare@start",
+        "wealth.stockShare@retire",
+        "withdrawal.fixedRate.rate",
+    ]
+    .iter()
+    .map(|x| json!({ "path": x, "range": [0.0, 0.5, 0.01] }))
+    .collect();
+    let out = evaluate(&p, &json!({ "vary": ranges, "metrics": [end50()] }));
+    assert_eq!(out.status, Status::Invalid);
+    let next: Vec<&str> = out.next.iter().map(|m| m.code()).collect();
+    assert_eq!(next, ["experiment_next_search"]);
+    let v = serde_json::to_value(&out).unwrap();
+    assert_eq!(v["next"][0]["code"], "experiment_next_search", "{v}");
+}

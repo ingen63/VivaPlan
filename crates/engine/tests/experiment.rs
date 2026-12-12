@@ -735,6 +735,7 @@ fn issue_216_ak10_example_with_30_variants() {
         errors: vec![],
         estimate: None,
         result: Some(r),
+        next: vec![],
     })
     .unwrap();
     assert!(text.len() < 20_000, "{}", text.len());

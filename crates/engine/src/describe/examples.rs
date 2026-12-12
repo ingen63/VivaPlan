@@ -25,7 +25,9 @@ pub fn examples() -> Vec<Example> {
     vec![
         Example {
             name: "spending",
-            question: "How much can I spend with at most 5 % risk of ruin? (flows.spendingFactor only serves the computation: plan_apply translates it into fields the app shows, floor and ceiling or spending; every variant names this translation in inAppTerms: tell the user the variants and the recommendation always in these words of the app, e.g. «Untergrenze: 95 % → 81 %», never as a spending factor)",
+            question: "How much can I spend with at most 5 % risk of ruin? (flows.spendingFactor is a helper field: \
+                       name variants and the recommendation only in the words of the app from inAppTerms, e.g. \
+                       «Untergrenze: 95 % → 81 %», never as a spending factor)",
             experiment: json!({
                 "set": parametric,
                 "vary": [ { "path": "flows.spendingFactor", "range": [0.8, 1.4, 0.1] } ],
@@ -119,8 +121,8 @@ fn tenth(x: f64) -> f64 {
 pub const LIMITS: &[&str] = &[
     "Parametric returns are drawn independently each year: rules betting on recovery after crashes (curve over \
      drawdown) cannot show an advantage there; test them with historical paths, at the risk of fitting the past.",
-    "The more you vary, the larger the selection error: the best of many variants is overestimated on its search \
-     paths. Trust the confirmed values (independent paths), not the search values.",
+    "The more you vary, the larger the selection error (overfitting): the best of many variants or an own rule is \
+     overestimated on its search paths. Trust the confirmed values (other paths; budget.holdout: other years).",
     "Probabilities and means carry a standard error; differences between variants are more precise than single \
      values (same paths).",
     "Amounts are nominal unless a metric says real: true.",

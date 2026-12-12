@@ -37,10 +37,14 @@ pub enum Section {
     Limits,
     /// #304: Every value of a choice field with its label in the app and its meaning.
     Choices,
+    /// #327: The own withdrawal rule as an expression tree: nodes, variables, limits, the fixed strategies as trees.
+    Rules,
+    /// #327: Experiments for own rules, weights on a simplex and `cma` with a test outside the sample.
+    Recipes,
 }
 
 impl Section {
-    pub const ALL: [Section; 9] = [
+    pub const ALL: [Section; 11] = [
         Section::Fields,
         Section::Series,
         Section::State,
@@ -50,6 +54,8 @@ impl Section {
         Section::Performance,
         Section::Limits,
         Section::Choices,
+        Section::Rules,
+        Section::Recipes,
     ];
 
     pub fn name(self) -> &'static str {
@@ -63,6 +69,25 @@ impl Section {
             Section::Performance => "performance",
             Section::Limits => "limits",
             Section::Choices => "choices",
+            Section::Rules => "rules",
+            Section::Recipes => "recipes",
+        }
+    }
+
+    /// #327: The purpose of the section in one sentence (the overview of the catalog).
+    pub fn purpose(self) -> &'static str {
+        match self {
+            Section::Fields => "Fields of the plan: path, type, unit, range.",
+            Section::Series => "Forms of a course over time, points in time.",
+            Section::State => "State variables, the input of a curve.",
+            Section::Metrics => "Building blocks of a metric.",
+            Section::Experiment => "Form of an experiment for evaluate.",
+            Section::Examples => "Three example experiments.",
+            Section::Performance => "Measured computing time per run.",
+            Section::Limits => "Limits of the model and of searches.",
+            Section::Choices => "Values of choice fields, labels of the app.",
+            Section::Rules => "Own withdrawal rules as trees; the strategies as trees.",
+            Section::Recipes => "Experiments: own rule, simplex, cma with holdout.",
         }
     }
 
@@ -79,8 +104,9 @@ pub struct Catalog {
     pub format: &'static str,
     /// Version of the engine.
     pub engine: &'static str,
-    /// Names of all sections.
-    pub sections: Vec<&'static str>,
+    /// #327: All sections, each with its purpose in one sentence.
+    #[serde(serialize_with = "as_map")]
+    pub sections: Vec<Item>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fields: Option<Fields>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -100,6 +126,12 @@ pub struct Catalog {
     /// #304: only as the section `choices` (the whole catalog stays small).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub choices: Option<crate::choices::Choices>,
+    /// #327: only as the section `rules`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rules: Option<Rules>,
+    /// #327: only as the section `recipes`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recipes: Option<Vec<Example>>,
 }
 
 /// A name with its meaning.
@@ -302,4 +334,22 @@ pub struct Performance {
     pub estimate: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<Message>,
+}
+
+/// #327: The own withdrawal rule as an expression tree (#323).
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Rules {
+    pub notes: Vec<&'static str>,
+    /// An own rule as the changes of `set` or `plan_set`.
+    pub shape: Value,
+    /// Operators: key → (number of arguments) meaning.
+    #[serde(serialize_with = "as_map")]
+    pub nodes: Vec<Item>,
+    #[serde(serialize_with = "as_map")]
+    pub variables: Vec<Item>,
+    /// Most levels, nodes (all trees of a rule together) and parameters.
+    pub limits: Value,
+    /// The fixed strategies as trees (`withdrawal.custom`) with their default parameters.
+    pub strategies: std::collections::BTreeMap<&'static str, Value>,
 }

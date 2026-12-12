@@ -3,7 +3,7 @@
 use std::fmt::Write;
 use std::path::Path;
 
-use engine::describe::{Catalog, ExperimentForms, Fields, Item, MetricBlocks, Performance, Section};
+use engine::describe::{Catalog, Example, ExperimentForms, Fields, Item, MetricBlocks, Performance, Rules, Section};
 
 use crate::{app_data, json_out, opt, positionals, print_json, JsonOut, R};
 
@@ -21,13 +21,17 @@ fn items(out: &mut String, title: &str, list: &[Item]) {
 /// The catalog as compact text (one line per field or building block).
 pub(crate) fn text(c: &Catalog) -> String {
     let mut out = String::new();
+    let names: Vec<&str> = c.sections.iter().map(|s| s.name.as_str()).collect();
     let _ = writeln!(
         out,
         "VivaPlan {} catalog for AIs ({}); sections: {} (vivaplan describe <section>)",
         c.engine,
         c.format,
-        c.sections.join(", ")
+        names.join(", ")
     );
+    for s in &c.sections {
+        let _ = writeln!(out, "  {}: {}", s.name, s.meaning);
+    }
     if let Some(f) = &c.fields {
         fields_text(&mut out, f);
     }
@@ -47,22 +51,19 @@ pub(crate) fn text(c: &Catalog) -> String {
         experiment_text(&mut out, e);
     }
     if let Some(x) = &c.examples {
-        let _ = writeln!(out, "\n## examples (vivaplan evaluate <plan.vplan> <experiment.json>)");
-        for e in x {
-            let _ = writeln!(out, "{}: {}\n{}", e.name, e.question, e.experiment);
-        }
+        experiments_text(&mut out, "examples", x);
     }
     if let Some(p) = &c.performance {
         performance_text(&mut out, p);
     }
     if let Some(ch) = &c.choices {
-        let _ = writeln!(out, "\n## choices (labels in the language {})", ch.language);
-        for n in &ch.notes {
-            let _ = writeln!(out, "{n}");
-        }
-        for (path, values) in &ch.fields {
-            items(&mut out, path, values);
-        }
+        choices_text(&mut out, ch);
+    }
+    if let Some(r) = &c.rules {
+        rules_text(&mut out, r);
+    }
+    if let Some(x) = &c.recipes {
+        experiments_text(&mut out, "recipes", x);
     }
     if let Some(l) = &c.limits {
         let _ = writeln!(out, "\n## limits");
@@ -71,6 +72,25 @@ pub(crate) fn text(c: &Catalog) -> String {
         }
     }
     out
+}
+
+/// Sections `examples` and `recipes` (#327): name, question and the experiment as JSON.
+fn experiments_text(out: &mut String, title: &str, list: &[Example]) {
+    let _ = writeln!(out, "\n## {title} (vivaplan evaluate <plan.vplan> <experiment.json>)");
+    for e in list {
+        let _ = writeln!(out, "{}: {}\n{}", e.name, e.question, e.experiment);
+    }
+}
+
+/// Section `choices`: notes and the values of every choice field with their labels.
+fn choices_text(out: &mut String, ch: &engine::choices::Choices) {
+    let _ = writeln!(out, "\n## choices (labels in the language {})", ch.language);
+    for n in &ch.notes {
+        let _ = writeln!(out, "{n}");
+    }
+    for (path, values) in &ch.fields {
+        items(out, path, values);
+    }
 }
 
 /// Section `fields`: notes, units and the rows per group.
@@ -87,6 +107,22 @@ fn fields_text(out: &mut String, f: &Fields) {
         for row in rows {
             let _ = writeln!(out, "  {row}");
         }
+    }
+}
+
+/// #327: Section `rules`: notes, shape, nodes, variables, limits and the fixed strategies as trees.
+fn rules_text(out: &mut String, r: &Rules) {
+    let _ = writeln!(out, "\n## rules");
+    for n in &r.notes {
+        let _ = writeln!(out, "{n}");
+    }
+    let _ = writeln!(out, "Shape: {}", r.shape);
+    items(out, "Nodes", &r.nodes);
+    items(out, "Variables", &r.variables);
+    let _ = writeln!(out, "Limits: {}", r.limits);
+    let _ = writeln!(out, "Strategies as trees:");
+    for (name, tree) in &r.strategies {
+        let _ = writeln!(out, "  {name}: {tree}");
     }
 }
 

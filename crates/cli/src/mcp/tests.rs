@@ -509,3 +509,30 @@ fn issue_407_ak2_events_name_the_trigger_of_a_sale() {
         "{events}"
     );
 }
+
+/// #327/AK5: The instructions name own rules and point to the sections rules and recipes of describe and to the
+/// hints in next; the skill does the same. (Regions follow with #325.)
+#[test]
+fn issue_327_ak5_instructions_name_own_rules_and_the_sections() {
+    for t in [
+        "own withdrawal rule",
+        "strategy custom",
+        "describe section rules",
+        "section recipes",
+        "holdout",
+        "next of the evaluate answer",
+    ] {
+        assert!(INSTRUCTIONS.contains(t), "{t}");
+    }
+    let skill = super::skills::TEXT;
+    for t in ["section `rules`", "Section `recipes`", "`next`", "`holdout`"] {
+        assert!(skill.contains(t), "{t}");
+    }
+    let describe = tools::list().into_iter().find(|t| t["name"] == "describe").unwrap();
+    let d = describe["description"].as_str().unwrap();
+    assert!(d.contains("section rules") && d.contains("section recipes"), "{d}");
+    let sections = describe["inputSchema"]["properties"]["section"]["enum"]
+        .as_array()
+        .unwrap();
+    assert!(sections.contains(&serde_json::json!("rules")) && sections.contains(&serde_json::json!("recipes")));
+}

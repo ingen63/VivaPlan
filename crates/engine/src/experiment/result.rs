@@ -26,6 +26,9 @@ pub struct EvaluateOut {
     pub estimate: Option<Estimate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub result: Option<ExperimentResult>,
+    /// #327: Hints on the next step: another search, a test outside the sample.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub next: Vec<Message>,
 }
 
 /// Estimate before the start.

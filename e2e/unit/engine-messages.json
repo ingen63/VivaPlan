@@ -4466,6 +4466,28 @@
     "text": "The computation takes about 12'346 s (12'346 runs). Confirm with “confirm”: true (command line: --yes)."
   },
   {
+    "code": "experiment_next_search",
+    "params": {
+      "variants": 12345.678
+    },
+    "template": "The grid has {variants:int} variants: instead of listing every variant, search the ranges with search.method “pattern” or, for many continuous dimensions, “cma”.",
+    "text": "The grid has 12'346 variants: instead of listing every variant, search the ranges with search.method “pattern” or, for many continuous dimensions, “cma”."
+  },
+  {
+    "code": "experiment_next_cma",
+    "params": {
+      "count": 12345.678
+    },
+    "template": "The pattern search varies {count:int} continuous dimensions; from 5 on search.method “cma” finds better values with fewer runs.",
+    "text": "The pattern search varies 12'346 continuous dimensions; from 5 on search.method “cma” finds better values with fewer runs."
+  },
+  {
+    "code": "experiment_next_holdout",
+    "params": {},
+    "template": "Risk of overfitting: an own rule or more than 4 varied dimensions adapt to the paths of the search. Check the best variants outside the sample with budget.holdout.splitYear (returns from a time series).",
+    "text": "Risk of overfitting: an own rule or more than 4 varied dimensions adapt to the paths of the search. Check the best variants outside the sample with budget.holdout.splitYear (returns from a time series)."
+  },
+  {
     "code": "experiment_edge_low",
     "params": {
       "path": {

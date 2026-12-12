@@ -585,7 +585,9 @@ Gesucht wird im Raster, mit der Mustersuche oder mit `cma` (CMA-ES, bis 30 steti
 Pfaden mit einer Marge auf die Nebenbedingungen; die besten Varianten werden auf unabhängigen Pfaden bestätigt.
 Gewichte mit fester Summe variiert ein Simplex; `budget.maxRuns` begrenzt die Läufe, `budget.holdout` trennt die
 Zeitreihe in Jahre der Suche und der Bestätigung (Test ausserhalb der Stichprobe). Das Ergebnis ist eine kurze Rangliste mit beiden Werten,
-Standardfehlern, Hinweisen («am Rand des Rasters») und dem vollständigen Experiment mit Version und Startwert. Ab 60 s
+Standardfehlern, Hinweisen («am Rand des Rasters») und dem vollständigen Experiment mit Version und Startwert; `next`
+(#327) rät zum nächsten Schritt: Mustersuche oder `cma` statt eines zu grossen Rasters, `cma` ab 5 stetigen Dimensionen,
+`holdout` gegen Überanpassung bei einer eigenen Regel oder mehr als 4 Dimensionen. Ab 60 s
 geschätzter Dauer rechnet `evaluate` nur mit `--yes`. Variationen, Strategievergleich und Optimierung sind Spezialfälle.
 
 Katalog für KIs (#219): `vivaplan describe [<abschnitt>] [--plan <planung>] [--json]` sagt einem Programm oder einer
@@ -593,7 +595,10 @@ KI ohne Quellcode, was es ändern, variieren und messen kann: die Felder der Pla
 Bedeutung, die Formen zeitabhängiger Werte, die Zustandsgrössen der Kennlinien, die Bausteine der Kennzahlen, die
 Formen von Variationsraum und Ziel, drei Beispiel-Experimente, die beim Aufruf gemessenen Mikrosekunden je Lauf (rund
 0,5 s, an der angegebenen oder der Beispielplanung) und die Grenzen des Modells. Der Katalog wird aus Schema und Code
-erzeugt, ist englisch und bleibt unter 20'000 Zeichen; einzelne Abschnitte mit `describe <abschnitt>`.
+erzeugt, ist englisch und bleibt unter 20'000 Zeichen; einzelne Abschnitte mit `describe <abschnitt>`. Die Übersicht
+nennt jeden Abschnitt mit einem Satz zum Zweck (#327). Nur einzeln abgefragt: `rules` (die eigene Entnahmeregel als
+Ausdrucksbaum: Knoten, Variablen, Grenzen und die vier festen Strategien als Bäume) und `recipes` (drei Experimente:
+eigene Regel mit variierten Parametern, Gewichte als Simplex, `cma` mit `holdout`).
 Auswahlfelder (#304): Der Abschnitt `choices` (nur einzeln abgefragt) erklärt jeden Wert jedes Felds mit festen Werten
 einzeln mit seiner Bezeichnung in der App und seiner Bedeutung, etwa `returns.source`: `bootstrap` ist «Monte Carlo ·
 historisch», `rolling` «Alle historischen Startzeitpunkte»; bei den Entnahmestrategien auch «3-Topf + Guardrails»

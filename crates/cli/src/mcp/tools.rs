@@ -77,8 +77,9 @@ fn describe_tool() -> Value {
         "Catalog for AIs",
         "What VivaPlan can change, vary and measure: field paths with units, forms of time series, state variables, \
          metric building blocks, experiment format, examples, measured computing time and limits; section choices \
-         explains every value of a choice field with its label in the app. Without section a compact overview of \
-         the other sections; read the section you need. With plan the computing time is measured on that plan.",
+         explains every value of a choice field with its label in the app, section rules the own withdrawal rule \
+         as an expression tree, section recipes experiments with own rules, simplex and cma with holdout. Without \
+         section a compact overview with the purpose of every section; read the section you need. With plan the computing time is measured on that plan.",
         json!({
             "section": { "type": "string", "enum": sections, "description": "Part of the catalog; without: all sections." },
             "plan": { "type": "string", "description": "Id of an open plan (p1, …) to measure the computing time on." },

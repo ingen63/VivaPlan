@@ -17,12 +17,17 @@ use serde_json::Value;
 
 mod answer;
 mod examples;
+mod recipes;
+mod rules;
 mod schema;
 mod sections;
 mod units;
 
+use answer::item;
 pub use answer::*;
 pub use examples::*;
+pub use recipes::recipes;
+pub use rules::TEMPLATES;
 pub use schema::*;
 use sections::{experiment_forms, metric_blocks, series_forms, state_items};
 pub use units::*;
@@ -41,7 +46,7 @@ pub fn describe(
     Catalog {
         format: FORMAT,
         engine: env!("CARGO_PKG_VERSION"),
-        sections: Section::ALL.iter().map(|s| s.name()).collect(),
+        sections: Section::ALL.iter().map(|s| item(s.name(), s.purpose())).collect(),
         fields: want(Section::Fields).then(|| Fields::new(section == Some(Section::Fields))),
         series: want(Section::Series).then(series_forms),
         state: want(Section::State).then(state_items),
@@ -51,6 +56,9 @@ pub fn describe(
         performance: want(Section::Performance).then(|| performance(plan, base_dir, library)),
         limits: want(Section::Limits).then(|| LIMITS.to_vec()),
         choices: (section == Some(Section::Choices)).then(|| crate::choices::choices(language)),
+        // #327: rules and recipes only when asked for (the whole catalog stays under 20 000 characters).
+        rules: (section == Some(Section::Rules)).then(rules::rules),
+        recipes: (section == Some(Section::Recipes)).then(recipes),
     }
 }
 

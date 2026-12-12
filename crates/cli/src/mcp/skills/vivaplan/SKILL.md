@@ -51,6 +51,11 @@ results yourself and never estimate taxes, returns or pensions.
 - `simulation_run` computes the plan as it is: one path or many, as set in the plan.
 - `evaluate` runs an experiment: many variants side by side, a search for the best one under conditions, or metrics
   such as the risk of ruin by an age. Copy a fitting example from `describe` section `examples` and adapt it.
+- Beyond the fixed strategies an own withdrawal rule (strategy `custom`) is an expression tree in JSON: `describe`
+  section `rules` lists the nodes, the variables and the fixed strategies as trees to start from. Section `recipes`
+  has experiments for own rules, weights on a simplex and the search `cma` with `holdout`.
+- Follow the hints in `next` of the `evaluate` answer: a search instead of a too large grid, `cma` for many
+  dimensions, and `holdout` against overfitting when you vary an own rule or many dimensions.
 - From an estimated 60 s on the answer asks for confirmation with the estimate: tell the user and call again with
   `confirm: true` only after they agree. One computation runs at a time; long ones report progress.
 - `result_list` and `result_get` read the results of this session (views such as the summary, years, events).
