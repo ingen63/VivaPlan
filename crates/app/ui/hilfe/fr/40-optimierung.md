@@ -221,6 +221,14 @@ Chaque optimisation **terminée** et chaque comparaison des stratégies est clas
 - **À l’ouverture d’une planification**, la section «Optimisation» affiche le résultat enregistré le plus récent qui correspond exactement à cet état de la planification.
 - Une optimisation ne peut pas être **comparée** avec des simulations: marquée, elle peut être supprimée, «Comparer» l’ignore.
 
+## @o-ai Optimiser avec l’IA
+Mots-clés: IA, Claude, evaluate, cma, règle propre, surajustement, holdout, test hors échantillon, plan_apply
+
+Avec une IA connectée ([Connecter des programmes d’IA](#ref-mcp)), on peut calculer des questions que l’optimisation de l’application ne pose pas: concevoir une [règle propre](#f-wd-custom) et chercher ses paramètres, varier de nombreuses grandeurs à la fois (recherche `cma` jusqu’à 30 dimensions continues) ou des poids de somme fixe. L’IA calcule avec `evaluate` sur votre ordinateur; le [catalogue pour les IA](#ref-describe) lui fournit des modèles et des exemples.
+
+- **Reprendre:** L’IA reprend une variante avec `plan_apply` dans la copie de travail, avec tous les paramètres, et nomme chaque modification dans les termes de l’application (par exemple `Règle propre: paramètre rate: 0.04 → 0.037`). Seul `plan_save` écrit un fichier; ouvrez-le dans l’application pour voir le plan modifié, une règle propre sous forme de formule dans «Stratégie de prélèvement».
+- **Limite du surajustement:** Plus la recherche examine de paramètres et de variantes, plus elle risque de trouver une règle qui ne convient qu’aux trajectoires calculées. La confirmation sur des trajectoires indépendantes atténue ce risque; avec des rendements tirés d’une série temporelle, `holdout` sépare les années de la recherche des années de la confirmation (test hors échantillon). Même alors, le résultat ne montre que ce qui aurait fonctionné dans les modèles et dans le passé. Préférez des règles simples avec peu de paramètres, vérifiez le résultat avec une autre source de rendements et lisez les [pièges](#o-pitfalls).
+
 ## @o-pitfalls Pièges de l’optimisation
 Mots-clés: suroptimisation, robustesse, risque de modèle, contre-épreuve, avertissement
 

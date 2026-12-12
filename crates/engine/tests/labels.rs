@@ -316,3 +316,35 @@ fn issue_318_labels_come_from_every_script_of_the_ui() {
     // today the inputs are in editor.js and editor-taxes.js
     assert!(checked >= 2, "only {checked} scripts with inputs");
 }
+
+/// #328/AK1, AK4: the own rule (#323) in the words of the app: a parameter with its name, the trees with the label of
+/// their formula, in every language.
+#[test]
+fn issue_328_ak4_parameters_of_the_own_rule_have_a_label() {
+    assert_eq!(
+        change_text(
+            "de",
+            &Value::Null,
+            "withdrawal.custom.params.rate",
+            &json!(0.04),
+            &json!(0.037)
+        ),
+        "Eigene Regel: Parameter rate: 0.04 → 0.037"
+    );
+    assert_eq!(
+        field_label("en", "withdrawal.custom.params.least").as_deref(),
+        Some("Own rule: parameter least")
+    );
+    assert_eq!(
+        field_label("de", "withdrawal.custom.budget.max[1]").as_deref(),
+        Some("Eigene Regel: Entnahme pro Jahr (budget)")
+    );
+    assert_eq!(
+        field_label("fr", "withdrawal.custom.memory").as_deref(),
+        Some("Règle propre: Mémoire (memory)")
+    );
+    assert_eq!(
+        field_label("it", "withdrawal.custom").as_deref(),
+        Some("Regola propria")
+    );
+}

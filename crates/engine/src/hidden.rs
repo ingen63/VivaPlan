@@ -133,20 +133,6 @@ pub const HIDDEN: &[HiddenField] = &[
         None,
     ),
     field(
-        "withdrawal.custom.budget",
-        Purpose::NoInput,
-        "#323: tree of the own rule (strategy «Eigene Regel»), from the file or the AI; the app shows it with #328.",
-        Some("withdrawal.strategy"),
-        None,
-    ),
-    field(
-        "withdrawal.custom.memory",
-        Purpose::NoInput,
-        "#323: tree of the value kept for the next year of the own rule, from the file or the AI; the app shows it with #328.",
-        Some("withdrawal.strategy"),
-        None,
-    ),
-    field(
         "returns.saronSeries",
         Purpose::NoInput,
         "Series of the SARON (library file); no input in the app.",

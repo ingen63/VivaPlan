@@ -122,6 +122,9 @@ pub fn field_label(language: &str, path: &str) -> Option<String> {
         let property = crate::choices::label(language, "params.property").unwrap_or_default();
         return text(language, key).map(|t| t.replace("{nm}", &property));
     }
+    if let Some(label) = custom_rule_label(language, &parts) {
+        return Some(label);
+    }
     if let Some(h) = crate::hidden::find(path) {
         return text(language, &format!("hidden.{}", h.path));
     }
@@ -140,6 +143,23 @@ pub fn field_label(language: &str, path: &str) -> Option<String> {
             None => course,
         },
     )
+}
+
+/// #328/AK1, AK4: the own rule (#323) as the app shows it: a parameter with its name, a tree with the label of its
+/// formula.
+fn custom_rule_label(language: &str, parts: &[&str]) -> Option<String> {
+    match parts {
+        ["withdrawal", "custom", "params", name] => {
+            text(language, "customRule.paramLabel").map(|t| t.replace("{name}", name))
+        }
+        ["withdrawal", "custom", tree @ ("budget" | "memory"), ..] => Some(format!(
+            "{}: {}",
+            text(language, "strat.custom")?,
+            text(language, &format!("customRule.{tree}"))?
+        )),
+        ["withdrawal", "custom", ..] => text(language, "strat.custom"),
+        _ => None,
+    }
 }
 
 /// #349/AK2, AK4: inputs the app builds otherwise than with `F(…)`, `Series(…)` or `Chk(…)` (choice fields as a list
@@ -242,6 +262,8 @@ fn shown(language: &str, plan: &Value, path: &str, v: &Value, unit: Option<&str>
             let p = n.as_f64().unwrap_or(0.0) * 100.0;
             format!("{} %", trim(p))
         }
+        // #328/AK4: parameters of the own rule are free numbers, shown as the app shows them (up to 6 decimals)
+        (Value::Number(n), _) if path.starts_with("withdrawal.custom.params.") => trim_to(n.as_f64().unwrap_or(0.0), 6),
         (Value::Number(n), _) => trim(n.as_f64().unwrap_or(0.0)),
         (Value::Null, _) => "–".to_string(),
         (Value::Bool(b), _) => {
@@ -369,7 +391,12 @@ fn month(s: &str) -> Option<i64> {
 
 /// Up to two decimals, without trailing zeros, thousands with «'».
 fn trim(x: f64) -> String {
-    let s = format!("{:.2}", x);
+    trim_to(x, 2)
+}
+
+/// A number with at most `places` decimals, trailing zeros removed, thousands with «'».
+fn trim_to(x: f64, places: usize) -> String {
+    let s = format!("{x:.places$}");
     let s = s.trim_end_matches('0').trim_end_matches('.');
     let (int, frac) = s.split_once('.').map_or((s, None), |(a, b)| (a, Some(b)));
     let (sign, digits) = int.strip_prefix('-').map_or(("", int), |d| ("-", d));

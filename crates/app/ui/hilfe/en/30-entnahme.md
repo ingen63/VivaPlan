@@ -191,7 +191,7 @@ In the first January after retirement the previous year's withdrawal is the init
 ## @f-wd-custom Own rule
 Keywords: own rule, custom, expression tree, formula, AI, parameter
 
-With the strategy **“Own rule”**, a rule from the project file or from the connected AI sets the annual withdrawal. The app does not show the rule yet. The rule is not a formula as text but an **expression tree** in JSON (`withdrawal.custom`) with named parameters:
+With the strategy **“Own rule”**, a rule from the project file or from the connected AI sets the annual withdrawal. In the editor the card “Own rule” shows the trees as a **formula**, for example `max($least × planned, $rate × liquid)`, and the parameters as a table, **read-only**: the rule is changed with the connected AI or in the project file. The strategy can only be selected once the plan contains a rule. The rule is not a formula as text but an **expression tree** in JSON (`withdrawal.custom`) with named parameters:
 
 > `{ "params": { "rate": 0.04 }, "budget": { "mul": ["$rate", "liquid"] } }` is the [fixed rate](#f-wd-fixed_rate) of 4 %.
 

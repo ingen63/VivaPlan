@@ -221,6 +221,14 @@ Ogni ottimizzazione **conclusa** e ogni confronto delle strategie viene archivia
 - **All’apertura di una pianificazione** la sezione «Ottimizzazione» mostra il risultato salvato più recente che corrisponde esattamente a questo stato della pianificazione.
 - Un’ottimizzazione non si può **confrontare** con le simulazioni: contrassegnata si può eliminare, «Confrontare» la tralascia.
 
+## @o-ai Ottimizzare con l’IA
+Parole chiave: IA, Claude, evaluate, cma, regola propria, sovradattamento, holdout, test fuori campione, plan_apply
+
+Con un’IA collegata ([Collegare programmi di IA](#ref-mcp)) si possono calcolare domande che l’ottimizzazione dell’app non pone: progettare una [regola propria](#f-wd-custom) e cercarne i parametri, variare molte grandezze insieme (ricerca `cma` fino a 30 dimensioni continue) o pesi con somma fissa. L’IA calcola con `evaluate` sul suo computer; il [catalogo per le IA](#ref-describe) le fornisce modelli ed esempi.
+
+- **Riprendere:** L’IA riprende una variante con `plan_apply` nella copia di lavoro, con tutti i parametri, e nomina ogni modifica con le parole dell’app (per esempio `Regola propria: parametro rate: 0.04 → 0.037`). Solo `plan_save` scrive un file; aprendolo nell’app vede il piano modificato, una regola propria come formula sotto «Strategia di prelievo».
+- **Limite del sovradattamento:** Più parametri e varianti la ricerca esamina, più è probabile che trovi una regola adatta solo ai percorsi calcolati. La conferma su percorsi indipendenti attenua il problema; con rendimenti da una serie temporale, `holdout` separa gli anni della ricerca dagli anni della conferma (test fuori campione). Anche allora il risultato mostra solo ciò che avrebbe funzionato nei modelli e nel passato. Preferisca regole semplici con pochi parametri, verifichi il risultato con un’altra fonte di rendimenti e legga le [insidie](#o-pitfalls).
+
 ## @o-pitfalls Insidie dell’ottimizzazione
 Parole chiave: sovraottimizzazione, robustezza, rischio di modello, controprova, avvertimento
 

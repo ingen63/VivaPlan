@@ -536,3 +536,41 @@ fn issue_327_ak5_instructions_name_own_rules_and_the_sections() {
         .unwrap();
     assert!(sections.contains(&serde_json::json!("rules")) && sections.contains(&serde_json::json!("recipes")));
 }
+
+/// #328/AK4: plan_apply of a variant found with `cma` takes over every parameter of the own rule (#323) into the
+/// working copy; the answer names each change in the words of the app («Eigene Regel: Parameter rate: …»).
+// slow: a short cma search on the example plan with fixed returns
+#[test]
+fn issue_328_ak4_plan_apply_takes_over_every_parameter_of_a_cma_variant() {
+    let mut s = session_405(&[], false);
+    let plan = &mut s.plans[0].plan;
+    plan["returns"]["source"] = json!("fixed");
+    plan["withdrawal"]["strategy"] = json!("custom");
+    plan["withdrawal"]["custom"] = json!({ "params": { "rate": 0.04, "least": 0.8 },
+        "budget": { "max": [{ "mul": ["$least", "planned"] }, { "mul": ["$rate", "liquid"] }] } });
+    let experiment = json!({
+        "vary": [{ "path": "withdrawal.custom.params.rate", "range": [0.02, 0.06, 0.001] },
+                 { "path": "withdrawal.custom.params.least", "range": [0.5, 1.0, 0.01] }],
+        "metrics": [{ "name": "end", "quantity": "total", "reduce": "atEnd", "aggregate": { "kind": "mean" } }],
+        "objective": { "maximize": "end" },
+        "search": { "method": "cma", "seed": 3, "generations": 3 },
+        "budget": { "paths": 1, "confirmPaths": 1, "top": 1 }
+    });
+    answer(&mut s, "evaluate", json!({ "plan": "p1", "experiment": experiment }));
+    let best = s.results[0].result["result"]["ranking"][0]["settings"].clone();
+    let value = |path: &str| best.as_array().unwrap().iter().find(|x| x["path"] == path).unwrap()["value"].clone();
+    let (rate, least) = (
+        value("withdrawal.custom.params.rate"),
+        value("withdrawal.custom.params.least"),
+    );
+    assert!(rate != json!(0.04) || least != json!(0.8), "{best}");
+    let a = answer(&mut s, "plan_apply", json!({ "result": "r1", "rank": 1 }));
+    let params = &s.plans[0].plan["withdrawal"]["custom"]["params"];
+    assert_eq!((&params["rate"], &params["least"]), (&rate, &least));
+    assert_eq!(s.plans[0].plan["withdrawal"]["strategy"], "custom");
+    for (name, new) in [("rate", &rate), ("least", &least)] {
+        if new != &json!({ "rate": 0.04, "least": 0.8 })[name] {
+            assert!(a.contains(&format!("Eigene Regel: Parameter {name}: ")), "{a}");
+        }
+    }
+}

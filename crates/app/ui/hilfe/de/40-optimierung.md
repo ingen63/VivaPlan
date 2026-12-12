@@ -221,6 +221,14 @@ Jede **abgeschlossene** Optimierung und jeder Strategievergleich wird automatisc
 - **Beim Öffnen einer Planung** zeigt der Abschnitt «Optimierung» das neueste gespeicherte Ergebnis, das zu genau diesem Planungsstand passt.
 - **Vergleichen** lässt sich eine Optimierung nicht mit Simulationen: Markiert lässt sie sich löschen, «Vergleichen» lässt sie aus.
 
+## @o-ai Optimieren mit KI
+Stichworte: KI, Claude, evaluate, cma, eigene Regel, Überanpassung, holdout, Test ausserhalb der Stichprobe, plan_apply
+
+Über eine angebundene KI ([KI-Programme verbinden](#ref-mcp)) lassen sich Fragen rechnen, die die Optimierung der App nicht stellt: eine [eigene Regel](#f-wd-custom) entwerfen und ihre Parameter suchen, viele Grössen zugleich variieren (Suche `cma` bis 30 stetige Dimensionen) oder Gewichte mit fester Summe. Die KI rechnet mit `evaluate` auf Ihrem Rechner; der [Katalog für KIs](#ref-describe) nennt ihr Vorlagen und Beispiele.
+
+- **Übernehmen:** Die KI übernimmt eine Variante mit `plan_apply` in die Arbeitskopie, mit allen Parametern, und nennt jede Änderung in den Worten der App (zum Beispiel `Eigene Regel: Parameter rate: 0.04 → 0.037`). Erst `plan_save` schreibt eine Datei; öffnen Sie sie in der App, sehen Sie die geänderte Planung, eine eigene Regel als Formel unter «Entnahmestrategie».
+- **Grenze der Überanpassung:** Je mehr Parameter und Varianten die Suche prüft, desto eher findet sie eine Regel, die nur zu den gerechneten Pfaden passt. Die Bestätigung auf unabhängigen Pfaden mildert das; bei Renditen aus einer Zeitreihe trennt `holdout` die Jahre der Suche von den Jahren der Bestätigung (Test ausserhalb der Stichprobe). Auch dann zeigt das Ergebnis nur, was in den Modellen und der Vergangenheit funktioniert hätte. Bevorzugen Sie einfache Regeln mit wenigen Parametern, prüfen Sie das Ergebnis mit einer anderen Renditequelle und lesen Sie die [Fallstricke](#o-pitfalls).
+
 ## @o-pitfalls Fallstricke der Optimierung
 Stichworte: Überoptimierung, Robustheit, Modellrisiko, Gegenprobe, Warnung
 

@@ -260,8 +260,11 @@ Einstellungen ergeben immer gleiche Ergebnisse.
   Deckungsgrad, Aktienrendite der letzten 12 Monate, Drawdown, Teuerung, Vorjahr, Startwert, Restjahre u. a.),
   Parametern und Operatoren, als strukturiertes JSON ohne Formeltext und ohne Skripte. Neu berechnet beim Start der
   Entnahme und jeden Januar, mit einem frei verwendbaren Gedächtniswert. Die Prüfung nennt bei Fehlern den Knoten,
-  den Grund und die gültigen Werte. Vorlagen für die vier Strategien liegen in `crates/engine/assets/rules/`. Bis
-  #328 lässt sich die Regel nur über die angebundene KI oder die Planungsdatei eintragen, nicht in der App.
+  den Grund und die gültigen Werte. Vorlagen für die vier Strategien liegen in `crates/engine/assets/rules/`. Die Regel
+  entsteht über die angebundene KI oder in der Planungsdatei; der Editor zeigt sie nur lesend (#328): die Bäume als
+  Formel (`max($least × planned, $rate × liquid)`), die Parameter als Tabelle, darunter Unter- und Obergrenze. Wählbar
+  ist die Strategie erst, wenn der Plan eine Regel enthält. Ein Ergebnis, das keine endliche Zahl ist, steht mit Monat
+  in den Ereignissen.
 
 Bei den fünf letzten (und bei 3-Topf mit Guardrails) folgen die Ausgaben dem Vermögen; eine Unter- und Obergrenze der
 Lebenshaltung begrenzt die Schwankung. Die Grenzen sind Anteile der Ausgaben, wie eingetragen; mit «Ausgaben inkl. Wohnen»
@@ -587,7 +590,9 @@ Gewichte mit fester Summe variiert ein Simplex; `budget.maxRuns` begrenzt die L�
 Zeitreihe in Jahre der Suche und der Bestätigung (Test ausserhalb der Stichprobe). Das Ergebnis ist eine kurze Rangliste mit beiden Werten,
 Standardfehlern, Hinweisen («am Rand des Rasters») und dem vollständigen Experiment mit Version und Startwert; `next`
 (#327) rät zum nächsten Schritt: Mustersuche oder `cma` statt eines zu grossen Rasters, `cma` ab 5 stetigen Dimensionen,
-`holdout` gegen Überanpassung bei einer eigenen Regel oder mehr als 4 Dimensionen. Ab 60 s
+`holdout` gegen Überanpassung bei einer eigenen Regel oder mehr als 4 Dimensionen. `plan_apply` übernimmt eine
+Variante mit allen Parametern, auch die einer eigenen Regel («Eigene Regel: Parameter rate: 0.04 → 0.037»); die
+Hilfe beschreibt das Vorgehen und die Grenze der Überanpassung unter «Optimieren mit KI» (#328). Ab 60 s
 geschätzter Dauer rechnet `evaluate` nur mit `--yes`. Variationen, Strategievergleich und Optimierung sind Spezialfälle.
 
 Katalog für KIs (#219): `vivaplan describe [<abschnitt>] [--plan <planung>] [--json]` sagt einem Programm oder einer

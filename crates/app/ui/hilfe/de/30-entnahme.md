@@ -191,7 +191,7 @@ Im ersten Januar nach der Pensionierung ist die Vorjahresentnahme die Startentna
 ## @f-wd-custom Eigene Regel
 Stichworte: eigene Regel, custom, Ausdrucksbaum, Formel, KI, Parameter
 
-Mit der Strategie **«Eigene Regel»** legt eine Regel aus der Projektdatei oder von der angebundenen KI die jährliche Entnahme fest. Die App zeigt die Regel noch nicht an. Die Regel ist keine Formel als Text, sondern ein **Ausdrucksbaum** in JSON (`withdrawal.custom`) mit benannten Parametern:
+Mit der Strategie **«Eigene Regel»** legt eine Regel aus der Projektdatei oder von der angebundenen KI die jährliche Entnahme fest. Im Editor zeigt die Karte «Eigene Regel» die Bäume als **Formel**, zum Beispiel `max($least × planned, $rate × liquid)`, und die Parameter als Tabelle, **nur lesend**: Geändert wird die Regel über die angebundene KI oder in der Projektdatei. Wählbar ist die Strategie erst, wenn der Plan eine Regel enthält. Die Regel ist keine Formel als Text, sondern ein **Ausdrucksbaum** in JSON (`withdrawal.custom`) mit benannten Parametern:
 
 > `{ "params": { "rate": 0.04 }, "budget": { "mul": ["$rate", "liquid"] } }` entspricht der [fixen Rate](#f-wd-fixed_rate) von 4 %.
 

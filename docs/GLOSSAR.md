@@ -134,6 +134,7 @@ Wörter in Grossbuchstaben nicht.
 | Topf | `bucket` | Topf 1/2/3: `cash`, `bond`, `stock` bucket |
 | Auffüllung | `refill` | `BucketRefill`, `refill_threshold` |
 | geplante Ausgaben | `planned` | `BucketSpending::Planned` |
+| Eigene Regel, Ausdrucksbaum, Gedächtnis | `custom`, `expr`, `memory` | `CustomRule`, Modul `expr` (#323); Anzeige als Formel #328 |
 
 ## Immobilien und Hypothek
 
@@ -239,6 +240,7 @@ Wörter in Grossbuchstaben nicht.
 | Konsum (Optimierung) | `consumption` | `min_consumption` |
 | Szenario, Variation | `scenario`, `sweep` | `Scenarios`, `Sweep` |
 | Variante | `variant` | |
+| Überanpassung, Test ausserhalb der Stichprobe | `overfitting`, `holdout` | `budget.holdout` (#326), Hilfe «Optimieren mit KI» (#328) |
 | Import alter Konfigurationen | `legacy_import` | Modul `legacy` |
 | Aktualisieren älterer Dateien | `upgrade` | Modul `upgrade` |
 
@@ -323,6 +325,8 @@ englisch umschrieben, das Schweizer Kürzel steht in Klammern; Schreibweise amer
 | Entnahmestrategie | withdrawal strategy | |
 | fixe Entnahmerate | fixed withdrawal rate | |
 | Leitplanke, Guardrails | guardrail, guardrails | |
+| Eigene Regel, Ausdrucksbaum, Gedächtnis | own rule, expression tree, memory | |
+| Überanpassung, Test ausserhalb der Stichprobe | overfitting, test outside the sample | |
 | Startrate | initial rate | |
 | Untergrenze, Obergrenze | floor, ceiling | |
 | 3-Topf-Strategie, Topf | 3-bucket strategy, bucket | Topf 1/2/3: bucket 1/2/3 |
@@ -455,6 +459,8 @@ BVG); französische Begriffe aus Frankreich (*retraite complémentaire*, *PER*, 
 | Entnahmestrategie | stratégie de prélèvement | |
 | fixe Entnahmerate | taux de prélèvement fixe | |
 | Leitplanke, Guardrails | garde-fou, Guardrails | Strategiename bleibt «Guardrails» |
+| Eigene Regel, Ausdrucksbaum, Gedächtnis | règle propre, arbre d’expression, mémoire | |
+| Überanpassung, Test ausserhalb der Stichprobe | surajustement, test hors échantillon | |
 | Startrate | taux initial | |
 | Untergrenze, Obergrenze | plancher, plafond | |
 | 3-Topf-Strategie, Topf | stratégie à 3 compartiments, compartiment | Topf 1/2/3: compartiment 1/2/3; T1: C1 |
@@ -594,6 +600,8 @@ AHV-Ausgleichskassen und des BVG); Begriffe aus Italien (*TFR*, *previdenza comp
 | Entnahmestrategie | strategia di prelievo | |
 | fixe Entnahmerate | tasso di prelievo fisso | |
 | Leitplanke, Guardrails | guardrail, Guardrails | Strategiename bleibt «Guardrails»; männlich: «i Guardrails», «dei Guardrails» (#182) |
+| Eigene Regel, Ausdrucksbaum, Gedächtnis | regola propria, albero di espressione, memoria | |
+| Überanpassung, Test ausserhalb der Stichprobe | sovradattamento, test fuori campione | |
 | Startrate | tasso iniziale | |
 | Untergrenze, Obergrenze | limite inferiore, limite superiore | |
 | 3-Topf-Strategie, Topf | strategia a 3 comparti, comparto | Topf 1/2/3: comparto 1/2/3; T1: C1 |

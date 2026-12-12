@@ -257,7 +257,10 @@ Texte, die bei der Umsetzung nachzuführen sind:
   `flows.spendingFactor`: bei Strategien mit Entnahmerate Unter- und Obergrenze mal Faktor (ganze Prozent), bei
   geplanten Ausgaben die Ausgaben ohne Wohnanteil mal Faktor. Die Simulation rechnet den Faktor gleich (bei Entnahmerate nur
   auf die Grenzen, nicht auf die Lebenshaltung vor der Pensionierung, #362), die übernommene Planung rechnet also wie die Variante. Jede Antwort von `plan_set`, `plan_apply` und `plan_save`
-  nennt die Änderungen zusätzlich in den Worten der App (`changes[].text`, z. B. «Untergrenze: 95 % → 81 %»); die
+  nennt die Änderungen zusätzlich in den Worten der App (`changes[].text`, z. B. «Untergrenze: 95 % → 81 %»; #328:
+  Parameter einer eigenen Regel «Eigene Regel: Parameter rate: 0.04 → 0.037», mit bis zu 6 Nachkommastellen); die
+  eigene Regel (`withdrawal.custom`, #323) steht seit #328 nicht mehr in `HIDDEN`, weil der Editor sie nur lesend
+  zeigt, und `plan_apply` übernimmt eine Variante von `cma` mit allen Parametern; die
   Anweisungen verlangen, sie dem Nutzer so zu nennen. `evaluate` liefert dazu bei jeder Variante, die ein solches
   Feld setzt (auch über `set`), `inAppTerms.changes`: die Änderungen, die `plan_apply` machen würde, aus derselben
   Funktion (`edit::takeover`), oder `inAppTerms.refused` mit dem Grund. Anweisungen, Beschreibung von `evaluate` und

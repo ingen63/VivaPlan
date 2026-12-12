@@ -221,6 +221,14 @@ Every **finished** optimization and every strategy comparison is stored automati
 - **When you open a plan**, the section “Optimization” shows the newest saved result that matches exactly this state of the plan.
 - An optimization cannot be **compared** with simulations: when marked it can be deleted, “Compare” leaves it out.
 
+## @o-ai Optimizing with AI
+Keywords: AI, Claude, evaluate, cma, own rule, overfitting, holdout, test outside the sample, plan_apply
+
+With a connected AI ([Connecting AI programs](#ref-mcp)) questions can be computed that the optimization of the app does not ask: design an [own rule](#f-wd-custom) and search its parameters, vary many quantities at once (search `cma` up to 30 continuous dimensions) or weights with a fixed sum. The AI computes with `evaluate` on your computer; the [catalog for AIs](#ref-describe) gives it templates and examples.
+
+- **Taking over:** The AI takes over a variant with `plan_apply` into the working copy, with all parameters, and names every change in the words of the app (for example `Own rule: parameter rate: 0.04 → 0.037`). Only `plan_save` writes a file; open it in the app to see the changed plan, an own rule as a formula under “Withdrawal strategy”.
+- **Limit of overfitting:** The more parameters and variants the search checks, the more likely it finds a rule that only fits the computed paths. The confirmation on independent paths reduces this; with returns from a time series, `holdout` separates the years of the search from the years of the confirmation (test outside the sample). Even then the result only shows what would have worked in the models and in the past. Prefer simple rules with few parameters, check the result with another return source and read the [pitfalls](#o-pitfalls).
+
 ## @o-pitfalls Pitfalls of the optimization
 Keywords: over-optimization, robustness, model risk, cross-check, warning
 

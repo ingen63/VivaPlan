@@ -191,7 +191,7 @@ Nel primo gennaio dopo il pensionamento il prelievo dell’anno precedente è il
 ## @f-wd-custom Regola propria
 Parole chiave: regola propria, custom, albero di espressione, formula, IA, parametro
 
-Con la strategia **«Regola propria»**, una regola del file di progetto o dell’IA collegata stabilisce il prelievo annuo. L’app non mostra ancora la regola. La regola non è una formula come testo, ma un **albero di espressione** in JSON (`withdrawal.custom`) con parametri denominati:
+Con la strategia **«Regola propria»**, una regola del file di progetto o dell’IA collegata stabilisce il prelievo annuo. Nell’editor la scheda «Regola propria» mostra gli alberi come **formula**, per esempio `max($least × planned, $rate × liquid)`, e i parametri in una tabella, **in sola lettura**: la regola si modifica con l’IA collegata o nel file di progetto. La strategia è selezionabile solo quando il piano contiene una regola. La regola non è una formula come testo, ma un **albero di espressione** in JSON (`withdrawal.custom`) con parametri denominati:
 
 > `{ "params": { "rate": 0.04 }, "budget": { "mul": ["$rate", "liquid"] } }` corrisponde al [tasso fisso](#f-wd-fixed_rate) del 4 %.
 

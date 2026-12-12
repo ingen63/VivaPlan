@@ -365,15 +365,18 @@ onLanguage(() => STRATS = [
   ["guardrails", tr("strat.guardrails"), tr("strat.guardrailsDesc"), true],
   ["fixed_rate", tr("strat.fixedRate"), tr("strat.fixedRateDesc"), true],
   ["vpw", tr("strat.vpw"), tr("strat.vpwDesc"), true],
-  ["endowment", tr("strat.endowment"), tr("strat.endowmentDesc"), true]
+  ["endowment", tr("strat.endowment"), tr("strat.endowmentDesc"), true],
+  // #328/AK1: selectable once the plan has a rule (from the AI or the file, #323)
+  ["custom", tr("strat.custom"), tr("strat.customDesc"), w => !!w.custom]
 ]);
 /** #119: Abbreviation of each strategy (3 buckets with guardrails separately) for the name of a saved result. */
 let STRAT_SHORT;
-onLanguage(() => STRAT_SHORT = { standard: tr("strat.standard"), three_buckets: tr("strat.bucketsShort"), three_buckets_guardrails: tr("strat.bucketsGuardShort"), guardrails: tr("strat.guardrails"), fixed_rate: tr("strat.fixedRateShort"), vpw: "VPW", endowment: tr("strat.endowmentShort") });
+onLanguage(() => STRAT_SHORT = { standard: tr("strat.standard"), three_buckets: tr("strat.bucketsShort"), three_buckets_guardrails: tr("strat.bucketsGuardShort"), guardrails: tr("strat.guardrails"), fixed_rate: tr("strat.fixedRateShort"), vpw: "VPW", endowment: tr("strat.endowmentShort"), custom: tr("strat.custom") });
 R.withdrawal = () => {
   const w = state.withdrawal;
+  const strats = STRATS.map(([k, t, d, can]) => [k, t, d, typeof can === "function" ? can(w) : can]);
   return `<h2>${tr("section.withdrawal")}</h2><p class="lead">${tr("withdrawal.intro")}</p>
-  <div class="card"><div class="choices">${STRATS.map(([k, t, d, ok]) => `<div class="choice ${k === w.strategy ? "on" : ""} ${ok ? "" : "off"}" ${ok ? `data-action="set" data-path="withdrawal.strategy" data-value="${k}"` : ""}><b>${t}</b><small>${d}</small></div>`).join("")}</div></div>
+  <div class="card"><div class="choices">${strats.map(([k, t, d, ok]) => `<div class="choice ${k === w.strategy ? "on" : ""} ${ok ? "" : "off"}" ${ok ? `data-action="set" data-path="withdrawal.strategy" data-value="${k}"` : ""}><b>${t}</b><small>${d}</small></div>`).join("")}</div></div>
   ${w.strategy === "three_buckets" ? `<div class="card"><h3>${tr("withdrawal.buckets")}</h3><div class="grid3">${F("withdrawal.buckets.cashYears", tr("withdrawal.bucket1"), "years")}${F("withdrawal.buckets.bondYears", tr("withdrawal.bucket2"), "years")}${F("withdrawal.buckets.refillThreshold", tr("withdrawal.sellRule"), "pct")}${F("withdrawal.buckets.reserveMonths", tr("withdrawal.reserveIntra"), "months")}</div>
     <div class="buckets">
       <div class="bucket"><div class="bn">${tr("withdrawal.bucket1")}</div><div class="bv">${C("bucket", "cash")}</div><div class="bar" style="background:var(--c3)"></div></div>
@@ -394,6 +397,7 @@ R.withdrawal = () => {
     : w.strategy === "endowment" ? `<div class="card"><h3>${tr("strat.endowment")} <span class="sub">${tr("withdrawal.yale")}</span></h3><div class="grid2">${F("withdrawal.endowment.rate", tr("withdrawal.targetRate"), "pct")}${F("withdrawal.endowment.smoothing", tr("withdrawal.weight"), "pct")}</div>
       <p class="hint">${C("wdinit")}</p>
       <p class="hint">${tr("withdrawal.endowmentHint")}</p></div>${WithdrawalLimits()}`
+    : w.strategy === "custom" ? CustomRuleCard(w.custom) + WithdrawalLimits()
     : `<div class="card"><h3>${tr("strat.standard")}</h3>${Series("wealth.reserveMonths", tr("withdrawal.reserve"), "months", tr("withdrawal.reserveHint"))}
       <p class="hint">${tr("withdrawal.stockShareHint", { fixedReserveMonths: FIXED_RESERVE_MONTHS })}</p></div>`}`;
 };
@@ -407,6 +411,40 @@ function GuardrailsCard() {
       ${F("withdrawal.guardrails.upper", tr("guardrails.upper"), "pct")}${F("withdrawal.guardrails.lower", tr("guardrails.lower"), "pct")}</div>
       <p class="hint">${C("wdinit")}</p>
       <p class="hint">${tr("guardrails.hint")}</p></div>`;
+}
+/** #328/AK1: the own rule (#323) read-only: the trees as formulas, the parameters as a table. */
+function CustomRuleCard(c = {}) {
+  const tree = (key, label) => `<div class="field formula"><span>${label}</span><code data-path="withdrawal.custom.${key}">${esc(exprText(c[key]))}</code></div>`;
+  const params = Object.entries(c.params ?? {});
+  const table = `<table class="tbl" data-path="withdrawal.custom.params"><tr><th>${tr("customRule.param")}</th><th>${tr("customRule.value")}</th></tr>
+      ${params.map(([k, v]) => `<tr><td><code>$${esc(k)}</code></td><td>${esc(typeof v === "number" ? fmtNum(v, 6) : v)}</td></tr>`).join("")}</table>`;
+  return `<div class="card" id="custom-rule"><h3>${tr("strat.custom")} <span class="sub">${tr("customRule.readOnly")}</span></h3>
+    ${tree("budget", tr("customRule.budget"))}${c.memory != null ? tree("memory", tr("customRule.memory")) : ""}
+    ${params.length ? table : `<p class="hint">${tr("customRule.noParams")}</p>`}
+    <p class="hint">${tr("customRule.hint")}</p></div>`;
+}
+/** #328/AK1: binary operators of a tree: precedence and sign (`and`/`or` as a word of the language). */
+const EXPR_INFIX = { or: [1, "customRule.or"], and: [2, "customRule.and"], gt: [3, ">"], ge: [3, "≥"], lt: [3, "<"], le: [3, "≤"],
+  add: [4, "+"], sub: [4, "−"], mul: [5, "×"], div: [5, "÷"], pow: [7, "^"] };
+/** #328/AK1: precedence an argument `i` of the binary operator `op` (precedence `p`) needs to go without parentheses. */
+const exprLevel = (op, p, i) => p === 3 ? p + 1 : (op === "sub" || op === "div") && i > 0 ? p + 1 : op === "pow" && i === 0 ? p + 1 : p;
+/** #328/AK1: a tree of #323 as a formula: numbers in Swiss format, variables and `$parameters` as written, binary
+ *  operators infix with parentheses only where needed, the others as functions (`max(a, b)`, `wenn(c, a, b)`). */
+function exprText(n, outer = 0) {
+  const wrap = (p, s) => p < outer ? `(${s})` : s;
+  if (typeof n === "number") return n < 0 && outer > 0 ? `(${fmtNum(n, 6)})` : fmtNum(n, 6);
+  if (typeof n === "string") return n;
+  const [op, raw] = n && typeof n === "object" ? Object.entries(n)[0] ?? [] : [];
+  if (!op) return "?";
+  const a = Array.isArray(raw) ? raw : [raw];
+  if (EXPR_INFIX[op]) {
+    const [p, sym] = EXPR_INFIX[op], s = sym.includes(".") ? tr(sym) : sym;
+    return wrap(p, a.map((x, i) => exprText(x, exprLevel(op, p, i))).join(` ${s} `));
+  }
+  if (op === "neg") return wrap(6, `−${exprText(a[0], 6)}`);
+  if (op === "not") return wrap(3, `${tr("customRule.not")} ${exprText(a[0], 4)}`);
+  if (op === "abs") return `|${exprText(a[0])}|`;
+  return `${op === "if" ? tr("customRule.if") : op}(${a.map(x => exprText(x)).join(", ")})`;
 }
 function WithdrawalLimits() {
   return `<div class="card"><h3>${tr("limits.title")} <span class="sub">${tr("limits.hint")}</span></h3><div class="grid2">${F("withdrawal.floor", tr("limits.lower"), "pct")}${F("withdrawal.ceiling", tr("limits.upper"), "pct")}</div>
