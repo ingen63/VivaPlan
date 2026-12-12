@@ -101,14 +101,19 @@ fn issue_383_ak1_ak4_ak5_locate() {
     std::fs::create_dir(&empty).unwrap();
     let in_b = fake_app(&b);
     let (place_a, run_a) = fake_place(&a);
-    let (place_b, _) = fake_place(&b);
-    let places = [empty.join("VivaPlan.app"), place_a, place_b];
+    let (place_b, run_b) = fake_place(&b);
+    let places = [empty.join("VivaPlan.app"), place_a, place_b.clone()];
     assert_eq!(locate(None, &places), Ok(run_a.clone()));
     assert_eq!(locate(Some(b.to_str().unwrap()), &places), Ok(in_b.clone()));
     let bundle = b.join("VivaPlan.app");
     assert_eq!(locate(Some(bundle.to_str().unwrap()), &places), Ok(in_b.clone()));
-    let macos = in_b.parent().unwrap();
-    assert_eq!(locate(Some(macos.to_str().unwrap()), &[]), Ok(in_b.clone()));
+    // A folder with the program itself: `Contents/MacOS`, on Windows the installation folder with `vivaplan.exe` (#321).
+    let (folder, program) = if cfg!(windows) {
+        (place_b, run_b)
+    } else {
+        (in_b.parent().unwrap().to_path_buf(), in_b.clone())
+    };
+    assert_eq!(locate(Some(folder.to_str().unwrap()), &[]), Ok(program));
     let wrong = locate(Some(empty.to_str().unwrap()), &places).unwrap_err();
     assert_eq!(wrong, wrong_folder(empty.to_str().unwrap()));
     assert!(wrong.starts_with(&format!("No VivaPlan app in the given folder: {}", empty.display())));

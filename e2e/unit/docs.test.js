@@ -105,9 +105,9 @@ test("#267/AK1, #267/AK3, #267/AK4: the four README have the same structure and 
 
 test("README: the package table links the files of one release, the same in all four README", () => {
   // Direct downloads (no issue, decision of the user 30.11.2026): one version per README, the file names carry it,
-  // all six packages; the version is raised with the release (docs/ENTWICKLUNG.md, release step 5).
+  // all seven packages (the .mcpb for Windows since #321); the version is raised with the release (docs/ENTWICKLUNG.md, release step 5).
   const pattern = /https:\/\/github\.com\/ingen63\/VivaPlan\/releases\/download\/v([^/]+)\/VivaPlan_([^_]+)_([^)\s]+)/g;
-  const suffixes = ["aarch64.dmg", "x64_de-DE.msi", "x64-setup.exe", "amd64.deb", "amd64.AppImage", "aarch64.mcpb"];
+  const suffixes = ["aarch64.dmg", "x64_de-DE.msi", "x64-setup.exe", "amd64.deb", "amd64.AppImage", "aarch64.mcpb", "x64.mcpb"];
   const versions = new Set();
   for (const f of READMES) {
     const links = [...fs.readFileSync(f, "utf8").matchAll(pattern)];
