@@ -71,6 +71,7 @@ impl Simulator {
             buckets: (plan.withdrawal.strategy == Strategy::ThreeBuckets)
                 .then(|| plan.withdrawal.buckets.clone().unwrap_or_default()),
             dynamic,
+            custom: compile_custom(&plan.withdrawal),
         })
     }
 }
@@ -152,6 +153,12 @@ fn reject_errors(plan: &Plan) -> Result<()> {
     }
 }
 
+/// #323: Trees of the own rule if it is the strategy (a plan with errors in them does not get here).
+fn compile_custom(w: &crate::model::Withdrawal) -> Option<crate::custom::Rule> {
+    let rule = w.custom.as_ref().filter(|_| w.strategy == Strategy::Custom)?;
+    crate::custom::compile(rule, "withdrawal.custom").ok()
+}
+
 /// Spending rule of the withdrawal strategy (fixed rate, guardrails, VPW, endowment) with floor and ceiling.
 fn compile_dynamic(w: &crate::model::Withdrawal, factor: f64) -> Option<Dynamic> {
     let rule = match w.strategy {
@@ -182,6 +189,7 @@ fn compile_dynamic(w: &crate::model::Withdrawal, factor: f64) -> Option<Dynamic>
                 smoothing: e.smoothing,
             })
         }
+        Strategy::Custom => Some(Rule::Custom),
         _ => None,
     };
     rule.map(|rule| Dynamic {

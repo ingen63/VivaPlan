@@ -10,9 +10,10 @@ pub(super) fn check(cx: &Ctx, v: &mut Issues, retire: Option<YearMonth>) {
     match w.strategy {
         Strategy::Standard => {}
         Strategy::ThreeBuckets => check_buckets(v, w, retire),
-        Strategy::FixedRate | Strategy::Guardrails | Strategy::Vpw | Strategy::Endowment => {
+        Strategy::FixedRate | Strategy::Guardrails | Strategy::Vpw | Strategy::Endowment | Strategy::Custom => {
             match w.strategy {
                 Strategy::FixedRate => check_fixed_rate(v, w),
+                Strategy::Custom => check_custom(v, w),
                 Strategy::Vpw => check_vpw(cx, v, retire),
                 Strategy::Endowment => check_endowment(v, w),
                 _ => check_guardrails(v, w),
@@ -76,6 +77,19 @@ fn check_vpw(cx: &Ctx, v: &mut Issues, retire: Option<YearMonth>) {
                 age = (age * 10.0).floor() / 10.0
             ),
         );
+    }
+}
+
+/// #323: The own rule: every problem of its trees at the path of the node.
+fn check_custom(v: &mut Issues, w: &Withdrawal) {
+    let Some(rule) = &w.custom else {
+        v.err_at("withdrawal", "withdrawal.custom", msg!(custom_rule_missing));
+        return;
+    };
+    if let Err(problems) = crate::custom::compile(rule, "withdrawal.custom") {
+        for p in problems {
+            v.err_at("withdrawal", p.path, p.message);
+        }
     }
 }
 

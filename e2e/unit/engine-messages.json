@@ -2556,6 +2556,296 @@
     "text": "A characteristic curve needs at least one support point"
   },
   {
+    "code": "expr_invalid_node",
+    "params": {
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "valid": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: not a valid node; allowed are a number, a variable, a parameter “$name” or an object with one operator and the list of its arguments (operators: {valid})",
+    "text": "Person 2: not a valid node; allowed are a number, a variable, a parameter “$name” or an object with one operator and the list of its arguments (operators: Person 2)"
+  },
+  {
+    "code": "expr_unknown_name",
+    "params": {
+      "kind": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "name": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "valid": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: unknown {kind} “{name}”; valid: {valid}",
+    "text": "Person 2: unknown Person 2 “Person 2”; valid: Person 2"
+  },
+  {
+    "code": "expr_unknown_name_similar",
+    "params": {
+      "kind": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "name": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "similar": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "valid": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: unknown {kind} “{name}”, did you mean “{similar}”? Valid: {valid}",
+    "text": "Person 2: unknown Person 2 “Person 2”, did you mean “Person 2”? Valid: Person 2"
+  },
+  {
+    "code": "expr_kind_variable",
+    "params": {},
+    "template": "variable",
+    "text": "variable"
+  },
+  {
+    "code": "expr_kind_parameter",
+    "params": {},
+    "template": "parameter",
+    "text": "parameter"
+  },
+  {
+    "code": "expr_kind_operator",
+    "params": {},
+    "template": "operator",
+    "text": "operator"
+  },
+  {
+    "code": "expr_arity",
+    "params": {
+      "count": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "expected": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "op": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: “{op}” takes {expected} arguments, not {count}",
+    "text": "Person 2: “Person 2” takes Person 2 arguments, not Person 2"
+  },
+  {
+    "code": "expr_arity_min",
+    "params": {
+      "count": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "expected": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "op": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: “{op}” takes at least {expected} arguments, not {count}",
+    "text": "Person 2: “Person 2” takes at least Person 2 arguments, not Person 2"
+  },
+  {
+    "code": "expr_too_deep",
+    "params": {
+      "max": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: the tree is deeper than {max} levels",
+    "text": "Person 2: the tree is deeper than Person 2 levels"
+  },
+  {
+    "code": "expr_too_many_nodes",
+    "params": {
+      "count": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "max": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: the rule has {count} nodes, at most {max} are allowed",
+    "text": "Person 2: the rule has Person 2 nodes, at most Person 2 are allowed"
+  },
+  {
+    "code": "expr_too_many_params",
+    "params": {
+      "count": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "max": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: {count} parameters, at most {max} are allowed",
+    "text": "Person 2: Person 2 parameters, at most Person 2 are allowed"
+  },
+  {
+    "code": "expr_param_name",
+    "params": {
+      "name": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      },
+      "path": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{path}: “{name}” is not a valid parameter name (letters, digits and _, starting with a letter)",
+    "text": "Person 2: “Person 2” is not a valid parameter name (letters, digits and _, starting with a letter)"
+  },
+  {
+    "code": "custom_rule_missing",
+    "params": {},
+    "template": "Strategy “Own rule”: the rule is missing (withdrawal.custom with the tree “budget”)",
+    "text": "Strategy “Own rule”: the rule is missing (withdrawal.custom with the tree “budget”)"
+  },
+  {
     "code": "format_unknown",
     "params": {
       "format": {
@@ -4187,6 +4477,12 @@
     "text": "Endowment"
   },
   {
+    "code": "opt_strategy_custom",
+    "params": {},
+    "template": "Own rule",
+    "text": "Own rule"
+  },
+  {
     "code": "opt_param_stock_share",
     "params": {},
     "template": "Stock allocation",
@@ -5806,6 +6102,21 @@
     },
     "template": "Withdrawal strategy applied after {reasons}",
     "text": "Withdrawal strategy applied after Person 2"
+  },
+  {
+    "code": "event_custom_not_finite",
+    "params": {
+      "amount": 12345.678,
+      "currency": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "Own rule: the result is not a finite number; the withdrawal stays at {amount:fix0} {currency} per year",
+    "text": "Own rule: the result is not a finite number; the withdrawal stays at 12346 Person 2 per year"
   },
   {
     "code": "event_depleted",

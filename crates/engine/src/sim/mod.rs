@@ -340,6 +340,8 @@ enum Rule {
         rate: f64,
         smoothing: f64,
     },
+    /// #323: Own rule (the trees in `Simulator::custom`).
+    Custom,
 }
 
 /// Share of wealth that uses it up evenly in `years` years at real return `r`.
@@ -420,6 +422,8 @@ pub struct Simulator {
     /// 3-bucket strategy from retirement.
     buckets: Option<Buckets>,
     dynamic: Option<Dynamic>,
+    /// #323: Trees of the own rule (strategy «Eigene Regel»).
+    custom: Option<crate::custom::Rule>,
 }
 
 /// #319: Tax rules of the plan, compiled (part of [`Simulator`]).
@@ -462,13 +466,18 @@ struct CareHomes {
 }
 
 impl Simulator {
-    /// #218: fills `need_rest` if the stock share is a curve over `fundedRatio` (sum from the back).
+    /// #218: fills `need_rest` if the stock share is a curve over `fundedRatio` (#323: or the own rule reads it; sum
+    /// from the back).
     fn with_need_rest(mut self) -> Self {
-        if self
+        let curve = self
             .share_curve
             .as_ref()
-            .is_some_and(|c| c.input == StateInput::FundedRatio)
-        {
+            .is_some_and(|c| c.input == StateInput::FundedRatio);
+        let rule = self
+            .custom
+            .as_ref()
+            .is_some_and(|r| r.uses(crate::custom::Var::FundedRatio));
+        if curve || rule {
             let mut rest = vec![0.0; self.months + 1];
             for k in (0..self.months).rev() {
                 let m = self.start.plus(k as i32);
@@ -590,6 +599,15 @@ impl Simulator {
         } else {
             a.contribution_m
         }
+    }
+
+    /// #323: The own rule reads a state variable that needs the tracker (withdrawals of the last 12 months, highest
+    /// stock level so far).
+    fn custom_tracks(&self) -> bool {
+        use crate::custom::Var;
+        self.custom
+            .as_ref()
+            .is_some_and(|r| r.uses(Var::WithdrawalRate) || r.uses(Var::Drawdown))
     }
 
     pub fn age_at(&self, m: YearMonth) -> f64 {

@@ -256,8 +256,14 @@ Einstellungen ergeben immer gleiche Ergebnisse.
 - **Guardrails** (Guyton-Klinger): Startrate mit Leitplanken, die die Ausgaben kürzen oder erhöhen.
 - **VPW** (variable Prozententnahme): so viel, dass das Vermögen bis zu einem Planungsalter reicht.
 - **Endowment** (Yale/Tobin): geglättete Entnahme.
+- **Eigene Regel** (#323): die Ausgaben als Rechenbaum aus Zahlen, Variablen (Alter, Vermögen, Entnahmerate,
+  Deckungsgrad, Aktienrendite der letzten 12 Monate, Drawdown, Teuerung, Vorjahr, Startwert, Restjahre u. a.),
+  Parametern und Operatoren, als strukturiertes JSON ohne Formeltext und ohne Skripte. Neu berechnet beim Start der
+  Entnahme und jeden Januar, mit einem frei verwendbaren Gedächtniswert. Die Prüfung nennt bei Fehlern den Knoten,
+  den Grund und die gültigen Werte. Vorlagen für die vier Strategien liegen in `crates/engine/assets/rules/`. Bis
+  #328 lässt sich die Regel nur über die angebundene KI oder die Planungsdatei eintragen, nicht in der App.
 
-Bei den vier letzten (und bei 3-Topf mit Guardrails) folgen die Ausgaben dem Vermögen; eine Unter- und Obergrenze der
+Bei den fünf letzten (und bei 3-Topf mit Guardrails) folgen die Ausgaben dem Vermögen; eine Unter- und Obergrenze der
 Lebenshaltung begrenzt die Schwankung. Die Grenzen sind Anteile der Ausgaben, wie eingetragen; mit «Ausgaben inkl. Wohnen»
 gelten sie für Lebenshaltung und tatsächliche Wohnkosten ohne Amortisation zusammen (#334, #370), die Obergrenze kürzt nie die Wohnkosten. Alle Strategien, auch «Standard», gelten ab der Pensionierung (Bezug Pensionskasse) der ersten Person; davor gilt
 nur die Cash-Regel aus «Vermögen & Anlage».

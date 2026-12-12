@@ -1,0 +1,288 @@
+{
+  "params": {
+    "initialRate": 0.05,
+    "upper": 0.2,
+    "lower": 0.2,
+    "adjust": 0.1
+  },
+  "budget": {
+    "if": [
+      {
+        "le": [
+          "yearsSinceStart",
+          0
+        ]
+      },
+      {
+        "mul": [
+          "$initialRate",
+          "liquid"
+        ]
+      },
+      {
+        "if": [
+          {
+            "le": [
+              "liquid",
+              0
+            ]
+          },
+          "prevBudget",
+          {
+            "if": [
+              {
+                "gt": [
+                  {
+                    "div": [
+                      {
+                        "if": [
+                          {
+                            "and": [
+                              {
+                                "lt": [
+                                  "stockReturn12m",
+                                  0
+                                ]
+                              },
+                              {
+                                "gt": [
+                                  {
+                                    "div": [
+                                      "prevBudget",
+                                      "liquid"
+                                    ]
+                                  },
+                                  "$initialRate"
+                                ]
+                              }
+                            ]
+                          },
+                          "prevBudget",
+                          {
+                            "mul": [
+                              "prevBudget",
+                              {
+                                "add": [
+                                  1,
+                                  "inflation"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "liquid"
+                    ]
+                  },
+                  {
+                    "mul": [
+                      "$initialRate",
+                      {
+                        "add": [
+                          1,
+                          "$upper"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "lt": [
+                              "stockReturn12m",
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "div": [
+                                  "prevBudget",
+                                  "liquid"
+                                ]
+                              },
+                              "$initialRate"
+                            ]
+                          }
+                        ]
+                      },
+                      "prevBudget",
+                      {
+                        "mul": [
+                          "prevBudget",
+                          {
+                            "add": [
+                              1,
+                              "inflation"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "sub": [
+                      1,
+                      "$adjust"
+                    ]
+                  }
+                ]
+              },
+              {
+                "if": [
+                  {
+                    "lt": [
+                      {
+                        "div": [
+                          {
+                            "if": [
+                              {
+                                "and": [
+                                  {
+                                    "lt": [
+                                      "stockReturn12m",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "gt": [
+                                      {
+                                        "div": [
+                                          "prevBudget",
+                                          "liquid"
+                                        ]
+                                      },
+                                      "$initialRate"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "prevBudget",
+                              {
+                                "mul": [
+                                  "prevBudget",
+                                  {
+                                    "add": [
+                                      1,
+                                      "inflation"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "liquid"
+                        ]
+                      },
+                      {
+                        "mul": [
+                          "$initialRate",
+                          {
+                            "sub": [
+                              1,
+                              "$lower"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "if": [
+                          {
+                            "and": [
+                              {
+                                "lt": [
+                                  "stockReturn12m",
+                                  0
+                                ]
+                              },
+                              {
+                                "gt": [
+                                  {
+                                    "div": [
+                                      "prevBudget",
+                                      "liquid"
+                                    ]
+                                  },
+                                  "$initialRate"
+                                ]
+                              }
+                            ]
+                          },
+                          "prevBudget",
+                          {
+                            "mul": [
+                              "prevBudget",
+                              {
+                                "add": [
+                                  1,
+                                  "inflation"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "add": [
+                          1,
+                          "$adjust"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "lt": [
+                              "stockReturn12m",
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "div": [
+                                  "prevBudget",
+                                  "liquid"
+                                ]
+                              },
+                              "$initialRate"
+                            ]
+                          }
+                        ]
+                      },
+                      "prevBudget",
+                      {
+                        "mul": [
+                          "prevBudget",
+                          {
+                            "add": [
+                              1,
+                              "inflation"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

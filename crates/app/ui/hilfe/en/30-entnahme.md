@@ -188,6 +188,31 @@ In the first January after retirement the previous year's withdrawal is the init
 
 **Effect:** With little smoothing, spending changes little from year to year. But it follows wealth **slowly**. If wealth falls sharply, too much is withdrawn in the short term, and this only evens out over years. Foundations and universities use this rule to achieve stable distributions.
 
+## @f-wd-custom Own rule
+Keywords: own rule, custom, expression tree, formula, AI, parameter
+
+With the strategy **“Own rule”**, a rule from the project file or from the connected AI sets the annual withdrawal. The app does not show the rule yet. The rule is not a formula as text but an **expression tree** in JSON (`withdrawal.custom`) with named parameters:
+
+> `{ "params": { "rate": 0.04 }, "budget": { "mul": ["$rate", "liquid"] } }` is the [fixed rate](#f-wd-fixed_rate) of 4 %.
+
+- **`budget`** gives the withdrawal per year from the liquid wealth (nominal, in the currency of the plan), as with the other strategies with a withdrawal rate. It is computed at the start of the withdrawal, every January and when the strategy is applied at once (inflow, sale). Then the [floor and ceiling](#f-wd-limits) apply.
+- **`memory`** (optional) gives a value that the rule reads as `memory` the next time.
+- **Nodes:** a number, a variable (text), a parameter (`"$name"`) or an operator with the list of its arguments: `add`, `mul`, `min`, `max`, `and`, `or` (at least two), `sub`, `div`, `pow`, `gt`, `ge`, `lt`, `le` (two), `neg`, `abs`, `not` (one), `clamp` (value, low, high) and `if` (condition, then, else). Comparisons give 1 or 0, every number other than 0 counts as true.
+- **Limits:** at most 32 levels, 500 nodes and 20 parameters. A result below 0 counts as 0. A result that is not a finite number (for example a division by 0) keeps the withdrawal of the previous year and appears as an event with the month.
+
+**Variables:**
+
+- `age`, `liquidReal`, `withdrawalRate`, `fundedRatio`, `stockReturn12m`, `drawdown`: the state variables as for the [characteristic curve](#f-curve).
+- `liquid`: liquid wealth (account, bonds, stocks) without sale proceeds reserved for a purchase, nominal, never below 0.
+- `planned`: planned living expenses per year (month × 12), nominal.
+- `prevBudget`: withdrawal computed last time; 0 at the start.
+- `initialBudget`, `initialRate`: withdrawal at the start and its share of the liquid wealth; 0 at the start itself.
+- `inflation`: inflation since the withdrawal was last set (in January the last 12 months, the first January since the start of the withdrawal, 0 when applied during the year).
+- `yearsLeft`: years until the end of the plan. `yearsSinceStart`: years since the start of the withdrawal (0 at the start).
+- `memory`: value of the tree `memory` from last time, at first 0.
+
+The check reports unknown names, a wrong number of arguments and exceeded limits with the address of the node, for example `withdrawal.custom.budget.max[1]`, and for typing errors the most similar name. Fixed rate, VPW, endowment and guardrails can be rebuilt as trees and give the same values.
+
 ## @f-wd-limits Limits on living expenses
 Keywords: floor, ceiling, lower limit, upper limit, minimum spending
 

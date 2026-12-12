@@ -209,6 +209,9 @@ pub enum OptStrategy {
     FixedRate,
     Vpw,
     Endowment,
+    /// #323: Own rule; only as the plan's own strategy (reference), not optimized here (its parameters vary with
+    /// `evaluate`).
+    Custom,
 }
 
 impl OptStrategy {
@@ -223,6 +226,7 @@ impl OptStrategy {
             Strategy::FixedRate => OptStrategy::FixedRate,
             Strategy::Vpw => OptStrategy::Vpw,
             Strategy::Endowment => OptStrategy::Endowment,
+            Strategy::Custom => OptStrategy::Custom,
         }
     }
 }
@@ -237,6 +241,7 @@ pub fn strategy_name(s: OptStrategy) -> Message {
         OptStrategy::FixedRate => msg!(opt_strategy_fixed_rate),
         OptStrategy::Vpw => msg!(opt_strategy_vpw),
         OptStrategy::Endowment => msg!(opt_strategy_endowment),
+        OptStrategy::Custom => msg!(opt_strategy_custom),
     }
 }
 
@@ -249,6 +254,7 @@ pub fn strategy_key(s: OptStrategy) -> &'static str {
         OptStrategy::FixedRate => "fixed_rate",
         OptStrategy::Vpw => "vpw",
         OptStrategy::Endowment => "endowment",
+        OptStrategy::Custom => "custom",
     }
 }
 
@@ -320,6 +326,7 @@ pub fn param_defs(s: OptStrategy) -> Vec<ParamDef> {
             ceiling,
         ],
         OptStrategy::ThreeBuckets => bucket_defs().to_vec(),
+        OptStrategy::Custom => vec![STOCK_SHARE, floor, ceiling],
         // #6: Buckets and guardrails; lower guardrail and adjustment are fixed by default.
         OptStrategy::ThreeBucketsGuardrails => {
             let mut v = bucket_defs().to_vec();

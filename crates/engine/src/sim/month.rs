@@ -101,7 +101,7 @@ impl<'a> Run<'a> {
         }
         // Order within the month: inflows, purchases/sales (above), then the strategy; once per month, also in January.
         self.apply_now = !self.apply_reasons.is_empty();
-        self.cash_flows(m, &mut f);
+        self.cash_flows(k, m, &mut f);
         self.returns(k, m);
         self.pension_fund(m);
         self.taxes(k, m, &mut f);
@@ -273,7 +273,7 @@ impl<'a> Run<'a> {
 
     /// Cash flows: income, pensions, inflows minus living costs, housing costs, care home costs and the pillar 3a
     /// contribution → cash.
-    fn cash_flows(&mut self, m: YearMonth, f: &mut MonthFlows) {
+    fn cash_flows(&mut self, k: usize, m: YearMonth, f: &mut MonthFlows) {
         let s = self.s;
         f.earned = s.earned(m, self.infl_idx);
         f.pk_pension = self.pk_pension();
@@ -287,7 +287,7 @@ impl<'a> Run<'a> {
         // #6/#47: The spending rule applies from the retirement of the first person.
         (f.living, f.at_floor) = match s.dynamic {
             Some(d) if self.any_retired() => {
-                self.update_budget(&d, m);
+                self.update_budget(&d, m, k);
                 // #370: the limits count the housing costs paid without amortization
                 let housing_paid = (f.prop_cost - self.month_amort_paid).max(0.0);
                 self.rule_living_bound(&d, m, f.income, f.prop_cost + f.p3a_in + f.care, housing_paid)

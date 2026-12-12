@@ -1,0 +1,50 @@
+{
+  "params": {
+    "rate": 0.04,
+    "smoothing": 0.3
+  },
+  "budget": {
+    "if": [
+      {
+        "gt": [
+          "yearsSinceStart",
+          0
+        ]
+      },
+      {
+        "add": [
+          {
+            "mul": [
+              {
+                "sub": [
+                  1,
+                  "$smoothing"
+                ]
+              },
+              "prevBudget",
+              {
+                "add": [
+                  1,
+                  "inflation"
+                ]
+              }
+            ]
+          },
+          {
+            "mul": [
+              "$smoothing",
+              "$rate",
+              "liquid"
+            ]
+          }
+        ]
+      },
+      {
+        "mul": [
+          "$rate",
+          "liquid"
+        ]
+      }
+    ]
+  }
+}

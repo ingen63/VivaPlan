@@ -133,6 +133,20 @@ pub const HIDDEN: &[HiddenField] = &[
         None,
     ),
     field(
+        "withdrawal.custom.budget",
+        Purpose::NoInput,
+        "#323: tree of the own rule (strategy «Eigene Regel»), from the file or the AI; the app shows it with #328.",
+        Some("withdrawal.strategy"),
+        None,
+    ),
+    field(
+        "withdrawal.custom.memory",
+        Purpose::NoInput,
+        "#323: tree of the value kept for the next year of the own rule, from the file or the AI; the app shows it with #328.",
+        Some("withdrawal.strategy"),
+        None,
+    ),
+    field(
         "returns.saronSeries",
         Purpose::NoInput,
         "Series of the SARON (library file); no input in the app.",
@@ -324,7 +338,7 @@ pub fn translate_spending_factor(plan: &Value, f: f64) -> Result<Translation, Me
     let w = &p.withdrawal;
     let rate = matches!(
         w.strategy,
-        Strategy::Guardrails | Strategy::FixedRate | Strategy::Vpw | Strategy::Endowment
+        Strategy::Guardrails | Strategy::FixedRate | Strategy::Vpw | Strategy::Endowment | Strategy::Custom
     ) || w.buckets_with_guardrails();
     if rate {
         let mut any = false;

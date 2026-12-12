@@ -17,6 +17,9 @@ pub struct Withdrawal {
     pub vpw: Option<Vpw>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub endowment: Option<Endowment>,
+    /// #323: Own rule of the strategy «Eigene Regel» (`custom`): expression trees with named parameters.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom: Option<CustomRule>,
     /// Floor of the living costs (share of the planned spending, 0 = none); strategies with a withdrawal rate. #334:
     /// With spending including housing a share of the spending including housing, as entered: living plus the actual
     /// housing costs of the month.
@@ -106,6 +109,25 @@ impl Default for Endowment {
     }
 }
 
+/// #323: Own spending rule: `budget` gives the annual withdrawal from the liquid wealth (nominal, currency of the
+/// plan), like the other strategies with a withdrawal rate; computed at the start of the withdrawal, every January and
+/// when the strategy is applied at once. `memory` (optional) gives a value that the next computation reads as the
+/// variable `memory`. Trees as described in [`crate::expr`]; variables in [`crate::custom::VARS`].
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct CustomRule {
+    /// Named parameters of the trees (`"$name"` in a tree), at most 20.
+    #[serde(default)]
+    pub params: std::collections::BTreeMap<String, f64>,
+    /// Tree of the annual withdrawal.
+    #[schemars(schema_with = "crate::custom::schema")]
+    pub budget: serde_json::Value,
+    /// Tree of the value kept for the next year (variable `memory`, at first 0).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(schema_with = "crate::custom::schema_opt")]
+    pub memory: Option<serde_json::Value>,
+}
+
 /// 3-bucket strategy from retirement. Targets in years of uncovered spending (spending − income).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -187,4 +209,6 @@ pub enum Strategy {
     Vpw,
     /// Endowment rule (Yale): target rate, smoothed with the spending of the previous year.
     Endowment,
+    /// #323: Own rule from expression trees (`withdrawal.custom`).
+    Custom,
 }

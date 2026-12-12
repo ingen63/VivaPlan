@@ -163,6 +163,7 @@ pub const LABELS: &[(&str, &str, &[&str])] = &[
         "endowment",
         &["strat.endowment", "strat.endowmentShort"],
     ),
+    ("withdrawal.strategy", "custom", &["strat.custom"]),
     ("withdrawal.buckets.spending", "planned", &["withdrawal.asPlanned"]),
     (
         "withdrawal.buckets.spending",

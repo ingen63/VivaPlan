@@ -112,7 +112,7 @@ fn issue_401_ak2_messages_of_evaluate_unchanged() {
             ("experiment_objective_form", "objective: the objective needs exactly one of “maximize”, “minimize”, “weighted” or “score”"),
         ],
         &[
-            ("experiment_invalid", "vary[0].values[1]: “withdrawal.strategy”: \"sometimes\" does not fit, expected \"endowment\", \"fixed_rate\", \"guardrails\", \"standard\", \"three_buckets\", \"vpw\""),
+            ("experiment_invalid", "vary[0].values[1]: “withdrawal.strategy”: \"sometimes\" does not fit, expected \"custom\", \"endowment\", \"fixed_rate\", \"guardrails\", \"standard\", \"three_buckets\", \"vpw\""),
             ("metric_invalid", "Metric x: Unknown time reference “nowhere”"),
         ],
         &[

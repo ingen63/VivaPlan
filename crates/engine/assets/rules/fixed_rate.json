@@ -1,0 +1,11 @@
+{
+  "params": {
+    "rate": 0.04
+  },
+  "budget": {
+    "mul": [
+      "$rate",
+      "liquid"
+    ]
+  }
+}

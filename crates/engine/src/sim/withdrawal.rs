@@ -8,7 +8,11 @@ impl<'a> Run<'a> {
     /// month (start of the simulation).
     pub(super) fn stock_share(&mut self, m: YearMonth, k: usize, first: f64) -> f64 {
         let s = self.s;
-        let (Some(c), Some(mut t)) = (&s.share_curve, self.share.take()) else {
+        // #323: the tracker may also serve the own rule: take it only for a curve
+        let Some(c) = &s.share_curve else {
+            return s.stock_share.at(m).clamp(0.0, 1.0);
+        };
+        let Some(mut t) = self.share.take() else {
             return s.stock_share.at(m).clamp(0.0, 1.0);
         };
         if t.due(m.year(), c.monthly) {
@@ -288,7 +292,7 @@ impl<'a> Run<'a> {
         clippy::too_many_lines,
         reason = "dispatcher: one arm per withdrawal strategy setting the annual budget"
     )]
-    pub(super) fn update_budget(&mut self, d: &Dynamic, m: YearMonth) {
+    pub(super) fn update_budget(&mut self, d: &Dynamic, m: YearMonth, k: usize) {
         // #6: Sale proceeds reserved for a purchase do not count towards the wealth of the spending rule.
         let liquid = (self.cash + self.stocks + self.bonds - self.reserved).max(0.0);
         if !self.budget_on {
@@ -302,8 +306,12 @@ impl<'a> Run<'a> {
                     real_return,
                 } => vpw_rate(real_return, horizon_age - self.s.age_at(m)),
                 Rule::Endowment { rate, .. } => rate,
+                Rule::Custom => 0.0,
             };
             self.budget = self.budget_rate0 * liquid;
+            if let Rule::Custom = d.rule {
+                self.start_custom(m, k, liquid);
+            }
             self.budget_infl_idx = self.infl_idx;
             self.event(
                 m,
@@ -329,6 +337,7 @@ impl<'a> Run<'a> {
             self.budget_infl_idx = self.infl_idx;
         }
         match d.rule {
+            Rule::Custom => self.custom_step(m, k, liquid, infl_factor - 1.0),
             Rule::Fixed { rate } => self.budget = rate * liquid,
             Rule::Vpw {
                 horizon_age,
@@ -382,5 +391,84 @@ impl<'a> Run<'a> {
                 }
             }
         }
+    }
+
+    /// #323: Start of the withdrawal with the own rule: the first annual withdrawal, its rate on `liquid`.
+    fn start_custom(&mut self, m: YearMonth, k: usize, liquid: f64) {
+        self.budget_from = m;
+        self.budget = 0.0;
+        self.custom_step(m, k, liquid, 0.0);
+        self.budget0 = self.budget;
+        self.budget_rate0 = if liquid > 0.0 { self.budget / liquid } else { 0.0 };
+    }
+
+    /// #323: Computes the own rule in month `m` (index `k`): the annual withdrawal (below 0 counts as 0) and the value
+    /// of the tree `memory`. A result that is not finite keeps the previous value and is logged as an event.
+    fn custom_step(&mut self, m: YearMonth, k: usize, liquid: f64, inflation: f64) {
+        let Some(rule) = &self.s.custom else {
+            return;
+        };
+        let vars = self.custom_vars(rule, m, k, liquid, inflation);
+        let budget = rule.budget.eval(&vars);
+        let memory = rule.memory.as_ref().map_or(self.memory, |t| t.eval(&vars));
+        if budget.is_finite() {
+            self.budget = budget.max(0.0);
+        }
+        if memory.is_finite() {
+            self.memory = memory;
+        }
+        if !budget.is_finite() || !memory.is_finite() {
+            self.event(
+                m,
+                EventKind::Withdrawal,
+                msg!(
+                    event_custom_not_finite,
+                    amount = self.budget,
+                    currency = self.s.currency
+                ),
+            );
+        }
+    }
+
+    /// #323: Values of the variables of the own rule ([`crate::custom::VARS`]); only those the rule reads.
+    fn custom_vars(
+        &mut self,
+        rule: &crate::custom::Rule,
+        m: YearMonth,
+        k: usize,
+        liquid: f64,
+        inflation: f64,
+    ) -> [f64; 15] {
+        use crate::custom::Var;
+        let mut v = [0.0; 15];
+        let states = [
+            (Var::Age, StateInput::Age),
+            (Var::LiquidReal, StateInput::LiquidReal),
+            (Var::WithdrawalRate, StateInput::WithdrawalRate),
+            (Var::FundedRatio, StateInput::FundedRatio),
+            (Var::StockReturn12m, StateInput::StockReturn12m),
+            (Var::Drawdown, StateInput::Drawdown),
+        ];
+        let had = self.share.is_some();
+        let mut t = self.share.take().unwrap_or_default();
+        for (var, input) in states {
+            if rule.uses(var) {
+                v[var as usize] = self.state_input(input, m, k, &mut t, 0.0);
+            }
+        }
+        if had {
+            self.share = Some(t);
+        }
+        let s = self.s;
+        v[Var::Liquid as usize] = liquid;
+        v[Var::Planned as usize] = s.living_at(m, self.infl_idx) * 12.0;
+        v[Var::PrevBudget as usize] = self.budget;
+        v[Var::InitialBudget as usize] = self.budget0;
+        v[Var::InitialRate as usize] = self.budget_rate0;
+        v[Var::Inflation as usize] = inflation;
+        v[Var::YearsLeft as usize] = s.months.saturating_sub(k) as f64 / 12.0;
+        v[Var::YearsSinceStart as usize] = f64::from(self.budget_from.until(m)) / 12.0;
+        v[Var::Memory as usize] = self.memory;
+        v
     }
 }

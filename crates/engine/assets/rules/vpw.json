@@ -1,0 +1,82 @@
+{
+  "params": {
+    "horizonAge": 100,
+    "realReturn": 0.02
+  },
+  "budget": {
+    "mul": [
+      {
+        "clamp": [
+          {
+            "if": [
+              {
+                "lt": [
+                  {
+                    "abs": [
+                      "$realReturn"
+                    ]
+                  },
+                  1e-09
+                ]
+              },
+              {
+                "div": [
+                  1,
+                  {
+                    "max": [
+                      {
+                        "sub": [
+                          "$horizonAge",
+                          "age"
+                        ]
+                      },
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "div": [
+                  "$realReturn",
+                  {
+                    "sub": [
+                      1,
+                      {
+                        "pow": [
+                          {
+                            "add": [
+                              1,
+                              "$realReturn"
+                            ]
+                          },
+                          {
+                            "neg": [
+                              {
+                                "max": [
+                                  {
+                                    "sub": [
+                                      "$horizonAge",
+                                      "age"
+                                    ]
+                                  },
+                                  1
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          0,
+          1
+        ]
+      },
+      "liquid"
+    ]
+  }
+}

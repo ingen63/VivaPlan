@@ -188,6 +188,31 @@ Nel primo gennaio dopo il pensionamento il prelievo dell’anno precedente è il
 
 **Effetto:** con un livellamento piccolo le spese cambiano poco da un anno all’altro. Seguono però la sostanza **lentamente**. Se la sostanza cala molto, a breve termine si preleva troppo, il che si compensa solo nel corso degli anni. Questa regola è usata da fondazioni e università per ottenere distribuzioni stabili.
 
+## @f-wd-custom Regola propria
+Parole chiave: regola propria, custom, albero di espressione, formula, IA, parametro
+
+Con la strategia **«Regola propria»**, una regola del file di progetto o dell’IA collegata stabilisce il prelievo annuo. L’app non mostra ancora la regola. La regola non è una formula come testo, ma un **albero di espressione** in JSON (`withdrawal.custom`) con parametri denominati:
+
+> `{ "params": { "rate": 0.04 }, "budget": { "mul": ["$rate", "liquid"] } }` corrisponde al [tasso fisso](#f-wd-fixed_rate) del 4 %.
+
+- **`budget`** dà il prelievo annuo dalla sostanza liquida (nominale, nella valuta del piano), come per le altre strategie con un tasso di prelievo. Viene calcolato all’inizio del prelievo, ogni gennaio e in caso di applicazione immediata (afflusso, vendita). Poi valgono il [limite inferiore e superiore](#f-wd-limits).
+- **`memory`** (facoltativo) dà un valore che la regola legge come `memory` la volta successiva.
+- **Nodi:** un numero, una variabile (testo), un parametro (`"$name"`) o un operatore con l’elenco dei suoi argomenti: `add`, `mul`, `min`, `max`, `and`, `or` (almeno due), `sub`, `div`, `pow`, `gt`, `ge`, `lt`, `le` (due), `neg`, `abs`, `not` (uno), `clamp` (valore, basso, alto) e `if` (condizione, allora, altrimenti). I confronti danno 1 o 0, ogni numero diverso da 0 conta come vero.
+- **Limiti:** al massimo 32 livelli, 500 nodi e 20 parametri. Un risultato inferiore a 0 conta come 0. Un risultato che non è un numero finito (per esempio una divisione per 0) mantiene il prelievo dell’anno precedente e appare come evento con il mese.
+
+**Variabili:**
+
+- `age`, `liquidReal`, `withdrawalRate`, `fundedRatio`, `stockReturn12m`, `drawdown`: le grandezze di stato come per la [curva caratteristica](#f-curve).
+- `liquid`: sostanza liquida (conto, obbligazioni, azioni) senza ricavi di vendita riservati per un acquisto, nominale, mai inferiore a 0.
+- `planned`: costo della vita previsto all’anno (mese × 12), nominale.
+- `prevBudget`: ultimo prelievo calcolato; 0 all’inizio.
+- `initialBudget`, `initialRate`: prelievo all’inizio e la sua quota della sostanza liquida; 0 all’inizio stesso.
+- `inflation`: rincaro dall’ultima fissazione (a gennaio gli ultimi 12 mesi, il primo gennaio dall’inizio del prelievo, 0 in caso di applicazione durante l’anno).
+- `yearsLeft`: anni fino alla fine della pianificazione. `yearsSinceStart`: anni dall’inizio del prelievo (0 all’inizio).
+- `memory`: valore dell’albero `memory` dell’ultima volta, all’inizio 0.
+
+La verifica segnala nomi sconosciuti, un numero errato di argomenti e limiti superati con l’indirizzo del nodo, per esempio `withdrawal.custom.budget.max[1]`, e in caso di errori di battitura il nome più simile. Tasso fisso, VPW, endowment e guardrails possono essere ricostruiti come albero e danno gli stessi valori.
+
 ## @f-wd-limits Limiti del costo della vita
 Parole chiave: limite inferiore, limite superiore, floor, ceiling, spese minime
 

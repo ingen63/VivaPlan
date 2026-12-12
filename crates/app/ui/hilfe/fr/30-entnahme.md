@@ -188,6 +188,31 @@ Le premier janvier après la retraite, le prélèvement de l’année précéden
 
 **Effet:** avec un faible lissage, les dépenses changent peu d’une année à l’autre. Elles ne suivent toutefois la fortune que **lentement**. Si la fortune baisse fortement, on prélève trop à court terme, ce qui ne se compense qu’au fil des années. Les fondations et les universités utilisent cette règle pour obtenir des distributions stables.
 
+## @f-wd-custom Règle propre
+Mots-clés: règle propre, custom, arbre d’expression, formule, IA, paramètre
+
+Avec la stratégie **«Règle propre»**, une règle du fichier de projet ou de l’IA connectée fixe le prélèvement annuel. L’application n’affiche pas encore la règle. La règle n’est pas une formule sous forme de texte, mais un **arbre d’expression** en JSON (`withdrawal.custom`) avec des paramètres nommés:
+
+> `{ "params": { "rate": 0.04 }, "budget": { "mul": ["$rate", "liquid"] } }` correspond au [taux fixe](#f-wd-fixed_rate) de 4 %.
+
+- **`budget`** donne le prélèvement annuel sur la fortune liquide (nominal, dans la monnaie du plan), comme pour les autres stratégies avec un taux de prélèvement. Il est calculé au début du prélèvement, chaque janvier et lors d’une application immédiate (entrée de fonds, vente). Ensuite s’appliquent le [plancher et le plafond](#f-wd-limits).
+- **`memory`** (facultatif) donne une valeur que la règle lit comme `memory` la fois suivante.
+- **Nœuds:** un nombre, une variable (texte), un paramètre (`"$name"`) ou un opérateur avec la liste de ses arguments: `add`, `mul`, `min`, `max`, `and`, `or` (au moins deux), `sub`, `div`, `pow`, `gt`, `ge`, `lt`, `le` (deux), `neg`, `abs`, `not` (un), `clamp` (valeur, bas, haut) et `if` (condition, alors, sinon). Les comparaisons donnent 1 ou 0, tout nombre autre que 0 compte comme vrai.
+- **Limites:** au plus 32 niveaux, 500 nœuds et 20 paramètres. Un résultat inférieur à 0 compte comme 0. Un résultat qui n’est pas un nombre fini (par exemple une division par 0) maintient le prélèvement de l’année précédente et apparaît comme événement avec le mois.
+
+**Variables:**
+
+- `age`, `liquidReal`, `withdrawalRate`, `fundedRatio`, `stockReturn12m`, `drawdown`: les grandeurs d’état comme pour la [courbe caractéristique](#f-curve).
+- `liquid`: fortune liquide (compte, obligations, actions) sans produits de vente réservés pour un achat, nominale, jamais inférieure à 0.
+- `planned`: coût de la vie prévu par année (mois × 12), nominal.
+- `prevBudget`: dernier prélèvement calculé; 0 au début.
+- `initialBudget`, `initialRate`: prélèvement au début et sa part de la fortune liquide; 0 au début lui-même.
+- `inflation`: renchérissement depuis la dernière fixation (en janvier les 12 derniers mois, le premier janvier depuis le début du prélèvement, 0 lors d’une application en cours d’année).
+- `yearsLeft`: années jusqu’à la fin de la planification. `yearsSinceStart`: années depuis le début du prélèvement (0 au début).
+- `memory`: valeur de l’arbre `memory` de la dernière fois, au départ 0.
+
+La vérification signale les noms inconnus, un nombre d’arguments erroné et les limites dépassées avec l’adresse du nœud, par exemple `withdrawal.custom.budget.max[1]`, et en cas de faute de frappe le nom le plus proche. Taux fixe, VPW, endowment et guardrails peuvent être reconstruits sous forme d’arbre et donnent les mêmes valeurs.
+
 ## @f-wd-limits Limites du coût de la vie
 Mots-clés: plancher, plafond, floor, ceiling, dépenses minimales
 

@@ -141,6 +141,10 @@ pub(super) struct Run<'a> {
     pub(super) budget_infl_idx: f64,
     /// #218: state for the characteristic curve of the stock share (only if the plan has one).
     pub(super) share: Option<crate::state::Tracker>,
+    /// #323: Own rule: month of the start of the withdrawal, annual withdrawal then and the value of the tree `memory`.
+    pub(super) budget_from: YearMonth,
+    pub(super) budget0: f64,
+    pub(super) memory: f64,
 }
 
 /// Pension fund and AHV of one person in the run.
@@ -246,7 +250,10 @@ impl<'a> Run<'a> {
             budget_rate0: 0.0,
             budget_on: false,
             budget_infl_idx: 1.0,
-            share: s.share_curve.as_ref().map(|_| crate::state::Tracker::default()),
+            share: (s.share_curve.is_some() || s.custom_tracks()).then(crate::state::Tracker::default),
+            budget_from: s.start,
+            budget0: 0.0,
+            memory: 0.0,
         }
     }
 

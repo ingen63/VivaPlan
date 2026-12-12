@@ -21,6 +21,7 @@ mod cash_housing;
 mod command_sweep;
 pub mod common;
 mod compare_strategies;
+mod custom_rule;
 mod data;
 mod describe;
 mod digest;

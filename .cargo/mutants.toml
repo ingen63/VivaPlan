@@ -255,6 +255,9 @@ exclude_re = [
     # #422: Jedes Objekt im Schema der Experimente ist geschlossen (Test issue_422_ak2_every_object_of_the_schema_is_closed);
     # «closed → true» ist darum gleichwertig.
     "experiment/check\\.rs:\\d+:29: replace match guard closed with true in check_nodes",
+    # #323: Mit «custom_tracks → true» führt jede Planung den Tracker mit (Entnahmen der letzten 12 Monate, Höchststand);
+    # gelesen wird er nur von der Aktienkurve und von einer eigenen Regel, die ihn braucht. Gleichwertig, nur langsamer.
+    "sim/mod\\.rs:\\d+:9: replace Simulator::custom_tracks -> bool with true",
 ]
 
 # #43: Laufzeit begrenzen. Das Zeitlimit eines Mutanten ist max(Mindestzeit, Dauer des unveränderten Testlaufs × Faktor).

@@ -162,9 +162,11 @@ fn issue_398_ak2_schema_and_project_files_unchanged() {
     let new = Plan::from_json(EXAMPLE).unwrap().to_json();
     let got = [fnv1a(&schema), fnv1a(&example), fnv1a(&new)];
     // #424: the schema knows the index «Schweiz (Pictet)» (`chPictet`) for stocks and bonds again.
+    // #323: the strategy «Eigene Regel» (`custom`) with `withdrawal.custom` and the expression tree; the example plans
+    // stay the same bytes.
     assert_eq!(
         got,
-        [0x977c_79b3_b48c_f8cc, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
+        [0x5d0c_d142_e5b0_e606, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
         "{got:x?}"
     );
     // Writing what was read again gives the same bytes.

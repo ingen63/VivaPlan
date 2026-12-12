@@ -188,6 +188,31 @@ Im ersten Januar nach der Pensionierung ist die Vorjahresentnahme die Startentna
 
 **Wirkung:** Mit kleiner Glättung ändern sich die Ausgaben von Jahr zu Jahr wenig. Sie folgen dem Vermögen aber **langsam**. Fällt das Vermögen stark, entnimmt man kurzfristig zu viel, das gleicht sich erst über Jahre aus. Diese Regel verwenden Stiftungen und Universitäten, um stabile Ausschüttungen zu erreichen.
 
+## @f-wd-custom Eigene Regel
+Stichworte: eigene Regel, custom, Ausdrucksbaum, Formel, KI, Parameter
+
+Mit der Strategie **«Eigene Regel»** legt eine Regel aus der Projektdatei oder von der angebundenen KI die jährliche Entnahme fest. Die App zeigt die Regel noch nicht an. Die Regel ist keine Formel als Text, sondern ein **Ausdrucksbaum** in JSON (`withdrawal.custom`) mit benannten Parametern:
+
+> `{ "params": { "rate": 0.04 }, "budget": { "mul": ["$rate", "liquid"] } }` entspricht der [fixen Rate](#f-wd-fixed_rate) von 4 %.
+
+- **`budget`** ergibt die Entnahme pro Jahr aus dem liquiden Vermögen (nominal, in der Währung des Plans), wie bei den anderen Strategien mit Entnahmerate. Sie wird beim Start der Entnahme, jeden Januar und bei einer sofortigen Anwendung (Zufluss, Verkauf) berechnet. Danach gelten [Unter- und Obergrenze](#f-wd-limits).
+- **`memory`** (freiwillig) ergibt einen Wert, den die Regel beim nächsten Mal als `memory` liest.
+- **Knoten:** eine Zahl, eine Variable (Text), ein Parameter (`"$name"`) oder ein Operator mit der Liste seiner Argumente: `add`, `mul`, `min`, `max`, `and`, `or` (mindestens zwei), `sub`, `div`, `pow`, `gt`, `ge`, `lt`, `le` (zwei), `neg`, `abs`, `not` (eines), `clamp` (Wert, unten, oben) und `if` (Bedingung, dann, sonst). Vergleiche ergeben 1 oder 0, jede Zahl ausser 0 gilt als wahr.
+- **Grenzen:** höchstens 32 Ebenen, 500 Knoten und 20 Parameter. Ein Ergebnis unter 0 gilt als 0. Ein Ergebnis, das keine endliche Zahl ist (zum Beispiel Division durch 0), lässt die Entnahme des Vorjahres stehen und erscheint als Ereignis mit Monat.
+
+**Variablen:**
+
+- `age`, `liquidReal`, `withdrawalRate`, `fundedRatio`, `stockReturn12m`, `drawdown`: die Zustandsgrössen wie bei der [Kennlinie](#f-curve).
+- `liquid`: liquides Vermögen (Konto, Obligationen, Aktien) ohne für einen Kauf reservierte Verkaufserlöse, nominal, nie unter 0.
+- `planned`: geplante Lebenshaltung pro Jahr (Monat × 12), nominal.
+- `prevBudget`: zuletzt berechnete Entnahme; beim Start 0.
+- `initialBudget`, `initialRate`: Entnahme beim Start und ihr Anteil am liquiden Vermögen; beim Start selbst 0.
+- `inflation`: Teuerung seit der letzten Festlegung (im Januar die letzten 12 Monate, im ersten Januar seit dem Start der Entnahme, bei einer Anwendung im Lauf des Jahres 0).
+- `yearsLeft`: Jahre bis zum Ende der Planung. `yearsSinceStart`: Jahre seit dem Start der Entnahme (beim Start 0).
+- `memory`: Wert des Baums `memory` vom letzten Mal, anfangs 0.
+
+Die Prüfung meldet unbekannte Namen, eine falsche Zahl von Argumenten und überschrittene Grenzen mit der Adresse des Knotens, zum Beispiel `withdrawal.custom.budget.max[1]`, und bei Tippfehlern dem ähnlichsten Namen. Fixe Rate, VPW, Endowment und Guardrails lassen sich als Baum nachbauen und ergeben dieselben Werte.
+
 ## @f-wd-limits Grenzen der Lebenshaltung
 Stichworte: Untergrenze, Obergrenze, Floor, Ceiling, Mindestausgaben
 

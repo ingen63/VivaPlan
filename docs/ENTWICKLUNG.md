@@ -1293,6 +1293,25 @@ Quartal); der Import meldet das. Mehrere Kapitalbezüge (`LumpsumRatio`) werden 
   liquiden Vermögens, der es bis `horizonAge` (Alter der Hauptperson) mit der Realrendite gleichmässig aufbraucht
   (Annuitätenfaktor). Endowment (Yale/Tobin): Entnahme = (1 − `smoothing`) × Vorjahr mit Teuerung + `smoothing` ×
   `rate` × Vermögen. Beide kennen `floor` / `ceiling`.
+- **Eigene Regel** (#323, `"strategy": "custom"`, `"custom": {"params", "budget", "memory"}`): die jährliche
+  Lebenshaltung (Budget, nominal pro Jahr) als Ausdrucksbaum. Knoten: Zahl, Variable (Name als Zeichenkette),
+  Parameter (`"$name"`, aus `params`) oder Objekt mit genau einem Operator und der Liste der Argumente, z. B.
+  `{"mul": ["$rate", "liquid"]}`. Operatoren in `crates/engine/src/expr.rs` (`Op`): add, sub, mul, div, pow, min, max,
+  clamp, neg, abs, gt, ge, lt, le, and, or, not, if (Wahrheit = ≠ 0, Vergleiche liefern 1/0, NaN geht durch, `if`
+  rechnet nur den gewählten Zweig). Der Baum wird in `sim::compile` einmal übersetzt (Parameter als Zahlen eingesetzt)
+  und beim Start der Entnahme und jeden Januar ausgewertet (`sim/withdrawal.rs`: `start_custom`, `custom_step`,
+  `custom_vars`). Variablen in `crates/engine/src/custom.rs` (`VARS`, Reihenfolge = Index): die sechs Zustandsgrössen
+  von #218 (`age`, `liquidReal`, `withdrawalRate`, `fundedRatio`, `stockReturn12m`, `drawdown`; nur berechnet, wenn der
+  Baum sie liest) sowie `liquid`, `planned` (geplante Lebenshaltung im Jahr), `prevBudget`, `initialBudget`,
+  `initialRate`, `inflation` (seit der letzten Festlegung), `yearsLeft`, `yearsSinceStart`, `memory`. `memory`
+  übernimmt jedes Mal den Wert des Baums `memory` (ohne Baum bleibt er). Negatives Budget zählt als 0; ein nicht
+  endliches Ergebnis behält das Vorjahr und meldet `event_custom_not_finite`. Grenzen: Tiefe 32, 500 Knoten über
+  beide Bäume, 20 Parameter (`expr::MAX_*`). `validate/withdrawal.rs` meldet Fehler mit dem Pfad des Knotens
+  (`withdrawal.custom.budget.max[1].mul[0]`), dem Grund und den gültigen Werten, bei Tippfehlern den ähnlichsten Namen
+  (`expr::similar`). Schema: Definitionen `WithdrawalExpr` und `WithdrawalVariable` (`custom::schema`). `floor` /
+  `ceiling` gelten wie bei den anderen Strategien; die Optimierung kennt die Strategie nicht (`OptStrategy::Custom`
+  nur für `evaluate`). Vorlagen der vier Strategien als Bäume: `crates/engine/assets/rules/`. `expr` ist
+  allgemein gehalten (Variablen und Parameter über `Scope`), damit #324 es wiederverwenden kann.
 - **Optimieren:** In der App unter «Optimierung» (Ergebnis lässt sich mit einem Klick in die Planung übernehmen; die Einstellungen werden in der Planung unter `optimization` gespeichert und gelten auch für `optimize`, Optionen überschreiben sie), im Terminal mit `optimize <planung>`: sucht für jede Strategie die Parameter, die den Konsum (Median und P10,
   real) maximieren, solange die Ruinwahrscheinlichkeit unter der Grenze bleibt, und prüft sie auf unabhängigen Pfaden.
   Vergleich ohne Suche (#197): `Request.compare` (Knopf «Strategien vergleichen (ohne Optimierung)», CLI `--compare`)

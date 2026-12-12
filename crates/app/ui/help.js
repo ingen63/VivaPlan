@@ -16,7 +16,7 @@ const Help = (() => {
     [/^(pension|partner)\.ahv\./, "f-ahv"], [/^household\.(married|ahvCoupleCap)$/, "f-couple"], [/^household\.persons\.\d+\.careHome\b/, "f-care-home"],
     [/^wealth\.stockShare/, "f-stockshare"], [/^wealth\.reserveMonths/, "f-reserve"],
     [/^withdrawal\.strategy$/, "f-wd-choice"], [/^withdrawal\.buckets\.spending$/, "f-wd-three_buckets_guardrails"], [/^withdrawal\.buckets\./, "f-wd-three_buckets"], [/^withdrawal\.fixedRate\./, "f-wd-fixed_rate"],
-    [/^withdrawal\.guardrails\./, "f-wd-guardrails"], [/^withdrawal\.vpw\./, "f-wd-vpw"], [/^withdrawal\.endowment\./, "f-wd-endowment"],
+    [/^withdrawal\.guardrails\./, "f-wd-guardrails"], [/^withdrawal\.vpw\./, "f-wd-vpw"], [/^withdrawal\.endowment\./, "f-wd-endowment"], [/^withdrawal\.custom\b/, "f-wd-custom"],
     [/^withdrawal\.(floor|ceiling)$/, "f-wd-limits"],
     [/^taxes\.multiplier$/, "f-tax-multiplier"], [/^taxes\.indexed$/, "f-tax-indexed"], [/^taxes\.(location|relocations)\./, "f-tax-location"], [/^taxes\.(deductions|oneOffDeductions|deductPillar3a)\b/, "f-tax-deductions"], [/^taxes\.(wealthDeductions|oneOffWealthDeductions)\b/, "f-tax-wealth-deductions"], [/^taxes\.investmentYield\b/, "f-tax-yield"], [/^taxes\./, "f-tax-tables"],
     [/^realestate\.emergencyMonths/, "f-re-emergency"], [/^realestate\.neverSell$/, "f-re-never-sell"], [/^realestate\.affordability\./, "f-re-afford"], [/^realestate\.properties\..*(mortgage|tranche)/, "f-re-mortgage"],
