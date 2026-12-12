@@ -52,7 +52,6 @@ function command(id) {
   const now = performance.now();
   if (lastCommand.id === id && now - lastCommand.t < 250) return;
   lastCommand = { id, t: now };
-  if (betaLocked) return;
   if ($("#ask").open && id !== "help") return;
   if ($("#welcome").open) return;
   if ($("#disclaimer").open) return;
@@ -218,16 +217,11 @@ async function showAbout() {
   let info = null, donate = null;
   try { info = await Engine.call("app_info"); } catch { /* without the engine no details */ }
   try { donate = (await linkUrl("donate"))?.replace(/^https:\/\//, ""); } catch { /* without the list no link */ }
-  // #270/AK10: initials and day of the beta activation
-  let beta = betaInfo;
-  if (!beta) try { beta = await Engine.call("beta_status"); } catch { /* without the engine no activation shown */ }
-  const betaDate = beta?.activated ? beta.activated.split("-").reverse().join(".") : "";
   const built = info?.buildEpoch ? fmtDateTime(new Date(info.buildEpoch * 1000), "medium", "medium") : tr("about.unknownBuild");
   ask(tr("about.title"), `<p style="margin-top:0">${tr("about.tagline")}</p>
     <table class="tbl" id="aboutTbl"><tr><td class="l">${tr("about.version")}</td><td class="l"><b>${esc(info?.version ?? tr("about.unknownVersion"))}</b></td></tr>
     <tr><td class="l">${tr("about.built")}</td><td class="l"><b>${esc(built)}</b></td></tr>
     <tr><td class="l">${tr("about.website")}</td><td class="l">vivaplan-app.ch</td></tr>
-    ${beta?.active && beta.who ? `<tr id="aboutBeta"><td class="l">${tr("about.beta")}</td><td class="l"><b>${tr("about.betaValue", { who: esc(beta.who), date: esc(betaDate) })}</b></td></tr>` : ""}
     ${donate ? `<tr id="aboutSupport"><td class="l">${tr("about.support")}</td><td class="l"><a href="#" data-action="link" data-link="donate" title="${esc(tr("nav.supportTitle"))}">${esc(donate)}</a></td></tr>` : ""}</table>
     <p class="hint">${tr("about.local")}</p>
     <p class="hint" id="aboutDisclaimer">${tr("about.disclaimer", { disclaimerFoot: esc(DISCLAIMER_FOOT) })}</p>`);
@@ -237,7 +231,6 @@ function gotoIndex(i) {
   if (SECTIONS[i]) goto(SECTIONS[i].id);
 }
 document.addEventListener("keydown", e => {
-  if (betaLocked) return;
   const mod = IS_MAC ? e.metaKey : e.ctrlKey, k = e.key.toLowerCase();
   if (e.key === "Enter" && e.target.matches?.("input[data-path]")) releaseField(e.target); // #57
   if (e.key === "Escape" && closeInfoPops()) return;

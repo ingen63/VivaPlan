@@ -66,14 +66,6 @@ Mots-clés: menu, clavier, raccourcis, enregistrer, ouvrir, annuler, F1, langue,
 
 La liste complète des raccourcis clavier figure dans le menu *Aide → Raccourcis clavier* et dans le [chapitre de référence](#ref-shortcuts).
 
-## @beta Jeton bêta et activation
-Mots-clés: bêta, jeton, activation, activer, délai d’utilisation, bêta fermée, testeur, mise à jour
-
-Depuis la version 1.0.0-rc.2, VivaPlan n’a plus besoin d’**aucune activation**. L’application et la connexion à l’IA (`vivaplan mcp`) démarrent sans jeton bêta ; le dialogue « Saisir le jeton bêta » n’apparaît plus.
-
-- **Paquet pour l’IA :** laissez vide le champ « Beta token » lors de l’installation du paquet pour Claude Desktop ; un jeton saisi n’a aucun effet ([Connecter des programmes d’IA](#ref-mcp)).
-- **Activation antérieure :** le fichier `beta-aktivierung.json` de la bêta fermée dans le dossier de données de l’application (voir [Protection des données](#privacy)) n’est plus nécessaire ; vous pouvez le supprimer ou le laisser.
-
 ## @privacy Protection des données et données locales
 Mots-clés: Internet, cloud, emplacement, sécurité, réseau, protection des données, mises à jour
 

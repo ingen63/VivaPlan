@@ -1,6 +1,6 @@
 //! #383: contract between the one-click package for Claude Desktop (`.mcpb`) and `vivaplan mcp`. The arguments of every
 //! recorded contract number (`tools/mcpb-contract/<n>.json`) from the smallest accepted one must be read without error
-//! and work the same: plan folder, «read only», beta token.
+//! and work the same: plan folder, «read only»; the beta token of contract 1 is passed over (#426).
 
 // #116: memory limit per test process (engine::test_alloc).
 #[global_allocator]
@@ -83,7 +83,6 @@ fn talk(home: &Path, args: &[String], calls: &[(&str, Value)]) -> (Value, Vec<St
     let mut child = Command::new(env!("CARGO_BIN_EXE_vivaplan"))
         .arg("mcp")
         .args(args)
-        .env(engine::beta::TEST_KEY_VAR, "1")
         .env("HOME", home)
         .env("APPDATA", home.join("AppData").join("Roaming"))
         .env("USERPROFILE", home)
@@ -127,9 +126,8 @@ fn talk(home: &Path, args: &[String], calls: &[(&str, Value)]) -> (Value, Vec<St
     (by_id(0)["result"].clone(), tools, results)
 }
 
-fn test_token() -> String {
-    engine::beta::issue(&engine::beta::TEST_SEED, "T001", "AB", "2099-12-31").unwrap()
-}
+/// #426: a token of the closed beta as packages of contract 1 pass it; the server passes it over.
+const OLD_TOKEN: &str = "VP1.beta.T001.AB.2099-12-31.c2lnbmF0dXJl";
 
 /// What the arguments of one contract do; `false` if the server refuses the number as outdated.
 fn check_contract(contract: &Value) -> bool {
@@ -145,7 +143,7 @@ fn check_contract(contract: &Value) -> bool {
     };
     let saved = plans.join("check.vplan");
     let outside = other.join("outside.vplan");
-    let args = contract_args(contract, &values(false, test_token()));
+    let args = contract_args(contract, &values(false, OLD_TOKEN.into()));
     let (_, tools, r) = talk(
         home,
         &args,
@@ -163,11 +161,10 @@ fn check_contract(contract: &Value) -> bool {
     assert!(saved.is_file(), "plan folder applies: {args:?}");
     assert!(r[2].1 && !outside.exists(), "outside the plan folder: {args:?}: {r:?}");
     let data = app_data_in(home);
-    // #425: the token activates only in a build with the feature `beta-token`; without it the field is ignored.
-    assert_eq!(
-        data.join(engine::beta::ACTIVATION_FILE).is_file(),
-        engine::beta::required(),
-        "token activates: {args:?}"
+    // #426/AK3: the token of the closed beta is passed over, nothing is activated or saved.
+    assert!(
+        !data.join("beta-aktivierung.json").exists(),
+        "token passed over: {args:?}"
     );
     let record: Value = serde_json::from_str(&std::fs::read_to_string(data.join("mcpb.json")).unwrap()).unwrap();
     assert_eq!(record["mcpbApi"], contract["mcpb_api"]);

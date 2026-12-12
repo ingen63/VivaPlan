@@ -588,9 +588,8 @@ fn issue_210_ak3_computations_only_through_dispatch() {
         "engine::model::Plan>",
         "engine::resolve::Resolver::new",
         "engine::schema_json",
-        // #270: activation with a beta token, no computations.
+        // #383: data folder of the app and messages, no computations.
         "engine::appdata::default_dir",
-        "engine::beta",
         "engine::message::Message|",
         "engine::msg!",
         // #333: hidden fields, their translation and the labels of the app, no computations.

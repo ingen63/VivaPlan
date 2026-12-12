@@ -162,12 +162,9 @@ in «Applicazioni» e «~/Applicazioni»; se l’app si trova altrove, indicare 
 durante l’installazione). Dopo un aggiornamento dell’app basta riavviare Claude Desktop. Chi ha il pacchetto della
 versione 1.0.0-beta.4 o precedente installa una volta il nuovo pacchetto.
 
-**Token beta (beta chiusa):** al primo avvio l’app chiede il token beta personale, una riga che inizia con
-`VP1.beta.`. L’attivazione vale poi in modo permanente per questo computer, anche dopo gli aggiornamenti. La data nel
-token è un termine di riscatto: solo fino ad allora può essere inserito; un’installazione attivata continua a
-funzionare anche dopo. Se l’app è attivata, il `.mcpb` non ha bisogno di un token; altrimenti inserirlo nel campo
-«Beta token» durante l’installazione in Claude Desktop. La verifica avviene sul computer, senza Internet. Dalla
-versione 1.0.0 non serve più alcun token.
+**Token beta:** dalla versione 1.0.0-rc.2 VivaPlan non ha più bisogno di alcuna attivazione. L’app e il `.mcpb` si
+avviano senza token. Il `.mcpb` fino alla versione 1.0.0-rc.2 chiede ancora il campo «Beta token» durante
+l’installazione in Claude Desktop; lasciarlo vuoto, non ha alcun effetto. I pacchetti successivi non hanno più il campo.
 
 ## Primi passi
 

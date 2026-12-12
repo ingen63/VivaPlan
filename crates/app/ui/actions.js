@@ -299,7 +299,6 @@ async function showOpened(r) {
 }
 // #44: Double-click on a plan in the Finder while the app is running.
 if (window.__TAURI__?.event) window.__TAURI__.event.listen("open-file", async ev => {
-  if (betaLocked) return;
   if (!await confirmDiscard()) return;
   try { await showOpened(await Engine.call("open_path", { path: ev.payload })); } catch (e) { toast(errText(e)); }
 });

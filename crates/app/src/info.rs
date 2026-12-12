@@ -1,4 +1,4 @@
-//! About the app and its connections: version, beta activation (#358), AI connection (#213, #383), links (#238).
+//! About the app and its connections: version, AI connection (#213, #383), links (#238).
 
 use super::*;
 
@@ -27,29 +27,6 @@ pub(crate) fn plan_dir(recent: &[String], documents: Option<PathBuf>) -> Option<
         .find(|d| !d.as_os_str().is_empty() && d.is_dir())
         .map(Path::to_path_buf)
         .or(documents)
-}
-
-/// #270: Key the beta tokens are checked with (`engine::beta::key`; the tests use the test key).
-pub(crate) struct BetaKey(pub(crate) Option<engine::beta::VerifyingKey>);
-
-/// #270: Whether the app needs an activation and the activation in the data folder of the app (AK1, AK5, AK10).
-#[tauri::command]
-pub(crate) fn beta_status<R: Runtime>(app: AppHandle<R>, key: State<'_, BetaKey>) -> engine::beta::Status {
-    let dir = app.path().app_data_dir().ok();
-    engine::beta::Status::of(dir.as_deref(), key.0.as_ref())
-}
-
-/// #270: Redeems a beta token and saves the activation in the data folder of the app (shared with `vivaplan mcp`).
-#[tauri::command]
-pub(crate) fn beta_activate<R: Runtime>(
-    app: AppHandle<R>,
-    key: State<'_, BetaKey>,
-    token: String,
-) -> Result<engine::beta::Status, CmdError> {
-    let dir = app.path().app_data_dir().map_err(|e| CmdError::Text(e.to_string()))?;
-    let (claims, activation) =
-        engine::beta::activate(&dir, &token, key.0.as_ref(), &engine::beta::today()).map_err(CmdError::Message)?;
-    Ok(engine::beta::Status::activated(&claims, &activation))
 }
 
 /// #263/AK4: «Ordner wählen …» in «Mit KI verbinden»: the chosen plan folder, `None` if cancelled.

@@ -76,11 +76,9 @@ def check_report(report, schema=None):
 
 # ---------------------------------------------------------------- session (#386/AK3, AK4)
 
-def mcp_config(vivaplan, folder, beta_token=None):
+def mcp_config(vivaplan, folder):
     """#386/AK4: the only MCP server of the session: vivaplan mcp, read-only, the copy of the personas released."""
     args = ["mcp", "--read-only", "--allow-dir", str(folder)]
-    if beta_token:
-        args.append(f"--beta-token={beta_token}")
     return {"mcpServers": {SERVER: {"command": str(vivaplan), "args": args}}}
 
 
@@ -121,7 +119,7 @@ def resolve(names, table=None):
     return out
 
 
-def prepare(out, vivaplan, beta_token=None):
+def prepare(out, vivaplan):
     """Copy of the personas as the only released folder and the MCP configuration in the run folder."""
     out = pathlib.Path(out)
     copy = out / "personas"
@@ -129,7 +127,7 @@ def prepare(out, vivaplan, beta_token=None):
         shutil.rmtree(copy)
     shutil.copytree(personas.OUT, copy)
     config = out / "mcp.json"
-    config.write_text(json.dumps(mcp_config(vivaplan, copy.resolve(), beta_token), indent=2) + "\n", encoding="utf-8")
+    config.write_text(json.dumps(mcp_config(vivaplan, copy.resolve()), indent=2) + "\n", encoding="utf-8")
     return copy.resolve(), config
 
 
@@ -299,7 +297,7 @@ def main_run(args):
     ids = resolve(args.personas)
     out = pathlib.Path(args.ziel or TARGET / datetime.date.today().isoformat())
     out.mkdir(parents=True, exist_ok=True)
-    _, config = prepare(out, personas.binary(args.vivaplan), os.environ.get("VIVAPLAN_BETA_TOKEN"))
+    _, config = prepare(out, personas.binary(args.vivaplan))
     opts = {"claude": os.environ.get("KI_CLAUDE", "claude"), "model": args.modell, "budget": args.budget,
             "schema_text": cli_schema_text()}
     if args.trocken:

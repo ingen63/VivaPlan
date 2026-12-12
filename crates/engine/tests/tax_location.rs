@@ -1114,7 +1114,7 @@ fn issue_143_ak5_warning_when_tax_data_outdated() {
     assert!(outdated(&own, data_year + 5).is_empty());
     // validate() reads the clock: today the built-in data are current enough (no warning before the data year + 2)
     let plan: Plan = serde_json::from_value(v).unwrap();
-    let now: i32 = engine::beta::today()[..4].parse().unwrap();
+    let now = engine::api::current_month().year();
     let warned = validate(&plan).iter().any(|i| i.message.code() == "tax_data_outdated");
     assert_eq!(warned, now > data_year + 1);
 }

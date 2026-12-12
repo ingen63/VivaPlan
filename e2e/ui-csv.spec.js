@@ -111,7 +111,6 @@ test.describe("CSV export of the yearly values (#108)", () => {
           invoke: async (cmd, args = {}) => {
             if (cmd === "save_csv") { window.__calls.push(args); if (window.__csv instanceof Error) throw window.__csv; return window.__csv; }
             if (cmd === "settings_get") return { disclaimerAccepted: 2, updateCheck: false };
-            if (cmd === "beta_status") return { required: false, active: true };
             if (cmd === "startup_plan") return null;
             if (["settings_set", "set_dirty", "set_window_title", "set_menu_language"].includes(cmd)) return null;
             const r = await fetch(`/api/${cmd}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(args) });

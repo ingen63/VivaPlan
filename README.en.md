@@ -154,11 +154,9 @@ Claude Desktop shows this for every extension; VivaPlan itself enforces the limi
 installing). After an update of the app, restarting Claude Desktop is enough. If you have the package of 1.0.0-beta.4
 or earlier, install the new package once.
 
-**Beta token (closed beta):** At the first start the app asks for your personal beta token, one line starting with
-`VP1.beta.`. The activation then lasts on this computer, also after updates. The date in the token is a redemption
-deadline: it can only be entered until then; an activated installation keeps running afterwards. If the app is
-activated, the `.mcpb` needs no token; otherwise enter it in the field “Beta token” when installing it in Claude
-Desktop. The check runs on your computer, without the internet. From version 1.0.0 on no token is needed.
+**Beta token:** Since version 1.0.0-rc.2 VivaPlan needs no activation any more. The app and the `.mcpb` start without a
+token. The `.mcpb` up to 1.0.0-rc.2 still asks for the field “Beta token” when installing it in Claude Desktop; leave it
+empty, it has no effect. Later packages no longer have the field.
 
 ## Getting started
 

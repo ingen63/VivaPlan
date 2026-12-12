@@ -66,14 +66,6 @@ Keywords: menu, keyboard, shortcuts, save, open, undo, F1, language, open recent
 
 The complete list of keyboard shortcuts is in the menu *Help → Keyboard shortcuts* and in the [reference chapter](#ref-shortcuts).
 
-## @beta Beta token and activation
-Keywords: beta, token, activation, activate, redemption deadline, closed beta, tester, update
-
-Since version 1.0.0-rc.2, VivaPlan needs **no activation** any more. The app and the AI connection (`vivaplan mcp`) start without a beta token; the dialog “Enter beta token” no longer appears.
-
-- **AI package:** Leave the field “Beta token” empty when installing the package for Claude Desktop; a token entered there has no effect ([Connecting AI programs](#ref-mcp)).
-- **Earlier activation:** The file `beta-aktivierung.json` from the closed beta in the data folder of the app (see [Privacy](#privacy)) is no longer needed; you may delete it or leave it.
-
 ## @privacy Privacy and local data
 Keywords: internet, cloud, storage location, security, network, data protection, updates
 

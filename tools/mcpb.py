@@ -17,11 +17,8 @@ Usage:
       with the app `--app` (an app bundle or a folder with `vivaplan`) in the field «VivaPlan app folder»:
       initialize, tools/list, the tools compared, the version of the app answers; #263: with a temporary plan folder as
       the chosen folder it saves and opens a plan there, is refused a plan outside it and offers no plan_save with «read
-      only»; #270: always with a fresh data folder (--data-dir), so that an activation of this computer does not count:
-      without an activation every tool call must be refused; the checks with plans need a token. #383: also app
-      missing, wrong folder, package too old and app too old; the package is recorded in the data folder.
-  python3 tools/mcpb.py check FILE.mcpb --app VivaPlan.app --beta-token TOKEN
-      #270: the same with a beta token in the field «Beta token»: it must activate the server, then the plan checks run
+      only»; always with a fresh data folder (--data-dir). #383: also app missing, wrong folder, package too old and
+      app too old; the package is recorded in the data folder.
       exit code 0 = in order, 1 = error
 """
 import argparse
@@ -42,8 +39,8 @@ ICON = APP / "icons" / "128x128@2x.png"  # 256 × 256
 MANIFEST_VERSION = "0.2"
 ENTRY = "server/vivaplan-mcpb"
 # #383: contract number of this package (rules in docs/ENTWICKLUNG.md); what it sends is recorded per number in
-# tools/mcpb-contract/<n>.json
-MCPB_API = 1
+# tools/mcpb-contract/<n>.json. 2: without the field «Beta token» and `--beta-token=` (#426)
+MCPB_API = 2
 CONTRACTS = ROOT / "tools" / "mcpb-contract"
 # #383: for the checks, app bundles searched by the starter instead of /Applications (empty = none)
 SEARCH_VAR = "VIVAPLAN_MCPB_SEARCH"
@@ -72,16 +69,6 @@ USER_CONFIG = {
         "required": False,
         "default": False,
     },
-    # #270: beta token for the one-time activation; not needed if the app on this computer is activated already.
-    "beta_token": {
-        "type": "string",
-        "title": "Beta token",
-        "description": "Personal beta token for the one-time activation (starts with VP1.beta.). Leave it empty if the "
-                       "VivaPlan app on this computer is activated already.",
-        "required": False,
-        "sensitive": True,
-        "default": "",
-    },
     # #383/AK5: optional folder of the app; it goes before the search in /Applications and ~/Applications.
     "app_folder": {
         "type": "directory",
@@ -95,14 +82,12 @@ USER_CONFIG = {
 # #383: arguments the starter takes itself; the rest (ARGS) goes to `vivaplan mcp`, {version} = version of the package
 STARTER_ARGS = ["--app-dir=${user_config.app_folder}"]
 ARGS = ["mcp", "--allow-dir", "${user_config.plan_folder}", "--read-only=${user_config.read_only}",
-        "--beta-token=${user_config.beta_token}", f"--mcpb-api={MCPB_API}", "--mcpb-version={version}"]
+        f"--mcpb-api={MCPB_API}", "--mcpb-version={version}"]
 # #383/AK3, AK4, AK5: beginnings of the texts of the starter and the server
 NOT_FOUND = "VivaPlan app not found"
 WRONG_FOLDER = "No VivaPlan app in the given folder: "
 PACKAGE_OUTDATED = "VivaPlan extension for Claude Desktop outdated"
 APP_OUTDATED = "VivaPlan app outdated"
-# #270: text of a tool call refused for want of an activation (engine message beta_not_activated)
-NOT_ACTIVATED = "not activated"
 
 
 def app_version() -> str:
@@ -215,9 +200,7 @@ def manifest(version: str, tools: list[dict]) -> dict:
             "the app, and after an update of the app a restart of Claude Desktop is enough. It opens and saves plans only "
             "in the plan folder you choose (optionally read only), computes on this computer and opens no network "
             "connection; what a tool returns becomes part of the conversation with your AI. Names of persons are replaced by neutral ones. Results are model "
-            "calculations without warranty, not tax or investment advice. During the closed beta it needs a one-time "
-            "activation with your personal beta token (field «Beta token»), unless the VivaPlan app on this computer "
-            "is activated already."
+            "calculations without warranty, not tax or investment advice."
         ),
         "author": {"name": "VivaPlan", "url": "https://vivaplan-app.ch"},
         "homepage": "https://vivaplan-app.ch",
@@ -297,9 +280,8 @@ def check_manifest(m: dict, names: set[str]) -> list[str]:
     switch = config.get("read_only", {})
     if switch.get("type") != "boolean" or switch.get("default") is not False:
         errors.append("user_config.read_only must be a switch (type boolean), default off")
-    token = config.get("beta_token", {})
-    if token.get("type") != "string" or token.get("required") is not False:
-        errors.append("user_config.beta_token must be a text field (type string), not required")
+    if "beta_token" in config:
+        errors.append("user_config.beta_token is gone since #426: the app needs no activation")
     app = config.get("app_folder", {})
     if app.get("type") != "directory" or app.get("required") is not False or "default" in app:
         errors.append("user_config.app_folder must be one folder (type directory), not required, without default")
@@ -325,10 +307,9 @@ def app_program(app: Path) -> Path | None:
     return None
 
 
-def check(package: Path, app: Path, token: str = "", notes: list[str] | None = None) -> list[str]:
+def check(package: Path, app: Path) -> list[str]:
     """Checks the package like Claude Desktop would install it: unpack, manifest, start, tool list. #383: the starter
-    starts the app `app`. #270: with a fresh data folder; the checks with plans run only with `token` or with a server
-    that needs no activation (`notes` says when they were left out)."""
+    starts the app `app`, with a fresh data folder."""
     program = app_program(app)
     if program is None:
         return [f"no VivaPlan app (VivaPlan.app or a folder with vivaplan): {app}"]
@@ -347,13 +328,13 @@ def check(package: Path, app: Path, token: str = "", notes: list[str] | None = N
             z.extractall(tmp)
             (Path(tmp) / entry.filename).chmod((entry.external_attr >> 16) & 0o777 or 0o644)
             try:
-                errors += check_started(m, tmp, app, program, token, notes if notes is not None else [])
+                errors += check_started(m, tmp, app, program)
             except (OSError, RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError) as e:
                 return errors + [f"server does not start: {e}"]
     return errors
 
 
-def check_started(m: dict, tmp: str, app: Path, program: Path, token: str, notes: list[str]) -> list[str]:
+def check_started(m: dict, tmp: str, app: Path, program: Path) -> list[str]:
     """The checks with the unpacked package in `tmp` and the app `app`."""
     cfg = m["server"]["mcp_config"]
     plans, other, data = Path(tmp) / "plans", Path(tmp) / "other", Path(tmp) / "data"
@@ -361,21 +342,14 @@ def check_started(m: dict, tmp: str, app: Path, program: Path, token: str, notes
         d.mkdir()
     starter = cfg["command"].replace("${__dirname}", tmp)
 
-    def command(read_only: bool = False, beta_token: str = "", app_folder: Path | str = app) -> list[str]:
-        values = {"plan_folder": plans, "read_only": read_only, "beta_token": beta_token, "app_folder": app_folder}
+    def command(read_only: bool = False, app_folder: Path | str = app) -> list[str]:
+        values = {"plan_folder": plans, "read_only": read_only, "app_folder": app_folder}
         return [starter, *with_config(cfg["args"], values), "--data-dir", str(data)]
     errors = []
     info, tools = ask_server(command())
-    locked = is_locked(command())
-    if locked and not token:
-        notes.append("the server needs an activation: without --beta-token only the refusal was checked, "
-                     "not the plan folder")
-    else:
-        errors += check_plan_folder(command(beta_token=token), plans, other)
-        if locked and is_locked(command()):
-            errors.append("the beta token did not activate the server")
-        if "plan_save" in [t["name"] for t in ask_server(command(read_only=True))[1]]:
-            errors.append("with «read only» the server still offers plan_save")
+    errors += check_plan_folder(command(), plans, other)
+    if "plan_save" in [t["name"] for t in ask_server(command(read_only=True))[1]]:
+        errors.append("with «read only» the server still offers plan_save")
     version = subprocess.run([str(program), "--version"], capture_output=True, text=True, check=True).stdout.split()[-1]
     if info.get("serverInfo", {}).get("name") != "vivaplan":
         errors.append(f"unexpected server {info.get('serverInfo')}")
@@ -424,13 +398,6 @@ def check_refusals(command, other: Path) -> list[str]:
     return errors
 
 
-def is_locked(command: list[str]) -> bool:
-    """#270/AK9: whether the server refuses every tool call for want of an activation (and still answers)."""
-    _, opened, described = talk(command, [tool_call("plan_open", {"example": True}), tool_call("describe", {})])
-    refused = [tool_text(r) for r in (opened, described)]
-    return all(error and NOT_ACTIVATED in text for text, error in refused)
-
-
 def check_plan_folder(command: list[str], plans: Path, other: Path) -> list[str]:
     """#263/AK2, AK3: in the chosen plan folder a plan is saved and opened again; a plan outside is refused."""
     saved = plans / "check.vplan"
@@ -466,15 +433,11 @@ def main(argv: list[str]) -> int:
     c = sub.add_parser("check")
     c.add_argument("package", type=Path)
     c.add_argument("--app", type=Path, required=True, help="VivaPlan.app or a folder with vivaplan (#383)")
-    c.add_argument("--beta-token", default="", help="beta token for the field «Beta token» (#270)")
     a = p.parse_args(argv)
     if a.cmd == "build":
         print(build(a.starter, a.binary, a.out))
         return 0
-    notes: list[str] = []
-    errors = check(a.package, a.app, a.beta_token, notes)
-    for n in notes:
-        print(f"mcpb: note: {n}")
+    errors = check(a.package, a.app)
     for e in errors:
         print(f"mcpb: {e}", file=sys.stderr)
     if not errors:

@@ -166,12 +166,9 @@ Claude Desktop l’affiche pour chaque extension; VivaPlan applique lui-même la
 champ « VivaPlan app folder » lors de l’installation). Après une mise à jour de l’application, il suffit de redémarrer
 Claude Desktop. Si vous avez le paquet de la version 1.0.0-beta.4 ou antérieure, installez une fois le nouveau paquet.
 
-**Jeton bêta (bêta fermée):** au premier démarrage, l’app demande votre jeton bêta personnel, une ligne commençant par
-`VP1.beta.`. L’activation vaut ensuite durablement pour cet ordinateur, même après les mises à jour. La date du jeton
-est un délai d’utilisation: il ne peut être saisi que jusque-là; une installation activée continue ensuite de
-fonctionner. Si l’app est activée, le `.mcpb` n’a pas besoin de jeton; sinon, saisissez-le dans le champ «Beta token»
-lors de l’installation dans Claude Desktop. La vérification a lieu sur votre ordinateur, sans Internet. À partir de
-la version 1.0.0, aucun jeton n’est plus nécessaire.
+**Jeton bêta:** depuis la version 1.0.0-rc.2, VivaPlan n’a plus besoin d’activation. L’app et le `.mcpb` démarrent
+sans jeton. Le `.mcpb` jusqu’à la version 1.0.0-rc.2 demande encore le champ «Beta token» lors de l’installation dans
+Claude Desktop; laissez-le vide, il n’a aucun effet. Les paquets suivants n’ont plus ce champ.
 
 ## Premiers pas
 

@@ -18,26 +18,6 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-/// Data folder of the app below the home folder `home` (as in `tests/mcp.rs`).
-fn app_data_in(home: &Path) -> PathBuf {
-    let base = if cfg!(target_os = "macos") {
-        home.join("Library").join("Application Support")
-    } else if cfg!(windows) {
-        home.join("AppData").join("Roaming")
-    } else {
-        home.join(".local").join("share")
-    };
-    base.join("ch.vivaplan-app.desktop")
-}
-
-/// #427: activates the data folder of the app with a token of the test key, so that the server also answers in a
-/// build with the feature `beta-token` (`--all-features` in the coverage job, #270).
-fn activate(home: &Path) {
-    let token = engine::beta::issue(&engine::beta::TEST_SEED, "T001", "AB", "2099-12-31").unwrap();
-    let key = engine::beta::test_key();
-    engine::beta::activate(&app_data_in(home), &token, Some(&key), "2026-11-25").unwrap();
-}
-
 struct Server {
     child: Child,
     input: ChildStdin,
@@ -49,7 +29,6 @@ struct Server {
 
 impl Server {
     fn start(home: &Path, capabilities: Value) -> Server {
-        activate(home);
         let mut child = Command::new(env!("CARGO_BIN_EXE_vivaplan"))
             .args(["mcp", "--library"])
             .arg(root().join("crates/engine/data"))
@@ -58,7 +37,6 @@ impl Server {
             .env("USERPROFILE", home)
             .env_remove("XDG_DATA_HOME")
             .env("LC_ALL", "de_CH.UTF-8")
-            .env(engine::beta::TEST_KEY_VAR, "1")
             .current_dir(root())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

@@ -324,31 +324,9 @@ function disclaimerGate() {
   d.oncancel = e => e.preventDefault();
   return dialogClosed(d, v => v !== "ok" || !check.checked).then(() => Pref.set(DISCLAIMER_KEY, DISCLAIMER_VERSION));
 }
-/** #270: Beta token. Without an activation only this dialog is reachable: no opening, creating or calculating of a plan.
- *  The engine checks the token and saves the activation. The development server needs no activation; its test access
- *  #beta (`asIfLocked`) behaves like an app without one and checks with the test key. */
-let betaLocked = false, betaInfo = null;
-async function betaGate(asIfLocked = false) {
-  const status = asIfLocked ? { required: true, active: false } : await Engine.call("beta_status");
-  if (!status.required || status.active) return;
-  betaLocked = true; document.documentElement.dataset.beta = "open";
-  const d = $("#beta"), input = $("#betaToken"), err = $("#betaErr"), ok = $("#betaOk");
-  d.oncancel = e => e.preventDefault();
-  await new Promise(res => {
-    $("#betaForm").onsubmit = async e => {
-      e.preventDefault();
-      ok.disabled = true; err.textContent = "";
-      try { betaInfo = await Engine.call("beta_activate", { token: input.value }); d.close(); res(); }
-      catch (x) { err.textContent = errText(x); input.focus(); }
-      finally { ok.disabled = false; }
-    };
-    d.showModal(); input.focus();
-  });
-  betaLocked = false; document.documentElement.dataset.beta = "ok";
-}
 /**
  * #309: Search for updates, only with consent. The setting `updateCheck` holds the answer (true/false); missing = not
- * asked yet. The question comes once after the beta activation, also for installations from before this function.
+ * asked yet. The question comes once at the start, also for installations from before this function.
  * The app searches in the background (command `update_check`, which itself checks the consent) and shows a new version
  * with «Jetzt installieren» and «Später»; errors of the search stay in the log of the app.
  */

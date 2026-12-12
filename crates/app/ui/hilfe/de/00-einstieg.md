@@ -66,14 +66,6 @@ Stichworte: Menü, Tastatur, speichern, öffnen, rückgängig, F1, Sprache, zule
 
 Die vollständige Liste der Tastenkürzel steht im Menü *Hilfe → Tastenkürzel* und im [Referenzkapitel](#ref-shortcuts).
 
-## @beta Beta-Token und Aktivierung
-Stichworte: Beta, Token, Aktivierung, aktivieren, Einlösefrist, Closed Beta, Testperson, Update
-
-Seit Version 1.0.0-rc.2 braucht VivaPlan **keine Aktivierung** mehr. App und KI-Anbindung (`vivaplan mcp`) starten ohne Beta-Token; der Dialog «Beta-Token eingeben» erscheint nicht mehr.
-
-- **KI-Paket:** Das Feld «Beta token» beim Installieren des Pakets für Claude Desktop lassen Sie leer; ein eingegebenes Token hat keine Wirkung ([KI-Programme verbinden](#ref-mcp)).
-- **Frühere Aktivierung:** Die Datei `beta-aktivierung.json` aus der geschlossenen Beta im Datenordner der App (siehe [Datenschutz](#privacy)) wird nicht mehr gebraucht; Sie können sie löschen oder liegen lassen.
-
 ## @privacy Datenschutz und lokale Daten
 Stichworte: Internet, Cloud, Speicherort, Sicherheit, Netzwerk, Updates
 

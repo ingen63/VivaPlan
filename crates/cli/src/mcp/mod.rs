@@ -84,7 +84,7 @@ const METHOD_NOT_FOUND: i64 = -32601;
 const INVALID_PARAMS: i64 = -32602;
 
 const OPTIONS: &str = "vivaplan mcp [--data-dir <folder>] [--library <folder>] [--names] [--read-only[=true|false]] \
-     [--allow-dir <folder>]… [--beta-token=<token>] [--mcpb-api=<n> [--mcpb-version=<v>]]";
+     [--allow-dir <folder>]… [--mcpb-api=<n> [--mcpb-version=<v>]]";
 
 /// `vivaplan mcp`: answers the messages of the standard input on the standard output until the input ends.
 pub(crate) fn cmd_mcp(args: &[String]) -> crate::R {
@@ -114,7 +114,7 @@ pub(crate) fn cmd_mcp(args: &[String]) -> crate::R {
             }
         }
     }
-    session.locked = package_lock(args, package.as_ref()).or_else(|| beta_lock(args));
+    session.locked = package_lock(args, package.as_ref());
     if let Some(text) = &session.locked {
         eprintln!("{text}");
     }

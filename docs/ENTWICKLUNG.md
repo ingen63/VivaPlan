@@ -214,7 +214,7 @@ rechnen. Neue oder umbenannte Befehle und Optionen deshalb in der Skill nachfüh
 von Hand geschrieben ohne SDK und ohne Netzwerkbibliothek (Entscheid E4 in #77). `mod.rs`: Protokoll (`initialize` mit
 Aushandlung der Fassung, `ping`, `tools/list`, `tools/call`, Fehler nach JSON-RPC), Obergrenze 20'000 Zeichen je
 Werkzeugergebnis (`fit.rs` kürzt die längste Liste und sagt, wie der Rest abzurufen ist), Haftungsausschluss nach
-Ergebnissen; die Optionen des Befehls (Paket, Beta, nur lesen, Planordner) in `options.rs`. `session.rs`: geöffnete Planungen (`p1`, …) und Ergebnisse (`r1`, …) im Speicher; jede Rechnung über
+Ergebnissen; die Optionen des Befehls (Paket, nur lesen, Planordner) in `options.rs`. `session.rs`: geöffnete Planungen (`p1`, …) und Ergebnisse (`r1`, …) im Speicher; jede Rechnung über
 `Session::call` → `engine::dispatch::call` (wie die App), die Einstellungen über `engine::appdata::apply`, Datenordner
 über `app_data()` wie die übrige Kommandozeile. `tools.rs`: Werkzeugliste, Prüfung der Argumente und Verteilung der
 lesenden Werkzeuge; seit #397 die Werkzeuge für Planungen in `tools/plan.rs` (`plan_open`, `plan_get`, `plan_schema`,
@@ -265,8 +265,8 @@ die Antwort des Programms (`accept` mit `replace: true`) löst `edit::write` aus
 **Ein-Klick-Paket und «Mit KI verbinden» (#213):** `tools/mcpb.py build --starter <vivaplan-mcpb> --binary <vivaplan>
 --out <ordner>` schreibt `VivaPlan_<Version>_<Architektur>.mcpb`, ein ZIP mit `manifest.json` (MCPB, `manifest_version`
 0.2, `server.type` `binary`, `mcp_config` `${__dirname}/server/vivaplan-mcpb --app-dir=${user_config.app_folder} mcp
---allow-dir ${user_config.plan_folder} --read-only=${user_config.read_only} --beta-token=${user_config.beta_token}
---mcpb-api=<n> --mcpb-version=<Version>`, `user_config` Planordner, «nur lesen», Beta-Token und Ordner der App,
+--allow-dir ${user_config.plan_folder} --read-only=${user_config.read_only} --mcpb-api=<n>
+--mcpb-version=<Version>`, `user_config` Planordner, «nur lesen» und Ordner der App,
 `compatibility.platforms` `darwin`), dem Starter unter `server/vivaplan-mcpb` (Unix-Rechte 755 im ZIP) und `icon.png`.
 Die Werkzeugliste des Manifests fragt das Skript beim Server `--binary` ab (`tools/list`, erster Satz der
 Beschreibung). `tools/mcpb.py check <paket> --app <VivaPlan.app oder Ordner mit vivaplan>` prüft das Manifest, packt
@@ -292,12 +292,12 @@ mit den übrigen Argumenten. Ohne App antwortet er selbst nach MCP (`serve.rs`: 
 den Werkzeugen aus `manifest.json` neben `server/`, jeder `tools/call` mit dem Hinweis). Die Umgebungsvariable
 `VIVAPLAN_MCPB_SEARCH` ersetzt die Suchorte (`:`-getrennt, leer = keine); sie dient nur den Prüfungen, damit eine
 installierte App nicht gefunden wird. `tools/mcpb.py check` prüft damit: App gefunden (Planordner, «Nur lesen»,
-Beta-Aktivierung, `serverInfo.version` = Version der App, `mcpb.json` im Datenordner), App fehlt, falscher Ordner,
+`serverInfo.version` = Version der App, `mcpb.json` im Datenordner), App fehlt, falscher Ordner,
 Paket zu alt (`--mcpb-api=0`) und App zu alt (`--mcpb-api=9999`). Windows und Linux: #321.
 
 **Vertrag zwischen KI-Paket und App (#383):** Vertrag ist alles, was das Paket an `vivaplan mcp` schickt: die
-Argumente (`--allow-dir`, `--read-only=…`, `--beta-token=…`, `--mcpb-api=…`, `--mcpb-version=…`, dazu `--app-dir=…` für
-den Starter) und die Felder bei der Installation (`user_config`) mit Typ und Form der Werte (z. B. `true`/`false`). Die
+Argumente (`--allow-dir`, `--read-only=…`, `--mcpb-api=…`, `--mcpb-version=…`, dazu `--app-dir=…` für
+den Starter; Vertrag 1 schickte zusätzlich `--beta-token=…`, das `vivaplan mcp` seit #426 annimmt und übergeht) und die Felder bei der Installation (`user_config`) mit Typ und Form der Werte (z. B. `true`/`false`). Die
 Werkzeugliste gehört nicht dazu, die KI fragt sie bei jedem Start ab. Zwei Nummern:
 
 - `mcpb_api` des Pakets (`MCPB_API` in `tools/mcpb.py`, `MCPB_API` in `crates/engine/src/mcpb.rs`, gemeinsam für Kommandozeile und App, #384) steigt, sobald
@@ -310,7 +310,8 @@ Zwei Tests halten das fest: `tools/test_mcpb.py` (`check_contract`, auch in `too
 `STARTER_ARGS`, `ARGS` und die Typen von `USER_CONFIG` mit `tools/mcpb-contract/<MCPB_API>.json` und meldet sonst
 «contract changed: raise mcpb_api and create a new file». `crates/cli/tests/mcpb.rs` übergibt die Argumente jeder
 festgehaltenen Nummer an `vivaplan mcp` und prüft, dass ab der kleinsten angenommenen alle fehlerfrei gelesen werden und
-dasselbe bewirken (Planordner gilt, «Nur lesen» verhindert `plan_save`, Token aktiviert, `mcpb.json` geschrieben);
+dasselbe bewirken (Planordner gilt, «Nur lesen» verhindert `plan_save`, ein Beta-Token aus Vertrag 1 aktiviert nichts, `mcpb.json`
+geschrieben);
 darunter muss die Antwort «outdated» lauten. Wird ein Argument umbenannt oder entfernt, schlägt er fehl. Ob ein Bruch in
 Kauf genommen wird, entscheidet der Mensch; er ist im Commit sichtbar (neue Vertragsdatei oder angehobene Nummer).
 
@@ -376,64 +377,17 @@ Entnahmerate, Immobilien (Wert, Hypothek, Eigenkapital), Vorsorge. Bei mehreren 
 Wahrscheinlichkeit, dass das Geld reicht (über die Zeit), Verteilung von Endvermögen und Vermögen bei Pensionierung,
 Alter bei Erschöpfung. Szenarien: Erfolgsquote und Endvermögen je Variante (eine Variation) bzw. Heatmaps (zwei).
 
-## Beta-Token (#270)
+## Beta-Token (#270, ausgebaut #426)
 
-Seit 1.0.0-rc.2 abgeschaltet (#425, siehe unten). Nur in einem Build mit dem Cargo-Feature `beta-token` brauchen die
-Desktop-App und `vivaplan mcp` eine einmalige Aktivierung. Die übrigen
-Befehle der Kommandozeile und der Entwicklungsserver bleiben frei. Das Token ist eine Hürde, kein Schutz (GPL).
+Bis 1.0.0-rc.1 brauchten Desktop-App und `vivaplan mcp` eine einmalige Aktivierung mit einem signierten Beta-Token;
+seit 1.0.0-rc.2 war sie abgeschaltet (#425), mit #426 ist der Code entfernt: kein Modul `beta.rs`, kein Cargo-Feature
+`beta-token`, keine Befehle `beta_status`/`beta_activate`, kein Dialog `#beta`, kein Werkzeug `beta-token`. Was bleibt:
 
-- **Rechenkern** `crates/engine/src/beta.rs`: Format `VP1.beta.<Kennung>.<Kürzel>.<JJJJ-MM-TT>.<Signatur>`; signiert ist
-  alles vor dem letzten Punkt (Ed25519, `ed25519-dalek`; Signatur base64url ohne Auffüllung). Kennung und Kürzel: 1 bis
-  16 Buchstaben, Ziffern oder Bindestriche. `redeem` prüft Format, Signatur und Einlösefrist (einschliesslich, UTC),
-  `activate` schreibt `beta-aktivierung.json` (Token und Tag) in den Datenordner der App, `Status::of` liest sie und
-  prüft nur die Signatur (die Frist zählt nach der Aktivierung nicht mehr). Leerzeichen und Zeilenumbrüche im Token
-  werden übergangen. Meldungen: Codes `beta_*` in `message/table.rs`.
-- **App:** Befehle `beta_status` und `beta_activate` (nur Desktop-App, `ipc-commands.json`). `app.js` (`betaGate`) zeigt
-  vor allem anderen den Dialog `#beta`; solange er offen ist, laden weder Startplanung noch Menü, Tastenkürzel oder
-  «Datei öffnen» etwas. Der Rauchtest (`--smoke`) überspringt ihn. «Über VivaPlan» zeigt Kürzel und Tag.
-- **MCP:** `vivaplan mcp` prüft beim Start die Aktivierung im Datenordner (`--data-dir`, sonst wie die App); fehlt sie,
-  löst es `--beta-token=<token>` ein (Feld «Beta token» des `.mcpb`, `user_config.beta_token`) und speichert die
-  Aktivierung für App und Server. Ein leeres Feld oder der nicht ersetzte Platzhalter `${user_config.beta_token}` zählt
-  als kein Token. Sonst beantwortet der Server jeden `tools/call` mit dem Grund (`isError`); `initialize`,
-  `tools/list` und `ping` gehen weiter.
-- **Entwicklungsserver:** braucht keine Aktivierung (`beta_status`: `required: false`). Der Testzugang `#beta` der
-  Oberfläche verhält sich wie eine App ohne Aktivierung; `beta_activate` prüft dann mit dem Testschlüssel und speichert
-  nichts (e2e `ui-beta.spec.js`).
-- **Testschlüssel:** `beta::TEST_SEED`; Tests und Entwicklungsserver verwenden nur ihn. Ein Debug-Build prüft mit
-  gesetzter Umgebungsvariable `VIVAPLAN_BETA_TEST_KEY=1` gegen den Testschlüssel (Tests von `vivaplan mcp`,
-  `tools/test_mcpb.py`); ein Release-Build beachtet sie nicht.
-- **Abgeschaltet seit 1.0.0-rc.2 (#425):** Cargo-Feature `beta-token` des Rechenkerns, standardmässig aus (nicht mehr
-  in `default` von `crates/engine/Cargo.toml`): `beta_status` meldet `required: false`, nichts braucht eine
-  Aktivierung, ein Token aus `--beta-token=` wird übergangen. Die Tests der Aktivierung (`issue_270_…`) prüfen sie nur
-  mit dem Feature, im Standard-Build prüfen `issue_425_…` den Start ohne Aktivierung: `cargo nextest run --workspace
-  --features vivaplan-engine/beta-token` (in CI über `--all-features` im Abdeckungslauf). Dialog, Befehle und Feld entfernen ist
-  ein eigenes Issue.
-
-**Schlüssel erzeugen und einsetzen (einmal):** Das Werkzeug `beta-token` (`crates/cli/src/beta_token.rs`) ist ein
-eigenes Programm für Entwickler und kommt nicht in die Pakete (`tools/cli-sidecar.mjs` kopiert nur `vivaplan`).
-
-```sh
-cargo run -q -p vivaplan-cli --bin beta-token -- keygen --out <ordner>/beta-privat.key
-```
-
-`<ordner>` ist ein Ordner ausserhalb des Repositorys. `keygen` schreibt den privaten Schlüssel (nur für den Besitzer
-lesbar) und gibt den öffentlichen aus. Es verweigert eine vorhandene Datei und jeden Ort im Repository; `.gitignore`
-schliesst `*.key`, `*.pem` und `*private*key*` aus. Den privaten Schlüssel sicher aufbewahren (z. B.
-Passwortverwaltung), nie weitergeben, nie einchecken. Den öffentlichen Schlüssel (64 Hexadezimalzeichen) in
-`crates/engine/src/beta.rs` bei `PUBLIC_KEY` anstelle des Platzhalters einsetzen, committen und eine neue Version bauen.
-Solange der Platzhalter dort steht, nimmt die App kein Token an (Meldung `beta_no_key`). Ein neuer Schlüssel macht alle
-bisherigen Tokens und Aktivierungen ungültig.
-
-**Tokens ausgeben:**
-
-```sh
-cargo run -q -p vivaplan-cli --bin beta-token -- issue --key <ordner>/beta-privat.key --who AB --until 2026-12-31
-cargo run -q -p vivaplan-cli --bin beta-token -- check VP1.beta.…   # prüft gegen den eingebauten Schlüssel
-```
-
-`--who` ist das Kürzel der Testperson (kein voller Name), `--until` die Einlösefrist; ohne `--id` wählt das Werkzeug
-eine zufällige Kennung. Das Token als eine Zeile verschicken. `tools/mcpb.py check <paket> --beta-token <token>` prüft
-ein Paket samt Aktivierung; ohne Token prüft es nur, dass der Server ohne Aktivierung jeden Aufruf ablehnt.
+- **Alte KI-Pakete:** Vertrag 1 (`tools/mcpb-contract/1.json`) übergibt `--beta-token=${user_config.beta_token}`.
+  `vivaplan mcp` nimmt das Argument an und übergeht es (`is_package_flag` in `options.rs`); Vertrag 2 hat weder Feld
+  noch Argument. Test `issue_383_ak9_…` in `crates/cli/tests/mcpb.rs` startet beide Verträge.
+- **Datenordner:** Eine vorhandene `beta-aktivierung.json` wird weder gelesen noch gelöscht.
+- **`.gitignore`:** Die Muster für private Schlüssel (`*.key`, `*.pem`, `*private*key*`) bleiben.
 
 ## Updates (#309)
 
@@ -451,7 +405,7 @@ mit Zustimmung. Rechenkern, Kommandozeile und `vivaplan mcp` haben keinen Update
   `tauri-plugin-updater` und die Netzwerkbibliotheken darunter nur als direkte Abhängigkeit von `vivaplan-app`;
   Rechenkern und Kommandozeile prüft es weiter streng.
 - **Oberfläche** (`app.js`, `updateConsentGate`, `updateSearch`, `showUpdateOffer`): Frage `#updateAsk` einmal nach
-  Beta-Aktivierung und Haftungsausschluss (Esc zählt als «Nein»); Einstellung im Reiter «Allgemein»
+  dem Haftungsausschluss (Esc zählt als «Nein»); Einstellung im Reiter «Allgemein»
   (`set-updateCheck`). Testzugänge im Browser: `#updateask` (Frage), `#updateoffer` (gefundene Version 9.9.9).
 - **Release** (`pakete.yml`): Mit dem Secret `TAURI_SIGNING_PRIVATE_KEY` baut Tauri zusätzlich die signierten
   Update-Dateien (`--config '{"bundle":{"createUpdaterArtifacts":true}}'`); ein Tag-Lauf ohne Secret bricht ab.
@@ -1490,8 +1444,8 @@ Kommentarzeilen, `cognitive_complexity` die Verschachtelung von Verzweigungen un
   (bis 100 Zeilen) sind erlaubt. `make test-blocks` (`tools/check_test_blocks.py`, auch in `make test-quiet` und im
   Job `clippy`) meldet jeden eingebetteten Testblock über 100 Zeilen in `crates/*/src`. Ausnahmen stünden in
   `EXCEPTIONS` mit dem Issue, das sie verschiebt; seit #320 ist die Liste leer. Eine Ausnahme, die nicht mehr nötig ist,
-  meldet die Prüfung ebenfalls, damit die Liste nur schrumpft. Der Einstieg einer eigenen Binärdatei (`beta_token.rs`)
-  braucht `#[path = "beta_token/tests.rs"]`, sonst sucht `mod tests;` neben der Datei.
+  meldet die Prüfung ebenfalls, damit die Liste nur schrumpft. Der Einstieg einer eigenen Binärdatei (`src/<name>.rs`
+  neben `main.rs`) braucht `#[path = "<name>/tests.rs"]`, sonst sucht `mod tests;` neben der Datei.
 - **Vorgehen beim Umbau** (#317–#320): zuerst die Baseline (Kommentar in #315) und, wo Tests fehlen,
   Charakterisierungstests; dann in kleinen Commits umbauen, jeder einzeln grün (`make test-quiet`, e2e, Golden
   bitgleich, kein `Golden:`-Vermerk). Kein neues Verhalten, keine neue Abhängigkeit; gefundene Fehler werden eigene

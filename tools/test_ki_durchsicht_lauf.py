@@ -188,9 +188,9 @@ class RunTest(unittest.TestCase):
         self.assertFalse(cwd.is_relative_to(personas.ROOT.resolve()), "no CLAUDE.md of the project")
 
     def test_issue_386_ak4_config_function(self):
-        cfg = durchsicht.mcp_config("/bin/vivaplan", "/x/personas", beta_token="t")
+        cfg = durchsicht.mcp_config("/bin/vivaplan", "/x/personas")
         self.assertEqual(cfg["mcpServers"]["vivaplan"]["args"],
-                         ["mcp", "--read-only", "--allow-dir", "/x/personas", "--beta-token=t"])
+                         ["mcp", "--read-only", "--allow-dir", "/x/personas"])
         args = durchsicht.claude_args("/x/mcp.json", "opus", "3", "{}")
         self.assertNotIn("--dangerously-skip-permissions", args)
         self.assertNotIn("bypassPermissions", args)

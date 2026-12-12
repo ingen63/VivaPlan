@@ -265,9 +265,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             pick_plan_folder,
             open_link,
             mcpb_status,
-            mcpb_install,
-            beta_status,
-            beta_activate
+            mcpb_install
         ])
 }
 
@@ -317,7 +315,6 @@ fn main() {
     let app = configure(tauri::Builder::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Smoke(smoke))
-        .manage(BetaKey(engine::beta::key()))
         .setup(setup_app)
         .build(tauri::generate_context!())
         .expect("VivaPlan konnte nicht gestartet werden"); // i18n: allow (start error, only in the log)

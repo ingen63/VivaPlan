@@ -715,21 +715,12 @@ zeigen deshalb beim ersten Start eine Warnung. Unter macOS ist das ganze Bundle 
 Signatur meldet macOS eine aus dem Netz geladene App als «beschädigt» und bietet kein «Dennoch öffnen» an; der Workflow
 prüft die Signatur des `.app` im `.dmg` und im Update-Paket.
 
-**Beta-Token (#270, abgeschaltet seit 1.0.0-rc.2, #425):** Die Desktop-App und die KI-Anbindung (`vivaplan mcp`)
-brauchen keine Aktivierung mehr; das Feld «Beta token» des Ein-Klick-Pakets bleibt leer und hat keine Wirkung. Dialog,
-Befehle und Feld sind noch vorhanden und werden in einem eigenen Schritt entfernt. Bis 1.0.0-beta liessen sich App und
-KI-Anbindung erst nach einer einmaligen Aktivierung mit einem persönlichen, signierten Beta-Token benutzen (eine Zeile
-`VP1.beta.<Kennung>.<Kürzel>.<Einlösefrist>.<Signatur>`, Ed25519). Ohne Aktivierung zeigt die App nur den Dialog
-«Beta-Token eingeben»; der MCP-Server beantwortet jeden Werkzeugaufruf mit dem Hinweis, VivaPlan sei nicht aktiviert.
-Das Datum im Token ist eine **Einlösefrist**: Nur bis dann (einschliesslich) lässt sich das Token eingeben; eine
-aktivierte Installation läuft danach dauerhaft weiter, auch nach Updates. Die Aktivierung (Token und Tag) liegt in
-`beta-aktivierung.json` im Datenordner der App; App und MCP-Server teilen sie. Das Ein-Klick-Paket fragt bei der
-Installation nach dem Feld «Beta token» (freiwillig, wenn die App schon aktiviert ist); ein gültiges Token aktiviert
-dann auch die App. «Über VivaPlan» zeigt Kürzel und Tag der Aktivierung. Die Prüfung läuft im Rechenkern, ohne
-Netzwerk. Die übrigen Befehle der Kommandozeile und der Entwicklungsserver brauchen keine Aktivierung. Das Token ist
-eine Hürde, kein Schutz: Der Code ist öffentlich (GPL), die Uhr lässt sich beim Einlösen zurückstellen und eine
-kopierte Aktivierungsdatei aktiviert auch einen anderen Rechner. Die Prüfung gibt es nur noch in einem Build mit dem
-Cargo-Feature `beta-token`.
+**Beta-Token (#270, abgeschaltet seit 1.0.0-rc.2, #425, ausgebaut #426):** Bis 1.0.0-rc.1 liessen sich App und
+KI-Anbindung erst nach einer einmaligen Aktivierung mit einem persönlichen, signierten Beta-Token benutzen. Heute
+brauchen die Desktop-App und die KI-Anbindung (`vivaplan mcp`) keine Aktivierung; Dialog, Befehle und Prüfung sind
+entfernt. Das Ein-Klick-Paket hat seit Vertrag 2 kein Feld «Beta token» mehr; ältere Pakete übergeben
+`--beta-token=…` weiter, das der Server übergeht. Eine vorhandene `beta-aktivierung.json` im Datenordner der App bleibt
+liegen und wird nicht mehr gelesen.
 
 ## Verlässlichkeit
 

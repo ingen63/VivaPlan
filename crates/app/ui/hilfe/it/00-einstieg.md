@@ -66,14 +66,6 @@ Parole chiave: menu, tastiera, scorciatoie, salvare, aprire, annullare, F1, ling
 
 L’elenco completo delle scelte rapide da tastiera si trova nel menu *Aiuto → Scelte rapide da tastiera* e nel [capitolo di riferimento](#ref-shortcuts).
 
-## @beta Token beta e attivazione
-Parole chiave: beta, token, attivazione, attivare, termine di riscatto, beta chiusa, tester, aggiornamento
-
-Dalla versione 1.0.0-rc.2 VivaPlan non ha più bisogno di **alcuna attivazione**. L’app e il collegamento all’IA (`vivaplan mcp`) si avviano senza token beta; il dialogo «Inserire il token beta» non compare più.
-
-- **Pacchetto per l’IA:** lasci vuoto il campo «Beta token» durante l’installazione del pacchetto per Claude Desktop; un token inserito non ha alcun effetto ([Collegare programmi di IA](#ref-mcp)).
-- **Attivazione precedente:** il file `beta-aktivierung.json` della beta chiusa nella cartella dei dati dell’app (vedi [Protezione dei dati](#privacy)) non serve più; può cancellarlo o lasciarlo.
-
 ## @privacy Protezione dei dati e dati locali
 Parole chiave: Internet, cloud, luogo di salvataggio, sicurezza, rete, protezione dei dati, aggiornamenti
 

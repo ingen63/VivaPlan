@@ -1,8 +1,9 @@
-//! Options of `vivaplan mcp`: one-click package, beta, read-only, plan folders (#263, #270, #383).
+//! Options of `vivaplan mcp`: one-click package, read-only, plan folders (#263, #383).
 
 use super::*;
 
-/// #270, #383: the arguments of the one-click package that carry their value after `=`.
+/// #383: the arguments of the one-click package that carry their value after `=`. #426: packages of contract 1 still
+/// pass `--beta-token=…` (field «Beta token» of the closed beta, #270); it is accepted and passed over.
 pub(crate) fn is_package_flag(arg: &str) -> bool {
     ["--beta-token=", "--mcpb-api=", "--mcpb-version="]
         .iter()
@@ -30,45 +31,6 @@ pub(crate) fn read_only_flag(arg: &str) -> Option<bool> {
         "--read-only=false" => Some(false),
         _ => None,
     }
-}
-
-/// #270: `None` if the server may work: no activation needed (Cargo feature `beta-token` off), an activation in the
-/// data folder of the app (`--data-dir`, otherwise as the app), or a token of `--beta-token=<token>` (field «Beta
-/// token» of the one-click package) that is redeemed now and saved as the activation of the app. Otherwise the text for
-/// every tool call (AK9).
-pub(crate) fn beta_lock(args: &[String]) -> Option<String> {
-    use engine::beta;
-    let dir = crate::opt(args, &["--data-dir"])
-        .map(PathBuf::from)
-        .or_else(engine::appdata::default_dir);
-    let key = beta::key();
-    if beta::Status::of(dir.as_deref(), key.as_ref()).active {
-        return None;
-    }
-    let refused = |reason: engine::message::Message| {
-        engine::msg!(beta_install_token_refused, reason = reason)
-            .text()
-            .to_string()
-    };
-    match (install_token(args), dir) {
-        (None, _) => Some(engine::msg!(beta_not_activated).text().to_string()),
-        (Some(_), None) => Some(refused(engine::msg!(
-            raw_error,
-            detail = "data folder of the app unknown"
-        ))),
-        (Some(token), Some(dir)) => beta::activate(&dir, token, key.as_ref(), &beta::today())
-            .err()
-            .map(refused),
-    }
-}
-
-/// #270: The token of `--beta-token=<token>`; none if the field was left empty or the program of the AI did not replace
-/// the placeholder `${user_config.beta_token}`.
-pub(crate) fn install_token(args: &[String]) -> Option<&str> {
-    args.iter()
-        .filter_map(|a| a.strip_prefix("--beta-token="))
-        .map(str::trim)
-        .find(|t| !t.is_empty() && !t.starts_with("${"))
 }
 
 /// The home folder of the user (`HOME`, on Windows `USERPROFILE`).

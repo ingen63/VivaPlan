@@ -46,36 +46,15 @@ struct Server {
     next: u64,
 }
 
-/// #270/AK11: A beta token of the test key, redeemable until `until`.
-fn test_token(until: &str) -> String {
-    engine::beta::issue(&engine::beta::TEST_SEED, "T001", "AB", until).unwrap()
-}
-
-/// #270: Activates the data folder `dir` with a token of the test key (the server checks against it, `TEST_KEY_VAR`).
-fn activate(dir: &Path) {
-    let key = engine::beta::test_key();
-    engine::beta::activate(dir, &test_token("2099-12-31"), Some(&key), "2026-11-25").unwrap();
-}
-
 /// #351/AK1: Locale of the server processes, so the tests do not depend on `LC_ALL`, `LC_MESSAGES` and `LANG`.
 const GERMAN: &str = "de_CH.UTF-8";
 
 impl Server {
-    /// A server whose data folders (that of the app and one given with `--data-dir`) are activated (#270).
+    /// A server with home folder `home`.
     fn start(home: &Path, args: &[&str]) -> Server {
-        activate(&app_data_in(home));
-        if let Some(w) = args.windows(2).find(|w| w[0] == "--data-dir") {
-            activate(Path::new(w[1]));
-        }
-        Server::start_as_is(home, args)
-    }
-
-    /// A server without activating anything first (#270).
-    fn start_as_is(home: &Path, args: &[&str]) -> Server {
         let mut child = Command::new(env!("CARGO_BIN_EXE_vivaplan"))
             .arg("mcp")
             .args(args)
-            .env(engine::beta::TEST_KEY_VAR, "1")
             .env("HOME", home)
             .env("APPDATA", home.join("AppData").join("Roaming"))
             .env("USERPROFILE", home)
@@ -1294,14 +1273,12 @@ fn issue_263_ak2_allow_dir_needs_a_folder() {
 
 /// #345/AK2: The start with folders of --allow-dir; the server runs until the input ends, the message on stderr.
 fn start_stderr(home: &Path, dirs: &[&str]) -> String {
-    activate(&app_data_in(home));
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_vivaplan"));
     cmd.arg("mcp");
     for d in dirs {
         cmd.args(["--allow-dir", d]);
     }
     let out = cmd
-        .env(engine::beta::TEST_KEY_VAR, "1")
         .env("HOME", home)
         .env("APPDATA", home.join("AppData").join("Roaming"))
         .env("USERPROFILE", home)
@@ -1442,114 +1419,22 @@ fn issue_269_ak2_ak4_new_plan_over_stdio() {
     s.close();
 }
 
-/// #270/AK7: With an activated app, `vivaplan mcp` runs without a token.
+/// #426/AK3: `vivaplan mcp` has no activation any more: it works without a token, and the argument `--beta-token=…`
+/// that packages of contract 1 still pass is passed over. Nothing is saved; an activation file of the closed beta in
+/// the data folder of the app stays as it is.
 // slow: starts the program over stdio
 #[test]
-fn issue_270_ak7_runs_without_token_when_the_app_is_activated() {
-    let tmp = tempfile::tempdir().unwrap();
-    let mut s = Server::start(tmp.path(), &["--beta-token=${user_config.beta_token}"]);
-    s.initialize();
-    let (text, error) = s.tool("plan_open", json!({ "example": true }));
-    assert!(!error, "{text}");
-    s.close();
-}
-
-/// #270/AK8: Without an activation a valid token of the installation field activates; the activation lands in the data
-/// folder of the app, so that the app and the next start of the server need no token.
-// slow: starts the program over stdio
-#[test]
-fn issue_270_ak8_token_of_the_installation_activates() {
-    // #425: the activation only exists with `--features vivaplan-engine/beta-token`; without it issue_425_ak2_… applies.
-    if !engine::beta::required() {
-        return;
-    }
+fn issue_426_ak3_old_beta_token_is_passed_over() {
     let tmp = tempfile::tempdir().unwrap();
     let home = tmp.path();
-    let data = app_data_in(home);
-    assert!(!data.exists());
-    let token = format!("--beta-token= {} ", test_token("2099-12-31"));
-    let mut s = Server::start_as_is(home, &[&token]);
-    s.initialize();
-    let (text, error) = s.tool("plan_open", json!({ "example": true }));
-    assert!(!error, "{text}");
-    s.close();
-    let key = engine::beta::test_key();
-    let status = engine::beta::Status::of(Some(&data), Some(&key));
-    assert!(status.active && status.who.as_deref() == Some("AB"), "{status:?}");
-    // The app reads the same folder (#206: same path as Tauri's app_data_dir) and starts without the dialog.
-    let mut again = Server::start_as_is(home, &[]);
-    again.initialize();
-    let (text, error) = again.tool("plan_open", json!({ "example": true }));
-    assert!(!error, "{text}");
-    again.close();
-}
-
-/// #270/AK9: Without an activation and without a token that can be redeemed, every tool call gets an understandable
-/// error; the server keeps answering.
-// slow: starts the program over stdio
-#[test]
-fn issue_270_ak9_without_activation_every_call_is_refused() {
-    // #425: the activation only exists with `--features vivaplan-engine/beta-token`; without it issue_425_ak2_… applies.
-    if !engine::beta::required() {
-        return;
-    }
-    let tmp = tempfile::tempdir().unwrap();
-    let home = tmp.path();
-    let expired = format!("--beta-token={}", test_token("2020-01-01"));
-    let mut changed = test_token("2099-12-31");
-    changed.replace_range(10..11, if &changed[10..11] == "A" { "B" } else { "A" });
-    let changed = format!("--beta-token={changed}");
-    for (args, want) in [
-        (vec![], "not activated yet"),
-        (vec!["--beta-token="], "not activated yet"),
-        (vec!["--beta-token=${user_config.beta_token}"], "not activated yet"),
-        (vec![expired.as_str()], "ask for a new token"),
-        (vec![changed.as_str()], "not valid"),
-    ] {
-        let mut s = Server::start_as_is(home, &args);
-        s.initialize();
-        let tools = s.request("tools/list", json!({}));
-        assert!(
-            tools["result"]["tools"].as_array().is_some_and(|t| !t.is_empty()),
-            "{tools}"
-        );
-        for (name, a) in [
-            ("plan_open", json!({ "example": true })),
-            ("describe", json!({})),
-            ("simulation_run", json!({ "plan": "p1" })),
-            ("unknown_tool", json!({})),
-        ] {
-            let (text, error) = s.tool(name, a);
-            assert!(error, "{args:?} {name}: {text}");
-            assert!(
-                text.contains(want) && text.to_lowercase().contains("beta token"),
-                "{args:?} {name}: {text}"
-            );
-        }
-        assert!(s.request("ping", json!({}))["result"].is_object());
-        s.close();
-    }
-    assert!(!app_data_in(home).join(engine::beta::ACTIVATION_FILE).exists());
-}
-
-/// #425/AK2: Without the feature `beta-token`, `vivaplan mcp` works without an activation and without a token; a token
-/// of the installation field is ignored and nothing is saved.
-// slow: starts the program over stdio
-#[test]
-fn issue_425_ak2_mcp_works_without_token() {
-    if engine::beta::required() {
-        return;
-    }
-    let tmp = tempfile::tempdir().unwrap();
-    let home = tmp.path();
-    let expired = format!("--beta-token={}", test_token("2020-01-01"));
+    let old = "--beta-token=VP1.beta.T001.AB.2099-12-31.c2lnbmF0dXJl";
     for args in [
         vec![],
         vec!["--beta-token="],
         vec!["--beta-token=${user_config.beta_token}"],
-        vec![expired.as_str()],
+        vec![old],
     ] {
-        let mut s = Server::start_as_is(home, &args);
+        let mut s = Server::start(home, &args);
         s.initialize();
         for (name, a) in [("plan_open", json!({ "example": true })), ("describe", json!({}))] {
             let (text, error) = s.tool(name, a);
@@ -1557,7 +1442,27 @@ fn issue_425_ak2_mcp_works_without_token() {
         }
         s.close();
     }
-    assert!(!app_data_in(home).join(engine::beta::ACTIVATION_FILE).exists());
+    let activation = app_data_in(home).join("beta-aktivierung.json");
+    assert!(!activation.exists());
+    std::fs::create_dir_all(app_data_in(home)).unwrap();
+    std::fs::write(&activation, "{}").unwrap();
+    let mut s = Server::start(home, &[old]);
+    s.initialize();
+    let (text, error) = s.tool("plan_open", json!({ "example": true }));
+    assert!(!error, "{text}");
+    s.close();
+    assert_eq!(
+        std::fs::read_to_string(&activation).unwrap(),
+        "{}",
+        "activation file of the beta not touched"
+    );
+    // the options of `vivaplan mcp` no longer name the token
+    let out = Command::new(env!("CARGO_BIN_EXE_vivaplan"))
+        .args(["mcp", "--no-such-option"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stderr);
+    assert!(text.contains("--allow-dir") && !text.contains("beta"), "{text}");
 }
 
 /// #409/AK7: `plan_validate` names the warning «contributions after the pension fund payout» in the words of the app

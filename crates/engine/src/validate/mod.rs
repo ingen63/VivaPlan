@@ -111,7 +111,7 @@ pub fn validate_in(plan: &Plan, year: i32) -> Vec<Issue> {
 
 /// Current calendar year (UTC) from the clock of the computer.
 fn current_year() -> i32 {
-    crate::beta::today()[..4].parse().unwrap_or(0)
+    crate::api::current_month().year()
 }
 
 /// The sections in the order of their messages. Without persons, without valid milestones or with the end before the

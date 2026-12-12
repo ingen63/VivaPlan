@@ -96,10 +96,6 @@ Object.assign(ACTIONS, {
   Theme.apply();
   showTaxCols = Pref.get("showTaxCols", false) === true;
   if (SECTIONS.some(s => s.id === initial[0])) current = initial[0];
-  // #270/AK4: the activation comes before everything else; the plan of the start is loaded only afterwards.
-  if (!window.__VIVAPLAN_SMOKE__ && (Engine.inApp || initial.includes("beta"))) {
-    try { await betaGate(!Engine.inApp); } catch (e) { document.body.innerHTML = `<p style="padding:24px">${tr("boot.engineUnreachable", { esc: esc(errText(e)) })}</p>`; return; }
-  }
   let startup = null;
   try {
     // #396: defaults of the settings first; the engine calls with a plan send the settings along

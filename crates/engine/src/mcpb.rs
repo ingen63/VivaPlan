@@ -7,7 +7,7 @@
 use std::path::Path;
 
 /// Contract number of this version: what it understands of the packages (arguments, fields of the installation).
-pub const MCPB_API: u32 = 1;
+pub const MCPB_API: u32 = 2;
 
 /// Smallest contract number this version still accepts; raised only when it no longer accepts what older packages send.
 pub const MCPB_API_MIN: u32 = 1;

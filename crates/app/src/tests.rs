@@ -95,7 +95,6 @@ fn setup_with(fake: FakeDialogs) -> (App<MockRuntime>, WebviewWindow<MockRuntime
     let fake = Arc::new(fake);
     let picker: Picker = fake.clone();
     app.manage(picker);
-    app.manage(BetaKey(Some(engine::beta::test_key())));
     let w = WebviewWindowBuilder::new(&app, "main", Default::default())
         .build()
         .expect("Fenster");
@@ -1833,65 +1832,26 @@ fn issue_309_ak4_commands_search_only_with_consent() {
     assert_eq!(asked.load(Ordering::SeqCst), 2);
 }
 
-/// #270/AK1, AK10: without an activation the app asks; a valid token activates, the activation is saved in the data
-/// folder and read again from there (next start), with initials and day for «Über VivaPlan».
+/// #426/AK2: the app has no beta activation any more: no commands `beta_status`/`beta_activate`, no dialog `#beta`,
+/// no `betaGate` and no initials in «Über VivaPlan».
 #[test]
-fn issue_270_ak1_ak10_activate_and_status() {
-    let (app, w, _g) = setup();
-    let before = call(&w, "beta_status", json!({})).unwrap();
-    assert_eq!(before["required"], json!(engine::beta::required()));
-    assert_eq!(before["active"], json!(!engine::beta::required()));
-    let token = engine::beta::issue(&engine::beta::TEST_SEED, "T001", "AB", "2099-12-31").unwrap();
-    let v = call(&w, "beta_activate", json!({ "token": token })).unwrap();
-    assert_eq!((v["active"].clone(), v["who"].clone()), (json!(true), json!("AB")));
-    let dir = app.path().app_data_dir().unwrap();
-    assert!(dir.join(engine::beta::ACTIVATION_FILE).is_file());
-    let after = call(&w, "beta_status", json!({})).unwrap();
-    assert_eq!(after["active"], true);
-    assert_eq!(after["who"], "AB");
-    assert_eq!(after["activated"], json!(engine::beta::today()));
-}
-
-/// #425/AK1, AK2: the standard build needs no activation: `beta_status` reports `required: false` and active, so the
-/// app starts without the activation dialog (`betaGate` in app.js returns at once).
-#[test]
-fn issue_425_ak1_ak2_app_starts_without_activation() {
-    if engine::beta::required() {
-        return;
+fn issue_426_ak2_app_without_beta_activation() {
+    let (_app, w, _g) = setup();
+    for command in ["beta_status", "beta_activate"] {
+        assert!(
+            call(&w, command, json!({ "token": "VP1.beta.x" })).is_err(),
+            "{command}"
+        );
     }
-    let (app, w, _g) = setup();
-    let status = call(&w, "beta_status", json!({})).unwrap();
-    assert_eq!(
-        (status["required"].clone(), status["active"].clone()),
-        (json!(false), json!(true))
-    );
-    assert!(status["who"].is_null(), "{status}");
-    let dir = app.path().app_data_dir().unwrap();
-    assert!(!dir.join(engine::beta::ACTIVATION_FILE).exists());
-    let gate = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/ui/app.js")).unwrap();
-    assert!(gate.contains("if (!status.required || status.active) return;"));
-}
-
-/// #270/AK2, AK3: an expired, a changed and a foreign token are refused with a message of the engine; nothing is
-/// saved.
-#[test]
-fn issue_270_ak2_ak3_refused_tokens() {
-    let (app, w, _g) = setup();
-    let seed = engine::beta::TEST_SEED;
-    let expired = engine::beta::issue(&seed, "T001", "AB", "2020-01-01").unwrap();
-    let mut changed = engine::beta::issue(&seed, "T001", "AB", "2099-12-31").unwrap();
-    changed.replace_range(14..15, "C");
-    let foreign = engine::beta::issue(&[9; 32], "T001", "AB", "2099-12-31").unwrap();
-    for (token, code) in [
-        (expired, "beta_token_expired"),
-        (changed, "beta_token_invalid"),
-        (foreign, "beta_token_invalid"),
-    ] {
-        let e = call(&w, "beta_activate", json!({ "token": token })).unwrap_err();
-        assert_eq!(e["code"], code, "{e}");
+    let ui = |file: &str| std::fs::read_to_string(format!("{}/ui/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let ipc = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/ipc-commands.json")).unwrap();
+    assert!(!ipc.contains("beta_"), "ipc-commands.json");
+    assert!(!ui("index.html").contains("id=\"beta"), "index.html");
+    for file in ["app.js", "start.js", "commands.js"] {
+        let text = ui(file);
+        assert!(!text.contains("betaGate") && !text.contains("beta_status"), "{file}");
     }
-    let dir = app.path().app_data_dir().unwrap();
-    assert!(!dir.join(engine::beta::ACTIVATION_FILE).exists());
+    assert!(!ui("commands.js").contains("aboutBeta"), "commands.js");
 }
 
 /// #240/AK4: the command `open_link` rejects a video address and an id of a video that does not exist.

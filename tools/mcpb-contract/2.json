@@ -1,0 +1,18 @@
+{
+  "mcpb_api": 2,
+  "comment": "#426: as contract 1, without the field «Beta token» and the argument --beta-token (the app needs no activation since #425). Never change this file; a new contract gets a new file (docs/ENTWICKLUNG.md).",
+  "starter_args": ["--app-dir=${user_config.app_folder}"],
+  "args": [
+    "mcp",
+    "--allow-dir",
+    "${user_config.plan_folder}",
+    "--read-only=${user_config.read_only}",
+    "--mcpb-api=2",
+    "--mcpb-version={version}"
+  ],
+  "user_config": {
+    "plan_folder": "directory",
+    "read_only": "boolean",
+    "app_folder": "directory"
+  }
+}

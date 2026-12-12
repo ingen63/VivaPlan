@@ -94,37 +94,10 @@ fn error_body(e: &engine::message::Message) -> Value {
 /// (`engine::dispatch`); without a plan file, relative paths start in the working directory.
 fn call(cmd: &str, args: &Value, library: &Path) -> Result<Value, engine::message::Message> {
     match cmd {
-        "beta_status" | "beta_activate" => beta(cmd, args),
         "mcpb_status" => Ok(mcpb_status(args)),
         "mcpb_install" => Ok(Value::Null),
         _ => engine::dispatch::call(cmd, args, library, &std::env::current_dir().unwrap_or_default()),
     }
-}
-
-/// #270/AK4: The development server needs no activation (`beta_status`: not required). The test access `#beta` of the
-/// user interface behaves like an app without an activation; `beta_activate` then checks with the test key and saves
-/// nothing.
-fn beta(cmd: &str, args: &Value) -> Result<Value, engine::message::Message> {
-    use engine::beta;
-    let status = match cmd {
-        "beta_activate" => {
-            let token = args.get("token").and_then(Value::as_str).unwrap_or_default();
-            let claims = beta::redeem(token, Some(&beta::test_key()), &beta::today())?;
-            let activation = beta::Activation {
-                token: token.into(),
-                activated: beta::today(),
-            };
-            beta::Status::activated(&claims, &activation)
-        }
-        _ => beta::Status {
-            required: false,
-            active: true,
-            who: None,
-            id: None,
-            activated: None,
-        },
-    };
-    Ok(serde_json::to_value(status).expect("serialisable"))
 }
 
 /// #384: The development server has no data folder of the app and no bundle: the test access `#mcpb=<n>` of the user

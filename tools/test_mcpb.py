@@ -5,7 +5,6 @@ the package build in pakete.yml does: manifest, unpacking, start of the starter 
 (#383: the folder target/debug stands for the app), tool list.
 """
 import json
-import os
 import stat
 import subprocess
 import sys
@@ -18,33 +17,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mcpb  # noqa: E402
 
 BINARY = mcpb.ROOT / "target" / "debug" / "vivaplan"
-TOOL = mcpb.ROOT / "target" / "debug" / "beta-token"
 STARTER = mcpb.ROOT / "target" / "debug" / "vivaplan-mcpb"
 APP = BINARY.parent  # #383: a folder with vivaplan stands for the app
-# #270/AK11: the debug build checks the beta tokens against the test key of the engine (engine::beta::TEST_SEED)
-os.environ["VIVAPLAN_BETA_TEST_KEY"] = "1"
-TEST_SEED = b"vivaplan-beta-test-key-NOT-REAL!"
-# #425: the standard build needs an activation only if the feature beta-token is in `default` of the engine (off since
-# 1.0.0-rc.2); the activation itself is tested in Rust with `--features vivaplan-engine/beta-token`.
-BETA_REQUIRED = any(line.startswith("default") and "beta-token" in line
-                    for line in (mcpb.ROOT / "crates" / "engine" / "Cargo.toml").read_text().splitlines())
-
 
 def cli() -> Path:
-    if not (BINARY.exists() and TOOL.exists() and STARTER.exists()):
+    if not (BINARY.exists() and STARTER.exists()):
         subprocess.run(["cargo", "build", "-q", "-p", "vivaplan-cli", "-p", "vivaplan-mcpb"], cwd=mcpb.ROOT, check=True)
     return BINARY
-
-
-def test_token(until: str = "2099-12-31", seed: bytes = TEST_SEED) -> str:
-    """#270: a beta token of the test key, made with the developer tool beta-token."""
-    cli()
-    with tempfile.TemporaryDirectory() as tmp:
-        key = Path(tmp) / "test.key"
-        key.write_text(seed.hex())
-        run = subprocess.run([str(TOOL), "issue", "--key", str(key), "--who", "AB", "--until", until],
-                             capture_output=True, text=True, check=True)
-    return run.stdout.strip()
 
 
 class McpbTest(unittest.TestCase):
@@ -66,13 +45,7 @@ class McpbTest(unittest.TestCase):
         # #213/AK1: name of the file per version and architecture, manifest without errors, server starts
         self.assertRegex(self.package.name, r"^VivaPlan_\d+\.\d+\.\d+.*_(aarch64|x86_64)\.mcpb$")
         self.assertEqual(mcpb.check_manifest(self.manifest, self.names), [])
-        notes = []
-        self.assertEqual(mcpb.check(self.package, APP, notes=notes), [])
-        self.assertEqual(any("needs an activation" in n for n in notes), BETA_REQUIRED, notes)
-        # #270: with a beta token the plan checks run as well
-        notes = []
-        self.assertEqual(mcpb.check(self.package, APP, test_token(), notes), [])
-        self.assertEqual(notes, [])
+        self.assertEqual(mcpb.check(self.package, APP), [])
         m = self.manifest
         self.assertEqual(m["version"], mcpb.app_version())
         self.assertEqual(m["server"]["mcp_config"]["command"], "${__dirname}/server/vivaplan-mcpb")
@@ -232,12 +205,11 @@ class McpbTest(unittest.TestCase):
         args = self.manifest["server"]["mcp_config"]["args"]
         version = self.manifest["version"]
         self.assertEqual(args, ["--app-dir=${user_config.app_folder}", "mcp", "--allow-dir", "${user_config.plan_folder}",
-                                "--read-only=${user_config.read_only}", "--beta-token=${user_config.beta_token}",
-                                "--mcpb-api=1", f"--mcpb-version={version}"])
-        self.assertEqual(mcpb.with_config(args, {"plan_folder": Path("/a b"), "read_only": True, "beta_token": "VP1.x",
-                                                 "app_folder": ""}),
-                         ["--app-dir=", "mcp", "--allow-dir", "/a b", "--read-only=true", "--beta-token=VP1.x",
-                          "--mcpb-api=1", f"--mcpb-version={version}"])
+                                "--read-only=${user_config.read_only}",
+                                "--mcpb-api=2", f"--mcpb-version={version}"])
+        self.assertEqual(mcpb.with_config(args, {"plan_folder": Path("/a b"), "read_only": True, "app_folder": ""}),
+                         ["--app-dir=", "mcp", "--allow-dir", "/a b", "--read-only=true",
+                          "--mcpb-api=2", f"--mcpb-version={version}"])
         self.assertEqual(mcpb.with_config(args, {"plan_folder": "/a", "read_only": False})[4], "--read-only=false")
         self.assertIn("plan folder", self.manifest["long_description"])
 
@@ -281,7 +253,7 @@ class McpbTest(unittest.TestCase):
             other.mkdir()
             data = Path(tmp) / "data"
             data.mkdir()
-            limited = [str(cli()), "mcp", "--data-dir", str(data), f"--beta-token={test_token()}", "--allow-dir", str(plans)]
+            limited = [str(cli()), "mcp", "--data-dir", str(data), "--allow-dir", str(plans)]
             self.assertEqual(mcpb.check_plan_folder(limited, plans, other), [])
             self.assertTrue((plans / "check.vplan").is_file())
             (plans / "check.vplan").unlink()
@@ -294,35 +266,16 @@ class McpbTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Unknown tool plan_save"):
                 mcpb.check_plan_folder([*limited, "--read-only=true"], plans, other)
 
-    def test_issue_270_ak8_manifest_asks_for_the_beta_token(self):
-        # #270/AK8: optional, secret text field «Beta token», passed as --beta-token=…; the check reports a wrong field
-        token = self.manifest["user_config"]["beta_token"]
-        self.assertEqual((token["type"], token["required"], token["sensitive"]), ("string", False, True))
-        self.assertEqual(token["title"], "Beta token")
-        self.assertIn("beta token", self.manifest["long_description"])
+    def test_issue_426_ak3_package_without_beta_token(self):
+        # #426/AK3: the new package has no field «Beta token», passes no --beta-token and does not mention the token;
+        # the check reports a package that still has the field
         config = self.manifest["user_config"]
-        for c in ({k: v for k, v in config.items() if k != "beta_token"},
-                  {**config, "beta_token": {**token, "required": True}},
-                  {**config, "beta_token": {**token, "type": "boolean"}}):
-            errors = mcpb.check_manifest({**self.manifest, "user_config": c}, self.names)
-            self.assertTrue(any("user_config.beta_token" in e for e in errors), errors)
-
-    def test_issue_270_ak8_ak9_check_knows_locked_and_activated_servers(self):
-        # #270/AK9: without an activation every call is refused (and the server answers); AK8: a token activates
-        with tempfile.TemporaryDirectory() as tmp:
-            data = Path(tmp)
-            plain = [str(cli()), "mcp", "--data-dir", str(data)]
-            if not BETA_REQUIRED:
-                # #425/AK2: without the feature no call is refused, a token is ignored and nothing is saved
-                for token in ("", test_token("2020-01-01"), test_token()):
-                    self.assertFalse(mcpb.is_locked([*plain, f"--beta-token={token}"]), token)
-                self.assertEqual(list(data.iterdir()), [])
-                return
-            self.assertTrue(mcpb.is_locked(plain))
-            self.assertTrue(mcpb.is_locked([*plain, f"--beta-token={test_token('2020-01-01')}"]))
-            self.assertTrue(mcpb.is_locked([*plain, f"--beta-token={test_token(seed=bytes(32))}"]))
-            self.assertFalse(mcpb.is_locked([*plain, f"--beta-token={test_token()}"]))
-            self.assertFalse(mcpb.is_locked(plain), "the activation stays")
+        self.assertNotIn("beta_token", config)
+        self.assertFalse(any("beta" in a for a in self.manifest["server"]["mcp_config"]["args"]))
+        self.assertNotIn("beta", self.manifest["long_description"].lower())
+        old = {**config, "beta_token": {"type": "string", "title": "Beta token", "description": "x", "required": False}}
+        errors = mcpb.check_manifest({**self.manifest, "user_config": old}, self.names)
+        self.assertTrue(any("user_config.beta_token" in e for e in errors), errors)
 
     def test_first_sentence(self):
         self.assertEqual(mcpb.first_sentence("Open a plan. Then more."), "Open a plan.")

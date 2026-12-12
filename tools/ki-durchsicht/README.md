@@ -53,8 +53,7 @@ laufen lassen. Tests: `python3 -m unittest -q tools/test_ki_durchsicht.py` (auch
   `personas/` (Kopie), `mcp.json`.
 - Abschottung der Session: keine eingebauten Werkzeuge (`--tools ""`), Bash, Edit, Write und NotebookEdit verboten, als
   einziger MCP-Server `vivaplan mcp --read-only --allow-dir <Kopie der Personas>` (`--strict-mcp-config`), nur dessen
-  Werkzeuge erlaubt (`--permission-mode dontAsk`), Arbeitsordner ausserhalb des Projekts. Verlangt `vivaplan mcp` während
-  der Beta ein Token, gibt `VIVAPLAN_BETA_TOKEN` es weiter.
+  Werkzeuge erlaubt (`--permission-mode dontAsk`), Arbeitsordner ausserhalb des Projekts.
 - `summary.sh <Ordner>`: legt gleiche Befunde (gleicher Bereich und Schlüssel) über Personas zusammen, ordnet nach
   Einstufung (die schwerste zählt) und schreibt `zusammenfassung.md` mit leerer Spalte «Entscheid» (Issue / richtig /
   verwerfen), dazu ungültige Berichte und Kosten der Läufe.
