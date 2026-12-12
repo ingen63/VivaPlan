@@ -925,3 +925,15 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #327/AK3 | `next` in `evaluate`: Gitter zu gross → `pattern`/`cma`; > 4 stetige Dimensionen mit `pattern` → `cma`; eigene Regel oder > 4 Dimensionen ohne `holdout` → Überanpassung. | ☑ | **gilt** | `experiment::next::tests::issue_327_ak3_…` (3), [experiment_search.rs](../crates/engine/tests/experiment_search.rs) `issue_327_ak3_answer_carries_next` | 12.12.2026 ok (Tests) |
 | #327/AK4 | `limits` nennt Überanpassung und Grenzen der parametrischen Regionen. | ☐ | **gilt** | `issue_327_ak4_limits_name_overfitting` | 12.12.2026 teilweise: Überanpassung ok (Test); Regionen warten auf #325 |
 | #327/AK5 | Anweisungen des MCP-Servers nennen eigene Regeln und Regionen, verweisen auf `describe rules`, `assets`, `recipes`. | ☐ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_327_ak5_…` | 12.12.2026 teilweise: eigene Regeln, `rules`, `recipes` ok (Test); Regionen und `assets` warten auf #324/#325 |
+
+### #328 App und Hilfe
+
+[Issue #328](https://github.com/ingen63/VivaPlan/issues/328) · offen · Umsetzung: 4a47167 · Annahmen als [Kommentar in #328](https://github.com/ingen63/VivaPlan/issues/328#issuecomment-7656991009), Ergebnis als [Kommentar](https://github.com/ingen63/VivaPlan/issues/328#issuecomment-7657298807) · Haltepunkte: #324, #325
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #328/AK1 | Strategie «Eigene Regel»: Editor zeigt den Baum als Formel und die Parameter als Tabelle, nur lesend. | ☑ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK1», [labels.rs](../crates/engine/tests/labels.rs) `issue_328_ak4_parameters_of_the_own_rule_have_a_label` | 12.12.2026 ok (e2e, Test); Variablen mit Namen der Hilfe (`planned`) |
+| #328/AK2 | Anlage «Regionen»: Editor zeigt die Gewichte, Grafik der Aktien je Region, Spalte je Region in den Jahreswerten. | ☐ | **gilt** | – | nicht geprüft: wartet auf #324/#325 (Haltepunkt) |
+| #328/AK3 | Ereignisse der eigenen Regel (ungültiger Wert, alle Gewichte 0) erscheinen mit Monat in den Ereignissen. | ☐ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK3» | 12.12.2026 teilweise: ungültiger Wert ok (e2e); «alle Gewichte 0» wartet auf #324/#325 |
+| #328/AK4 | `plan_apply` einer Variante aus `cma` übernimmt alle Parameter; die App zeigt den geänderten Plan. | ☑ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_328_ak4_plan_apply_takes_over_every_parameter_of_a_cma_variant`, e2e «AK1» | 12.12.2026 ok (Test; App zeigt den Plan nach dem Öffnen der gespeicherten Datei) |
+| #328/AK5 | Hilfe zu «Eigene Regel», «Regionen» und «Optimieren mit KI»; BESCHREIBUNG, Spezifikation, `de.json`; e2e je AK1–AK3. | ☐ | **gilt** | e2e «AK1», «AK3»; `make ui-texts` | 12.12.2026 teilweise: Hilfe «Eigene Regel», «Optimieren mit KI» (4 Sprachen), Doku ok (Durchsicht); «Regionen» und e2e AK2 warten auf #324/#325 |
