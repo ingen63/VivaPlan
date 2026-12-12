@@ -913,3 +913,15 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #321/AK5 | «Mit KI verbinden» nennt das Paket der eigenen Plattform; ohne Paket kein Hinweis. | ☐ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) «Package for Claude Desktop per platform (#321)» AK5 (3) | 12.12.2026 ok (e2e: Windows x64, macOS aarch64, Linux ohne Hinweis); Häkchen offen wie AK3 |
 | #321/AK6 | Unit-Tests: Plattform, Dateiname, Programmname je Plattform; falsche Plattform oder fehlendes Programm abgewiesen. | ☐ | **gilt** | `test_issue_321_ak6_…` (2), `crates/mcpb` `issue_321_ak1_windows_places` | 12.12.2026 ok (Tests); Häkchen offen wie AK3 |
 | #321/AK7 | Hilfe (`60-referenz.md`, 4 Sprachen), `BESCHREIBUNG.md` und `ai.claudeDesktop.mcpb` nennen die Pakete je Plattform. | ☐ | **gilt** | `make ui-texts`, `node --test e2e/unit/`, Durchsicht | 12.12.2026 ok (dazu `ENTWICKLUNG.md`, `QA.md`); Häkchen offen wie AK3 |
+
+### #327 Hinweise für die KI
+
+[Issue #327](https://github.com/ingen63/VivaPlan/issues/327) · offen · Umsetzung: 039cb82 · Annahmen und Ergebnis als [Kommentar in #327](https://github.com/ingen63/VivaPlan/issues/327#issuecomment-7656564856) · Haltepunkte: #324, #325
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #327/AK1 | `describe`-Abschnitte `rules`, `assets`, `recipes` (eigene Regel, Regionen als Simplex, `cma` mit `holdout`); jedes Rezept besteht `evaluate`. | ☐ | **gilt** | [describe.rs](../crates/engine/tests/describe.rs) `issue_327_ak1_…` (5) | 12.12.2026 teilweise: `rules` und drei Rezepte ok (Tests); `assets` und «Regionen als Simplex» warten auf #324/#325 |
+| #327/AK2 | Jeder Abschnitt unter 20 000 Zeichen; Übersicht nennt jeden Abschnitt mit einem Satz zum Zweck. | ☑ | **gilt** | `issue_219_ak4_json_under_20000_characters`, `issue_327_ak2_overview_names_every_section_with_its_purpose` | 12.12.2026 ok (Tests; ganzer Katalog 19 762 Zeichen) |
+| #327/AK3 | `next` in `evaluate`: Gitter zu gross → `pattern`/`cma`; > 4 stetige Dimensionen mit `pattern` → `cma`; eigene Regel oder > 4 Dimensionen ohne `holdout` → Überanpassung. | ☑ | **gilt** | `experiment::next::tests::issue_327_ak3_…` (3), [experiment_search.rs](../crates/engine/tests/experiment_search.rs) `issue_327_ak3_answer_carries_next` | 12.12.2026 ok (Tests) |
+| #327/AK4 | `limits` nennt Überanpassung und Grenzen der parametrischen Regionen. | ☐ | **gilt** | `issue_327_ak4_limits_name_overfitting` | 12.12.2026 teilweise: Überanpassung ok (Test); Regionen warten auf #325 |
+| #327/AK5 | Anweisungen des MCP-Servers nennen eigene Regeln und Regionen, verweisen auf `describe rules`, `assets`, `recipes`. | ☐ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_327_ak5_…` | 12.12.2026 teilweise: eigene Regeln, `rules`, `recipes` ok (Test); Regionen und `assets` warten auf #324/#325 |
