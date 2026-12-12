@@ -2946,6 +2946,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #323/AK6 | `evaluate` variiert `withdrawal.custom.params.<name>` (Liste, Bereich, Mustersuche) und vergleicht in einer Gruppe mit festen Strategien. | ☑ | **gilt** | `issue_323_ak6_…` (2) | 12.12.2026 ok (Tests) |
 | #323/AK7 | Beispielplan in Monte Carlo mit eigener Regel höchstens 10 % langsamer als mit fixer Rate (gemessen, Wert im Issue). | ☑ | **gilt** | `vivaplan bench` (Release, 50 000 Läufe, 9 Runden) | 12.12.2026 ok (31.9 gegen 31.5 µs/Lauf, +1.3 %; Rechner stark belastet; ohne neue Strategie im Rauschen) |
 
+### #326 Optimierung über viele Dimensionen
+
+[Issue #326](https://github.com/ingen63/VivaPlan/issues/326) · geschlossen · Umsetzung: 3cf2f0b · Annahmen und Ergebnis als [Kommentar in #326](https://github.com/ingen63/VivaPlan/issues/326#issuecomment-7654738257)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #326/AK1 | Variation `simplex` mit `total` und `step`; Gitter nur mit Summe `total`, die Suche bleibt darauf; 3 Gewichte, Schritt 0.1: 66 Varianten. | ☑ | **gilt** | [experiment_search.rs](../crates/engine/tests/experiment_search.rs) `issue_326_ak1_…` (4), `space::tests::issue_326_ak1_…` (2), `evaluate::tests::issue_326_ak1_start_values_of_a_simplex` | 12.12.2026 ok (Tests) |
+| #326/AK2 | Suchverfahren `cma` bis 30 stetige Dimensionen; Listen und Gruppen als äussere Schleife; eine Generation auf denselben Pfaden; gleicher `seed`, gleiches Ergebnis. | ☑ | **gilt** (ausserhalb [0, 1] Randpunkt ohne Strafe, siehe Kommentar) | `issue_326_ak2_cma_per_combination_and_same_seed`, `cma::tests::issue_326_ak2_…` (5) | 12.12.2026 ok (Tests) |
+| #326/AK3 | `cma` findet die optimale fixe Rate bis auf einen Schritt eines feinen Gitters. | ☑ | **gilt** | `issue_326_ak3_cma_finds_the_optimum_of_the_fixed_rate` | 12.12.2026 ok (Test, Gitter 0.0005) |
+| #326/AK4 | `budget.holdout.splitYear`: Suche vor, Bestätigung ab dem Jahr (historisch, rollierend, Bootstrap); je Variante beide Werte. | ☑ | **gilt** | `issue_326_ak4_…` (4), `stages::tests::issue_326_ak4_…` (2) | 12.12.2026 ok (Tests; Gegenprobe mit vertauschten Seiten schlägt fehl) |
+| #326/AK5 | Schätzung und Bestätigung ab 60 s auch für `cma`; `budget.maxRuns` begrenzt die Läufe. | ☑ | **gilt** | `issue_326_ak5_…` (2) | 12.12.2026 ok (Tests) |
+| #326/AK6 | Bestehende Experimente rechnen unverändert. | ☑ | **gilt** | `make test-quiet` (1794 Tests), Golden unverändert | 12.12.2026 ok (Tests; 3 erwartete Änderungen mit `Test:`-Zeile) |
+
 ### #334 Grenzen der Lebenshaltung auf die Ausgaben inkl. Wohnen beziehen
 
 [Issue #334](https://github.com/ingen63/VivaPlan/issues/334) · geschlossen · Umsetzung: 4919fa7, a91f63e · Fehler aus der Nutzung
