@@ -2932,6 +2932,20 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #320/AK3 | Schlussmessung wie in #316, Vorher/Nachher als Kommentar in #315. | ☑ | **gilt** (1.81 → 1.48 s, 30.8 → 30.6 MiB) | Kommentar in #315; `make reference-run` | 02.12.2026 ok (Durchsicht) |
 | #320/AK4 | Alle übrigen Dateien mit eingebettetem Testblock über 100 Zeilen haben ihre Unit-Tests in `<modul>/tests.rs`; keine Ausnahme aus #316/AK5 mehr; Liste in #315. | ☑ | **gilt** (32 Dateien, `EXCEPTIONS` leer) | `make test-blocks` | 02.12.2026 ok (Lauf, Durchsicht) |
 
+### #323 Ausdrucksbaum für die Ausgaben
+
+[Issue #323](https://github.com/ingen63/VivaPlan/issues/323) · geschlossen · Umsetzung: 7a9faad · Annahmen und Ergebnis als [Kommentar in #323](https://github.com/ingen63/VivaPlan/issues/323#issuecomment-7653095625)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #323/AK1 | `withdrawal.strategy = "custom"` mit `params`, `budget`, `memory`; Knoten und Operatoren; Auswertung beim Start und jeden Januar; `floor`/`ceiling` danach. | ☑ | **gilt** (zusätzlich `pow`, Annahme 2) | [custom_rule.rs](../crates/engine/tests/custom_rule.rs) `issue_323_ak1_…` (3), `expr::tests::issue_323_ak1_operators` | 12.12.2026 ok (Tests) |
+| #323/AK2 | Variablen von #218 und der Entnahme; jede in Schema und Hilfe definiert. | ☑ | **gilt** | `issue_323_ak2_…` (5), `custom::tests::issue_323_ak2_…` (2) | 12.12.2026 ok (Tests; Hilfe in 4 Sprachen) |
+| #323/AK3 | Grenzen 32/500/20; Ergebnis unter 0 gilt als 0; nicht endlich lässt das Vorjahr mit Ereignis und Monat. | ☑ | **gilt** | `issue_323_ak3_…` (3), `expr::tests::issue_323_ak3_…` (3) | 12.12.2026 ok (Test je Fall) |
+| #323/AK4 | Fixe Rate, VPW, Endowment, Guardrails als Baum gleich wie die festen Strategien (historisch und 100 Bootstrap-Pfade, 0.005); Bäume als Testdaten. | ☑ | **gilt** (Bäume in `crates/engine/assets/rules/`, Vorlagen in der App mit #327/#328) | `issue_323_ak4_templates_give_the_values_of_the_strategies` | 12.12.2026 ok (Test) |
+| #323/AK5 | `plan_validate` meldet Fehler mit Pfad zum Knoten, Grund, gültigen Werten und ähnlichstem Namen. | ☑ | **gilt** | `issue_323_ak5_…`, `expr::tests::issue_323_ak5_…` (3), `custom::tests::issue_323_ak5_…` | 12.12.2026 ok (Tests; Gegenprobe mit `vivaplan validate`) |
+| #323/AK6 | `evaluate` variiert `withdrawal.custom.params.<name>` (Liste, Bereich, Mustersuche) und vergleicht in einer Gruppe mit festen Strategien. | ☑ | **gilt** | `issue_323_ak6_…` (2) | 12.12.2026 ok (Tests) |
+| #323/AK7 | Beispielplan in Monte Carlo mit eigener Regel höchstens 10 % langsamer als mit fixer Rate (gemessen, Wert im Issue). | ☑ | **gilt** | `vivaplan bench` (Release, 50 000 Läufe, 9 Runden) | 12.12.2026 ok (31.9 gegen 31.5 µs/Lauf, +1.3 %; Rechner stark belastet; ohne neue Strategie im Rauschen) |
+
 ### #334 Grenzen der Lebenshaltung auf die Ausgaben inkl. Wohnen beziehen
 
 [Issue #334](https://github.com/ingen63/VivaPlan/issues/334) · geschlossen · Umsetzung: 4919fa7, a91f63e · Fehler aus der Nutzung
