@@ -899,3 +899,17 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #427/AK9 | Skill lesbar auch gesperrt (#270) und schreibgeschützt. | ☑ | **gilt** | `mcp::modern::tests::issue_427_ak9_…` | 10.12.2026 ok (Test, drei Zustände) |
 | #427/AK10 | Handtest mit Claude Code ≥ 2.1.331, über `.mcpb` und über `vivaplan mcp`: Skill als `vivaplan:vivaplan` unter `/skills`. | ☐ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: Skill über den KI-Server (#427)» | 12.12.2026 offen (Prüfung von Hand steht aus; übrige Tests grün) |
 | #427/AK11 | Hilfe, `BESCHREIBUNG.md`, `ENTWICKLUNG.md`, `TESTS.md` nachgeführt; `make ui-texts` und Hilfeprüfung grün; `vivaplan-skill` bleibt. | ☑ | **gilt** | `make ui-texts`, `vivaplan-app::help`, `tools/check_i18n.py`, Durchsicht 4 Sprachen | 10.12.2026 ok (dazu Konzept «VivaPlan in Claude (MCP)» und QA.md) |
+
+### #321 Ein-Klick-Paket für Claude Desktop (.mcpb) auch für Windows und Linux
+
+[Issue #321](https://github.com/ingen63/VivaPlan/issues/321) · offen · Umsetzung: 3d8aacf · Annahmen im Issue-Kommentar (Starter `vivaplan-mcpb.exe` statt `vivaplan.exe` seit #383, kein Linux-Paket)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #321/AK1 | Versions-Tag legt `VivaPlan_<Version>_x64.mcpb` bei, mit Windows-Programm, `platforms` `["win32"]`. | ☐ | **gilt** (Programm ist seit #383 der Starter `server/vivaplan-mcpb.exe`) | [test_mcpb.py](../tools/test_mcpb.py) `test_issue_321_ak1_ak2_windows_package_passes_the_check`, `…_windows_run_builds_and_checks_the_package` | 12.12.2026 teilweise: Bau und Prüfung lokal mit dem macOS-Starter belegt; Lauf «Installationspakete» unter Windows steht aus (nicht gepusht) |
+| #321/AK2 | `tools/mcpb.py check` prüft das Windows-Paket im Windows-Lauf; Fehler bricht den Lauf ab. | ☐ | **gilt** (ohne Beta-Aktivierung seit #426) | `test_issue_321_ak1_ak2_…` (2), Schritt «Ein-Klick-Paket für Claude Desktop unter Windows» in `pakete.yml` | 12.12.2026 teilweise: Prüfung lokal grün, Schritt im Workflow vorhanden; CI-Lauf unter Windows steht aus |
+| #321/AK3 | Linux-Paket nur mit offiziellem Claude Desktop für Linux, sonst Begründung im Issue. | ☐ | **gilt** | `test_issue_321_ak1_ak2_ak3_windows_run_builds_and_checks_the_package` (kein Linux), Kommentar im Issue | 12.12.2026 ok (kein Linux-Paket, Begründung im Issue); Häkchen im Issue nicht gesetzt (Bearbeiten des Issue-Texts im autonomen Lauf abgelehnt) |
+| #321/AK4 | macOS-Paket unverändert, bestehende Tests in `tools/test_mcpb.py` laufen. | ☐ | **gilt** | `test_issue_321_ak4_macos_package_unchanged`, alle 24 Tests in `tools/test_mcpb.py` | 12.12.2026 ok (Tests); Häkchen offen wie AK3 |
+| #321/AK5 | «Mit KI verbinden» nennt das Paket der eigenen Plattform; ohne Paket kein Hinweis. | ☐ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) «Package for Claude Desktop per platform (#321)» AK5 (3) | 12.12.2026 ok (e2e: Windows x64, macOS aarch64, Linux ohne Hinweis); Häkchen offen wie AK3 |
+| #321/AK6 | Unit-Tests: Plattform, Dateiname, Programmname je Plattform; falsche Plattform oder fehlendes Programm abgewiesen. | ☐ | **gilt** | `test_issue_321_ak6_…` (2), `crates/mcpb` `issue_321_ak1_windows_places` | 12.12.2026 ok (Tests); Häkchen offen wie AK3 |
+| #321/AK7 | Hilfe (`60-referenz.md`, 4 Sprachen), `BESCHREIBUNG.md` und `ai.claudeDesktop.mcpb` nennen die Pakete je Plattform. | ☐ | **gilt** | `make ui-texts`, `node --test e2e/unit/`, Durchsicht | 12.12.2026 ok (dazu `ENTWICKLUNG.md`, `QA.md`); Häkchen offen wie AK3 |
