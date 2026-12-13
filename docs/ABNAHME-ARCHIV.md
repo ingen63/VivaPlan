@@ -4247,3 +4247,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #359/AK1 | Beim Kauf zählen erfasste Nebenkosten mit Teuerung, wenn die Liegenschaft sie mit Teuerung führt (wie bei der Erneuerung). | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_359_ak1_…` | 01.12.2026 ok (Test) |
 | #359/AK2 | Nebenkosten ohne Teuerung rechnen unverändert. | ☑ | **gilt** | [sim_rules.rs](../crates/engine/tests/sim_rules.rs) `issue_359_ak2_…` | 01.12.2026 ok (Test) |
 | #359/AK3 | Ändern sich Golden-Dateien, ist das im Commit begründet. | ☑ | **gilt** (keine Golden-Datei geändert) | `make test-quiet` | 01.12.2026 ok (Prüflauf) |
+
+### #429 Aufteilung des Vermögens auf Cash, Obligationen und Aktien im KI-Server
+
+[Issue #429](https://github.com/ingen63/VivaPlan/issues/429) · geschlossen · Umsetzung: 4760c41
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #429/AK1 | Jede Jahreszeile von `result_get` `view: yearly` enthält `cash`, `bonds`, `stocks` des letzten Monats der Zeile; Summe = `liquid` (< 0.01); ohne Anlagen drei Nullen. | ☑ | **gilt** (Felder in `YearRow`, `digest.rs`) | [year_buckets.rs](../crates/engine/tests/year_buckets.rs) «issue_429_ak1_…», `mcp/tools/tests.rs` «issue_429_ak1_ak4_…» | 13.12.2026 ok (Test) |
+| #429/AK2 | Mit `real: true` Nominalwert durch Preisindex desselben Monats; Summe = reales `liquid`. | ☑ | **gilt** | [year_buckets.rs](../crates/engine/tests/year_buckets.rs) «issue_429_ak2_…» | 13.12.2026 ok (Test) |
+| #429/AK3 | Summe stimmt auch bei aufgebrauchtem Vermögen; festgelegt, ob Töpfe negativ werden; kein NaN; Engine-Test mit Lauf, der das Vermögen aufbraucht. | ☑ | **gilt** (Festlegung im Issue: Fehlbetrag als negatives Cash, Obligationen und Aktien 0; auch «3-Topf») | [year_buckets.rs](../crates/engine/tests/year_buckets.rs) «issue_429_ak3_…» | 13.12.2026 ok (Test) |
+| #429/AK4 | Werte entsprechen den Monatsdaten des Diagramms für denselben Lauf (Einzellauf oder Perzentil); Rust-Test gegen `MonthRecord`. | ☑ | **gilt** (Diagramm «Liquides Vermögen nach Anlage» zeichnet aus `records[].cash/bonds/stocks`) | «issue_429_ak1_ak4_…» in [year_buckets.rs](../crates/engine/tests/year_buckets.rs) (Einzellauf) und `crates/cli/src/mcp/tools/tests.rs` (Perzentile 5 und 50) | 13.12.2026 ok (Test) |
+| #429/AK5 | `describe` nennt die drei Felder mit den Namen der App und der Einheit; Test auf die Ausgabe. | ☑ | **gilt** (Eintrag `cash, bonds, stocks` in `results.yearly`; Umrechnung in `results.real`) | [describe_results.rs](../crates/engine/tests/describe_results.rs) «issue_429_ak5_…» | 13.12.2026 ok (Test) |
+| #429/AK6 | Bestehende Felder unverändert; Golden-Dateien nur um die drei Schlüssel. | ☑ | **gilt** (Golden-Dateien enthalten keine Jahreszeilen, unverändert) | `make golden-numbers` (alle Zahlen, Schlüssel unverändert), `make test-quiet` 1917 grün | 13.12.2026 ok (Test) |
+| #429/AK7 | Hilfe `60-referenz.md` (de, en, fr, it) und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | Durchsicht der Zeile `result_list`, `result_get` und des Abschnitts `describe` | 13.12.2026 ok (Durchsicht) |
