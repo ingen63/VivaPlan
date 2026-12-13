@@ -574,3 +574,70 @@ fn issue_328_ak4_plan_apply_takes_over_every_parameter_of_a_cma_variant() {
         }
     }
 }
+
+/// #437: The example plan, open as p1, with two errors of the check: the name of the person is missing and the balance
+/// of the pillar 3a account is negative.
+fn session_437() -> Session {
+    let mut s = session_405(&[], false);
+    let plan = &mut s.plans[0].plan;
+    plan["household"]["persons"][0]["name"] = json!("");
+    plan["pillar3a"][0]["balance"] = json!(-1000);
+    s
+}
+
+/// #437: The errors of plan_validate as `(field, text)`.
+fn validate_errors_437(s: &mut Session) -> Vec<(String, String)> {
+    let v: Value = serde_json::from_str(&answer(s, "plan_validate", json!({ "plan": "p1" }))).unwrap();
+    v["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|m| m["severity"] == "error")
+        .map(|m| {
+            (
+                m["field"].as_str().unwrap().to_string(),
+                m["text"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect()
+}
+
+/// #437: The error answer `got` names every error of the check exactly once, with its field, and nothing else.
+fn assert_each_error_once(got: &str, errors: &[(String, String)]) {
+    for (field, text) in errors {
+        assert_eq!(got.matches(text.as_str()).count(), 1, "{text}: {got}");
+        assert!(got.contains(&format!("{field}: {text}")), "{field}: {got}");
+    }
+    assert_eq!(got.lines().count(), errors.len(), "{got}");
+}
+
+/// #437/AK3: plan_validate names both errors of the plan, each with its field.
+#[test]
+fn issue_437_ak3_plan_validate_names_both_errors() {
+    let mut s = session_437();
+    let errors = validate_errors_437(&mut s);
+    let fields: Vec<&str> = errors.iter().map(|(f, _)| f.as_str()).collect();
+    assert_eq!(fields, ["household.persons.0.name", "pillar3a.0.balance"], "{errors:?}");
+}
+
+/// #437/AK1: The error answer of simulation_run names each error of the check exactly once, with the field.
+#[test]
+fn issue_437_ak1_simulation_run_names_each_error_once() {
+    let mut s = session_437();
+    let errors = validate_errors_437(&mut s);
+    let got = answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    assert_each_error_once(&got, &errors);
+}
+
+/// #437/AK2: The error answer of evaluate names each error of the check exactly once, with the field.
+#[test]
+fn issue_437_ak2_evaluate_names_each_error_once() {
+    let mut s = session_437();
+    let errors = validate_errors_437(&mut s);
+    let got = answer(
+        &mut s,
+        "evaluate",
+        json!({ "plan": "p1", "experiment": vary_second_extra() }),
+    );
+    assert_each_error_once(&got, &errors);
+}

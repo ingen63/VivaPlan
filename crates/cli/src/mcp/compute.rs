@@ -202,6 +202,30 @@ fn texts(v: &Value) -> Vec<Value> {
         .collect()
 }
 
+/// #437: Text of a failed computation: every error of the check of the plan (`issues`) once, with its field (or
+/// section), after the lines of the engine's error texts that are not one of them. The engine names the errors of the
+/// check in its error (`plan_errors`) already, without the field. `None` if there is nothing to name.
+fn failure(texts: &[String], issues: &Value) -> Option<String> {
+    let found: Vec<(&str, &str)> = issues
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|i| i["severity"] == "error")
+        .map(|i| {
+            let at = i["field"].as_str().or(i["section"].as_str()).unwrap_or("plan");
+            (at, i["message"].as_str().unwrap_or_default())
+        })
+        .collect();
+    let lines: Vec<String> = texts
+        .iter()
+        .flat_map(|t| t.lines())
+        .filter(|l| !l.trim().is_empty() && !found.iter().any(|(_, m)| m == l))
+        .map(str::to_string)
+        .chain(found.iter().map(|(at, m)| format!("{at}: {m}")))
+        .collect();
+    (!lines.is_empty()).then(|| lines.join("\n"))
+}
+
 /// Answer of a computation that needs the confirmation of the user.
 fn needs_confirmation(estimate: &Value, message: Value) -> Outcome {
     Ok(Answer::data(json!({
@@ -232,21 +256,7 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
             }
             let run = &out["run"];
             if let Some(e) = run["error"].get("text").and_then(Value::as_str) {
-                let errors: Vec<String> = run["issues"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter(|i| i["severity"] == "error")
-                    .map(|i| {
-                        let at = i["field"].as_str().or(i["section"].as_str()).unwrap_or("plan");
-                        format!("{at}: {}", i["message"].as_str().unwrap_or_default())
-                    })
-                    .collect();
-                return Err(if errors.is_empty() {
-                    e.to_string()
-                } else {
-                    format!("{e}\n{}", errors.join("\n"))
-                });
+                return Err(failure(&[e.to_string()], &run["issues"]).unwrap_or_else(|| e.to_string()));
             }
             let id = s.add_result(&p.plan_id, "simulation_run", run.clone());
             let mut answer = tools::result_get(s, &json!({ "result": id }))?;
@@ -290,11 +300,11 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
                     .iter()
                     .map(|t| t.as_str().map_or_else(|| t.to_string(), str::to_string))
                     .collect();
-                Err(if errors.is_empty() {
-                    "The computation failed".into()
-                } else {
-                    errors.join("\n")
-                })
+                // #437/AK2: the errors of the check with their field, as plan_validate names them.
+                let issues = s
+                    .call("validate", &json!({ "plan": p.plan }), p.file.as_deref())
+                    .unwrap_or_default();
+                Err(failure(&errors, &issues).unwrap_or_else(|| "The computation failed".into()))
             }
         },
     }
