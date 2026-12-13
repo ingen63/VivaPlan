@@ -235,7 +235,7 @@ test.describe("Living costs including housing and cash (#53, #54)", () => {
     await page.locator("#fileInput").setInputFiles(file);
     await expect(page.locator("#ask")).toBeVisible();
     const text = await page.locator("#askText").innerText();
-    expect(text).toContain("Die Wohnkosten zum Simulationsstart (1200 pro Monat) sind zu jedem Wert addiert");
+    expect(text).toContain("Die Wohnkosten zum Simulationsstart (1'200 pro Monat) sind zu jedem Wert addiert"); // #448: thousands separator (#442)
     expect(text).toContain("Cash wird neu bis zur Pensionierung (Bezug Pensionskasse) auf dem erfassten Betrag gehalten");
     await page.locator("#ask button[value='ok']").click();
     expect(await page.evaluate(() => [state.flows.spendingIncludesHousing, state.flows.spending.value])).toEqual([true, 6200]); // #264: share without amortization

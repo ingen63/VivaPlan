@@ -364,7 +364,7 @@ test.describe("Results", () => {
     expect(out.lump.text).toMatch(/Zinssatz\s+1 %/);
     // Emergency sale with reason, in chronological order after the renewal that did not take place
     expect(out.emergency.text).toContain("Notverkauf");
-    expect(out.emergency.text).toMatch(/Tragbarkeit bei der Erneuerung der Hypothek Haus: Einmalzahlung von \d+ CHF nötig, liquides Vermögen nur -?\d+ CHF/); // #407: trigger with values instead of «Vermögen < 0»
+    expect(out.emergency.text).toMatch(/Tragbarkeit bei der Erneuerung der Hypothek Haus: Einmalzahlung von \d{1,3}(?:'\d{3})* CHF nötig, liquides Vermögen nur -?\d{1,3}(?:'\d{3})* CHF/); // #407: trigger with values instead of «Vermögen < 0»; #448: amounts with thousands separator (#442)
     const kinds = out.emergency.events.map(e => e.kind);
     expect(kinds).toEqual(["renewal", "emergencySale"]);
     expect(out.emergency.events[0].month < out.emergency.events[1].month).toBe(true);
@@ -877,7 +877,7 @@ test.describe("Estimated tax (#143)", () => {
     for (const c of t.cells) expect(c % 100).toBe(0);
     expect(t.exact).toBe(true);                                         // the engine computes exactly (not rounded)
     expect(t.pkTax % 100).not.toBe(0);
-    const rounded = String(Math.round(t.pkTax / 100) * 100);
+    const rounded = String(Math.round(t.pkTax / 100) * 100).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); // #448: thousands separator (#442)
     expect(t.pkText).toContain(`Steuer ${rounded} CHF`);                // event text with the rounded tax
     // Section pension: lump-sum tax at retirement rounded, called estimated
     await page.keyboard.press("Escape");
@@ -1211,7 +1211,7 @@ test.describe("Sale events name their trigger (#407)", () => {
       res.care = await show();
       return res;
     });
-    const reserve = /Auslöser: Notverkaufsschwelle von 1000 Monaten unterschritten: liquides Vermögen von \d+ CHF deckt nur [\d.]+ Monate ungedeckter Ausgaben \(\d+ CHF \/ Monat\)/;
+    const reserve = /Auslöser: Notverkaufsschwelle von 1000 Monaten unterschritten: liquides Vermögen von \d{1,3}(?:'\d{3})* CHF deckt nur [\d.]+ Monate ungedeckter Ausgaben \(\d{1,3}(?:'\d{3})* CHF \/ Monat\)/; // #448: amounts with thousands separator (#442)
     expect(out.emergency.events).toMatch(reserve);
     expect(out.emergency.estate).toContain("Notverkaufsschwelle von 1000 Monaten unterschritten");
     expect(out.care.events).toMatch(/Verkauf [^\n]*; Auslöser: Eintritt ins Pflegeheim mit «Wohneigentum beim Eintritt verkaufen»/);
