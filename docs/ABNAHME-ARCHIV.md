@@ -4037,6 +4037,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #439/AK3 | Felder ohne Bereich in `describe` verhalten sich wie bisher. | ☑ | **gilt** | [tests.rs](../crates/engine/src/experiment/evaluate/tests.rs) `issue_439_ak3_…` | 13.12.2026 ok (Test) |
 | #439/AK4 | Das gilt in beide Richtungen: auch «grösserer Wert könnte besser sein» entfällt an der oberen Grenze des Feldes. | ☑ | **gilt** | [tests.rs](../crates/engine/src/experiment/evaluate/tests.rs) `issue_439_ak1_ak4_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1835 Rust-Tests grün) |
 
+### #438 result_get variations: gekürzte Antwort ohne Weg zum Rest
+
+[Issue #438](https://github.com/ingen63/VivaPlan/issues/438) · geschlossen · Umsetzung: ccf0998
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #438/AK1 | `result_get view: variations` nimmt einen Parameter für die Auswahl (Name oder Index der Variante) an; mit ihm kommt die gewählte Variante vollständig. | ☑ | **gilt** (Parameter `variation`: Nummer ab 1, auch als Text, oder Name `feld=wert, …`; `mcp/variations.rs`) | [variations/tests.rs](../crates/cli/src/mcp/variations/tests.rs) `issue_438_ak1_…`, [tools/tests.rs](../crates/cli/src/mcp/tools/tests.rs) `issue_438_ak2_ak3_…` | 13.12.2026 ok (Tests) |
+| #438/AK2 | Ohne Auswahl kommt je Variante eine Kurzfassung (Name, Kennzahlen), die für den Beispielplan unter 20'000 Zeichen bleibt (Test mit Zeichenzahl); wird auch sie gekürzt, nennt der Hinweis den Parameter. | ☑ | **gilt** (Kurzfassung ohne Perzentil-Listen, mit `select`; der allgemeine Kürzungshinweis in `fit.rs` nennt `variation`) | [variations/tests.rs](../crates/cli/src/mcp/variations/tests.rs) `issue_438_ak2_…`, [tools/tests.rs](../crates/cli/src/mcp/tools/tests.rs) `issue_438_ak2_ak3_…` | 13.12.2026 ok (Tests) |
+| #438/AK3 | Bei einem Einzellauf (ein Pfad) erscheinen keine identischen Perzentil-Einträge, sondern ein Wert. | ☑ | **gilt** (`endWealth`/`endWealthReal` statt p5/p50/p95/p50Real, vollständig mit `run` statt 2 × 10 Perzentil-Einträgen) | [variations/tests.rs](../crates/cli/src/mcp/variations/tests.rs) `issue_438_ak3_…`, [tools/tests.rs](../crates/cli/src/mcp/tools/tests.rs) `issue_438_ak2_ak3_…` | 13.12.2026 ok (Tests, Beispielplan) |
+| #438/AK4 | Werkzeugbeschreibung und `describe` nennen den Parameter. | ☑ | **gilt** (Beschreibung und Argument von `result_get`, aufgezeichnete Werkzeugliste `mcp-tools.json` nachgeführt; `describe` Sektion `limits`, weil der Katalog ohne Sektion und die Sektion `fields` knapp unter 20'000 Zeichen liegen) | [tools/tests.rs](../crates/cli/src/mcp/tools/tests.rs) `issue_438_ak4_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_210_ak1_…` | 13.12.2026 ok (Tests) |
+| #438/AK5 | Gibt es die gewählte Variante nicht, kommt ein Fehler, der die gültigen Namen nennt. | ☑ | **gilt** (Nummer und Name, höchstens 30, dann die Anzahl) | [variations/tests.rs](../crates/cli/src/mcp/variations/tests.rs) `issue_438_ak5_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1878 Rust-Tests grün) |
+
 ### #437 simulation_run gibt Fehler der Prüfung doppelt aus
 
 [Issue #437](https://github.com/ingen63/VivaPlan/issues/437) · geschlossen · Umsetzung: bc454bf
