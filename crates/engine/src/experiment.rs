@@ -168,19 +168,14 @@ impl Context<'_> {
                     return 1.0;
                 };
                 // Standard error: of a probability at the limit (as the optimization), otherwise as measured.
-                let se = if matches!(m.metric.aggregate, Aggregate::Probability { .. }) {
+                let probability = matches!(m.metric.aggregate, Aggregate::Probability { .. });
+                let se = if probability {
                     let p = c.value.clamp(0.0, 1.0);
                     (p * (1.0 - p) / m.values.max(1) as f64).sqrt()
                 } else {
                     m.std_error.unwrap_or(0.0)
                 };
-                let strict = |d: f64| if d == 0.0 { 1e-12 } else { d.max(0.0) };
-                match c.op {
-                    Op::Le => (x - (c.value - margin * se)).max(0.0),
-                    Op::Lt => strict(x - (c.value - margin * se)),
-                    Op::Ge => (c.value + margin * se - x).max(0.0),
-                    Op::Gt => strict(c.value + margin * se - x),
-                }
+                bound_violation(c.op, x, c.value, margin * se, probability)
             })
             .sum()
     }
@@ -262,6 +257,32 @@ impl Context<'_> {
 
 /// Ranking, listed variants, variants not listed, evaluations and hints.
 type Outcome = (Vec<Ranked>, Vec<Ranked>, usize, usize, Vec<Message>);
+
+/// Violation of `lt`/`gt` when the value equals the bound: small, but above the threshold of 1e-12 below which a
+/// variant counts as feasible (#434: with 1e-12 itself the equality counted as met).
+const STRICT_VIOLATION: f64 = 1e-9;
+
+/// #434: Violation of one constraint `x op limit` with a margin of `margin` (already in units of the value).
+///
+/// The margin of a probability stays within 0..1 (as `optimize::fit_objective_with`): it never moves the bound of
+/// `le`/`lt` below 0 or of `ge`/`gt` above 1, so a value at the edge of the range that meets the limit stays
+/// feasible. `lt`/`gt` are strict against the limit as entered, not against a bound cut off at the edge.
+fn bound_violation(op: Op, x: f64, limit: f64, margin: f64, probability: bool) -> f64 {
+    let upper = matches!(op, Op::Le | Op::Lt);
+    let raw = if upper { limit - margin } else { limit + margin };
+    let bound = match (probability, upper) {
+        (false, _) => raw,
+        (true, true) => raw.max(limit.min(0.0)),
+        (true, false) => raw.min(limit.max(1.0)),
+    };
+    let d = if upper { x - bound } else { bound - x };
+    let strict = matches!(op, Op::Lt | Op::Gt) && bound == raw;
+    if strict && d == 0.0 {
+        STRICT_VIOLATION
+    } else {
+        d.max(0.0)
+    }
+}
 
 /// A variant found in the search (#394: named fields instead of a tuple).
 struct Found {

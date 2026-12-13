@@ -147,3 +147,47 @@ fn issue_423_ak3_range_values_and_count_at_the_limits() {
     assert_eq!(space::count(&range([0.0, 1e30, 1.0])), u128::from(u64::MAX));
     assert_eq!(space::count(&range([0.0, 1.0, 0.0])), 1);
 }
+
+/// #434/AK1, #434/AK3: The margin of a probability stays within 0..1; a value at the edge of the range that meets the
+/// limit is feasible, `lt 0` and `gt 1` stay strict.
+#[test]
+fn issue_434_ak1_ak3_margin_of_a_probability_stays_in_range() {
+    // One path, limit 0.05, margin 2 standard errors: sqrt(0.05 * 0.95) * 2 = 0.436.
+    let m = 2.0 * (0.05f64 * 0.95).sqrt();
+    for op in [Op::Le, Op::Lt] {
+        assert_eq!(bound_violation(op, 0.0, 0.05, m, true), 0.0, "{op:?}");
+        assert!(bound_violation(op, 0.01, 0.05, m, true) > 0.0, "{op:?}");
+    }
+    for op in [Op::Ge, Op::Gt] {
+        assert_eq!(bound_violation(op, 1.0, 0.95, m, true), 0.0, "{op:?}");
+        assert!(bound_violation(op, 0.99, 0.95, m, true) > 0.0, "{op:?}");
+    }
+    // Strict at the limit itself (the standard error at 0 and 1 is 0).
+    // The violation is above the threshold of 1e-12 below which a variant counts as feasible.
+    assert!(bound_violation(Op::Lt, 0.0, 0.0, 0.0, true) > 1e-12);
+    assert!(bound_violation(Op::Gt, 1.0, 1.0, 0.0, true) > 1e-12);
+    assert_eq!(bound_violation(Op::Le, 0.0, 0.0, 0.0, true), 0.0);
+    assert_eq!(bound_violation(Op::Ge, 1.0, 1.0, 0.0, true), 0.0);
+    // A limit outside the range stays as entered.
+    assert_eq!(bound_violation(Op::Le, 0.0, -0.1, 0.0, true), 0.1);
+    assert_eq!(bound_violation(Op::Ge, 1.0, 1.5, 0.0, true), 0.5);
+}
+
+/// #434/AK2: Where the margin fits into the range it works as before, and other metrics are not limited to 0..1.
+#[test]
+fn issue_434_ak2_margin_inside_the_range_unchanged() {
+    let close = |a: f64, b: f64| (a - b).abs() < 1e-12;
+    // Probability: 0.04 is below the limit 0.05 but above 0.05 - 0.02.
+    assert!(close(bound_violation(Op::Le, 0.04, 0.05, 0.02, true), 0.01));
+    assert!(close(bound_violation(Op::Lt, 0.04, 0.05, 0.02, true), 0.01));
+    assert!(close(bound_violation(Op::Ge, 0.96, 0.95, 0.02, true), 0.01));
+    assert!(close(bound_violation(Op::Gt, 0.96, 0.95, 0.02, true), 0.01));
+    assert_eq!(bound_violation(Op::Le, 0.03, 0.05, 0.02, true), 0.0);
+    // Strict at the bound with the margin.
+    assert_eq!(bound_violation(Op::Lt, 0.25, 0.5, 0.25, true), STRICT_VIOLATION);
+    assert_eq!(bound_violation(Op::Gt, 0.75, 0.5, 0.25, true), STRICT_VIOLATION);
+    // Other metrics (amounts): the bound may be negative or above 1.
+    assert_eq!(bound_violation(Op::Le, 0.0, 0.5, 2.0, false), 1.5);
+    assert_eq!(bound_violation(Op::Ge, 1.0, 0.5, 2.0, false), 1.5);
+    assert_eq!(bound_violation(Op::Lt, -1.5, 0.5, 2.0, false), STRICT_VIOLATION);
+}

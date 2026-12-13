@@ -630,6 +630,9 @@ und Prüfung des Inhalts), `space.rs` (Variationsraum: `Branch`, `expand`, `coun
   dieselben, einmal erzeugten Pfade (`batch::prepare`, #215); ändert eine Variante, wovon die Pfade abhängen
   (`PathKey`, Renditequelle), bekommt sie eigene. Nebenbedingungen in der Suche mit Marge `margin` × Standardfehler (bei
   Wahrscheinlichkeiten an der Grenze √(p(1 − p)/n), wie `optimize::fit_objective`), in der Bestätigung ohne.
+  Die Marge verschiebt die Grenze einer Wahrscheinlichkeit nie aus 0..1 hinaus (`bound_violation`, #434): `le`/`lt`
+  nicht unter 0, `ge`/`gt` nicht über 1. `lt`/`gt` sind streng gegen die erfasste Grenze: Gleichheit gilt als verletzt
+  (`STRICT_VIOLATION`), ausser die Marge wurde am Rand abgeschnitten.
 - **Mustersuche:** `optimize::search` mit denselben Startpunkten wie die Optimierung (Wert der Planung, Mitte,
   `samples` Zufallspunkte mit `Rng(seed ^ START_SALT)`), je Zweig. Mit `score` rechnet jede Variante zusätzlich
   `optimize::evaluate` und nutzt `Metrics::fitness`; so ergibt sie dieselben Zahlen wie die Optimierung (Test
