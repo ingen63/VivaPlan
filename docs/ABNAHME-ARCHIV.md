@@ -3974,6 +3974,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #437 simulation_run gibt Fehler der Prüfung doppelt aus
+
+[Issue #437](https://github.com/ingen63/VivaPlan/issues/437) · geschlossen · Umsetzung: bc454bf
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #437/AK1 | Die Fehlerantwort von `simulation_run` nennt jeden Fehler der Prüfung genau einmal, mit dem Feld. Test mit einem echten ungültigen Plan (zwei Fehler), nicht mit einem erfundenen Fehlertext. | ☑ | **gilt** (`compute::failure`: Zeilen des Fehlertexts, die schon ein Fehler der Prüfung sind, fallen weg; jeder Fehler als `Feld: Text`) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_437_ak1_…` | 13.12.2026 ok (Test) |
+| #437/AK2 | Dasselbe gilt für `evaluate` mit einem ungültigen Plan. | ☑ | **gilt** (bisher einmal, aber ohne Feld; neu mit Feld aus der Prüfung wie `plan_validate`) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_437_ak2_…` | 13.12.2026 ok (Test) |
+| #437/AK3 | `plan_validate` meldet weiter dieselben Fehler (Regression). | ☑ | **gilt** | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_437_ak3_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1832 Rust-Tests grün) |
+
 ### #435 Prüfung nimmt historischen Start ausserhalb der Reihe an, die Rechnung bricht ab
 
 [Issue #435](https://github.com/ingen63/VivaPlan/issues/435) · geschlossen · Umsetzung: 1a30728
