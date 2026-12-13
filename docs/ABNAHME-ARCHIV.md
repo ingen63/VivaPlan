@@ -4091,6 +4091,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #433/AK2 | Ein Test geht über alle Beschriftungen, die `field_label` liefern kann, in allen vier Sprachen und findet keine geschweifte Klammer mit Platzhalter im Ergebnis. | ☑ | **gilt** (fand zusätzlich `{esc}` in `partner.income`, gefüllt mit dem Namen der Person) | [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_433_ak2_…` | 13.12.2026 ok (Tests) |
 | #433/AK3 | Das Datum erscheint in allen vier Sprachen als MM.JJJJ. | ☑ | **gilt** | [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_433_ak1_ak3_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1861 Rust-Tests grün) |
 
+### #432 Neue Planung im KI-Server fragt nach Jahresbeträgen, die Felder sind Monatsbeträge
+
+[Issue #432](https://github.com/ingen63/VivaPlan/issues/432) · geschlossen · Umsetzung: fc6a776
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #432/AK1 | Jeder Text in `missing` von `plan_open new` nennt die Einheit des Feldes, wie `describe` sie führt (z. B. «per month»). Test: für jeden Eintrag von `NEEDED` mit Einheit `CHF/month` enthält der Text «per month» und nicht «per year». | ☑ | **gilt** (Einkommen, Lebenshaltung, Sparbeiträge PK pro Monat; beim Einkommen der Hinweis, dass die App den Jahresbetrag zeigt) | [tools/tests.rs](../crates/cli/src/mcp/tools/tests.rs) `issue_432_ak1_ak5_…` | 13.12.2026 ok (Test) |
+| #432/AK2 | Der Änderungstext von `plan_set` für ein Feld, das die App pro Jahr zeigt und pro Monat speichert (`flows.income`), nennt die Beschriftung der App («/ Jahr») mit dem Zwölffachen des gespeicherten Werts. Beispiel: 10'000 pro Monat → «… / Jahr: 0 → 120'000». | ☑ | **gilt** (`flows.income` und `partner.income`, konstanter Wert, Zeilen und Punkte; immer das Zwölffache, auch wo die App bei einer Zeile innerhalb eines Jahres weniger Monate nimmt, #342) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_432_ak2_ak3_…`, [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_432_ak2_…` | 13.12.2026 ok (Tests) |
+| #432/AK3 | Ein Verlauf mit konstantem Wert erscheint im Änderungstext als Zahl, nicht als «mode: const, value: 0». | ☑ | **gilt** (seit #436; Test für Einkommen beider Personen, Lebenshaltung, Sparbeiträge PK) | [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_432_ak3_…`, [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_432_ak2_ak3_…` | 13.12.2026 ok (Tests) |
+| #432/AK4 | Die Beschreibung von `plan_get` und die Server-Anweisungen enthalten den Satz «amounts are per year» nicht mehr und verweisen auf die Einheit je Feld in `describe`. | ☑ | **gilt** (aufgezeichnete Werkzeugliste `mcp-tools.json` nachgeführt) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_432_ak4_…` | 13.12.2026 ok (Test) |
+| #432/AK5 | Ein Test vergleicht für jeden Eintrag von `NEEDED` die im Text genannte Einheit mit `describe/units.rs`. | ☑ | **gilt** (`CHF/month` → «per month», `CHF/year` → «per year», sonst keines) | [tools/tests.rs](../crates/cli/src/mcp/tools/tests.rs) `issue_432_ak1_ak5_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1872 Rust-Tests grün) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
