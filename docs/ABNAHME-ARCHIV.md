@@ -4141,6 +4141,23 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #432/AK4 | Die Beschreibung von `plan_get` und die Server-Anweisungen enthalten den Satz «amounts are per year» nicht mehr und verweisen auf die Einheit je Feld in `describe`. | ☑ | **gilt** (aufgezeichnete Werkzeugliste `mcp-tools.json` nachgeführt) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_432_ak4_…` | 13.12.2026 ok (Test) |
 | #432/AK5 | Ein Test vergleicht für jeden Eintrag von `NEEDED` die im Text genannte Einheit mit `describe/units.rs`. | ☑ | **gilt** (`CHF/month` → «per month», `CHF/year` → «per year», sonst keines) | [tools/tests.rs](../crates/cli/src/mcp/tools/tests.rs) `issue_432_ak1_ak5_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1872 Rust-Tests grün) |
 
+### #430 Steuern in Teiljahren am Anfang und am Ende der Planung
+
+[Issue #430](https://github.com/ingen63/VivaPlan/issues/430) · geschlossen · Umsetzung: f4da096
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #430/AK1 | Startjahr mit m < 12 Monaten: Steuer(steuerbar × 12/m) × m/12 für Kanton, Gemeinde, Kirche, Bund; Beispiel und Stufentarif. | ☑ | **gilt** (`income_tax_of_year`, Faktor 12/m) | [tests](../crates/engine/tests/part_year_taxes.rs) `issue_430_ak1_…` (Beispiel 1'500, steigender Satz, Zürich mit Kirche) | 13.12.2026 ok (Test) |
+| #430/AK2 | Jahresabzüge anteilig (4'000 bei m = 3 → 1'000); Zeile ab einem Monat (#344) nicht doppelt gekürzt. | ☑ | **gilt** (Abzüge nach tatsächlichen Beträgen voll, Säule-3a-Maximum ungekürzt) | [tests](../crates/engine/tests/part_year_taxes.rs) `issue_430_ak2_…`, [Einheit](../crates/engine/src/sim/tests/issue_430.rs) `issue_430_ak2_…`; e2e #131/AK15, #230/AK4 | 13.12.2026 ok (Test) |
+| #430/AK3 | Endjahr vor Dezember im letzten Monat veranlagt und mit der offenen Vorjahressteuer bezahlt; Ende Juni → `taxIncome` 3'000. | ☑ | **gilt** | [tests](../crates/engine/tests/part_year_taxes.rs) `issue_430_ak3_…` (Juni, März); `issue_281_ak3_…`, e2e #281/AK3 | 13.12.2026 ok (Test) |
+| #430/AK4 | Vermögenssteuer m/12 auf dem Vermögen am Ende des Teiljahres; 500'000 × 0.2 % × 3/12 = 250. | ☑ | **gilt** (Start- und Endjahr) | [tests](../crates/engine/tests/part_year_taxes.rs) `issue_430_ak4_…` | 13.12.2026 ok (Test) |
+| #430/AK5 | Kapitalbezüge PK und 3a nicht hochgerechnet; nur wiederkehrende Einkünfte. | ☑ | **gilt** | [tests](../crates/engine/tests/part_year_taxes.rs) `issue_430_ak5_…` | 13.12.2026 ok (Test) |
+| #430/AK6 | Einkommen 0 → Steuer 0 ohne NaN; Start im Dezember (m = 1) endlich. | ☑ | **gilt** | [tests](../crates/engine/tests/part_year_taxes.rs) `issue_430_ak6_…` | 13.12.2026 ok (Test) |
+| #430/AK7 | Je ein Test: eine Person, Ehepaar mit zwei Personen, Verheiratete allein geplant. | ☑ | **gilt** | [tests](../crates/engine/tests/part_year_taxes.rs) `issue_430_ak1_ak7_location_households` | 13.12.2026 ok (Test) |
+| #430/AK8 | Planungen Januar bis Dezember unverändert. | ☑ | **gilt** (Faktor 1, Ergebnis gleich `income_tax`) | `issue_430_ak8_…` (Einheit und Integration), Golden-Tests | 13.12.2026 ok (Test) |
+| #430/AK9 | Golden-Dateien ändern sich nur in Start- und Endjahren mit Teiljahr. | ☑ | **gilt** (keine Golden-Planung hat ein Teiljahr, daher keine Änderung; keine Zeile `Golden:` nötig) | `make golden-numbers`: alle Zahlen unverändert | 13.12.2026 ok (Test) |
+| #430/AK10 | Hilfe `10-editor.md` (vier Sprachen), `docs/ENTWICKLUNG.md`, `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (zusätzlich `50-ergebnisse.md`, `60-referenz.md`, `describe results`) | Durchsicht; `issue_445_ak6_…` | 13.12.2026 ok (Durchsicht) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
