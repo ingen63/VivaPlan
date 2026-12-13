@@ -3974,6 +3974,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #443 Schema: Titel mit internen Nummern, Rust-Verweisen und abgeschnittenen Sätzen
+
+[Issue #443](https://github.com/ingen63/VivaPlan/issues/443) · geschlossen · Umsetzung: f6b0a5b
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #443/AK1 | Kein `title` und keine `description` im Schema beginnt mit einer Issue-Nummer oder enthält `crate::` oder einen Rust-Verweis in eckigen Klammern. Test über das ganze Schema. | ☑ | **gilt** (`engine::schema_text` bereinigt die Texte in `schema_json()`; Doku-Kommentare unverändert) | [tests.rs](../crates/engine/src/schema_text/tests.rs) `issue_443_ak1_…` | 13.12.2026 ok (Tests, 483 Texte) |
+| #443/AK2 | Titel enden nicht mitten im Satz: der Titel ist der erste Satz, der Rest steht in `description`. Abkürzungen beenden den Satz nicht. | ☑ | **gilt** (Satzende nicht in Klammern und Code; «e.g.», «i.e.», «p.a.» u. a. ausgenommen) | [tests.rs](../crates/engine/src/schema_text/tests.rs) `issue_443_ak2_…` | 13.12.2026 ok (Tests) |
+| #443/AK3 | Die Struktur des Schemas ändert sich nicht (Schlüssel, Typen, Pflichtfelder ohne `title`/`description`); gilt für `vivaplan schema` und `plan_schema` gleich. | ☑ | **gilt** | [tests.rs](../crates/engine/src/schema_text/tests.rs) `issue_443_ak3_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_443_ak3_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1847 Rust-Tests grün) |
+
 ### #441 Kommandozeile: Panic bei abgebrochener Ausgabe (| head)
 
 [Issue #441](https://github.com/ingen63/VivaPlan/issues/441) · geschlossen · Umsetzung: 22db9f5
