@@ -117,6 +117,7 @@ fn issue_209_ak1_yearly_values_of_saved_and_older_runs() {
     let stored = digest::StoredRun {
         summary: single.summary.clone(),
         records: single.records.clone(),
+        ..Default::default()
     };
     let saved = serde_json::to_value(&single).unwrap();
     assert_eq!(digest::yearly(&stored), api::yearly(&saved).unwrap());

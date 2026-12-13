@@ -32,6 +32,7 @@ fn years(v: &Value) -> Yearly {
     yearly(&StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
+        ..Default::default()
     })
 }
 
@@ -100,6 +101,7 @@ fn issue_281_ak4_real_like_the_other_amounts() {
     let y = yearly(&StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
+        ..Default::default()
     });
     close(y.nominal[0].taxable_income, dec.assessed_taxable, "nominal");
     close(y.real[0].taxable_income, dec.assessed_taxable / dec.price_index, "real");
@@ -118,6 +120,7 @@ fn issue_281_ak2_older_results_take_the_basis() {
     let y = yearly(&StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
+        ..Default::default()
     });
     close(y.nominal[0].taxable_income, 90_000.0, "from the basis");
     // without a basis (plan without deductions) it stays 0
@@ -128,6 +131,7 @@ fn issue_281_ak2_older_results_take_the_basis() {
     let y = yearly(&StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
+        ..Default::default()
     });
     assert_eq!(y.nominal[0].taxable_income, 0.0);
 }

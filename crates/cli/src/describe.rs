@@ -174,6 +174,7 @@ fn results_text(out: &mut String, r: &ResultNotes) {
         ("Real values", &r.real),
         ("Triggers", &r.triggers),
         ("Simplifications", &r.simplifications),
+        ("Summary", &r.summary),
     ] {
         let _ = writeln!(out, "{title}:");
         for x in list {

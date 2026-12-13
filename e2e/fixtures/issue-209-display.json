@@ -2461,7 +2461,7 @@
   ]
  },
  "batch": {
-  "verdict": "In 96 % (hoch) der Läufe reicht das Vermögen bis 06.2065 (Alter 95.0). Im ungünstigsten Lauf ist das Geld mit Alter 87.4 aufgebraucht.Nächster Schritt: Mit Szenarien prüfen Sie, wie stark das Ergebnis von Ausgaben, Aktienanteil oder Kapitalbezug abhängt.",
+  "verdict": "In 96 % (hoch) der Läufe reicht das Vermögen bis 06.2065 (Alter 95.0). Früheste Erschöpfung über alle Läufe: Das Geld ist mit Alter 87.4 aufgebraucht.Nächster Schritt: Mit Szenarien prüfen Sie, wie stark das Ergebnis von Ausgaben, Aktienanteil oder Kapitalbezug abhängt.",
   "kpis": "Erfolgsquote96 %Vermögen reicht bis zum Ende Endvermögen Median3.16 MioAktienanteil 100 % Endvermögen 5. Perzentil358kAktienanteil 90 % Endvermögen 1. Perzentil: ungedeckter Fehlbetrag494kAktienanteil 80 % (reicht nirgends) Schlechtester Lauf: ungedeckter Fehlbetrag1.58 MioAktienanteil 90 % (reicht nirgends) Endvermögen 95. Perzentil8.1 MioAktienanteil 100 % Endvermögen 99. Perzentil11.86 MioAktienanteil 100 % Früheste ErschöpfungAlter 87.411.2057 · Bootstrap-Pfad 271 Notverkäufe392 Läufe78.4 % der Läufe, davon 12 wegen fehlender Tragbarkeit bei der Erneuerung",
   "table": [
    [

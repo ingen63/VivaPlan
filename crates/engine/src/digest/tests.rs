@@ -45,6 +45,7 @@ fn run() -> StoredRun {
             month((2031, 2), -3_000.0, 3_000.0, 1_500.0, 0.0, 0.0, 1.04),
             month((2031, 3), -4_000.0, 3_000.0, 1_500.0, 0.0, 0.0, 1.05),
         ],
+        ..Default::default()
     }
 }
 
@@ -106,4 +107,35 @@ fn issue_422_ak1_shortfall_of_zero_is_positive_zero() {
     assert_eq!(shortfall(0.0).to_bits(), 0.0f64.to_bits());
     assert_eq!(shortfall(-5.0), 5.0);
     assert_eq!(shortfall(5.0), 0.0);
+}
+
+/// #446/AK2: The digest of a single run names emergency sales and renewals with a lump sum (forced repayments) with
+/// their month, in the order of the months; planned sales and renewals without a lump sum are not named.
+#[test]
+fn issue_446_ak2_digest_names_emergency_sales_and_forced_repayments() {
+    let result: StoredResult = serde_json::from_value(serde_json::json!({ "single": {
+        "summary": {},
+        "records": [],
+        "propertyEvents": [
+            { "month": "2040-06", "kind": "renewal", "lumpSum": 50000.0 },
+            { "month": "2038-01", "kind": "sale" },
+            { "month": "2039-03", "kind": "renewal" },
+            { "month": "2045-03", "kind": "emergencySale" },
+        ],
+    } }))
+    .unwrap();
+    let d = serde_json::to_value(digest(&result).unwrap()).unwrap();
+    assert_eq!(
+        d["emergencies"],
+        serde_json::json!([
+            { "month": "2040-06", "kind": "forcedRepayment" },
+            { "month": "2045-03", "kind": "emergencySale" },
+        ])
+    );
+    let none: StoredResult =
+        serde_json::from_value(serde_json::json!({ "single": { "summary": {}, "records": [] } })).unwrap();
+    assert!(serde_json::to_value(digest(&none).unwrap())
+        .unwrap()
+        .get("emergencies")
+        .is_none());
 }

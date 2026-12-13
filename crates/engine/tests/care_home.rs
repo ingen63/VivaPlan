@@ -120,6 +120,7 @@ fn issue_271_ak2_rent_ends_at_the_entry() {
     let yearly = engine::digest::yearly(&engine::digest::StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
+        ..Default::default()
     });
     let y45 = yearly.nominal.iter().find(|y| y.year == 2045).unwrap();
     TOL.close(y45.care, 9000.0, "column care home (monthly average)");
@@ -494,6 +495,7 @@ fn issue_271_ak2_yearly_values_add_the_care_home() {
     let yearly = engine::digest::yearly(&engine::digest::StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
+        ..Default::default()
     });
     let year = |y: i32| yearly.nominal.iter().find(|x| x.year == y).unwrap();
     let (y44, y45) = (year(2044), year(2045));

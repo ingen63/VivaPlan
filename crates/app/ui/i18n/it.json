@@ -1989,7 +1989,7 @@
   "verdict.real": " al potere d’acquisto attuale",
   "verdict.successPre": "Nel",
   "verdict.successTail": ") delle simulazioni la sostanza basta fino a {ymShow} (età {end}).",
-  "verdict.worstDepleted": "Nella simulazione più sfavorevole il denaro è esaurito all’età di {ageStr} anni.",
+  "verdict.worstDepleted": "Esaurimento più precoce fra tutte le simulazioni: il denaro è esaurito all’età di {ageStr} anni.",
   "wealth.balances": "Saldi all’inizio della simulazione ({startTxt})",
   "wealth.bonds": "Obbligazioni",
   "wealth.cash": "Cash",

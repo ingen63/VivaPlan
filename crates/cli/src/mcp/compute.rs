@@ -261,8 +261,12 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
             }
             let id = s.add_result(&p.plan_id, "simulation_run", run.clone());
             let mut answer = tools::result_get(s, &json!({ "result": id }))?;
+            let rolling = super::rolling::info(p.library.as_deref(), &p.plan, p.file.as_deref(), run);
             if let Some(o) = answer.data.as_object_mut() {
                 o.insert("estimate".into(), out["estimate"].clone());
+                if let Some(r) = rolling {
+                    o.insert("rolling".into(), r);
+                }
                 o.insert(
                     "next".into(),
                     json!("result_get with view yearly, events, bands or variations for details; evaluate to compare changes"),

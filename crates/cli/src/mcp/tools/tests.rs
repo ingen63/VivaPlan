@@ -619,13 +619,40 @@ fn issue_210_ak3_verdict_in_words() {
     assert!(verdict_text(&dep, "CHF").starts_with("The wealth is depleted in 06.2041. Next step: the optimization"));
     let low = json!({ "verdict": "low", "successRate": 0.7234, "depleted": "2039-01", "next": "optimize" });
     assert!(verdict_text(&low, "CHF").starts_with(
-            "In 72.3 % of the runs (low) the wealth lasts until the end of the plan. In the worst run the money is depleted in 01.2039."
+            "In 72.3 % of the runs (low) the wealth lasts until the end of the plan. Earliest depletion in any run: the money is \
+             depleted in 01.2039."
         ));
     let high = json!({ "verdict": "high", "successRate": 0.99, "depleted": null });
     assert_eq!(
         verdict_text(&high, "CHF"),
         "In 99.0 % of the runs (high) the wealth lasts until the end of the plan."
     );
+}
+
+/// #446/AK1: The verdict names the earliest depletion over all runs as such, not as the worst run: in the MCP server
+/// and in the app, whose texts in de, en, fr and it begin with their term for «Früheste Erschöpfung».
+#[test]
+fn issue_446_ak1_verdict_names_earliest_depletion_in_any_run() {
+    let low = json!({ "verdict": "medium", "successRate": 0.9, "depleted": "2039-01", "next": "optimize" });
+    let text = verdict_text(&low, "CHF");
+    assert!(!text.contains("In the worst run"), "{text}");
+    assert!(
+        text.contains("Earliest depletion in any run: the money is depleted in 01.2039."),
+        "{text}"
+    );
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../app/ui/i18n");
+    let key = |lang: &str, k: &str| -> String {
+        let t: Value =
+            serde_json::from_str(&std::fs::read_to_string(dir.join(format!("{lang}.json"))).unwrap()).unwrap();
+        t[k].as_str().unwrap().to_string()
+    };
+    assert!(!key("en", "verdict.worstDepleted").contains("worst run"));
+    assert!(key("en", "verdict.worstDepleted").starts_with("Earliest depletion in any run:"));
+    for lang in ["de", "en", "fr", "it"] {
+        let (verdict, term) = (key(lang, "verdict.worstDepleted"), key(lang, "scen.earliestDepletion"));
+        assert!(verdict.starts_with(&term), "{lang}: {verdict}");
+        assert!(verdict.contains("{ageStr}"), "{lang}: {verdict}");
+    }
 }
 
 /// #432/AK1, AK5: every input `plan_open new` asks for names the unit of its field as `describe` lists it: per month

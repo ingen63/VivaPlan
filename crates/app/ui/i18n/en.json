@@ -1989,7 +1989,7 @@
   "verdict.real": " in today's purchasing power",
   "verdict.successPre": "In",
   "verdict.successTail": ") of runs, wealth lasts until {ymShow} (age {end}).",
-  "verdict.worstDepleted": "In the worst run, the money is depleted at age {ageStr}.",
+  "verdict.worstDepleted": "Earliest depletion in any run: the money is depleted at age {ageStr}.",
   "wealth.balances": "Balances at simulation start ({startTxt})",
   "wealth.bonds": "Bonds",
   "wealth.cash": "Cash",

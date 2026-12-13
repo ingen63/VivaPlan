@@ -101,6 +101,7 @@ fn issue_149_ak6_yearly_values_show_the_yield() {
     let stored = engine::digest::StoredRun {
         summary: r.summary.clone(),
         records: r.records.clone(),
+        ..Default::default()
     };
     let y = engine::digest::yearly(&stored);
     close(y.nominal[0].tax_yield, 13_000.0, "nominal");
@@ -113,6 +114,7 @@ fn issue_149_ak6_yearly_values_show_the_yield() {
     let y0 = engine::digest::yearly(&engine::digest::StoredRun {
         summary: r0.summary.clone(),
         records: r0.records.clone(),
+        ..Default::default()
     });
     assert!(serde_json::to_value(&y0.nominal[0]).unwrap().get("taxYield").is_none());
 }

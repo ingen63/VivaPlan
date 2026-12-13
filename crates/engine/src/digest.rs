@@ -16,6 +16,9 @@ use crate::model::TaxLocation;
 use crate::sim::{MonthRecord, Summary, TaxBasis, WealthBasis};
 use crate::time::YearMonth;
 
+mod emergency;
+pub use emergency::{Emergency, EmergencyKind, StoredPropertyEvent};
+
 /// Yearly values of a run, nominal and in prices of the start month.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Yearly {
@@ -156,6 +159,9 @@ pub fn shortfall(wealth: f64) -> f64 {
 pub struct StoredRun {
     pub summary: Summary,
     pub records: Vec<MonthRecord>,
+    /// #446/AK2: Property events (emergency sales, renewals with a lump sum); missing in older results.
+    #[serde(rename = "propertyEvents")]
+    pub property_events: Vec<StoredPropertyEvent>,
 }
 
 /// Yearly values of a run, nominal and real.
@@ -436,6 +442,9 @@ pub struct Digest {
     /// Several runs: runs with at least one emergency sale of a property.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub emergency_sale_runs: Option<usize>,
+    /// #446/AK2: Single run: emergency sales and forced mortgage repayments with their month; missing without any.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub emergencies: Vec<Emergency>,
 }
 
 /// A result as the user interface keeps and saves it (fields of [`crate::api::RunOut`] that the evaluation reads).
@@ -594,6 +603,7 @@ pub fn digest(result: &StoredResult) -> Option<Digest> {
             total_at_retirement: s.total_at_retirement,
             taxes_total: Some(s.taxes_total),
             emergency_sale_runs: None,
+            emergencies: emergency::emergencies(&run.property_events),
             real_order: None,
         });
     }
@@ -614,6 +624,7 @@ pub fn digest(result: &StoredResult) -> Option<Digest> {
         total_at_retirement: None,
         taxes_total: None,
         emergency_sale_runs: Some(s.emergency_sale_runs),
+        emergencies: Vec::new(),
         real_order: Some(!s.percentiles_real.is_empty()),
     })
 }

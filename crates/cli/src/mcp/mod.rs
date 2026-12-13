@@ -18,6 +18,7 @@ mod fit;
 mod modern;
 mod options;
 mod privacy;
+mod rolling;
 mod session;
 mod sha256;
 mod shortfall;

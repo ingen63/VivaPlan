@@ -175,8 +175,9 @@ test.describe("#72 Result in words", () => {
     const cls = await page.evaluate(() => tr(`verdict.rate_${RATE_WORD[digestOf(lastRun).verdict]}`));
     await expect(v).toContainText(`In ${rate} (${cls}) der Läufe reicht das Vermögen bis`);
     const ed = (await resultKpi(page, "Früheste Erschöpfung").textContent()).trim();
-    if (ed === "keine") await expect(v).not.toContainText("ungünstigsten Lauf");
-    else await expect(v).toContainText(`Im ungünstigsten Lauf ist das Geld mit ${ed} aufgebraucht.`);
+    // #446/AK1: the earliest depletion over all runs, not the worst run
+    if (ed === "keine") await expect(v).not.toContainText("Früheste Erschöpfung");
+    else await expect(v).toContainText(`Früheste Erschöpfung über alle Läufe: Das Geld ist mit ${ed} aufgebraucht.`);
     await expect(v.locator(".next a")).toHaveText(cls === "hoch" ? "Szenarien" : "Optimierung");
     await v.getByRole("link", { name: cls }).or(v.locator(`a:text-is("${cls}")`)).first().click();
     await expect(helpTitle(page)).toHaveText("Ergebnisse: Übersicht");

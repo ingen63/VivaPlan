@@ -108,12 +108,20 @@ pub(crate) fn verdict_text(d: &Value, currency: &str) -> String {
             let rate = d["successRate"].as_f64().unwrap_or(0.0) * 100.0;
             let mut t = format!("In {rate:.1} % of the runs ({class}) the wealth lasts until the end of the plan.");
             if !d["depleted"].is_null() {
-                t.push_str(&format!(" In the worst run the money is depleted in {}.", month(&d["depleted"])));
+                // #446/AK1: the earliest month over all runs, not the run at percentile 0
+                t.push_str(&format!(
+                    " Earliest depletion in any run: the money is depleted in {}.",
+                    month(&d["depleted"])
+                ));
             }
             t
         }
         None => String::new(),
     };
+    if let Some(e) = emergencies_text(d) {
+        out.push(' ');
+        out.push_str(&e);
+    }
     if let Some(gap) = crate::mcp::shortfall::verdict(d, money, currency) {
         out.push(' ');
         out.push_str(&gap);
@@ -128,6 +136,22 @@ pub(crate) fn verdict_text(d: &Value, currency: &str) -> String {
         _ => {}
     }
     out
+}
+
+/// #446/AK2: Emergency sales and forced mortgage repayments of a single run with their month (MM.YYYY); `None` without.
+fn emergencies_text(d: &Value) -> Option<String> {
+    let list: Vec<String> = d["emergencies"]
+        .as_array()?
+        .iter()
+        .map(|e| {
+            let what = match e["kind"].as_str() {
+                Some("emergencySale") => "emergency sale of a property",
+                _ => "forced mortgage repayment (lump sum at a renewal)",
+            };
+            format!("{what} in {}", month(&e["month"]))
+        })
+        .collect();
+    (!list.is_empty()).then(|| format!("Not planned: {}.", list.join(", ")))
 }
 
 /// #265: Which order of the runs the end wealth per percentile follows (several runs only).

@@ -1989,7 +1989,7 @@
   "verdict.real": " en pouvoir d’achat actuel",
   "verdict.successPre": "Dans",
   "verdict.successTail": ") des simulations, la fortune suffit jusqu’en {ymShow} (âge {end}).",
-  "verdict.worstDepleted": "Dans la simulation la plus défavorable, l’argent est épuisé à l’âge de {ageStr} ans.",
+  "verdict.worstDepleted": "Épuisement le plus précoce, toutes simulations confondues : l’argent est épuisé à l’âge de {ageStr} ans.",
   "wealth.balances": "Soldes au début de la simulation ({startTxt})",
   "wealth.bonds": "Obligations",
   "wealth.cash": "Cash",

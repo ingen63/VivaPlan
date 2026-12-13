@@ -23,6 +23,8 @@ pub struct ResultNotes {
     pub triggers: Vec<&'static str>,
     /// Documented simplifications of the model that shape the results visibly.
     pub simplifications: Vec<&'static str>,
+    /// #446: Fields of the summary (`simulation_run`, `result_get` view `summary`) beyond the key figures.
+    pub summary: Vec<&'static str>,
 }
 
 /// Fields of a year row: name → unit and basis.
@@ -127,6 +129,14 @@ pub fn result_notes() -> ResultNotes {
              last partial year ending before December is not assessed.",
             "Unmarried couples are assessed together on the household income with the rates and deductions for \
              single persons.",
+        ],
+        summary: vec![
+            "digest.depleted with several runs: the earliest month without funds in any run, not the run at \
+             percentile 0 (ordered by end wealth).",
+            "digest.emergencies (single run): emergency sales of a property and forced mortgage repayments (lump sum \
+             at a renewal for affordability) with their month; the verdict names them as MM.YYYY.",
+            "rolling (simulation_run with returns.source rolling): number of runs and the common period of the \
+             series; below 50 runs the runs overlap strongly (note overlap).",
         ],
     }
 }

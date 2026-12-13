@@ -554,8 +554,8 @@ deutsch.
 **Einstieg für neue Benutzer:** Beim allerersten Start fragt ein Willkommensdialog, ob man das Beispiel erkunden, eine
 eigene Planung beginnen oder leer starten möchte (wieder über *Hilfe → Willkommen …*). Die Checkliste «Erste Schritte»
 neben der Prüfung führt durch die acht Schritte des Schnellstarts und hakt erledigte Abschnitte selbst ab. Die
-Ergebnisübersicht beginnt mit dem Ergebnis in Worten: Erfolgsquote mit Einordnung (hoch, mittel, tief), ungünstigster
-Lauf und ein Vorschlag für den nächsten Schritt.
+Ergebnisübersicht beginnt mit dem Ergebnis in Worten: Erfolgsquote mit Einordnung (hoch, mittel, tief), früheste
+Erschöpfung über alle Läufe (#446) und ein Vorschlag für den nächsten Schritt.
 
 Für Fortgeschrittene gibt es eine Kommandozeile: rechnen, prüfen, optimieren, Monatswerte exportieren, Daten
 importieren und die Rechenleistung messen. Sie gibt Texte, Meldungen und Ereignisse auf Englisch aus (#176), Zahlen und
@@ -633,7 +633,11 @@ wo die Skill liegt und wie man sie einrichtet.
 MCP-Server (#210): `vivaplan mcp [--data-dir <ordner>] [--library <ordner>] [--names] [--read-only] [--allow-dir <ordner>]` verbindet VivaPlan mit
 KI-Programmen, die das Model Context Protocol unterstützen (Claude Desktop, Claude Code, ChatGPT Desktop, LM Studio und
 andere). Das Programm spricht über Standardein- und -ausgabe und öffnet keine Netzwerkverbindung. Lesend: `plan_open`, `plan_get`, `plan_schema`, `plan_validate`, `describe`, `result_list`,
-`result_get` (Sicht `variations`: Kurzfassung je Kombination, mit `variation` eine vollständig, #438), `library_list`; rechnend (#211): `simulation_run` (die Planung wie in der App, mit ihren Variationen) und
+`result_get` (Sicht `variations`: Kurzfassung je Kombination, mit `variation` eine vollständig, #438), `library_list`; rechnend (#211): `simulation_run` (die Planung wie in der App, mit ihren Variationen; #446: das Ergebnis in Worten
+nennt bei mehreren Läufen die früheste Erschöpfung über alle Läufe, beim Einzellauf Notverkäufe und erzwungene
+Rückzahlungen der Hypothek mit Monat MM.JJJJ (`digest.emergencies`), bei «Alle historischen Startzeitpunkte» nennt
+`rolling` die Zahl der Läufe und den gemeinsamen Zeitraum der Reihen, unter 50 Läufen mit dem Hinweis auf die starke
+Überlappung) und
 `evaluate` (Experiment wie `vivaplan evaluate`; darüber laufen Optimierung und Vergleich). Vor jeder Rechnung schätzt
 der Server die Dauer; ab 60 Sekunden rechnet er nur mit `"confirm": true`. Lange Rechnungen melden den Fortschritt
 (`notifications/progress`) und lassen sich abbrechen (`notifications/cancelled`); es läuft eine Rechnung aufs Mal.
