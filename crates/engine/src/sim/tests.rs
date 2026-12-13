@@ -474,3 +474,6 @@ mod issue_407_tests {
 
 /// #422/AK1: cases of the mutation test of 6.12.2026 in the simulation.
 mod issue_422;
+
+/// #444: the retirement event without pension fund assets.
+mod issue_444;

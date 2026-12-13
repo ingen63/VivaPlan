@@ -6118,6 +6118,20 @@
     "text": "Pension fund payoutPerson 2: lump sum 12346 Person 2 (tax 12346 Person 2), pension 12346 Person 2 / month"
   },
   {
+    "code": "event_retirement",
+    "params": {
+      "who": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "Retirement{who}",
+    "text": "RetirementPerson 2"
+  },
+  {
     "code": "event_ahv_start",
     "params": {
       "currency": {

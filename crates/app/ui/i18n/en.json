@@ -297,6 +297,7 @@
   "engine.event_custom_not_finite": "Own rule: the result is not a finite number; the withdrawal stays at {amount:fix0} {currency} per year",
   "engine.event_mortgage_lump_sum": "One-off mortgage repayment {name} for affordability: {lump:fix0} {currency}, new mortgage {debt:fix0} {currency}",
   "engine.event_mortgage_period": "New mortgage period {name}{tranche}: {rate:pct2} % ({origin}), {amount:fix0} {currency}",
+  "engine.event_retirement": "Retirement{who}",
   "engine.event_sale_triggered": "Sale {name}: value {value:fix0} {currency}, mortgage {debt:fix0} {currency}, property gains tax {tax:fix0} {currency}; trigger: {reason}",
   "engine.index_ch_pictet": "Switzerland (Pictet)",
   "engine.rate_origin_fixed": "fixed rate",

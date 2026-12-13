@@ -297,6 +297,7 @@
   "engine.event_custom_not_finite": "Regola propria: il risultato non è un numero finito; il prelievo resta a {amount:fix0} {currency} all’anno",
   "engine.event_mortgage_lump_sum": "Rimborso unico ipoteca {name} per la sostenibilità: {lump:fix0} {currency}, nuova ipoteca {debt:fix0} {currency}",
   "engine.event_mortgage_period": "Nuovo periodo ipotecario {name}{tranche}: {rate:pct2} % ({origin}), {amount:fix0} {currency}",
+  "engine.event_retirement": "Pensionamento{who}",
   "engine.event_sale_triggered": "Vendita {name}: valore {value:fix0} {currency}, ipoteca {debt:fix0} {currency}, imposta sugli utili immobiliari {tax:fix0} {currency}; causa: {reason}",
   "engine.index_ch_pictet": "Svizzera (Pictet)",
   "engine.rate_origin_fixed": "tasso fisso",

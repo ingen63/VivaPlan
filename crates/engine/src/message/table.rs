@@ -538,6 +538,7 @@ codes! {
     payout_tranche => "Tranche {n} of {count}",
     event_extra => "{label}: {amount:fix0} {currency}",
     event_pk_payout => "Pension fund payout{who}: lump sum {lump:fix0} {currency} (tax {tax:fix0} {currency}), pension {pension:fix0} {currency} / month",
+    event_retirement => "Retirement{who}",
     event_ahv_start => "AHV pension{who} {pension:fix0} {currency} / month",
     event_withdrawal_start => "Withdrawal {amount:fix0} {currency} per year ({rate:pct1} % of {wealth:fix0} {currency})",
     event_guardrail_cut => "Guardrail: withdrawal cut by {adjust:pct0} % to {amount:fix0} {currency} per year (rate {rate:pct1} %)",

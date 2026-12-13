@@ -221,14 +221,19 @@ impl<'a> Run<'a> {
         self.summary.lumpsum_net += lump - t;
         self.summary.lumpsum_tax += t;
         self.summary.pension_fund_monthly += pension;
-        let text = msg!(
-            event_pk_payout,
-            who = self.person_suffix(pi),
-            lump = lump,
-            tax = t,
-            pension = pension,
-            currency = self.s.currency
-        );
+        // #444: without pension fund assets the event only names the retirement (no amounts of zero)
+        let text = if pk <= 0.0 {
+            msg!(event_retirement, who = self.person_suffix(pi))
+        } else {
+            msg!(
+                event_pk_payout,
+                who = self.person_suffix(pi),
+                lump = lump,
+                tax = t,
+                pension = pension,
+                currency = self.s.currency
+            )
+        };
         self.event(m, EventKind::Retirement, text);
     }
 

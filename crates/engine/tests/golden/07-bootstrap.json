@@ -6530,7 +6530,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -8616,7 +8616,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -10702,7 +10702,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -12788,7 +12788,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -14874,7 +14874,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -16960,7 +16960,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             }
           ],
           "label": "Bootstrap path 22",
@@ -19043,7 +19043,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -21129,7 +21129,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -23215,7 +23215,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -25301,7 +25301,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -27387,7 +27387,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             },
             {
               "kind": "depleted",
@@ -29473,7 +29473,7 @@
             {
               "kind": "retirement",
               "month": "2030-01",
-              "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 0 CHF / month"
+              "text": "Retirement"
             }
           ],
           "label": "Bootstrap path 22",

@@ -826,7 +826,7 @@ Reihenfolge pro Monat:
    beim eingegebenen Wert. Die Prüfung warnt bei einer Reallohnsteigerung ausserhalb von −2 % bis +3 %
    (`real_wage_growth_unusual`).
 2. **Ereignisse:** einmalige Beträge; Pensionierung (Kapitalbezug mit Kapitalsteuer, Rente = Restkapital ×
-   Umwandlungssatz / 12); AHV-Beginn (**Vorbezug, Aufschub und Plafond, #191:** `monthly` ist die Rente mit 65. Die
+   Umwandlungssatz / 12; ohne Altersguthaben nennt das Ereignis nur die Pensionierung, #444); AHV-Beginn (**Vorbezug, Aufschub und Plafond, #191:** `monthly` ist die Rente mit 65. Die
    Rechnung steht in `crates/engine/src/ahv.rs` (`Calc`, Sätze mit Gültigkeit und Quelle, Merkblatt 3.04, Stand
    1.1.2026, Ziffern 4, 11–14, 24–26): Anspruch hat eine Person ab Bezug (auch Vorbezug) oder Referenzalter (auch
    Aufschub). Bei Ehepaaren mit Anspruch beider werden die Renten mit 65 anteilig auf den Plafond gekürzt. Im Vorbezug

@@ -297,6 +297,7 @@
   "engine.event_custom_not_finite": "Règle propre: le résultat n’est pas un nombre fini; le prélèvement reste à {amount:fix0} {currency} par année",
   "engine.event_mortgage_lump_sum": "Remboursement unique de l’hypothèque {name} pour la capacité financière: {lump:fix0} {currency}, nouvelle hypothèque {debt:fix0} {currency}",
   "engine.event_mortgage_period": "Nouvelle période hypothécaire {name}{tranche}: {rate:pct2} % ({origin}), {amount:fix0} {currency}",
+  "engine.event_retirement": "Retraite{who}",
   "engine.event_sale_triggered": "Vente {name}: valeur {value:fix0} {currency}, hypothèque {debt:fix0} {currency}, impôt sur les gains immobiliers {tax:fix0} {currency}; déclencheur: {reason}",
   "engine.index_ch_pictet": "Suisse (Pictet)",
   "engine.rate_origin_fixed": "taux fixe",

@@ -297,6 +297,7 @@
   "engine.event_custom_not_finite": "Eigene Regel: Das Ergebnis ist keine endliche Zahl; die Entnahme bleibt bei {amount:fix0} {currency} pro Jahr",
   "engine.event_mortgage_lump_sum": "Einmalrückzahlung Hypothek {name} für die Tragbarkeit: {lump:fix0} {currency}, Hypothek neu {debt:fix0} {currency}",
   "engine.event_mortgage_period": "Neue Hypothekarperiode {name}{tranche}: {rate:pct2} % ({origin}), {amount:fix0} {currency}",
+  "engine.event_retirement": "Pensionierung{who}",
   "engine.event_sale_triggered": "Verkauf {name}: Wert {value:fix0} {currency}, Hypothek {debt:fix0} {currency}, Grundstückgewinnsteuer {tax:fix0} {currency}; Auslöser: {reason}",
   "engine.index_ch_pictet": "Schweiz (Pictet)",
   "engine.rate_origin_fixed": "fester Satz",
