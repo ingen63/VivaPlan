@@ -3994,6 +3994,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #443/AK2 | Titel enden nicht mitten im Satz: der Titel ist der erste Satz, der Rest steht in `description`. Abkürzungen beenden den Satz nicht. | ☑ | **gilt** (Satzende nicht in Klammern und Code; «e.g.», «i.e.», «p.a.» u. a. ausgenommen) | [tests.rs](../crates/engine/src/schema_text/tests.rs) `issue_443_ak2_…` | 13.12.2026 ok (Tests) |
 | #443/AK3 | Die Struktur des Schemas ändert sich nicht (Schlüssel, Typen, Pflichtfelder ohne `title`/`description`); gilt für `vivaplan schema` und `plan_schema` gleich. | ☑ | **gilt** | [tests.rs](../crates/engine/src/schema_text/tests.rs) `issue_443_ak3_…`, [mcp.rs](../crates/cli/tests/mcp.rs) `issue_443_ak3_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1847 Rust-Tests grün) |
 
+### #442 Ereignistexte und Kommandozeile: Beträge ohne Tausendertrennung, «1th», «1 paths»
+
+[Issue #442](https://github.com/ingen63/VivaPlan/issues/442) · geschlossen · Umsetzung: 63af974
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #442/AK1 | Frankenbeträge in Ereignistexten erscheinen im Schweizer Format mit Apostroph (2'116'961), in allen vier Sprachen; Tests prüfen mindestens `vivaplan run` und `result_get` `view: events` einzeln. | ☑ | **gilt** (Platzhalter `{x:int}` statt `{x:fix0}` in `message/table.rs` und `i18n/*.json`) | [cli.rs](../crates/cli/tests/cli.rs) `issue_442_ak1_run_events_…`, [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_442_ak1_result_get_…`, [engine-messages.test.js](../e2e/unit/engine-messages.test.js) `#442/AK1, AK5` | 13.12.2026 ok (Tests) |
+| #442/AK2 | Zahlen, die keine Beträge sind (Jahre, Monate, Anzahl), bleiben ohne Trennzeichen. | ☑ | **gilt** | [message/tests.rs](../crates/engine/src/message/tests.rs) `issue_442_ak2_…`, `issue_442_ak1_run_events_…` | 13.12.2026 ok (Tests) |
+| #442/AK3 | Die Kommandozeile schreibt englische Ordnungszahlen richtig («1st», «2nd», «3rd», «5th», «11th», «21st») und Einzahl/Mehrzahl («1 path», «2 paths»). | ☑ | **gilt** (`ordinal`, `count` in `crates/cli/src/args.rs`) | [args/tests.rs](../crates/cli/src/args/tests.rs) `issue_442_ak3_…`, [cli.rs](../crates/cli/tests/cli.rs) `issue_442_ak3_run_percentiles_…` | 13.12.2026 ok (Tests) |
+| #442/AK4 | Golden-Dateien ändern sich höchstens in den Texten; der Commit trägt dann `Golden: #Nr`. | ☑ | **gilt** (28 Texte in 6 Golden-Dateien; `tools/golden_numbers.py`: Zahlen unverändert) | `golden::golden_masters`, `make test-quiet` | 13.12.2026 ok (1857 Rust-Tests grün, e2e `ui-planung.spec.js` 3a grün) |
+| #442/AK5 | Ein Test über alle Ereignistexte der vier Sprachen findet mit erfundenen Beträgen kein Muster aus vier oder mehr Ziffern vor «CHF» ohne Apostroph. | ☑ | **gilt** | [engine-messages.test.js](../e2e/unit/engine-messages.test.js) `#442/AK1, AK5`, [message/tests.rs](../crates/engine/src/message/tests.rs) `issue_442_ak5_…` | 13.12.2026 ok (Tests) |
+
 ### #441 Kommandozeile: Panic bei abgebrochener Ausgabe (| head)
 
 [Issue #441](https://github.com/ingen63/VivaPlan/issues/441) · geschlossen · Umsetzung: 22db9f5
