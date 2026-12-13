@@ -3974,6 +3974,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #439 evaluate: Hinweis «kleinerer Wert könnte besser sein» an der Grenze des Feldes
+
+[Issue #439](https://github.com/ingen63/VivaPlan/issues/439) · geschlossen · Umsetzung: da0088e
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #439/AK1 | Liegt der beste Wert an der Grenze des Wertebereichs des Feldes (aus `describe/units.rs`), entfällt der Hinweis in dieser Richtung. Test: `pension.pk.lumpsum` 0 am unteren Rand → kein Hinweis; 1 am oberen Rand → kein Hinweis. | ☑ | **gilt** (`describe::field_bounds` aus `UNITS`; gilt für Raster und Bereiche der Suche) | [tests.rs](../crates/engine/src/experiment/evaluate/tests.rs) `issue_439_ak1_ak4_…` | 13.12.2026 ok (Test) |
+| #439/AK2 | Liegt der beste Wert am Rand des Rasters, aber innerhalb des Wertebereichs, bleibt der Hinweis (Regression). | ☑ | **gilt** | [tests.rs](../crates/engine/src/experiment/evaluate/tests.rs) `issue_439_ak2_…`, `issue_422_ak2_…` | 13.12.2026 ok (Tests) |
+| #439/AK3 | Felder ohne Bereich in `describe` verhalten sich wie bisher. | ☑ | **gilt** | [tests.rs](../crates/engine/src/experiment/evaluate/tests.rs) `issue_439_ak3_…` | 13.12.2026 ok (Test) |
+| #439/AK4 | Das gilt in beide Richtungen: auch «grösserer Wert könnte besser sein» entfällt an der oberen Grenze des Feldes. | ☑ | **gilt** | [tests.rs](../crates/engine/src/experiment/evaluate/tests.rs) `issue_439_ak1_ak4_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1835 Rust-Tests grün) |
+
 ### #437 simulation_run gibt Fehler der Prüfung doppelt aus
 
 [Issue #437](https://github.com/ingen63/VivaPlan/issues/437) · geschlossen · Umsetzung: bc454bf
