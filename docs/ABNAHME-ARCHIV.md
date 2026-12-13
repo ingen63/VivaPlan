@@ -3974,6 +3974,15 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #448 Drei Oberflächentests der Ergebnisse schlagen auf main fehl
+
+[Issue #448](https://github.com/ingen63/VivaPlan/issues/448) · geschlossen · Umsetzung: 4f3f361
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #448/AK1 | Die drei Tests laufen auf `main` grün, ohne Abschwächung (sonst mit Zeile `Test: #Nr Begründung`). | ☑ | **gilt** (Erwartungen auf Tausendertrennung aus #442; Muster verlangen Dreiergruppen; dazu derselbe Fall in `ui-planung.spec.js`; Commit mit `Test: #448`) | e2e `ui-ergebnisse.spec.js` Zeilen 319, 865, 1193; `ui-planung.spec.js` Zeile 225; ganze Suite 547 grün | 13.12.2026 ok (Test) |
+| #448/AK2 | Die Ursache je Test steht im Issue. | ☑ | **gilt** (Ursache 63af974, #442: `fix0` → `int` in den Ereignistexten) | Kommentare im Issue | 13.12.2026 ok (Durchsicht) |
+
 ### #446 KI-Server: Urteil in Worten, Notverkäufe und rollende Historie in den Antworten
 
 [Issue #446](https://github.com/ingen63/VivaPlan/issues/446) · geschlossen · Umsetzung: 164970b
