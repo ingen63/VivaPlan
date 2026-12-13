@@ -3974,6 +3974,21 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #445 KI-Server: gewollte Besonderheiten der Ergebnisse in describe erklären
+
+[Issue #445](https://github.com/ingen63/VivaPlan/issues/445) · geschlossen · Umsetzung: b6147c2
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #445/AK1 | Jahreszeilen: `describe` erklärt je Feld Einheit und Bezug (Monatsmittel, `flows.*` Jahressummen, `yearDraw` und `rate` nominal auch bei `real: true`, zwei Entnahmeraten, veranlagte gegen bezahlte Steuer); die Antwort mit `real: true` nennt die Felder, die nominal bleiben. | ☑ | **gilt** (neuer, nur einzeln abgefragter Abschnitt `results`, weil der ganze Katalog und `fields` knapp unter 20'000 Zeichen liegen; `result_get` yearly mit `real: true` hat `nominal`) | [tests](../crates/engine/tests/describe_results.rs) `issue_445_ak1_…`, [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_445_ak1_ak3_…` | 13.12.2026 ok (Tests; jedes Feld jeder Jahreszeile der Beispielplanung hat einen Eintrag) |
+| #445/AK2 | Reale Werte: `taxableIncome` mit dem Preisstand des Veranlagungsmonats, `flows.income` Monat für Monat, darum real leicht verschieden. | ☑ | **gilt** (`results.real`) | [tests](../crates/engine/tests/describe_results.rs) `issue_445_ak2_…` | 13.12.2026 ok (Test) |
+| #445/AK3 | Marge: `describe experiment` und die Antwort von `evaluate` erklären `search.feasible`. | ☑ | **gilt** (`experiment.feasible` = `describe::FEASIBLE`, dasselbe in der Antwort von `evaluate` und in der Werkzeugbeschreibung) | [tests](../crates/engine/tests/describe_results.rs) `issue_445_ak3_…`, [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_445_ak1_ak3_…` | 13.12.2026 ok (Tests) |
+| #445/AK4 | Grenzen `>0..1` für `withdrawal.fixedRate.rate` und `>-1..1` für `returns.fixed.stocks`; Test vergleicht `describe` und `validate` an den Rändern. | ☑ | **gilt** (Prüfung lehnt Aktienrenditen schon unter −0.99 ab; Test an 0, 0.0001, 1, 1.0001 bzw. −1, −0.99, 1; `field_bounds` liest bei `>0..1` nur die obere Grenze) | [tests](../crates/engine/tests/describe_results.rs) `issue_445_ak4_…`, `issue_439_ak3_…` | 13.12.2026 ok (Tests) |
+| #445/AK5 | Notverkauf-Auslöser: Hilfe und `describe` sagen, dass die ungedeckten Ausgaben von Auslöser und Cash-Reserve die Steuern nicht enthalten. | ☑ | **gilt** (Bedeutung der Felder «no taxes», `results.triggers`; Hilfe `10-editor.md` Notverkauf und Cash-Reserve, `60-referenz.md`, vier Sprachen) | [tests](../crates/engine/tests/describe_results.rs) `issue_445_ak5_…`; Hilfe nachgesehen | 13.12.2026 ok (Test, Hilfe im Text) |
+| #445/AK6 | Teiljahr und Konkubinat: dokumentierte Vereinfachungen genannt (Veranlagung nur im Dezember, bis #430; unverheiratete Paare zum Tarif für Alleinstehende auf dem Haushaltseinkommen). | ☑ | **gilt** (`results.simplifications`; der erste Eintrag entfällt mit #430) | [tests](../crates/engine/tests/describe_results.rs) `issue_445_ak6_…` | 13.12.2026 ok (Test) |
+| #445/AK7 | Ein Test prüft, dass jeder genannte Eintrag in `describe` einen nicht leeren Text hat. | ☑ | **gilt** | [tests](../crates/engine/tests/describe_results.rs) `issue_445_ak7_…` | 13.12.2026 ok (Test) |
+| #445/AK8 | Hilfe (`60-referenz.md`, vier Sprachen) und `docs/BESCHREIBUNG.md` nachgeführt; keine Zahl einer Golden-Datei ändert sich. | ☑ | **gilt** (Golden-Dateien unverändert, i18n-Prüfung ohne Befund) | `make test-quiet`, Golden-Tests | 13.12.2026 ok (1886 Rust-Tests grün, Diff ohne Golden-Datei) |
+
 ### #444 Ereignis «Pension fund payout» mit lauter Nullen
 
 [Issue #444](https://github.com/ingen63/VivaPlan/issues/444) · geschlossen · Umsetzung: 78930a5
