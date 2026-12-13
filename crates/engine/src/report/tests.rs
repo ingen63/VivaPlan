@@ -183,9 +183,11 @@ fn issue_281_ak5_report_column_taxable_income() {
     assert!(dec.assessed_taxable > 0.0);
     let row = s.years.rows.iter().find(|r| r[0] == json!(dec.month.year())).unwrap();
     assert_eq!(row[col], json!(amount(dec.assessed_taxable)));
-    // #281/AK3: the last year ends before December: no assessment, 0
-    assert!(!res.records.last().unwrap().month.is_december());
-    assert_eq!(s.years.rows.last().unwrap()[col], json!(0));
+    // #430/AK3: the last year ends before December: assessed in its last month (before #430 no assessment, 0)
+    let last = res.records.last().unwrap();
+    assert!(!last.month.is_december());
+    assert!(last.assessed_taxable > 0.0);
+    assert_eq!(s.years.rows.last().unwrap()[col], json!(amount(last.assessed_taxable)));
 }
 
 /// #207/AK1: the other formats.

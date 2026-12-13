@@ -74,14 +74,15 @@ fn issue_281_ak2_canton_value_with_federal_in_the_basis() {
     assert!(b.taxable_canton > 0.0 && (b.taxable_canton - b.taxable_federal).abs() > 0.5);
 }
 
-/// #281/AK3: a year without an assessment (the last year ends in June) and a year without taxable income show 0.
+/// #281/AK3: a year without taxable income shows 0. #430/AK3: the last year ends in June and is assessed in June on
+/// the income of its six months (50'000; before #430 it had no assessment and showed 0).
 #[test]
 fn issue_281_ak3_zero_without_an_assessment() {
     let y = years(&base());
     assert_eq!(y.nominal.last().unwrap().year, 2032);
-    assert_eq!(y.nominal.last().unwrap().taxable_income, 0.0);
+    close(y.nominal.last().unwrap().taxable_income, 50_000.0, "part year");
     let json = serde_json::to_value(y.nominal.last().unwrap()).unwrap();
-    assert_eq!(json["taxableIncome"], json!(0.0));
+    close(json["taxableIncome"].as_f64().unwrap(), 50_000.0, "field taxableIncome");
     let mut v = base();
     v["flows"]["income"] = json!(0);
     let y = years(&v);

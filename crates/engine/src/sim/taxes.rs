@@ -2,6 +2,15 @@
 
 use super::*;
 
+/// #430: Share of a tax year with `months` months of the plan: m/12 in a part year (start or end of the plan), 1 in a
+/// full year (and without counted months).
+pub(super) fn part_year_share(months: u32) -> f64 {
+    if months == 0 {
+        return 1.0;
+    }
+    f64::from(months.min(12)) / 12.0
+}
+
 impl Simulator {
     /// #151: Index of the place of residence in month `m` (in `locations`); 0 with own tables.
     pub(super) fn location_index(&self, m: YearMonth) -> usize {
@@ -118,13 +127,42 @@ impl Simulator {
         }
     }
 
+    /// #430: Income tax of a tax year with `acc.months` months of the plan. A part year (fewer than 12 months: start
+    /// or end of the plan) is converted to 12 months to determine the rate (`income_tax_scaled` with 12/m); the tax and
+    /// the basis are the share m/12 of it. A full year computes as [`Self::income_tax`].
+    pub(super) fn income_tax_of_year(
+        &self,
+        m: YearMonth,
+        income: f64,
+        earned: &[f64],
+        acc: &YearDeductions,
+        index: f64,
+    ) -> (f64, TaxBasis) {
+        // a full year: share and factor 1, the amounts unchanged
+        let share = part_year_share(acc.months);
+        let (tax, mut b) = self.income_tax_scaled(m, income, earned, acc, index, 1.0 / share);
+        for x in [
+            &mut b.income,
+            &mut b.proposal_canton,
+            &mut b.proposal_federal,
+            &mut b.own,
+            &mut b.extra,
+            &mut b.one_off,
+            &mut b.pillar3a,
+            &mut b.care,
+            &mut b.care_canton,
+            &mut b.care_federal,
+            &mut b.taxable_canton,
+            &mut b.taxable_federal,
+        ] {
+            *x *= share;
+        }
+        (tax * share, b)
+    }
+
     /// Income tax of the year of month `m` on the income `income` (earned income + PK pension + AHV + yield) with the
     /// deductions `acc` (#131) and its basis; `earned`: earned income per person (proposal of the canton, #63).
     /// `index`: price index for the amounts (#66). #151: with the place of residence on 31 December, for the whole year.
-    #[allow(
-        clippy::too_many_lines,
-        reason = "tax computation: deductions, places of residence, tariffs and their bases in the order of the law"
-    )]
     pub(super) fn income_tax(
         &self,
         m: YearMonth,
@@ -133,12 +171,32 @@ impl Simulator {
         acc: &YearDeductions,
         index: f64,
     ) -> (f64, TaxBasis) {
+        self.income_tax_scaled(m, income, earned, acc, index, 1.0)
+    }
+
+    /// [`Self::income_tax`] with the amounts of the months converted to 12 months by `factor` (#430: 12/m in a part
+    /// year, otherwise 1): the income, the earned income for the proposal of the canton and the deductions after the
+    /// actual amounts (share of the income, one-off, pillar 3a, care home). The amounts per year (own value, additional
+    /// amount, proposal) stay amounts per year. The pillar 3a maximum applies to the actual contributions, uncut.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "tax computation: deductions, places of residence, tariffs and their bases in the order of the law"
+    )]
+    fn income_tax_scaled(
+        &self,
+        m: YearMonth,
+        income: f64,
+        earned: &[f64],
+        acc: &YearDeductions,
+        index: f64,
+        factor: f64,
+    ) -> (f64, TaxBasis) {
         let months = f64::from(acc.months.max(1));
         let share = f64::from(acc.canton_months) / months;
-        let own = (acc.own_amount / months + acc.own_fixed) * index + acc.own_rate;
+        let own = (acc.own_amount / months + acc.own_fixed) * index + acc.own_rate * factor;
         // #230: additional amount to the proposal of the canton (prices of the start) and one-off deductions (nominal)
         let extra = (acc.extra / months + acc.extra_fixed) * index;
-        let one_off = acc.one_off;
+        let one_off = acc.one_off * factor;
         let pillar3a = if self.tax.deduct_pillar3a {
             (0..self.people.len().min(2))
                 .map(|i| {
@@ -149,10 +207,19 @@ impl Simulator {
                     );
                     acc.pillar3a[i].min(cap)
                 })
-                .sum()
+                .sum::<f64>()
+                * factor
         } else {
             0.0
         };
+        let income = income * factor;
+        let n = earned.len().min(2);
+        let mut annual_earned = [0.0; 2];
+        for (a, e) in annual_earned.iter_mut().zip(&earned[..n]) {
+            *a = e * factor;
+        }
+        let earned = &annual_earned[..n];
+        let care = acc.care * factor;
         let mut basis = TaxBasis {
             income,
             proposal_share: share,
@@ -180,20 +247,20 @@ impl Simulator {
                 let common = own + extra + one_off + pillar3a;
                 let net_canton = income - (basis.proposal_canton + common);
                 let net_federal = income - (basis.proposal_federal + common);
-                basis.care = acc.care;
-                basis.care_canton = care_deduction(acc.care, net_canton);
-                basis.care_federal = care_deduction(acc.care, net_federal);
+                basis.care = care;
+                basis.care_canton = care_deduction(care, net_canton);
+                basis.care_federal = care_deduction(care, net_federal);
                 basis.taxable_canton = (net_canton - basis.care_canton).max(0.0);
                 basis.taxable_federal = (net_federal - basis.care_federal).max(0.0);
                 r.income_tax_on(basis.taxable_canton, basis.taxable_federal, index)
             }
             None => {
                 let d = own + extra + one_off + pillar3a;
-                basis.care = acc.care;
-                basis.care_canton = care_deduction(acc.care, income - d);
+                basis.care = care;
+                basis.care_canton = care_deduction(care, income - d);
                 basis.care_federal = basis.care_canton;
                 // Without deductions exactly the income as before #131.
-                let taxable = if d == 0.0 && acc.care == 0.0 {
+                let taxable = if d == 0.0 && care == 0.0 {
                     income
                 } else {
                     (income - d - basis.care_canton).max(0.0)

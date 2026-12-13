@@ -122,11 +122,12 @@ pub fn result_notes() -> ResultNotes {
             "The uncovered spending of the emergency sale (realestate.emergencyMonths) and of the cash reserve \
              (wealth.reserveMonths) is spending minus earned income and pensions, without taxes.",
         ],
-        // #430: the first entry goes once the partial years are assessed.
         simplifications: vec![
-            "Taxes are assessed only in December, on the months of the calendar year in the plan: a plan starting \
-             during the year taxes these months at the rates of a full year (too low, almost none from December); a \
-             last partial year ending before December is not assessed.",
+            // #430: part years at the start and at the end of the plan
+            "Taxes of a partial year (start during the year, end before December: m months): the taxable income of \
+             the m months is converted to 12 months for the rate, the tax is m/12 of the tax on it; deductions per \
+             year count m/12, lump sums with their own tax are not converted; the wealth tax is m/12 of the tax on \
+             the wealth at the end of the partial year. A last partial year is assessed and paid in the last month.",
             "Unmarried couples are assessed together on the household income with the rates and deductions for \
              single persons.",
         ],

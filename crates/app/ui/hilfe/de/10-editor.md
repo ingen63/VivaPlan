@@ -312,6 +312,7 @@ Einfache **Satztabellen**, die Sie aus dem Steuerrechner Ihres Kantons ableiten 
 - [Tarife mit der Teuerung](#f-tax-indexed)
 - [Wie genau ist die Steuer?](#tax-accuracy)
 - Die **Einkommenssteuer** wird im Dezember auf das Jahreseinkommen (inkl. Renten und [steuerbarem Ertrag des Vermögens](#f-tax-yield)) veranlagt, die **Vermögenssteuer** auf das Portfolio plus Immobilien netto (mit dem [Steuerwert](#f-re-tax-value), wo erfasst, sonst mit der Vorgabe oder in älteren Planungen mit dem Marktwert). Bezahlt wird beides im Mai des Folgejahres.
+- **Teiljahre:** Beginnt die Planung unter dem Jahr oder endet sie vor Dezember, wird das steuerbare Einkommen der Planmonate für den Satz auf zwölf Monate hochgerechnet; die Steuer ist der Anteil der Planmonate (m/12) der Steuer auf diesem Jahreseinkommen, für Kanton, Gemeinde, Kirche und Bund. Jahresabzüge zählen anteilig, Kapitalbezüge mit eigener Steuer werden nicht hochgerechnet. Die Vermögenssteuer beträgt m/12 der Steuer auf dem Vermögen am Ende des Teiljahres. Endet die Planung vor Dezember, wird das letzte Teiljahr im letzten Monat veranlagt und gleich bezahlt. Beispiel: Start im Oktober, steuerbares Einkommen 15 000 in drei Monaten; satzbestimmend sind 60 000, und kostet ein Jahr mit 60 000 Steuern von 6 000, beträgt die Steuer 1 500.
 - Eine bei Planende noch offene Steuer wird im letzten Monat abgezogen.
 - Die [Grundstückgewinnsteuer](#f-tax-gain) fällt beim Verkauf einer Immobilie an, siehe auch [Immobilien](#s-realestate).
 

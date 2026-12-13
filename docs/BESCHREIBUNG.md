@@ -179,8 +179,12 @@ Der Editor führt durch zwölf Abschnitte:
   Jahr oder Ereignis; Einkommens- und Vermögenssteuer eines Jahres nach dem Wohnort am 31. Dezember für das ganze
   Jahr, Kapitalbezugssteuer nach dem Wohnort im Monat des Bezugs, Grundstückgewinnsteuer einer Immobilie ohne eigenen
   Kanton nach dem Wohnkanton im Monat des Verkaufs (StHG Art. 4b); Parameter und Jahreswerte nennen den Wohnort je
-  Zeitraum bzw. Jahr. Die Sätze der Tabellen werden zwischen den Stufen
-  linear interpoliert. Die Beträge der Tabellen für Einkommen, Vermögen und Kapitalbezug und die laufenden Abzüge
+  Zeitraum bzw. Jahr. Teiljahre (#430): Beginnt die Planung unter dem Jahr oder endet sie vor Dezember, wird das
+  steuerbare Einkommen der m Planmonate für den Satz auf zwölf Monate hochgerechnet und die Steuer darauf zu m/12
+  erhoben (Kanton, Gemeinde, Kirche, Bund); Jahresabzüge zählen anteilig, Kapitalbezüge werden nicht hochgerechnet,
+  die Vermögenssteuer beträgt m/12 auf dem Vermögen am Ende des Teiljahres; das letzte Teiljahr wird im letzten Monat
+  veranlagt und bezahlt. Ältere Planungen mit Start unter dem Jahr rechnen damit andere Zahlen. Die Sätze der
+  Tabellen werden zwischen den Stufen linear interpoliert. Die Beträge der Tabellen für Einkommen, Vermögen und Kapitalbezug und die laufenden Abzüge
   wachsen mit der simulierten Teuerung (Ausgleich der kalten Progression); die Ausnahme «nominal» steht unter
   «Simulation» › «Experte» (#306), ältere Planungen und importierte Konfigurationen behalten so ihre Rechnung. Steuerbarer Ertrag des
   Vermögens (#149): je Satz pro Jahr für Aktien (Ausschüttungsrendite) und Obligationen (Coupon); der durchschnittliche
@@ -607,7 +611,7 @@ eigene Regel mit variierten Parametern, Gewichte als Simplex, `cma` mit `holdout
 Ergebnisse bedeuten: jedes Feld einer Jahreszeile mit Einheit und Bezug, also Monatsmittel, Jahressummen `flows.*`,
 `yearDraw` und `rate` auch real nominal, die zwei Entnahmeraten, veranlagte gegen bezahlte Steuer; reale Werte, wobei
 `taxableIncome` mit dem Preisstand des Veranlagungsmonats umgerechnet wird; die ungedeckten Ausgaben von Notverkauf und
-Cash-Reserve ohne Steuern; die Vereinfachungen: Veranlagung nur im Dezember, unverheiratete Paare gemeinsam auf dem
+Cash-Reserve ohne Steuern; die Vereinfachungen: Teiljahre am Anfang und Ende für den Satz auf zwölf Monate hochgerechnet (#430), unverheiratete Paare gemeinsam auf dem
 Haushaltseinkommen zum Tarif für Alleinstehende). Der Abschnitt `experiment` erklärt `feasible` (Suche mit
 `budget.margin` × Standardfehler, Bestätigung ohne Marge), ebenso die Antwort von `evaluate` des KI-Servers; die
 Jahreswerte von `result_get` mit `real: true` nennen unter `nominal` die Felder, die nominal bleiben.

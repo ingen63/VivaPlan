@@ -357,14 +357,16 @@ impl<'a> Run<'a> {
     }
 
     /// Taxes: assessed in December, paid in May of the following year (an open tax in the last month of the plan).
+    /// #430: a plan ending before December assesses its last part year in its last month and pays it at once.
     fn taxes(&mut self, k: usize, m: YearMonth, f: &mut MonthFlows) {
         if m.month() == 5 {
             self.pay_pending(f);
         }
-        if m.is_december() {
+        let last = k + 1 == self.s.months;
+        if m.is_december() || last {
             self.assess_year(m, f);
         }
-        if k + 1 == self.s.months {
+        if last {
             self.pay_pending(f);
         }
         self.cash -= f.paid;
@@ -380,7 +382,8 @@ impl<'a> Run<'a> {
         f.paid_wealth += std::mem::take(&mut self.pending_wealth);
     }
 
-    /// December: assess the year's income and wealth tax.
+    /// December (#430: or the last month of the plan): assess the year's income and wealth tax. A part year (start or
+    /// end of the plan) pays the share m/12 of the tax of a whole year, the income converted to 12 months for the rate.
     fn assess_year(&mut self, m: YearMonth, f: &mut MonthFlows) {
         let s = self.s;
         // #360: liquid wealth of 31 December, after this month's returns
@@ -393,7 +396,7 @@ impl<'a> Run<'a> {
         self.year_ded.pillar3a_index = Some(self.pillar3a_index());
         // #149: the taxable yield of the wealth counts to the income (both modes, before the deductions)
         f.assessed_yield = std::mem::take(&mut self.year_yield);
-        let (ti, mut basis) = s.income_tax(
+        let (ti, mut basis) = s.income_tax_of_year(
             m,
             self.year_income + f.assessed_yield,
             &self.year_earned[..s.people.len().min(2)],
@@ -403,7 +406,8 @@ impl<'a> Run<'a> {
         // #231: minus the deductions from wealth (in the mode «Wohnort» in addition to those of the canton)
         let one_off_idx = if s.one_off_wealth_indexed { self.infl_idx } else { 1.0 };
         let (taxable_wealth, wealth_basis) = s.taxable_wealth(m, taxable_wealth, idx, one_off_idx);
-        let tw = s.wealth_tax(m, taxable_wealth, idx);
+        // #430: the wealth tax of a part year: the share m/12 of the tax on the wealth at its end
+        let tw = s.wealth_tax(m, taxable_wealth, idx) * taxes::part_year_share(self.year_ded.months);
         f.assessed_taxable = basis.taxable_canton;
         if s.tax.tax_basis && self.record {
             if s.tax.tax_values {

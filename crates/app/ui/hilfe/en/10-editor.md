@@ -312,6 +312,7 @@ Simple **rate tables** that you can derive from the tax calculator of your canto
 - [Tariffs with inflation](#f-tax-indexed)
 - [How accurate is the tax?](#tax-accuracy)
 - **Income tax** is assessed in December on the annual income (including pensions and the [taxable yield of the wealth](#f-tax-yield)), **wealth tax** on the portfolio plus real estate net (with the [tax value](#f-re-tax-value) where entered, otherwise with the default or, in older plans, with the market value). Both are paid in May of the following year.
+- **Part years:** If the plan starts during the year or ends before December, the taxable income of the plan months is converted to twelve months for the rate; the tax is the share of the plan months (m/12) of the tax on this annual income, for canton, municipality, church and federal tax. Deductions per year count in proportion, lump sums with their own tax are not converted. The wealth tax is m/12 of the tax on the wealth at the end of the part year. If the plan ends before December, the last part year is assessed in the last month and paid at once. Example: start in October, taxable income 15 000 in three months; the rate is that of 60 000, and if a year with 60 000 costs 6 000 in taxes, the tax is 1 500.
 - A tax still open at the end of the plan is deducted in the last month.
 - The [property gains tax](#f-tax-gain) is due when a property is sold, see also [Real estate](#s-realestate).
 

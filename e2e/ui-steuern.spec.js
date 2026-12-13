@@ -438,8 +438,10 @@ test.describe("Deductions from income with the proposal of the canton (#131)", (
     const heads = await page.locator("#resultsBody table.yt th.tx").allTextContents();
     // #281: the taxable income is the column before the taxes (th.txb), no longer in the breakdown
     expect(heads.slice(-2)).toEqual(["Einkommen", "Abzüge"]);
-    const origin = page.locator("#resultsBody table.yt td[data-ded-origin]").first();
-    await expect(origin).toHaveAttribute("title", /eigener Wert: 10'000/);
+    // #430/AK2: the example starts in March: the start year counts 10/12 of the amount per year, the next year all of it
+    const origins = page.locator("#resultsBody table.yt td[data-ded-origin]");
+    await expect(origins.first()).toHaveAttribute("title", /eigener Wert: 8'333/);
+    await expect(origins.nth(1)).toHaveAttribute("title", /eigener Wert: 10'000/);
     await noErrors(page, errors);
   });
 });
@@ -565,8 +567,10 @@ test.describe("Additional and one-off deductions from income (#230)", () => {
       realView = false; resetVariation(); resultTab = "table"; showTaxCols = true; showResults(true); renderResults(lastRun);
     });
     const origins = page.locator("#resultsBody table.yt td[data-ded-origin]");
-    await expect(origins.first()).toHaveAttribute("title", /zusätzlich: 3'000/);
+    // #430/AK2: the start year (from March) counts 10/12 of the amount per year, the one-off deduction in full
+    await expect(origins.first()).toHaveAttribute("title", /zusätzlich: 2'500/);
     await expect(origins.first()).toHaveAttribute("title", /einmalig: 8'000/);
+    await expect(origins.nth(1)).toHaveAttribute("title", /zusätzlich: 3'000/);
     await expect(origins.nth(1)).not.toHaveAttribute("title", /einmalig/);
     await noErrors(page, errors);
   });
@@ -1838,14 +1842,15 @@ test.describe("Taxable income next to the taxes (#281)", () => {
     await noErrors(page, errors);
   });
 
-  test("AK3: a year without an assessment shows 0", async ({ page }) => {
+  // #430/AK3: before #430 the last year ending in June had no assessment and showed 0; now it is assessed in June
+  test("AK3: the last year ending before December is assessed in its last month", async ({ page }) => {
     const errors = await open(page);
     await page.evaluate(() => { const end = state.milestones.find(m => m.id === "end"); Object.assign(end, { kind: "date", date: "2050-06" }); });
     await table(page);
     const { rows, cells } = await values(page);
     expect(rows[rows.length - 1].y).toBe("2050");
-    expect(rows[rows.length - 1].taxable).toBe(0);
-    expect(cells[cells.length - 1].text).toBe("0");
+    expect(rows[rows.length - 1].taxable).toBeGreaterThan(0);
+    expect(cells[cells.length - 1].text).not.toBe("0");
     expect(cells.some(c => c.text !== "0")).toBe(true);
     await noErrors(page, errors);
   });

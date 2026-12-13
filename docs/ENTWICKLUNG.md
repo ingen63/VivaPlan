@@ -873,7 +873,16 @@ Reihenfolge pro Monat:
 5. **Pensionskasse** bis zum Bezug: Beiträge monatlich, Verzinsung im Dezember.
 6. **Steuern:** Im Dezember werden die Einkommenssteuer auf das Jahreseinkommen (inkl. Renten) und die
    Vermögenssteuer auf Portfolio + Immobilien netto veranlagt; bezahlt wird sie im Mai des Folgejahres. Eine bei
-   Planende noch offene Steuer wird im letzten Monat abgezogen. **Steuerwert (#229):** Für die Vermögenssteuer zählt
+   Planende noch offene Steuer wird im letzten Monat abgezogen. **Teiljahre (#430):** Ein Steuerjahr mit m < 12
+   Planmonaten (Start unter dem Jahr, Ende vor Dezember) rechnet satzbestimmend hochgerechnet:
+   `Simulator::income_tax_of_year` ruft `income_tax_scaled` mit dem Faktor 12/m auf (Einkommen, Erwerb je Person für
+   den Vorschlag des Kantons und die Abzüge nach tatsächlichen Beträgen: Anteil am Einkommen, einmalige Abzüge, Säule
+   3a bis zum ungekürzten Maximum, Heimkosten), die Jahresbeträge (eigener Wert, Zusatzbetrag, Vorschlag) bleiben
+   Jahresbeträge; Steuer und `TaxBasis` (ausser `partsCanton`/`partsFederal`) sind m/12 davon
+   (`taxes::part_year_share`). Die Vermögenssteuer ist m/12 der Steuer auf dem Vermögen am Ende des Teiljahres.
+   Endet die Planung vor Dezember, veranlagt der letzte Monat das Teiljahr und bezahlt es zusammen mit der offenen
+   Steuer des Vorjahres. Kapitalbezüge (eigene Steuer) und die Schätzung des Netto-Bedarfs bleiben unverändert;
+   Planungen von Januar bis Dezember rechnen wie vorher (Faktor 1). **Steuerwert (#229):** Für die Vermögenssteuer zählt
    je Immobilie (Besitz, Kauf geplant) der Steuerwert minus Hypothek statt Marktwert minus Hypothek. Feld
    `taxValue: {"kind": "amount"|"rate", "value": …}`: ein Betrag bezogen auf den Marktwert `worth` (geplant: `price`)
    oder ein Anteil (0.65 = 65 %); daraus wird beim Übersetzen ein fester Anteil am Marktwert, der Steuerwert folgt
@@ -1182,7 +1191,8 @@ ein (`BUILTIN`).
   Einkommenssteuer, nicht in den Einnahmen. Prüfung: Satz 0 bis 1, sonst Fehler am Feld
   `taxes.investmentYield.stocks|bonds` (`investment_yield_stocks_range`, `investment_yield_bonds_range`).
 - **Steuerbares Einkommen in den Jahreswerten (#281):** `MonthRecord.assessed_taxable` = `TaxBasis.taxable_canton` der
-  Veranlagung im Dezember, immer (auch ohne `tax_basis`), 0 nicht geschrieben. `YearRow.taxable_income` = Summe der
+  Veranlagung im Dezember (#430: oder im letzten Monat eines Teiljahres), immer (auch ohne `tax_basis`), 0 nicht
+  geschrieben. `YearRow.taxable_income` = Summe der
   Monate des Jahres (nominal oder real wie die übrigen Beträge), immer geschrieben, 0 ohne Veranlagung; Ergebnisse vor
   #281 ohne `assessedTaxable` nehmen `basis.taxable_canton`, sonst 0. Der Bund steht in `basis.taxable_federal`
   (Tooltip der Zelle). Oberfläche: Spalte «Steuerbares Einkommen» (`th.txb`) direkt vor den Steuern in der

@@ -173,12 +173,16 @@ fn issue_445_ak5_triggers_without_taxes() {
     );
 }
 
-/// #445/AK6: The simplifications that shape the results: assessment only in December (until #430), unmarried couples
-/// at the rates for single persons on the household income.
+/// #445/AK6: The simplifications that shape the results: the taxes of partial years (#430: converted to 12 months for
+/// the rate, before only assessed in December), unmarried couples at the rates for single persons on the household
+/// income.
 #[test]
 fn issue_445_ak6_simplifications_named() {
     let s = results()["simplifications"].to_string();
-    assert!(s.contains("only in December") && s.contains("partial year"), "{s}");
+    assert!(
+        s.contains("partial year") && s.contains("12 months") && s.contains("m/12"),
+        "{s}"
+    );
     assert!(
         s.contains("Unmarried couples") && s.contains("household income") && s.contains("single persons"),
         "{s}"

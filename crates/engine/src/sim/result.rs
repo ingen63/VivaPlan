@@ -113,14 +113,16 @@ pub struct MonthRecord {
     pub tax_gain: f64,
     /// #109: Income and wealth tax assessed in December for the tax year (paid in May of the
     /// following year, see `tax_income`/`tax_wealth`). The yearly values show it in the row of the tax year.
+    /// #430: a plan ending before December assesses its last partial year in its last month.
     pub assessed_income: f64,
     pub assessed_wealth: f64,
     /// #149: Taxable yield of the wealth (stocks, bonds) of the tax year, part of the income of `assessed_income`;
-    /// only in December, missing without a yield.
+    /// only in the month of the assessment, missing without a yield.
     #[serde(skip_serializing_if = "is_zero_amount")]
     pub assessed_yield: f64,
-    /// #281: Taxable income of the tax year for the canton (after the deductions, never negative); only in December,
-    /// missing in years without taxable income. Federal tax: `tax_basis`.
+    /// #281: Taxable income of the tax year for the canton (after the deductions, never negative); only in the month of
+    /// the assessment, missing in years without taxable income. Federal tax: `tax_basis`. #430: in a partial year
+    /// the taxable income of its months.
     #[serde(skip_serializing_if = "is_zero_amount")]
     pub assessed_taxable: f64,
     /// #131: Income, deductions by origin and taxable income of the tax year; only in the month of the assessment
