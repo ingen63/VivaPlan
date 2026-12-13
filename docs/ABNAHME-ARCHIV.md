@@ -3974,6 +3974,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #444 Ereignis «Pension fund payout» mit lauter Nullen
+
+[Issue #444](https://github.com/ingen63/VivaPlan/issues/444) · geschlossen · Umsetzung: 78930a5
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #444/AK1 | Ist das Altersguthaben beim Bezug 0, bleibt das Ereignis der Pensionierung (Art `Retirement`) bestehen, sein Text nennt aber nur die Pensionierung der Person, ohne Beträge der Pensionskasse. Die Pensionierung selbst (Ende des Erwerbs) wirkt unverändert. | ☑ | **gilt** (Meldung `event_retirement` in `sim/month.rs`; `retired` wird wie bisher gesetzt, die Entnahmephase beginnt im selben Monat) | [issue_444.rs](../crates/engine/src/sim/tests/issue_444.rs) `issue_444_ak1_…` | 13.12.2026 ok (Tests) |
+| #444/AK2 | Mit Guthaben über 0 erscheint das Ereignis wie bisher, auch bei Kapitalbezug 0 % mit Rente über 0. | ☑ | **gilt** | [issue_444.rs](../crates/engine/src/sim/tests/issue_444.rs) `issue_444_ak2_…` | 13.12.2026 ok (Tests) |
+| #444/AK3 | Die Zahlen der Golden-Dateien ändern sich nicht; entfällt dort ein Ereignistext, trägt der Commit `Golden: #Nr`. | ☑ | **gilt** (nur 29 Ereignistexte in 7 Golden-Dateien; Commit mit `Golden: #444`) | `golden::golden_masters`, `make test-quiet` | 13.12.2026 ok (1850 Rust-Tests grün, e2e #10/AK2 und #143/AK2 grün) |
+
 ### #443 Schema: Titel mit internen Nummern, Rust-Verweisen und abgeschnittenen Sätzen
 
 [Issue #443](https://github.com/ingen63/VivaPlan/issues/443) · geschlossen · Umsetzung: f6b0a5b
