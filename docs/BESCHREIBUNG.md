@@ -615,6 +615,10 @@ Cash-Reserve ohne Steuern; die Vereinfachungen: Teiljahre am Anfang und Ende fü
 Haushaltseinkommen zum Tarif für Alleinstehende). Der Abschnitt `experiment` erklärt `feasible` (Suche mit
 `budget.margin` × Standardfehler, Bestätigung ohne Marge), ebenso die Antwort von `evaluate` des KI-Servers; die
 Jahreswerte von `result_get` mit `real: true` nennen unter `nominal` die Felder, die nominal bleiben.
+Aufteilung des liquiden Vermögens (#429): Jede Jahreszeile von `result_get` (Ansicht `yearly`) enthält `cash`, `bonds`
+und `stocks`, die Töpfe Cash, Obligationen und Aktien des letzten Monats der Zeile wie im Diagramm «Liquides Vermögen nach Anlage»,
+nominal oder mit `real: true` in heutiger Kaufkraft; ihre Summe ist `liquid`. Ist das Vermögen aufgebraucht, erscheint
+der Fehlbetrag als negatives Cash, Obligationen und Aktien stehen auf 0.
 Auswahlfelder (#304): Der Abschnitt `choices` (nur einzeln abgefragt) erklärt jeden Wert jedes Felds mit festen Werten
 einzeln mit seiner Bezeichnung in der App und seiner Bedeutung, etwa `returns.source`: `bootstrap` ist «Monte Carlo ·
 historisch», `rolling` «Alle historischen Startzeitpunkte»; bei den Entnahmestrategien auch «3-Topf + Guardrails»

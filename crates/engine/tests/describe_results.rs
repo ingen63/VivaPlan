@@ -209,3 +209,14 @@ fn issue_445_ak7_every_entry_has_a_text() {
         .iter()
         .any(|s| s.name == "results" && !s.meaning.is_empty()));
 }
+
+/// #429/AK5: describe names the buckets of a year row with the names of the app and their unit.
+#[test]
+fn issue_429_ak5_buckets_named_as_in_the_app() {
+    let text = yearly("cash, bonds, stocks");
+    for name in ["Cash", "Obligationen", "Aktien", "CHF", "liquid"] {
+        assert!(text.contains(name), "{name}: {text}");
+    }
+    let real = results()["real"].to_string();
+    assert!(real.contains("divides each amount by the price index"), "{real}");
+}

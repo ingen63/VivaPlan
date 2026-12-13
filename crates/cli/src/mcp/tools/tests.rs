@@ -522,6 +522,39 @@ fn issue_281_ak5_yearly_values_with_taxable_income() {
     }
 }
 
+/// #429/AK1, #429/AK4: The year rows of result_get carry cash, bonds and stocks of the last month of the row of the
+/// chosen percentile's run, the month records the chart of the liquid wealth by asset class draws; their sum is liquid.
+// slow: computes the example plan as the app does
+#[test]
+fn issue_429_ak1_ak4_yearly_buckets_of_the_chosen_run() {
+    let mut s = session();
+    let (id, run) = computed(&mut s);
+    for pct in [5, 50] {
+        let y = ok(call(
+            &mut s,
+            "result_get",
+            &json!({ "result": id, "view": "yearly", "percentile": pct }),
+        ));
+        let (picked, _) = pick_run(&run, Some(pct), false).unwrap();
+        let records = picked["records"].as_array().unwrap();
+        let rows = y["rows"].as_array().unwrap();
+        assert!(!rows.is_empty());
+        for row in rows {
+            let year = row["year"].to_string();
+            let last = records
+                .iter()
+                .rev()
+                .find(|r| r["month"].as_str().unwrap().starts_with(&year))
+                .unwrap();
+            let v = |r: &Value, k: &str| r[k].as_f64().unwrap_or_else(|| panic!("{k} {r}"));
+            for key in ["cash", "bonds", "stocks"] {
+                assert_eq!(v(row, key), v(last, key), "{key} {year} p{pct}");
+            }
+            assert!((v(row, "cash") + v(row, "bonds") + v(row, "stocks") - v(row, "liquid")).abs() < 0.01);
+        }
+    }
+}
+
 /// #265/AK6: With real, yearly values and events take the run of the percentile in the real order (results before
 /// #265: the nominal order); the summary says which order the end wealth per percentile follows.
 #[test]

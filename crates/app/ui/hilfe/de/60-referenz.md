@@ -261,7 +261,7 @@ Stichworte: MCP, Model Context Protocol, Server, vivaplan mcp, LM Studio, Claude
 | `plan_schema` | Aufbau der Planungsdatei nachschlagen |
 | `plan_validate` | Planung prüfen wie die App |
 | `describe` | [Katalog für KIs](#ref-describe) |
-| `result_list`, `result_get` | Ergebnisse der Sitzung (Kurzfassung, Jahreswerte, Ereignisse, Bandbreite, Variationen); mit `real: true` nennen die Jahreswerte unter `nominal` die Felder, die nominal bleiben; die Bedeutung jedes Felds steht in `describe results` |
+| `result_list`, `result_get` | Ergebnisse der Sitzung (Kurzfassung, Jahreswerte, Ereignisse, Bandbreite, Variationen); mit `real: true` nennen die Jahreswerte unter `nominal` die Felder, die nominal bleiben; jede Jahreszeile enthält `cash`, `bonds` und `stocks` (Cash, Obligationen, Aktien wie im Diagramm [Liquides Vermögen nach Anlage](#r-comp), Stand Ende Jahr, nominal oder mit `real: true` in heutiger Kaufkraft; zusammen `liquid`, ein Fehlbetrag erscheint als negatives Cash); die Bedeutung jedes Felds steht in `describe results` |
 | `library_list` | Zeitreihen der [Datenbibliothek](#ref-library) |
 | `simulation_run` | Planung simulieren wie die App (mit ihren Variationen); Kennzahlen und Ergebnis in Worten. Mehrere Läufe: das Ergebnis in Worten nennt die früheste Erschöpfung über alle Läufe. Ein Lauf: Notverkäufe und erzwungene Rückzahlungen der Hypothek mit Monat (MM.JJJJ), auch als `digest.emergencies`. «Alle historischen Startzeitpunkte»: `rolling` mit der Zahl der Läufe und dem gemeinsamen Zeitraum der Reihen, unter 50 Läufen mit dem Hinweis, dass sich die Läufe stark überlappen |
 | `evaluate` | [Experiment](#ref-experiment) auf der Planung: Änderungen, Variationen, Kennzahlen, Bedingungen, Ziel; darüber laufen Optimierung und Vergleich |

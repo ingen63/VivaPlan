@@ -261,7 +261,7 @@ Keywords: MCP, Model Context Protocol, server, vivaplan mcp, LM Studio, Claude D
 | `plan_schema` | Look up the structure of the project file |
 | `plan_validate` | Check the plan as the app does |
 | `describe` | [Catalog for AIs](#ref-describe) |
-| `result_list`, `result_get` | Results of the session (summary, yearly values, events, bands, variations); with `real: true` the yearly values name under `nominal` the fields that stay nominal; `describe results` explains every field |
+| `result_list`, `result_get` | Results of the session (summary, yearly values, events, bands, variations); with `real: true` the yearly values name under `nominal` the fields that stay nominal; every year row has `cash`, `bonds` and `stocks` (Cash, Bonds, Stocks as in the chart [Liquid wealth by asset class](#r-comp), balance at the end of the year, nominal or with `real: true` in today’s purchasing power; together `liquid`, a shortfall appears as negative cash); `describe results` explains every field |
 | `library_list` | Time series of the [data library](#ref-library) |
 | `simulation_run` | Simulate the plan as the app does (with its variations); key figures and the result in words. Several runs: the result in words names the earliest depletion in any run. One run: emergency sales and forced mortgage repayments with their month (MM.YYYY), also as `digest.emergencies`. “All historical start dates”: `rolling` with the number of runs and the common period of the series, below 50 runs with the note that the runs overlap strongly |
 | `evaluate` | [Experiment](#ref-experiment) on the plan: changes, variations, metrics, constraints, objective; optimization and comparison run through it |

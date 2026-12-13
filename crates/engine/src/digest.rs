@@ -37,6 +37,11 @@ pub struct YearRow {
     /// Age of the first person at the end of the year.
     pub age: f64,
     pub liquid: f64,
+    /// #429/AK1: Buckets of `liquid` at the end of the year (last month of the row): cash, bonds, stocks. As in the
+    /// simulation, a depleted wealth shows its shortfall as negative cash with bonds and stocks at 0.
+    pub cash: f64,
+    pub bonds: f64,
+    pub stocks: f64,
     pub property: f64,
     /// Pension fund and pillar 3a.
     pub pension: f64,
@@ -212,6 +217,9 @@ fn year_row(rs: &[MonthRecord], prev_last: Option<&MonthRecord>, start_total: f6
         months: rs.len(),
         age: last.age,
         liquid: q(Quantity::Liquid, last),
+        cash: q(Quantity::Cash, last),
+        bonds: q(Quantity::Bonds, last),
+        stocks: q(Quantity::Stocks, last),
         property: q(Quantity::PropertyEquity, last),
         pension: at(
             nominal(Quantity::PensionFund, last) + nominal(Quantity::Pillar3a, last),

@@ -40,6 +40,11 @@ const YEARLY: &[(&str, &str)] = &[
         "CHF, balance at the end of the year",
     ),
     (
+        "cash, bonds, stocks",
+        "CHF, buckets of liquid at the end of the year, in the app Cash, Obligationen, Aktien; a shortfall is \
+         negative cash",
+    ),
+    (
         "shortfall",
         "CHF, uncovered shortfall at the end of the year (cumulated, positive)",
     ),
