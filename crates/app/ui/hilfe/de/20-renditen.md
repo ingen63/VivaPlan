@@ -107,6 +107,7 @@ Ein einziger Lauf mit dem **echten Renditeverlauf** der [Anlagestrategie](#f-ret
 
 - **Beispiel:** Startmonat 01.1973 prüft, was passiert wäre, wenn Sie mit Ihrer Planung zu Beginn der Ölkrise in Pension gegangen wären (hohe Inflation, schwache Börse).
 - Die Simulation läuft über den Zeitraum der Planung, zum Beispiel 32 Jahre ab dem Startmonat. Endet die Reihe früher, greift die [Fortschreibung](#f-ret-extrapolation).
+- Der Startmonat muss in der Reihe liegen (erster und letzter Monat eingeschlossen). Sonst meldet die Prüfung einen Fehler am Startmonat und nennt den Zeitraum der Reihe.
 - Bei jährlichen Strategien (alles ausser S&P 500 mit US-Obligationen bzw. mit Obligationen der Eidgenossenschaft) zählt nur das Jahr.
 - **Einzelne Läufe sind Anekdoten.** Ein Plan, der 1973 funktioniert hätte, kann in einer anderen Lage scheitern. Für eine Aussage über die Sicherheit nehmen Sie [alle Startzeitpunkte](#f-ret-rolling) oder [Monte Carlo](#f-ret-bootstrap).
 - Mit einer [Variation des Startmonats](#f-sweep) lässt sich eine ganze Reihe historischer Starts durchrechnen. Das ist ähnlich wie «alle Startzeitpunkte», aber mit selbst gewähltem Raster.

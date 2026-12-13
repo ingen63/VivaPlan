@@ -2304,3 +2304,33 @@ fn issue_108_ak7_save_csv_cancel_writes_nothing_and_error_names_file() {
     let e = files::csv_with("x", "a;b", |_| Some(FilePath::Path(missing.clone()))).unwrap_err();
     assert!(format!("{e:?}").contains("x.csv"), "{e:?}");
 }
+
+/// #435/AK1: The command `validate` loads the series of the plan from the folder of the project file (`path`) and
+/// rejects a historical start outside of it.
+#[test]
+fn issue_435_ak1_validate_command_checks_the_historical_start() {
+    let (_app, w, _g) = setup();
+    let (_tmp, d) = tmp("start-outside");
+    let mut csv = String::from("Date,Stocks,Bonds,Inflation\n");
+    for k in 0..24 {
+        csv += &format!("{}-{:02},0.004,0.001,0.0005\n", 1970 + k / 12, k % 12 + 1);
+    }
+    std::fs::write(d.join("r.csv"), csv).unwrap();
+    let mut plan = call(&w, "example_plan", json!({})).unwrap();
+    plan["returns"]["source"] = json!("historical");
+    plan["returns"]["series"] = json!("r.csv");
+    plan["returns"]["startDate"] = json!("1960-01");
+    let field = |issues: &Value| {
+        issues
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["severity"] == "error" && i["field"] == "returns.startDate")
+    };
+    let path = d.join("plan.vplan");
+    let issues = call(&w, "validate", json!({"plan": plan, "path": path.to_str().unwrap()})).unwrap();
+    assert!(field(&issues), "{issues}");
+    plan["returns"]["startDate"] = json!("1970-01");
+    let issues = call(&w, "validate", json!({"plan": plan, "path": path.to_str().unwrap()})).unwrap();
+    assert!(!field(&issues), "{issues}");
+}

@@ -107,6 +107,7 @@ A single run with the **real course of returns** of the [investment strategy](#f
 
 - **Example:** Start month 01.1973 checks what would have happened if you had retired with your plan at the beginning of the oil crisis (high inflation, weak stock market).
 - The simulation runs over the period of the plan, for example 32 years from the start month. If the series ends earlier, the [extrapolation](#f-ret-extrapolation) takes over.
+- The start month must lie within the series (first and last month included). Otherwise the check reports an error at the start month and names the period of the series.
 - With annual strategies (everything except S&P 500 with US bonds or with bonds of the Swiss Confederation), only the year counts.
 - **Single runs are anecdotes.** A plan that would have worked in 1973 can fail in another situation. For a statement about security, use [all start dates](#f-ret-rolling) or [Monte Carlo](#f-ret-bootstrap).
 - With a [variation of the start month](#f-sweep), a whole series of historical starts can be calculated. This is similar to “All historical start dates”, but with a grid of your own choosing.

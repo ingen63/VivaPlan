@@ -1284,3 +1284,24 @@ fn issue_424_ak5_cli_runs_compares_and_optimizes_with_pictet() {
     let r: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&json).unwrap()).unwrap();
     assert!(r[0]["validated"]["median"].as_f64().unwrap() >= 0.0);
 }
+
+/// #435/AK1: `validate` (text and `--json`) rejects a historical start before the series of the plan.
+#[test]
+fn issue_435_ak1_validate_rejects_start_outside_the_series() {
+    let (_tmp, d) = tmp("start-outside");
+    let bad = plan_file(&d, "historical", |v| {
+        v["returns"]["startDate"] = serde_json::json!("1800-01")
+    });
+    let o = run(&["validate", &bad]);
+    assert!(!o.status.success());
+    assert!(text(&o).contains("ERROR") && text(&o).contains("1800"), "{}", text(&o));
+    let v = stdout_json(&run(&["validate", "--json", &bad]));
+    assert_eq!(v["valid"], false);
+    let fields: Vec<_> = v["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["field"].clone())
+        .collect();
+    assert!(fields.contains(&serde_json::json!("returns.startDate")), "{v}");
+}

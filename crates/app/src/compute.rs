@@ -73,9 +73,11 @@ pub(crate) fn tax_locations() -> engine::taxdata::LocationsOut {
     api::tax_locations()
 }
 
+/// #435: with the series of the plan (folder of the project file `path`, data library).
 #[tauri::command]
-pub(crate) fn validate(plan: Value) -> Vec<Issue> {
-    api::validate(&plan)
+pub(crate) fn validate<R: Runtime>(app: AppHandle<R>, plan: Value, path: Option<String>) -> Vec<Issue> {
+    let lib = library_dir(&app).ok();
+    api::validate_with_data(&plan, &base_dir(path.as_deref()), lib.as_deref())
 }
 
 /// Brings an older plan up to date when loading (#52, #51).

@@ -107,6 +107,7 @@ Une seule simulation avec l’**évolution réelle des rendements** de la [strat
 
 - **Exemple:** le mois de départ 01.1973 vérifie ce qui se serait passé si vous aviez pris votre retraite avec votre planification au début de la crise pétrolière (forte inflation, bourse faible).
 - La simulation couvre la période de la planification, par exemple 32 ans dès le mois de départ. Si la série se termine plus tôt, l’[extrapolation](#f-ret-extrapolation) prend le relais.
+- Le mois de départ doit se situer dans la série (premier et dernier mois compris). Sinon, la vérification signale une erreur au mois de départ et indique la période de la série.
 - Pour les stratégies annuelles (toutes sauf S&P 500 avec obligations américaines ou avec obligations de la Confédération), seule l’année compte.
 - **Les simulations individuelles sont des anecdotes.** Un plan qui aurait fonctionné en 1973 peut échouer dans une autre situation. Pour une conclusion sur la sécurité, prenez [toutes les dates de départ](#f-ret-rolling) ou [Monte Carlo](#f-ret-bootstrap).
 - Avec une [variation du mois de départ](#f-sweep), toute une série de départs historiques peut être calculée. C’est semblable à ‹toutes les dates de départ›, mais avec une grille choisie par vous.

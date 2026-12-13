@@ -368,6 +368,21 @@ impl MarketPath {
     }
 }
 
+/// #435: A historical start must lie within the series (its first and last month included). The computation
+/// ([`historical_path`]) and the validation (`validate::series_issues`) both decide with this function.
+pub fn check_historical_start(ds: &DataSet, start: YearMonth) -> Result<()> {
+    if start < ds.first || start > ds.last() {
+        return Err(Error::Invalid(msg!(
+            historical_start_outside,
+            start = start,
+            name = ds.name,
+            first = ds.first,
+            last = ds.last()
+        )));
+    }
+    Ok(())
+}
+
 /// Historical path. With annual data one annual value applies per calendar year of the simulation, starting
 /// with the year of `hist_start`; with monthly data the series runs month by month from `hist_start`.
 /// If the series does not reach the end of the simulation, it is extrapolated according to `ex`.
@@ -383,15 +398,7 @@ pub fn historical_path(
     ex: &Extrapolation,
     fixed: &FixedCurves,
 ) -> Result<MarketPath> {
-    if hist_start < ds.first || hist_start > ds.last() {
-        return Err(Error::Invalid(msg!(
-            historical_start_outside,
-            start = hist_start,
-            name = ds.name,
-            first = ds.first,
-            last = ds.last()
-        )));
-    }
+    check_historical_start(ds, hist_start)?;
     let sim_end = sim_start.plus(months as i32 - 1);
     let label = match ds.freq {
         Freq::Yearly => msg!(path_historical_year, year = hist_start.year()),

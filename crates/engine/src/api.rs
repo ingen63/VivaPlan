@@ -184,6 +184,19 @@ pub fn validate(plan: &Value) -> Vec<Issue> {
     }
 }
 
+/// #435: [`validate`] and the checks that need the series of the plan (`base_dir` for relative paths, `library` for
+/// `library:<file>`): the historical start within the series. A plan that cannot be read gets only the messages of
+/// [`validate`].
+pub fn validate_with_data(plan: &Value, base_dir: &Path, library: Option<&Path>) -> Vec<Issue> {
+    let mut issues = validate(plan);
+    if crate::model::check_format(plan).is_ok() {
+        if let Ok(p) = parse(plan) {
+            issues.extend(validate::series_issues(&p, base_dir, library));
+        }
+    }
+    issues
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PreviewOut {
@@ -266,7 +279,8 @@ pub fn preview(plan: &Value, base_dir: &Path, library: Option<&Path>) -> Preview
             }
         }
     };
-    let issues = validate::validate(&p);
+    let mut issues = validate::validate(&p);
+    issues.extend(validate::series_issues(&p, base_dir, library));
     let ahv = crate::sim::ahv_view(&p);
     let basis = preview_returns(&mut p, base_dir, library);
     p.returns.source = ReturnSource::Fixed;

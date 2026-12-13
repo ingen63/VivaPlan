@@ -112,7 +112,7 @@ function applyFieldIssues() {
 /** All errors of the plan: invalid inputs and errors of the engine (freshly validated). */
 async function planErrors() {
   const list = [...invalidFields].map(([field, i]) => ({ section: i.section, message: i.message, field }));
-  try { for (const i of await Engine.call("validate", { plan: state })) if (i.severity === "error") list.push(i); }
+  try { for (const i of await Engine.call("validate", { plan: state, path: currentPath })) if (i.severity === "error") list.push(i); }
   catch (e) { list.push({ section: "general", message: errText(e) }); }
   return list;
 }

@@ -109,6 +109,14 @@ pub fn validate_in(plan: &Plan, year: i32) -> Vec<Issue> {
     v.0
 }
 
+/// #435: Checks that need the series of the plan (relative paths from `base_dir`, `library:<file>` in `library`), in
+/// addition to [`validate`]: the historical start within the period the computation can use.
+pub fn series_issues(plan: &Plan, base_dir: &std::path::Path, library: Option<&std::path::Path>) -> Vec<Issue> {
+    let mut v = Issues(vec![]);
+    returns::check_series(plan, base_dir, library, &mut v);
+    v.0
+}
+
 /// Current calendar year (UTC) from the clock of the computer.
 fn current_year() -> i32 {
     crate::api::current_month().year()

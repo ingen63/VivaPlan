@@ -104,7 +104,7 @@ pub fn call(cmd: &str, args: &Value, library: &Path, fallback: &Path) -> Result<
         "gain_templates" => api::gain_templates(),
         "defaults" => to(&api::defaults())?,
         "tax_locations" => to(&api::tax_locations())?,
-        "validate" => to(&api::validate(&plan))?,
+        "validate" => to(&api::validate_with_data(&plan, &base(), lib))?,
         "upgrade_plan" => to(&api::upgrade_plan(&plan))?,
         "tax_bill" => to(&crate::taxbill::tax_bill(
             &plan,

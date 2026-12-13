@@ -107,6 +107,7 @@ Un’unica simulazione con il **vero andamento dei rendimenti** della [strategia
 
 - **Esempio:** il mese d’inizio 01.1973 verifica che cosa sarebbe successo se, con la Sua pianificazione, fosse andato in pensione all’inizio della crisi petrolifera (inflazione alta, borsa debole).
 - La simulazione si svolge sul periodo della pianificazione, ad esempio 32 anni dal mese d’inizio. Se la serie termina prima, interviene l’[estrapolazione](#f-ret-extrapolation).
+- Il mese d’inizio deve trovarsi nella serie (primo e ultimo mese compresi). Altrimenti la verifica segnala un errore al mese d’inizio e indica il periodo della serie.
 - Con le strategie annuali (tutto tranne S&P 500 con obbligazioni USA o con obbligazioni della Confederazione) conta solo l’anno.
 - **Le singole simulazioni sono aneddoti.** Un piano che avrebbe funzionato nel 1973 può fallire in un’altra situazione. Per un’affermazione sulla sicurezza usi [tutti i momenti d’inizio](#f-ret-rolling) o [Monte Carlo](#f-ret-bootstrap).
 - Con una [variazione del mese d’inizio](#f-sweep) si può calcolare tutta una serie di inizi storici. È simile a «Tutti i momenti d’inizio storici», ma con una griglia scelta da Lei.

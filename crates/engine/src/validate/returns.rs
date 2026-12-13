@@ -1,7 +1,9 @@
 //! Returns: fixed returns, real wage growth, investment strategy and the source of the returns.
 
+use std::path::Path;
+
 use super::{term, Ctx, Issues};
-use crate::model::{ReturnSource, Returns};
+use crate::model::{Plan, ReturnSource, Returns};
 
 pub(super) fn check(cx: &Ctx, v: &mut Issues) {
     let ret = &cx.plan.returns;
@@ -52,6 +54,21 @@ pub(super) fn check(cx: &Ctx, v: &mut Issues) {
         }
     }
     check_source(ret, v);
+}
+
+/// #435: The historical start within the period of the series that the computation can use, decided by the same
+/// function as the computation. A series that cannot be loaded adds nothing: the run names that error (AK3).
+pub(super) fn check_series(plan: &Plan, base_dir: &Path, library: Option<&Path>, v: &mut Issues) {
+    let ret = &plan.returns;
+    let Some(start) = ret.start_date.filter(|_| ret.source == ReturnSource::Historical) else {
+        return;
+    };
+    let Ok(Some(ds)) = crate::batch::returns_series(plan, base_dir, library) else {
+        return;
+    };
+    if let Err(e) = crate::market::check_historical_start(&ds, start) {
+        v.err_at("returns", "returns.startDate", e.message());
+    }
 }
 
 /// Series, start date and parameters of the source of the returns.
