@@ -3974,6 +3974,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #446 KI-Server: Urteil in Worten, Notverkäufe und rollende Historie in den Antworten
+
+[Issue #446](https://github.com/ingen63/VivaPlan/issues/446) · geschlossen · Umsetzung: 164970b
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #446/AK1 | Urteil in Worten nennt die früheste Erschöpfung über alle Läufe statt «In the worst run»; App und KI-Server gleich; de, fr, it sagen dasselbe. | ☑ | **gilt** (`verdict.worstDepleted` beginnt in jeder Sprache mit dem Begriff der Kennzahl «Früheste Erschöpfung») | [tests](../crates/cli/src/mcp/tools/tests.rs) `issue_446_ak1_…`; e2e «#72 Result in words», `ui-kurzfassung.spec.js` | 13.12.2026 ok (Test) |
+| #446/AK2 | Einzellauf: Zusammenfassung nennt Notverkäufe und erzwungene Rückzahlungen mit Monat (MM.JJJJ); Beispielplan mit, Plan ohne Notverkauf ohne Eintrag. | ☑ | **gilt** (`digest.emergencies`, Satz «Not planned: …» im Urteil) | [tests](../crates/cli/src/mcp/rolling/tests.rs) `issue_446_ak2_…`, [Engine](../crates/engine/src/digest/tests.rs) `issue_446_ak2_…` | 13.12.2026 ok (Test) |
+| #446/AK3 | `simulation_run` mit `rolling` nennt Zahl der Läufe und gemeinsamen Zeitraum; unter 50 Läufen Hinweis auf Überlappung; Test mit 49 und 50. | ☑ | **gilt** (Feld `rolling` mit `runs`, `period`, `text`, `overlap`) | [tests](../crates/cli/src/mcp/rolling/tests.rs) `issue_446_ak3_…` | 13.12.2026 ok (Test) |
+| #446/AK4 | Hilfe (`60-referenz.md`, vier Sprachen) und `docs/BESCHREIBUNG.md` nachgeführt; keine Zahl einer Golden-Datei ändert sich. | ☑ | **gilt** (auch `50-ergebnisse.md` und `describe results`) | Golden-Tests in `make test-quiet`; Durchsicht | 13.12.2026 ok (Test, Durchsicht) |
+
 ### #445 KI-Server: gewollte Besonderheiten der Ergebnisse in describe erklären
 
 [Issue #445](https://github.com/ingen63/VivaPlan/issues/445) · geschlossen · Umsetzung: b6147c2
