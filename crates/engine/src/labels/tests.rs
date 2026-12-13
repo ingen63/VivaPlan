@@ -102,3 +102,287 @@ fn issue_433_ak2_income_of_the_partner_with_its_person() {
         Some("Einkünfte aus Erwerb netto / Jahr, Zeile 1")
     );
 }
+
+/// #436/AK3: fields `plan_set` accepts that have no label yet, with the reason; the labels follow in #447.
+const UNLABELLED: &[(&str, &[&str])] = &[
+    (
+        "switches of the inflation: the app labels them from a list with the person (`editor.js`)",
+        &[
+            "flows.extrasIndexed",
+            "flows.incomeIndexed",
+            "flows.spendingIndexed",
+            "household.persons.*.careHome.indexed",
+            "partner.ahv.indexed",
+            "partner.incomeIndexed",
+            "partner.pk.contributionIndexed",
+            "pension.ahv.indexed",
+            "pension.pk.contributionIndexed",
+            "pillar3a.*.contributionIndexed",
+            "taxes.indexed",
+            "taxes.oneOffIndexed",
+            "taxes.oneOffWealthIndexed",
+            "taxes.pillar3aMaxIndexed",
+        ],
+    ),
+    (
+        "rows of a list (extras, deductions, payouts, mortgages, milestones, relocations): the app builds the path from a variable",
+        &[
+            "flows.extras.*.amount",
+            "flows.extras.*.date",
+            "flows.extras.*.label",
+            "milestones.*.date",
+            "milestones.*.fixed",
+            "milestones.*.id",
+            "milestones.*.kind",
+            "milestones.*.name",
+            "milestones.*.person",
+            "milestones.*.years",
+            "pillar3a.*.payouts.*.amount",
+            "pillar3a.*.payouts.*.date",
+            "pillar3a.*.payouts.*.kind",
+            "pillar3a.*.payouts.*.use",
+            "pillar3a.*.payouts.*.years",
+            "realestate.properties.*.mortgage.amountMode",
+            "realestate.properties.*.mortgage.pillar3a.balance",
+            "realestate.properties.*.mortgage.pillar3a.payout",
+            "realestate.properties.*.mortgage.pillar3a.rate",
+            "realestate.properties.*.mortgage.pillar3a.use",
+            "realestate.properties.*.mortgage.tranches.*.after",
+            "realestate.properties.*.mortgage.tranches.*.amount",
+            "realestate.properties.*.mortgage.tranches.*.name",
+            "realestate.properties.*.mortgage.tranches.*.periods.*.amort",
+            "realestate.properties.*.mortgage.tranches.*.periods.*.amortMode",
+            "realestate.properties.*.mortgage.tranches.*.periods.*.margin",
+            "realestate.properties.*.mortgage.tranches.*.periods.*.rate",
+            "realestate.properties.*.mortgage.tranches.*.periods.*.term",
+            "realestate.properties.*.mortgage.tranches.*.pillar3a",
+            "realestate.properties.*.mortgage.tranches.*.start",
+            "taxes.deductions.*.amount",
+            "taxes.deductions.*.extra",
+            "taxes.deductions.*.from",
+            "taxes.deductions.*.kind",
+            "taxes.deductions.*.rate",
+            "taxes.deductions.*.taxBill",
+            "taxes.oneOffDeductions.*.amount",
+            "taxes.oneOffDeductions.*.label",
+            "taxes.oneOffDeductions.*.year",
+            "taxes.oneOffWealthDeductions.*.amount",
+            "taxes.oneOffWealthDeductions.*.label",
+            "taxes.oneOffWealthDeductions.*.year",
+            "taxes.relocations.*.from",
+            "taxes.wealthDeductions.*.amount",
+            "taxes.wealthDeductions.*.from",
+        ],
+    ),
+    (
+        "tables and lists as a whole (tariffs, ranges, sweeps)",
+        &[
+            "optimization.ranges",
+            "optimization.strategies",
+            "scenarios.sweeps",
+            "taxes.couple.income",
+            "taxes.couple.wealth",
+            "taxes.income",
+            "taxes.propertyGain.brackets",
+            "taxes.propertyGain.duration",
+            "taxes.propertyGain.durationRates",
+            "taxes.wealth",
+        ],
+    ),
+    (
+        "internal ids and settings without an input of the app",
+        &[
+            "household.persons.*.id",
+            "pillar3a.*.person",
+            "project.currency",
+            "realestate.properties.*.id",
+            "returns.series",
+        ],
+    ),
+    (
+        "settings of the optimization in its dialog: the app builds the path from a variable",
+        &[
+            "optimization.checkPaths",
+            "optimization.maxRuin",
+            "optimization.maxVol",
+            "optimization.minConsumption",
+            "optimization.paths",
+            "optimization.property",
+            "optimization.ruinAge",
+            "optimization.samples",
+            "optimization.volWeight",
+            "optimization.weightMedian",
+        ],
+    ),
+    (
+        "other inputs whose path the app builds from a variable (`P + \".x\"`) or whose label it chooses at run time",
+        &[
+            "flows.incomeEndsAtRetirement",
+            "household.persons.*.careHome.age",
+            "household.persons.*.careHome.at",
+            "household.persons.*.careHome.sell",
+            "partner.ahv.at",
+            "partner.incomeEndsAtRetirement",
+            "partner.pk.at",
+            "pension.ahv.at",
+            "pension.pk.at",
+            "pillar3a.*.rate",
+            "pillar3a.*.tranches.count",
+            "pillar3a.*.tranches.enabled",
+            "pillar3a.*.tranches.fromAge",
+            "pillar3a.*.use",
+            "realestate.defaultTaxValue",
+            "realestate.properties.*.bought",
+            "realestate.properties.*.fixCosts",
+            "realestate.properties.*.name",
+            "realestate.properties.*.price",
+            "realestate.properties.*.rent",
+            "realestate.properties.*.status",
+            "realestate.properties.*.taxValue.value",
+            "realestate.properties.*.until",
+            "returns.parametric.auto",
+            "returns.parametric.df",
+            "returns.parametric.jumpLambda",
+            "returns.parametric.jumpMu",
+            "returns.parametric.jumpSigma",
+            "returns.parametric.mu",
+            "returns.parametric.sigma",
+            "returns.strategy.weights.eu",
+            "returns.strategy.weights.usa",
+            "taxes.mode",
+            "taxes.propertyGain.exemptBelow",
+            "taxes.propertyGain.reduction",
+            "taxes.propertyGain.useMultiplier",
+            "taxes.propertyGainOwn",
+            "withdrawal.buckets.spending",
+        ],
+    ),
+];
+
+/// Whether `path` (indices as `0`) is one of the fields of [`UNLABELLED`].
+fn unlabelled(pattern: &str) -> bool {
+    UNLABELLED.iter().any(|(_, paths)| paths.contains(&pattern))
+}
+
+/// #436/AK3: no change text of a field `plan_set` accepts (every field of `describe` the app shows) begins with the
+/// field path, in any language; every exception in [`UNLABELLED`] is still needed.
+#[test]
+fn issue_436_ak3_no_change_text_starts_with_the_field_path() {
+    let plan = crate::api::example_plan();
+    let fields: Vec<String> = crate::describe::fields().into_iter().map(|f| f.path).collect();
+    let mut needed = vec![];
+    for pattern in &fields {
+        let path = pattern.replace('*', "0");
+        if crate::hidden::find(&path).is_some() {
+            continue;
+        }
+        for language in crate::choices::LANGUAGES {
+            let text = change_text(language, &plan, &path, &Value::Null, &json!(1));
+            if !text.starts_with(&format!("{path}:")) {
+                continue;
+            }
+            assert!(unlabelled(pattern), "{language}: {text}");
+            needed.push(pattern.as_str());
+        }
+    }
+    for (reason, paths) in UNLABELLED {
+        for p in *paths {
+            assert!(needed.contains(p), "exception no longer needed ({reason}): {p}");
+        }
+    }
+    assert!(fields.len() > 200, "only {} fields", fields.len());
+}
+
+/// #436/AK1: canton and municipality with the labels of the app, the canton and the municipality with their names,
+/// an empty old value as «–»; also a further place of residence and the canton of a property.
+#[test]
+fn issue_436_ak1_place_of_residence_with_labels_and_names() {
+    let plan = Value::Null;
+    let change = |path: &str, old: Value, new: Value| change_text("de", &plan, path, &old, &new);
+    assert_eq!(
+        change("taxes.location.canton", json!(""), json!("ZH")),
+        "Kanton: – → Zürich"
+    );
+    assert_eq!(
+        change("taxes.location.municipality", Value::Null, json!(261)),
+        "Gemeinde: – → Zürich"
+    );
+    assert_eq!(
+        change("taxes.relocations.0.municipality", json!(261), json!(351)),
+        "Gemeinde: Zürich → Bern"
+    );
+    assert_eq!(
+        change("taxes.relocations.0.canton", json!("ZH"), json!("BE")),
+        "Kanton: Zürich → Bern"
+    );
+    assert_eq!(
+        change("realestate.properties.0.canton", json!(""), json!("BE")),
+        "Kanton der Liegenschaft (Grundstückgewinnsteuer): – → Bern"
+    );
+    assert_eq!(
+        setting_text("de", &plan, "taxes.location.municipality", &json!(351)),
+        "Gemeinde: Bern"
+    );
+    for language in crate::choices::LANGUAGES {
+        for path in ["taxes.location.canton", "taxes.location.municipality"] {
+            let text = change_text(language, &plan, path, &Value::Null, &json!(261));
+            assert!(!text.starts_with(path), "{language}: {text}");
+        }
+    }
+}
+
+/// #436/AK2: parts of a course (`flows.income.value`, `flows.spending.value`) have the label of the field.
+#[test]
+fn issue_436_ak2_parts_of_a_course_with_the_label_of_the_field() {
+    for (path, course) in [
+        ("flows.income.value", "flows.income"),
+        ("flows.spending.value", "flows.spending"),
+    ] {
+        assert_eq!(field_label("de", path), field_label("de", course), "{path}");
+        assert!(field_label("de", path).is_some(), "{path}");
+    }
+    assert_eq!(
+        field_label("de", "flows.income.rows.1.value").as_deref(),
+        Some("Einkünfte aus Erwerb netto / Jahr, Zeile 2")
+    );
+    let constant = json!({ "mode": "const", "value": 9000 });
+    assert_eq!(
+        change_text("de", &Value::Null, "flows.income", &Value::Null, &constant),
+        "Einkünfte aus Erwerb netto / Jahr: – → 9'000"
+    );
+}
+
+/// #436/AK4: a municipality number without a name in the tax data appears as the number, without a thousands
+/// separator and without an error; a canton without a name as its id.
+#[test]
+fn issue_436_ak4_unknown_municipality_as_its_number() {
+    let text = change_text(
+        "de",
+        &Value::Null,
+        "taxes.location.municipality",
+        &json!(261),
+        &json!(99999),
+    );
+    assert_eq!(text, "Gemeinde: Zürich → 99999");
+    let text = change_text(
+        "de",
+        &Value::Null,
+        "taxes.location.municipality",
+        &Value::Null,
+        &json!(-3),
+    );
+    assert_eq!(text, "Gemeinde: – → -3");
+    let text = change_text("de", &Value::Null, "taxes.location.canton", &Value::Null, &json!("XX"));
+    assert_eq!(text, "Kanton: – → XX");
+    // only the places of residence and the properties: another field `canton` keeps its value
+    assert_eq!(place("household.canton", &json!("ZH")), None);
+    assert_eq!(place("taxes.location.church", &json!("ZH")), None);
+}
+
+/// #436/AK2: only a course shows a constant value as the value; another object lists its fields.
+#[test]
+fn issue_436_ak2_only_a_course_shows_a_constant_as_its_value() {
+    let constant = json!({ "mode": "const", "value": 1 });
+    let text = setting_text("de", &Value::Null, "taxes.location", &constant);
+    assert_eq!(text, "Wohnort: mode: const, value: 1");
+}

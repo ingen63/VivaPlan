@@ -671,3 +671,43 @@ fn issue_433_ak1_change_texts_name_the_simulation_start() {
     );
     assert!(!format!("{a}{c}{variant}").contains("{startTxt}"));
 }
+
+/// #436/AK1: plan_set, plan_apply and the settings of evaluate name canton and municipality with the labels of the
+/// app and their names, an empty old value as «–».
+#[test]
+fn issue_436_ak1_place_of_residence_in_the_words_of_the_app() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (mut s, _) = opened(tmp.path(), "plan.vplan");
+    let changes = json!([
+        { "path": "taxes.location.canton", "value": "ZH" },
+        { "path": "taxes.location.municipality", "value": 261 },
+    ]);
+    // a plan without a place of residence: the new place as a whole
+    let a = ok(set(&mut s, changes));
+    let text = a["changes"][0]["text"].as_str().unwrap();
+    assert_eq!(text, "Wohnort: – → Kanton: Zürich, Gemeinde: Zürich");
+    let a = ok(set(&mut s, json!([{ "path": "taxes.location.canton", "value": "" }])));
+    assert_eq!(a["changes"][0]["text"], json!("Kanton: Zürich → –"));
+    let a = ok(set(&mut s, json!([{ "path": "taxes.location.canton", "value": "ZH" }])));
+    assert_eq!(a["changes"][0]["text"], json!("Kanton: – → Zürich"));
+    let result = json!({
+        "status": "done",
+        "set": {},
+        "result": { "ranking": [ { "rank": 1, "settings": [
+            { "path": "taxes.location.canton", "value": "BE" },
+            { "path": "taxes.location.municipality", "value": 351 },
+        ] } ] },
+    });
+    let id = s.add_result("p1", "evaluate", result);
+    let a = ok(call(&mut s, "plan_apply", &json!({ "result": id })));
+    let texts = a["changes"].to_string();
+    assert!(texts.contains("Gemeinde: Zürich → Bern"), "{texts}");
+    assert!(texts.contains("Kanton: Zürich → Bern"), "{texts}");
+    let plan = s.plan("p1").unwrap().plan.clone();
+    let mut variant = json!({ "settings": [{ "path": "taxes.location.municipality", "value": 261 }] });
+    name_variant("de", &plan, &json!({}), &mut variant, false);
+    assert_eq!(variant["settings"][0]["text"], json!("Gemeinde: Zürich"));
+    for c in a["changes"].as_array().unwrap() {
+        assert!(!c["text"].as_str().unwrap().contains("taxes."), "{c}");
+    }
+}

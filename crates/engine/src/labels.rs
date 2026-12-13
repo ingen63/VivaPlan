@@ -178,10 +178,9 @@ fn raw_label(language: &str, path: &str) -> Option<String> {
     if let Some(h) = crate::hidden::find(path) {
         return text(language, &format!("hidden.{}", h.path));
     }
-    let (i, key) = (1..parts.len()).rev().find_map(|i| match input(&parts[..i]) {
-        Some((_, key, true)) => Some((i, key)),
-        _ => None,
-    })?;
+    let (i, key) = (1..parts.len())
+        .rev()
+        .find_map(|i| course_key(&parts[..i]).map(|key| (i, key)))?;
     let course = text(language, key)?;
     let row = match parts[i..] {
         ["rows" | "points", n, ..] => n.parse::<usize>().ok(),
@@ -194,6 +193,24 @@ fn raw_label(language: &str, path: &str) -> Option<String> {
         },
     )
 }
+
+/// The text key of the label of the course at `parts`: an input `Series(…)` of the app or, #436/AK2, a course the
+/// app labels otherwise ([`OTHER_COURSES`]).
+fn course_key(parts: &[&str]) -> Option<&'static str> {
+    match input(parts) {
+        Some((_, key, true)) => Some(key.as_str()),
+        _ => {
+            let path = parts.join(".");
+            OTHER_COURSES
+                .contains(&path.as_str())
+                .then(|| OTHER_INPUTS.iter().find(|(p, _)| *p == path).map(|(_, k)| *k))
+                .flatten()
+        }
+    }
+}
+
+/// #436/AK2: courses of the app among [`OTHER_INPUTS`] (`Series(…)` with a label the app chooses at run time).
+const OTHER_COURSES: &[&str] = &["flows.income"];
 
 /// #328/AK1, AK4: the own rule (#323) as the app shows it: a parameter with its name, a tree with the label of its
 /// formula.
@@ -256,6 +273,13 @@ pub const OTHER_INPUTS: &[(&str, &str)] = &[
     ("wealth", "wealth.balances"),
     ("pillar3a.*.balance", "pillar3a.balance"),
     ("realestate.properties.*.worth", "realestate.marketValue"),
+    // #436/AK1: the place of residence (the app shows the municipality as a search, the canton as a text)
+    ("taxes.location", "taxes.location"),
+    ("taxes.location.canton", "taxes.canton"),
+    ("taxes.location.municipality", "taxes.municipality"),
+    ("taxes.relocations.*.canton", "taxes.canton"),
+    ("taxes.relocations.*.municipality", "taxes.municipality"),
+    ("realestate.properties.*.canton", "realestate.gainCanton"),
 ];
 
 /// Whether the path `path` (indices as numbers) matches the pattern `pattern` (`*` for an index).
@@ -307,8 +331,13 @@ fn unit(path: &str) -> Option<&'static str> {
 /// their label in the app (#349/AK4). #350/AK1: a reference to a milestone with its name and age, «never» and «after
 /// sale» with the label of the app, a month as MM.YYYY; #350/AK2: an object as the list of its fields with label and
 /// value, a list as its entries, yes/no for a switch.
+/// #436/AK1: a canton or a municipality with its name, an empty text as «–».
 fn shown(language: &str, plan: &Value, path: &str, v: &Value, unit: Option<&str>) -> String {
+    if let Some(name) = place(path, v) {
+        return name;
+    }
     match (v, unit) {
+        (Value::String(s), _) if s.trim().is_empty() => "–".to_string(),
         (Value::String(s), _) if choice_label(language, path, s).is_some() => {
             choice_label(language, path, s).unwrap_or_default()
         }
@@ -368,7 +397,28 @@ fn is_free_text(path: &str) -> bool {
 /// Whether the field is a course of the app (`Series(…)`).
 fn is_course(path: &str) -> bool {
     let parts: Vec<&str> = path.split('.').collect();
-    input(&parts).is_some_and(|(_, _, course)| *course)
+    course_key(&parts).is_some()
+}
+
+/// #436/AK1, AK4: a canton or a municipality as the app shows it: the canton with its name, the municipality with its
+/// name (a number without a name in the tax data as the number); `None` for any other field.
+fn place(path: &str, v: &Value) -> Option<String> {
+    let field = path.rsplit('.').next()?;
+    let location = ["taxes.location.", "taxes.relocations.", "realestate.properties."]
+        .iter()
+        .any(|p| path.starts_with(p));
+    let data = crate::taxdata::builtin();
+    match (field, v) {
+        _ if !location => None,
+        ("canton", Value::String(id)) if !id.is_empty() => {
+            Some(data.canton(id).map_or_else(|| id.clone(), |c| c.name.clone()))
+        }
+        ("municipality", Value::Number(n)) => {
+            let name = n.as_u64().and_then(|b| data.municipality(u32::try_from(b).ok()?));
+            Some(name.map_or_else(|| n.to_string(), |m| m.1.clone()))
+        }
+        _ => None,
+    }
 }
 
 /// #350/AK1: a point in time as the app names it in its choice (`Ref`): «nie», «nach Verkauf (von …)», a milestone
