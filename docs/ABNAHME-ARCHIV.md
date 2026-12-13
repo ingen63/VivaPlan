@@ -4070,6 +4070,16 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #434/AK4 | Die Golden-Dateien der Tests zu `evaluate` bleiben unverändert; ändert sich eine, trägt der Commit `Golden: #Nr`. | ☑ | **gilt** | `git show --stat ddad10b` (keine Golden-Datei), `make test-quiet` | 13.12.2026 ok (Durchsicht, 1821 Rust-Tests grün) |
 | #434/AK5 | Mit `budget.margin: 0` fällen Suche und Bestätigung für dieselbe Variante dasselbe Urteil. | ☑ | **gilt** (geprüft mit fixen Renditen: beide Stufen rechnen denselben Pfad) | [experiment_margin.rs](../crates/engine/tests/experiment_margin.rs) `issue_434_ak5_…` | 13.12.2026 ok (Test) |
 
+### #433 Nicht ersetzter Platzhalter {startTxt} in Änderungstexten
+
+[Issue #433](https://github.com/ingen63/VivaPlan/issues/433) · geschlossen · Umsetzung: 75c7f52
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #433/AK1 | Änderungstexte (`plan_set`, `plan_changes`, `plan_apply`, `evaluate` `settings[].text`) enthalten für diese vier Beschriftungen den Simulationsstart des Plans im Format der App (MM.JJJJ) statt `{startTxt}`; fehlt der Start, entfällt die Klammer. | ☑ | **gilt** (`plan_field_label` in `labels.rs`; `plan_changes` liefert keine Texte; `pillar3a.*.balance`, `realestate.properties.*.worth` und `wealth` haben neu eine Bezeichnung) | [edit/tests.rs](../crates/cli/src/mcp/edit/tests.rs) `issue_433_ak1_…`, [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_433_ak1_ak3_…` | 13.12.2026 ok (Tests) |
+| #433/AK2 | Ein Test geht über alle Beschriftungen, die `field_label` liefern kann, in allen vier Sprachen und findet keine geschweifte Klammer mit Platzhalter im Ergebnis. | ☑ | **gilt** (fand zusätzlich `{esc}` in `partner.income`, gefüllt mit dem Namen der Person) | [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_433_ak2_…` | 13.12.2026 ok (Tests) |
+| #433/AK3 | Das Datum erscheint in allen vier Sprachen als MM.JJJJ. | ☑ | **gilt** | [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_433_ak1_ak3_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1861 Rust-Tests grün) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
