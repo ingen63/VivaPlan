@@ -582,6 +582,7 @@
   "engine.ahv_payout_age_law": "La rente AVS{who} commence à {age} ans; l’AVS ne permet la perception que de 63 à 70 ans. L’application calcule avec au plus 13,6 % de réduction ou 31,5 % de supplément.",
   "engine.pk_conversion_high": "Le taux de conversion de {rate:pct2} % est inhabituellement élevé.",
   "engine.pk_conversion_high_2": "Personne 2: le taux de conversion de {rate:pct2} % est inhabituellement élevé.",
+  "engine.ahv_above_max": "{what}: {amount:int} dépasse la rente maximale AVS de {max:int} par mois (plafond pour couples mariés divisé par 1.5). Veuillez vérifier la saisie, p. ex. s’il s’agit d’une rente annuelle.",
   "engine.pk_lumpsum_range": "Le retrait en capital doit être compris entre 0 % et 100 %.",
   "engine.real_wage_growth_unusual": "Une hausse des salaires réels de {rate:pct1} % par an est en dehors de la plage habituelle de −2 % à +3 %.",
   "engine.pk_lumpsum_range_2": "Personne 2: le retrait en capital doit être compris entre 0 % et 100 %.",

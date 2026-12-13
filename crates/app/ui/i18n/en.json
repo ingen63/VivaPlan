@@ -582,6 +582,7 @@
   "engine.ahv_payout_age_law": "The AHV pension{who} starts at {age} years; the AHV only allows a payout from 63 to 70. The app computes with at most 13.6 % reduction or 31.5 % supplement.",
   "engine.pk_conversion_high": "Conversion rate of {rate:pct2} % is unusually high.",
   "engine.pk_conversion_high_2": "Person 2: conversion rate of {rate:pct2} % is unusually high.",
+  "engine.ahv_above_max": "{what}: {amount:int} is above the AHV maximum pension of {max:int} per month (cap for married couples divided by 1.5). Please check the input, e.g. whether an annual pension was entered.",
   "engine.pk_lumpsum_range": "The lump sum must be between 0 % and 100 %.",
   "engine.real_wage_growth_unusual": "Real wage growth of {rate:pct1} % per year is outside the usual range of −2 % to +3 %.",
   "engine.pk_lumpsum_range_2": "Person 2: the lump sum must be between 0 % and 100 %.",

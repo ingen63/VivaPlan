@@ -776,6 +776,22 @@
     "text": "Person 2: conversion rate of 3.71 % is unusually high."
   },
   {
+    "code": "ahv_above_max",
+    "params": {
+      "amount": 12345.678,
+      "max": 12345.678,
+      "what": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{what}: {amount:int} is above the AHV maximum pension of {max:int} per month (cap for married couples divided by 1.5). Please check the input, e.g. whether an annual pension was entered.",
+    "text": "Person 2: 12'346 is above the AHV maximum pension of 12'346 per month (cap for married couples divided by 1.5). Please check the input, e.g. whether an annual pension was entered."
+  },
+  {
     "code": "settings_problem",
     "params": {
       "problem": {

@@ -1163,3 +1163,12 @@ fn issue_191_ak20_payout_outside_63_to_70_warns_and_is_limited() {
     assert!(w.message.to_string().contains("(person 2)"), "{}", w.message);
     assert!(w.message.to_string().contains("62.9 years"), "{}", w.message);
 }
+
+/// #431/AK6: A pension above the maximum pension (cap for married couples / 1.5) only warns; the simulation computes
+/// with the entered amount (no capping).
+#[test]
+fn issue_431_ak6_pension_above_the_maximum_is_not_capped() {
+    let v = ahv_flex(5_000.0, 65.0);
+    assert!(warning_codes(v.clone()).contains(&"ahv_above_max"));
+    close(month(&run(v), 2030, 1).ahv, 5_000.0, "Januar 2030 (65)");
+}

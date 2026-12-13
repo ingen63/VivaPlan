@@ -280,6 +280,9 @@ example /pension/ahv/at = "x"
 example /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
 
+example /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 example /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
 
@@ -1602,6 +1605,9 @@ new /pension/ahv/at = "x"
 new /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
 
+new /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
 
@@ -2213,6 +2219,9 @@ new /withdrawal/strategy = "x"
 01-einzelperson /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
 
+01-einzelperson /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 01-einzelperson /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
 
@@ -2623,6 +2632,7 @@ new /withdrawal/strategy = "x"
   {"code":"labeled","params":{"problem":{"code":"income_after_pk","params":{"amount":2500.0,"at":"2032-06"},"text":"After the pension fund payout (06.2032), earned income is still 2'500 per month."},"what":"B"},"section":"flows","severity":"warning"}
 
 02-ehepaar /partner/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"partner.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly_2","params":{},"text":"AHV pension per month (person 2)"}},"section":"pension","severity":"warning"}
   {"code":"labeled","params":{"problem":{"code":"income_after_pk","params":{"amount":2500.0,"at":"2032-06"},"text":"After the pension fund payout (06.2032), earned income is still 2'500 per month."},"what":"B"},"section":"flows","severity":"warning"}
 
 02-ehepaar /partner/income = -1
@@ -2690,6 +2700,7 @@ new /withdrawal/strategy = "x"
   {"code":"labeled","params":{"problem":{"code":"income_after_pk","params":{"amount":2500.0,"at":"2032-06"},"text":"After the pension fund payout (06.2032), earned income is still 2'500 per month."},"what":"B"},"section":"flows","severity":"warning"}
 
 02-ehepaar /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"labeled","params":{"problem":{"code":"income_after_pk","params":{"amount":2500.0,"at":"2032-06"},"text":"After the pension fund payout (06.2032), earned income is still 2'500 per month."},"what":"B"},"section":"flows","severity":"warning"}
 
 02-ehepaar /pension/pk/at = ""
@@ -3204,6 +3215,9 @@ new /withdrawal/strategy = "x"
 03-pk-rente /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
 
+03-pk-rente /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 03-pk-rente /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
 
@@ -3510,6 +3524,9 @@ new /withdrawal/strategy = "x"
 
 04-pk-kapitalbezug /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
+
+04-pk-kapitalbezug /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 04-pk-kapitalbezug /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
@@ -3885,6 +3902,7 @@ new /withdrawal/strategy = "x"
   {"code":"income_after_pk","params":{"amount":12000.0,"at":"2030-01"},"section":"flows","severity":"warning"}
 
 05-immobilie-hypothek /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"income_after_pk","params":{"amount":12000.0,"at":"2030-01"},"section":"flows","severity":"warning"}
 
 05-immobilie-hypothek /pension/pk/at = ""
@@ -4617,6 +4635,9 @@ new /withdrawal/strategy = "x"
 06-historisch-1973 /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
 
+06-historisch-1973 /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 06-historisch-1973 /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
 
@@ -4920,6 +4941,9 @@ new /withdrawal/strategy = "x"
 
 07-bootstrap /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
+
+07-bootstrap /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 07-bootstrap /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
@@ -5239,6 +5263,9 @@ new /withdrawal/strategy = "x"
 
 08-parametrisch /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
+
+08-parametrisch /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 08-parametrisch /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
@@ -5564,6 +5591,9 @@ new /withdrawal/strategy = "x"
 
 09-szenarien /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
+
+09-szenarien /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 09-szenarien /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
@@ -5931,6 +5961,9 @@ new /withdrawal/strategy = "x"
 
 10-notverkauf /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
+
+10-notverkauf /pension/ahv/monthly = 1000000000000.0
+  {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 10-notverkauf /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}

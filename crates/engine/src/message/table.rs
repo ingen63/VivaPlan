@@ -126,6 +126,7 @@ codes! {
     real_wage_growth_unusual => "Real wage growth of {rate:pct1} % per year is outside the usual range of −2 % to +3 %.",
     pk_lumpsum_range_2 => "Person 2: the lump sum must be between 0 % and 100 %.",
     pk_conversion_high_2 => "Person 2: conversion rate of {rate:pct2} % is unusually high.",
+    ahv_above_max => "{what}: {amount:int} is above the AHV maximum pension of {max:int} per month (cap for married couples divided by 1.5). Please check the input, e.g. whether an annual pension was entered.",
     settings_problem => "Settings: {problem}",
     limits_not_whole_years => "{what}: the limits must be whole years between 0 and 130.",
     limits_reversed => "{what}: the lower limit ({lo}) is above the upper limit ({hi}).",

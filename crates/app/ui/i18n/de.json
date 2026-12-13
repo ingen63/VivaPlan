@@ -582,6 +582,7 @@
   "engine.ahv_payout_age_law": "Die AHV-Rente{who} beginnt mit {age} Jahren; die AHV erlaubt den Bezug nur von 63 bis 70. Die App rechnet mit höchstens 13,6 % Kürzung bzw. 31,5 % Zuschlag.",
   "engine.pk_conversion_high": "Umwandlungssatz {rate:pct2} % ist ungewöhnlich hoch.",
   "engine.pk_conversion_high_2": "Person 2: Umwandlungssatz {rate:pct2} % ist ungewöhnlich hoch.",
+  "engine.ahv_above_max": "{what}: {amount:int} liegt über der AHV-Maximalrente von {max:int} pro Monat (Obergrenze für Ehepaare geteilt durch 1.5). Bitte prüfen Sie die Eingabe, z. B. ob eine Jahresrente erfasst ist.",
   "engine.pk_lumpsum_range": "Kapitalbezug muss zwischen 0 % und 100 % liegen.",
   "engine.real_wage_growth_unusual": "Reallohnsteigerung {rate:pct1} % pro Jahr liegt ausserhalb des üblichen Bereichs von −2 % bis +3 %.",
   "engine.pk_lumpsum_range_2": "Person 2: Kapitalbezug muss zwischen 0 % und 100 % liegen.",

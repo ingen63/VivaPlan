@@ -1900,3 +1900,20 @@ test.describe("Texts of a plan file stay text (code scanning js/xss-through-dom)
     expect(errors).toEqual([]);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+test.describe("AHV pension above the maximum pension (#431)", () => {
+  test("AK1, AK5: warning with amount and limit in the app, the limit itself is allowed", async ({ page }) => {
+    const errors = await open(page, "pension");
+    const warn = page.locator("#val li.warn", { hasText: "AHV-Maximalrente" });
+    await field(page, "pension.ahv.monthly").fill("2521");
+    await field(page, "pension.ahv.monthly").press("Tab");
+    await expect(warn).toHaveCount(1);
+    await expect(warn).toContainText("AHV-Rente pro Monat: 2'521 liegt über der AHV-Maximalrente von 2'520 pro Monat");
+    await expect(page.locator("#val li.err")).toHaveCount(0);
+    await field(page, "pension.ahv.monthly").fill("2520");
+    await field(page, "pension.ahv.monthly").press("Tab");
+    await expect(warn).toHaveCount(0);
+    await noErrors(page, errors);
+  });
+});

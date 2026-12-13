@@ -91,6 +91,7 @@ fn check_person(cx: &Ctx, v: &mut Issues, i: usize, k: &PersonKeys) -> Option<Ye
         pk.conversion,
     );
     negative(v, "pension", &field("ahv.monthly"), bare(k.ahv_monthly), ahv.monthly);
+    check_ahv_max(cx.plan, v, &field("ahv.monthly"), k.ahv_monthly, ahv.monthly);
     (k.after_amounts)(cx.plan, v);
     cx.series(v, "pension", term(bare(k.pk_contribution)), &pk.contribution, None);
     cx.series(v, "pension", term(bare(k.pk_interest)), &pk.interest, Some((-0.5, 1.0)));
@@ -98,6 +99,16 @@ fn check_person(cx: &Ctx, v: &mut Issues, i: usize, k: &PersonKeys) -> Option<Ye
         cx.series(v, "flows", term(bare(income)), input.income, Some((0.0, f64::INFINITY)));
     }
     retire
+}
+
+/// #431: The entered AHV pension (with 65, before reduction or supplement) above the maximum pension: the cap for
+/// married couples divided by 1.5. A warning, the computation stays the same (no capping).
+fn check_ahv_max(plan: &Plan, v: &mut Issues, field: &str, what: Code, monthly: f64) {
+    let max = plan.household.ahv_couple_cap / 1.5;
+    if max > 0.0 && monthly > max + 1e-9 {
+        let msg = msg!(ahv_above_max, what = term(bare(what)), amount = monthly, max = max);
+        v.warn_at("pension", field, msg);
+    }
 }
 
 /// #51: Fixed milestones per person within the limits from the settings (#25), AHV payout age and earned income after
