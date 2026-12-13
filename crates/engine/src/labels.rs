@@ -108,7 +108,57 @@ fn fits(pattern: &[String], path: &[&str]) -> bool {
 /// («Lebenshaltung, Zeile 1»).
 /// #349/AK2: a field the app does not show has the label of the hint when opening (`hidden.<path>`); #349/AK4: a
 /// choice field the label of its choice ([`CHOICE_FIELDS`]).
+/// #433/AK1: without a plan the simulation start of a label («Altersguthaben per Simulationsstart (…)») is left out
+/// with its parentheses; [`plan_field_label`] fills it in.
 pub fn field_label(language: &str, path: &str) -> Option<String> {
+    plan_field_label(language, &Value::Null, path)
+}
+
+/// #433/AK1, AK3: the label of a field path as [`field_label`], `{startTxt}` filled with the simulation start of
+/// `plan` as the app shows it (MM.YYYY in every language); without a start the parentheses are left out.
+/// #433/AK2: `{esc}` (the person of an income, «· Name») likewise with the name of the person or left out.
+pub fn plan_field_label(language: &str, plan: &Value, path: &str) -> Option<String> {
+    let label = raw_label(language, path)?;
+    let label = match start_text(plan) {
+        Some(start) => label.replace("{startTxt}", &start),
+        None => label.replace(" ({startTxt})", "").replace("{startTxt}", ""),
+    };
+    let who = usize::from(path.starts_with("partner."));
+    let name = plan["household"]["persons"][who]["name"]
+        .as_str()
+        .filter(|n| !n.trim().is_empty());
+    Some(match name {
+        Some(name) => label.replace("{esc}", name),
+        None => label.replace(" · {esc}", "").replace("{esc}", ""),
+    })
+}
+
+/// The simulation start of `plan` as the app shows it (`startTxt()` in `app.js`): MM.YYYY.
+fn start_text(plan: &Value) -> Option<String> {
+    let start = plan["milestones"].as_array()?.iter().find(|m| m["id"] == "start")?;
+    milestone_month(plan, start).map(|m| format!("{:02}.{}", m % 12 + 1, m / 12))
+}
+
+/// The month of a milestone: its date or the birth of its person plus its age.
+fn milestone_month(plan: &Value, m: &Value) -> Option<i64> {
+    match m["kind"].as_str() {
+        Some("date") => month(m["date"].as_str()?),
+        Some("age") => Some(birth(plan, m["person"].as_str())? + (m["years"].as_f64()? * 12.0).round() as i64),
+        _ => None,
+    }
+}
+
+/// The month of birth of the person `id` of `plan`, of the first person without `id`.
+fn birth(plan: &Value, id: Option<&str>) -> Option<i64> {
+    plan["household"]["persons"]
+        .as_array()?
+        .iter()
+        .find(|p| id.is_none_or(|id| p["id"] == id))
+        .and_then(|p| month(p["birth"].as_str()?))
+}
+
+/// The label of a field path as the text table holds it (with `{startTxt}`).
+fn raw_label(language: &str, path: &str) -> Option<String> {
     let path = path.split('@').next().unwrap_or(path);
     let parts: Vec<&str> = path.split('.').collect();
     if let Some((_, key, _)) = input(&parts) {
@@ -202,6 +252,10 @@ pub const OTHER_INPUTS: &[(&str, &str)] = &[
     ("realestate.affordability.wealthDrawdownRate", "realestate.drawdownRate"),
     ("realestate.affordability.saronMargin", "settings.saronMargin"),
     ("realestate.affordability.fixedMargin", "settings.fixedMargin"),
+    // #433/AK1: the balances at the simulation start (the app builds the paths of these inputs from a variable)
+    ("wealth", "wealth.balances"),
+    ("pillar3a.*.balance", "pillar3a.balance"),
+    ("realestate.properties.*.worth", "realestate.marketValue"),
 ];
 
 /// Whether the path `path` (indices as numbers) matches the pattern `pattern` (`*` for an index).
@@ -276,11 +330,11 @@ fn shown(language: &str, plan: &Value, path: &str, v: &Value, unit: Option<&str>
             shown(language, plan, &p, &o["value"], unit.or_else(|| self::unit(&p)))
         }
         (Value::Object(o), _) => {
-            let own = field_label(language, path);
+            let own = plan_field_label(language, plan, path);
             o.iter()
                 .map(|(k, x)| {
                     let p = format!("{path}.{k}");
-                    let name = field_label(language, &p)
+                    let name = plan_field_label(language, plan, &p)
                         .filter(|l| Some(l) != own.as_ref())
                         .unwrap_or_else(|| k.clone());
                     format!("{name}: {}", nested(language, plan, &p, x))
@@ -352,20 +406,8 @@ fn reference(language: &str, plan: &Value, s: &str) -> Option<String> {
         Some((i, _)) => format!("{} {}", label("ref.milestone")?, i + 1),
         None => return None,
     };
-    let persons = plan["household"]["persons"].as_array();
-    let birth = |id: Option<&str>| {
-        persons
-            .into_iter()
-            .flatten()
-            .find(|p| id.is_none_or(|id| p["id"] == id))
-            .and_then(|p| month(p["birth"].as_str()?))
-    };
-    let at = found.and_then(|(_, m)| match m["kind"].as_str() {
-        Some("date") => month(m["date"].as_str()?),
-        Some("age") => Some(birth(m["person"].as_str())? + (m["years"].as_f64()? * 12.0).round() as i64),
-        _ => None,
-    });
-    Some(match at.zip(birth(None)) {
+    let at = found.and_then(|(_, m)| milestone_month(plan, m));
+    Some(match at.zip(birth(plan, None)) {
         Some((at, b)) => sentence(
             language,
             "ai.milestone",
@@ -414,7 +456,7 @@ fn trim_to(x: f64, places: usize) -> String {
 /// `plan` gives the milestones and properties a value may refer to (#350/AK3).
 pub fn change_text(language: &str, plan: &Value, path: &str, old: &Value, new: &Value) -> String {
     let u = unit(path);
-    let name = field_label(language, path).unwrap_or_else(|| path.to_string());
+    let name = plan_field_label(language, plan, path).unwrap_or_else(|| path.to_string());
     format!(
         "{name}: {} → {}",
         shown(language, plan, path, old, u),
@@ -427,7 +469,7 @@ pub fn change_text(language: &str, plan: &Value, path: &str, old: &Value, new: &
 /// `plan` gives the milestones and properties a value may refer to (#350/AK1).
 pub fn setting_text(language: &str, plan: &Value, path: &str, value: &Value) -> String {
     let path = path.split('@').next().unwrap_or(path);
-    let name = field_label(language, path).unwrap_or_else(|| path.to_string());
+    let name = plan_field_label(language, plan, path).unwrap_or_else(|| path.to_string());
     format!("{name}: {}", shown(language, plan, path, value, unit(path)))
 }
 
@@ -442,10 +484,10 @@ fn sentence(language: &str, key: &str, values: &[(&str, &str)]) -> String {
 
 /// The labels of the fields of the app named in `instead` of a field the app does not show (#333/AK1), joined with
 /// «, »; the text itself if it names none.
-fn instead_labels(language: &str, instead: &str) -> String {
+fn instead_labels(language: &str, plan: &Value, instead: &str) -> String {
     let mut out: Vec<String> = vec![];
     for word in instead.split([' ', ',', '(', ')']).filter(|w| w.contains('.')) {
-        if let Some(label) = field_label(language, word).filter(|l| !out.contains(l)) {
+        if let Some(label) = plan_field_label(language, plan, word).filter(|l| !out.contains(l)) {
             out.push(label);
         }
     }
@@ -481,8 +523,14 @@ pub fn variant_setting_text(
         (None, Some(instead)) => sentence(
             language,
             "ai.setting_instead",
-            &[("setting", &setting), ("instead", &instead_labels(language, instead))],
+            &[
+                ("setting", &setting),
+                ("instead", &instead_labels(language, plan, instead)),
+            ],
         ),
         (None, None) => sentence(language, "ai.setting_program", &[("setting", &setting)]),
     }
 }
+
+#[cfg(test)]
+mod tests;

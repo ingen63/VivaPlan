@@ -636,3 +636,38 @@ fn issue_302_ak4_error_names_the_way_out_without_folders() {
     assert_eq!(a["saved"], "Meine Pension.vplan");
     assert_eq!(files(&home.join("plans")), ["Meine Pension.vplan"]);
 }
+
+/// #433/AK1: plan_set, plan_changes, plan_apply and the settings of evaluate name the balances at the simulation start
+/// with the start of the plan (MM.YYYY) instead of `{startTxt}`.
+#[test]
+fn issue_433_ak1_change_texts_name_the_simulation_start() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (mut s, _) = opened(tmp.path(), "plan.vplan");
+    let a = ok(set(&mut s, json!([{ "path": "pension.pk.capital", "value": 500_000 }])));
+    let expected = "Altersguthaben per Simulationsstart (03.2026): 1'000'000 → 500'000";
+    assert_eq!(a["changes"][0]["text"], json!(expected));
+    // plan_changes lists paths and values without texts
+    let c = ok(call(&mut s, "plan_changes", &json!({ "plan": "p1" })));
+    assert_eq!(c["changes"][0]["path"], "pension.pk.capital");
+    let result = json!({
+        "status": "done",
+        "set": {},
+        "result": { "ranking": [ { "rank": 1, "settings": [
+            { "path": "pillar3a.0.balance", "value": 20_000 },
+            { "path": "realestate.properties.0.worth", "value": 1_500_000 },
+        ] } ] },
+    });
+    let id = s.add_result("p1", "evaluate", result);
+    let a = ok(call(&mut s, "plan_apply", &json!({ "result": id })));
+    let texts = a["changes"].to_string();
+    assert!(texts.contains("Guthaben per Simulationsstart (03.2026): "), "{texts}");
+    assert!(texts.contains("Marktwert per Simulationsstart (03.2026): "), "{texts}");
+    let plan = s.plan("p1").unwrap().plan.clone();
+    let mut variant = json!({ "settings": [{ "path": "pension.pk.capital", "value": 600_000 }] });
+    name_variant("de", &plan, &json!({}), &mut variant, false);
+    assert_eq!(
+        variant["settings"][0]["text"],
+        json!("Altersguthaben per Simulationsstart (03.2026): 600'000")
+    );
+    assert!(!format!("{a}{c}{variant}").contains("{startTxt}"));
+}
