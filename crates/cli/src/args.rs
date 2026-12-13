@@ -78,3 +78,23 @@ pub(crate) fn chf(v: f64) -> String {
         out
     }
 }
+
+/// #442: English ordinal number («1st», «2nd», «3rd», «5th», «11th», «21st»).
+pub(crate) fn ordinal(n: u64) -> String {
+    let suffix = match (n % 10, n % 100) {
+        (_, 11..=13) => "th",
+        (1, _) => "st",
+        (2, _) => "nd",
+        (3, _) => "rd",
+        _ => "th",
+    };
+    format!("{n}{suffix}")
+}
+
+/// #442: Count with the English noun in singular or plural («1 path», «2 paths»).
+pub(crate) fn count(n: u64, singular: &str, plural: &str) -> String {
+    format!("{n} {}", if n == 1 { singular } else { plural })
+}
+
+#[cfg(test)]
+mod tests;

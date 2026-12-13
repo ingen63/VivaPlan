@@ -10,7 +10,7 @@ use engine::sim::{SimResult, Simulator};
 use super::bench::rayon_threads;
 use super::validate::print_issues;
 use crate::data::Project;
-use crate::{chf, json_out, opt, print_json, project, JsonOut, R};
+use crate::{chf, count, json_out, opt, ordinal, print_json, project, JsonOut, R};
 
 /// #214: The metrics given with `--metric` (JSON; each a metric or a list of metrics).
 fn metric_args(args: &[String]) -> Result<Vec<serde_json::Value>, String> {
@@ -114,7 +114,11 @@ fn run_paths(plan: &Plan, sim: &Simulator, paths: &Paths, json: &JsonOut) -> R {
     let results = batch::run_paths(sim, paths);
     let dt = t1.elapsed();
     let s = batch::summarize(&results);
-    println!("{} runs ({})", s.runs, plan.returns.source_label());
+    println!(
+        "{} ({})",
+        count(s.runs as u64, "run", "runs"),
+        plan.returns.source_label()
+    );
     println!(
         "Wealth lasts until the end in {:.1} % of the runs",
         s.success_rate * 100.0
@@ -124,8 +128,8 @@ fn run_paths(plan: &Plan, sim: &Simulator, paths: &Paths, json: &JsonOut) -> R {
     }
     if s.unaffordable_renewal_runs > 0 {
         println!(
-            "Unaffordable mortgage renewed in full (never sell) in {} runs ({:.1} %)",
-            s.unaffordable_renewal_runs,
+            "Unaffordable mortgage renewed in full (never sell) in {} ({:.1} %)",
+            count(s.unaffordable_renewal_runs as u64, "run", "runs"),
             s.unaffordable_renewal_runs as f64 / s.runs as f64 * 100.0
         );
     }
@@ -134,14 +138,14 @@ fn run_paths(plan: &Plan, sim: &Simulator, paths: &Paths, json: &JsonOut) -> R {
         let name = if p.percent == 0 {
             "Worst run".to_string()
         } else {
-            format!("{:>3}th percentile", p.percent)
+            format!("{:>5} percentile", ordinal(u64::from(p.percent)))
         };
         println!("  {name:<18} {:>15}  {}", chf(p.end_total), p.label);
     }
     println!(
-        "\nComputing time: {:.1} ms for {} runs ({:.1} µs per run, {} cores)",
+        "\nComputing time: {:.1} ms for {} ({:.1} µs per run, {} cores)",
         dt.as_secs_f64() * 1e3,
-        s.runs,
+        count(s.runs as u64, "run", "runs"),
         dt.as_secs_f64() * 1e6 / s.runs as f64,
         rayon_threads()
     );

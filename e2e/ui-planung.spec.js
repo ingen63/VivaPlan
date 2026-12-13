@@ -361,10 +361,10 @@ test.describe("Pillar 3a in tranches (#300)", () => {
     expect(await page.evaluate(() => state.pillar3a[0].tranches)).toEqual({ enabled: true, fromAge: 63, count: 3 });
     // AK2/AK7: 120'000 in 3 tranches of 40'000 in June 2043, 2044 and 2045; the payout row is not used
     const preview = () => page.evaluate(() => (lastSim?.p3a || []).map(e => `${ymShow(i2ym(e.m))} ${e.text}`).join("\n"));
-    await expect.poll(preview).toContain("06.2043 Säule 3a: Tranche 1 von 3 40000 CHF, Steuer");
+    await expect.poll(preview).toContain("06.2043 Säule 3a: Tranche 1 von 3 40'000 CHF, Steuer");
     await page.evaluate(() => renderSection());
-    await expect(page.locator("#main")).toContainText("Vorschau 06.2043: Säule 3a: Tranche 1 von 3 40000 CHF, Steuer");
-    await expect(page.locator("#main")).toContainText("Vorschau 06.2045: Säule 3a: Tranche 3 von 3 40000 CHF, Steuer");
+    await expect(page.locator("#main")).toContainText("Vorschau 06.2043: Säule 3a: Tranche 1 von 3 40'000 CHF, Steuer");
+    await expect(page.locator("#main")).toContainText("Vorschau 06.2045: Säule 3a: Tranche 3 von 3 40'000 CHF, Steuer");
     await expect(page.locator("#main")).not.toContainText("Vorschau 06.2041");
     // AK4: 4 tranches from 63 end at 66, after the AHV start
     await field(page, "pillar3a.0.tranches.count").fill("4");
@@ -397,7 +397,7 @@ test.describe("Pillar 3a: early withdrawal for home ownership (#301)", () => {
     await expect(sel).toHaveValue("home");
     await expect(page.locator("#main")).toContainText("«Wohneigentum (Vorbezug)» und «Hypothek zurückzahlen» sind auch früher möglich");
     const preview = () => page.evaluate(() => (lastSim?.p3a || []).map(e => `${ymShow(i2ym(e.m))} ${e.text}`).join("\n"));
-    await expect.poll(preview).toContain("06.2032 Säule 3a: Auszahlung 30000 CHF");
+    await expect.poll(preview).toContain("06.2032 Säule 3a: Auszahlung 30'000 CHF");
     await expect(errs(page)).toHaveCount(0);
     // AK2: «Ins freie Vermögen» before the limit stays an error
     await sel.selectOption("wealth");
@@ -414,8 +414,8 @@ test.describe("Pillar 3a: early withdrawal for home ownership (#301)", () => {
     await page.locator('input[data-path="pillar3a.0.tranches.enabled"]').check();
     await expect(page.locator('#main [data-p3a="locked"]')).toContainText("Vorbezüge für Wohneigentum vor dem 06.2040 gelten auch mit Tranchen");
     const preview = () => page.evaluate(() => (lastSim?.p3a || []).map(e => `${ymShow(i2ym(e.m))} ${e.text}`).join("\n"));
-    await expect.poll(preview).toContain("06.2032 Säule 3a: Auszahlung 30000 CHF");
-    await expect.poll(preview).toContain("06.2040 Säule 3a: Tranche 1 von 6 15000 CHF");
+    await expect.poll(preview).toContain("06.2032 Säule 3a: Auszahlung 30'000 CHF");
+    await expect.poll(preview).toContain("06.2040 Säule 3a: Tranche 1 von 6 15'000 CHF");
     await noErrors(page, errors);
   });
 });

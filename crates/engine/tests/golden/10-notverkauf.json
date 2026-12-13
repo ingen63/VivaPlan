@@ -14,12 +14,12 @@
       {
         "kind": "pillar3aPayout",
         "month": "2030-01",
-        "text": "Pillar 3a: Payout of the remainder at the end of the pillar 3a 40033 CHF, tax 112 CHF, to mortgage 0 CHF"
+        "text": "Pillar 3a: Payout of the remainder at the end of the pillar 3a 40'033 CHF, tax 112 CHF, to mortgage 0 CHF"
       },
       {
         "kind": "emergencySale",
         "month": "2030-10",
-        "text": "Emergency sale Haus: value 1007491 CHF, mortgage 500000 CHF, property gains tax 0 CHF; trigger: Emergency sale threshold of 3 months undercut: liquid wealth of 11737 CHF covers only 1.9 months of uncovered spending (6027 CHF / month)"
+        "text": "Emergency sale Haus: value 1'007'491 CHF, mortgage 500'000 CHF, property gains tax 0 CHF; trigger: Emergency sale threshold of 3 months undercut: liquid wealth of 11'737 CHF covers only 1.9 months of uncovered spending (6'027 CHF / month)"
       }
     ],
     "label": "Fixed returns",
@@ -33,7 +33,7 @@
         "note": "Withdrawal strategy applied (no subsequent purchase)",
         "proceeds": 1007490.6638441911,
         "property": "Haus",
-        "reason": "Emergency sale threshold of 3 months undercut: liquid wealth of 11737 CHF covers only 1.9 months of uncovered spending (6027 CHF / month)"
+        "reason": "Emergency sale threshold of 3 months undercut: liquid wealth of 11'737 CHF covers only 1.9 months of uncovered spending (6'027 CHF / month)"
       }
     ],
     "recordSums": {

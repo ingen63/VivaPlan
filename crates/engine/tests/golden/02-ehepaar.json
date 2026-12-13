@@ -20,17 +20,17 @@
       {
         "kind": "retirement",
         "month": "2030-01",
-        "text": "Pension fund payout (person 2): lump sum 105000 CHF (tax 772 CHF), pension 1021 CHF / month"
+        "text": "Pension fund payout (person 2): lump sum 105'000 CHF (tax 772 CHF), pension 1'021 CHF / month"
       },
       {
         "kind": "ahvStart",
         "month": "2030-01",
-        "text": "AHV pension (person 1) 2400 CHF / month"
+        "text": "AHV pension (person 1) 2'400 CHF / month"
       },
       {
         "kind": "ahvStart",
         "month": "2032-06",
-        "text": "AHV pension (person 2) 1640 CHF / month"
+        "text": "AHV pension (person 2) 1'640 CHF / month"
       }
     ],
     "label": "Fixed returns",

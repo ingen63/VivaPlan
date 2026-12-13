@@ -71,7 +71,7 @@ fn issue_52_ak3_payout_plan_and_rest_at_ahv() {
     );
     assert!(
         p[2].1
-            .contains("Payout of the remainder at the end of the pillar 3a 20000 CHF"),
+            .contains("Payout of the remainder at the end of the pillar 3a 20'000 CHF"),
         "{}",
         p[2].1
     );
@@ -112,11 +112,12 @@ fn issue_52_ak5_amount_larger_than_balance() {
     let p = payouts(&r);
     assert!(
         p.iter()
-            .any(|x| x.0 == ym(2041, 6) && x.1.contains("planned 50000 CHF, the balance only covers 30000 CHF")),
+            .any(|x| x.0 == ym(2041, 6) && x.1.contains("planned 50'000 CHF, the balance only covers 30'000 CHF")),
         "{p:?}"
     );
     assert!(
-        p.iter().any(|x| x.0 == ym(2041, 6) && x.1.contains("Payout 30000 CHF")),
+        p.iter()
+            .any(|x| x.0 == ym(2041, 6) && x.1.contains("Payout 30'000 CHF")),
         "{p:?}"
     );
     assert!(!p.iter().any(|x| x.0 == ym(2045, 1)), "kein Rest mehr");
@@ -187,7 +188,7 @@ fn issue_52_ak9_contributions_end_before_ahv() {
     // 5 years × 1'200 are paid out at the AHV payout
     assert!(payouts(&r)
         .iter()
-        .any(|x| x.0 == ym(2045, 1) && x.1.contains("6000 CHF")));
+        .any(|x| x.0 == ym(2045, 1) && x.1.contains("6'000 CHF")));
 }
 
 /// #52: The contribution belongs to the net need of the 3-bucket strategy.
@@ -238,7 +239,7 @@ fn issue_50_ak1_to_ak3_indirect_until_ahv_then_direct() {
     TOL.close(rec(&r, 2047, 12).pillar3a, 0.0, "3a bleibt leer");
     assert!(payouts(&r)
         .iter()
-        .any(|x| x.0 == ym(2045, 1) && x.1.contains("15000 CHF")));
+        .any(|x| x.0 == ym(2045, 1) && x.1.contains("15'000 CHF")));
 }
 
 /// #162/AK1: Indirect amortization into pillar 3a stays in wealth: the change in wealth of every month matches the
@@ -300,7 +301,7 @@ fn issue_50_switch_to_direct_is_an_event() {
         switches(&r),
         vec![(
             ym(2045, 1),
-            "Amortization of mortgage Haus from the end of the pillar 3a directly instead of via pillar 3a: 3000 CHF per year".to_string()
+            "Amortization of mortgage Haus from the end of the pillar 3a directly instead of via pillar 3a: 3'000 CHF per year".to_string()
         )]
     );
     // Renewal from the AHV payout (indirect before): also a switch.
@@ -315,7 +316,7 @@ fn issue_50_switch_to_direct_is_an_event() {
     v["pension"]["ahv"]["monthly"] = json!(5000);
     let r = run(&v);
     assert_eq!(switches(&r).iter().map(|x| x.0).collect::<Vec<_>>(), vec![ym(2045, 1)]);
-    assert!(switches(&r)[0].1.contains("4000 CHF per year"), "{:?}", switches(&r));
+    assert!(switches(&r)[0].1.contains("4'000 CHF per year"), "{:?}", switches(&r));
     // No switch: direct from the beginning, indirect only from the AHV payout (AK4) or start after the AHV payout.
     v["realestate"]["properties"][0] = house(
         json!([{ "type": "fixed", "term": 20, "rate": 0, "amort": 750, "amortMode": "direct" }]),
@@ -344,7 +345,7 @@ fn issue_52_payout_repays_the_indirect_tranche() {
     let r = run(&v);
     // Remainder at the AHV payout: 10'000 + 20 × 750 = 25'000 to the mortgage
     TOL.close(rec(&r, 2045, 1).property_equity, 425_000.0, "repayment");
-    assert!(payouts(&r).iter().any(|x| x.1.contains("to mortgage 25000 CHF")));
+    assert!(payouts(&r).iter().any(|x| x.1.contains("to mortgage 25'000 CHF")));
 }
 
 /// #52/AK13: An old pillar 3a on the mortgage is taken over when computing as when loading.
@@ -368,7 +369,7 @@ fn issue_52_ak13_legacy_pillar3a_of_a_mortgage() {
     // Afterwards indirect again until the AHV payout, remainder 2045-01: 10 quarters × 750
     assert!(payouts(&r)
         .iter()
-        .any(|x| x.0 == ym(2045, 1) && x.1.contains("7500 CHF")));
+        .any(|x| x.0 == ym(2045, 1) && x.1.contains("7'500 CHF")));
 }
 
 /// #52/AK12: The pension fund contains no 3a balance; the evaluations show both separately.
@@ -521,7 +522,7 @@ fn issue_124_ak3_switch_to_direct_needs_amortization_before_and_after() {
         switches(&run(&v)),
         vec![(
             ym(2045, 1),
-            "Amortization of mortgage Haus (T1) from the end of the pillar 3a directly instead of via pillar 3a: 3000 CHF per year"
+            "Amortization of mortgage Haus (T1) from the end of the pillar 3a directly instead of via pillar 3a: 3'000 CHF per year"
                 .to_string()
         )]
     );
@@ -541,7 +542,7 @@ fn issue_124_ak2_planned_payout_in_the_ahv_month_and_exact_amount() {
         vec![ym(2041, 1), ym(2045, 1), ym(2045, 1)],
         "{p:?}"
     );
-    assert!(p[1].1.contains("50000 CHF") && p[2].1.contains("50000 CHF"), "{p:?}");
+    assert!(p[1].1.contains("50'000 CHF") && p[2].1.contains("50'000 CHF"), "{p:?}");
     assert!(!p.iter().any(|x| x.1.contains("only covers")), "{p:?}");
 
     v["pillar3a"] = json!([{ "person": "A", "balance": 50_000, "rate": 0, "payouts": [
@@ -720,7 +721,7 @@ fn issue_373_ak1_amortization_and_repayment_use_the_same_account() {
         "Rückzahlung an die Tranche",
     );
     assert!(
-        payouts(&r).iter().any(|x| x.1.contains("to mortgage 25000 CHF")),
+        payouts(&r).iter().any(|x| x.1.contains("to mortgage 25'000 CHF")),
         "{:?}",
         payouts(&r)
     );
@@ -753,7 +754,7 @@ fn issue_373_ak1_amortization_and_repayment_use_the_same_account() {
         "Rückzahlung an die Tranche (Kauf)",
     );
     assert!(
-        payouts(&r).iter().any(|x| x.1.contains("to mortgage 22000 CHF")),
+        payouts(&r).iter().any(|x| x.1.contains("to mortgage 22'000 CHF")),
         "{:?}",
         payouts(&r)
     );

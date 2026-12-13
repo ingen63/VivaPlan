@@ -9,12 +9,12 @@
       {
         "kind": "retirement",
         "month": "2030-01",
-        "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 4350 CHF / month"
+        "text": "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 4'350 CHF / month"
       },
       {
         "kind": "ahvStart",
         "month": "2030-01",
-        "text": "AHV pension 2300 CHF / month"
+        "text": "AHV pension 2'300 CHF / month"
       }
     ],
     "label": "Fixed returns",

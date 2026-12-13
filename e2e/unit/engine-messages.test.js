@@ -63,3 +63,26 @@ test("#232/AK5: earned income in messages per year, also inside a nested message
   assert.equal(m.params.amount, 2500);
   assert.equal(u.incomeYearly(null), null);
 });
+
+// #442/AK5: every message in the four languages, rendered with invented amounts in CHF, writes amounts of four or more
+// digits with the thousands separator ' (never «2116961 CHF»); AK1: the amounts of the events appear as «2'116'961».
+test("#442/AK1, AK5: amounts before CHF with thousands separator in all four languages", () => {
+  const tables = { de, en, fr: require("../../crates/app/ui/i18n/fr.json"), it: require("../../crates/app/ui/i18n/it.json") };
+  const amount = (v, format) => (format === "ym" ? "2031-07" : /^pct/.test(format) ? 0.0371 : 2116961.4);
+  for (const [lang, table] of Object.entries(tables)) {
+    let withChf = 0;
+    for (const e of examples) {
+      const template = table[`engine.${e.code}`];
+      assert.ok(template !== undefined, `${lang}: ${e.code}`);
+      const params = {};
+      for (const [, k, f] of template.matchAll(/\{(\w+)(?::(\w+))?\}/g)) {
+        params[k] = k === "currency" ? "CHF" : f ? amount(e.params[k], f) : (e.params[k] ?? "Haus");
+      }
+      const text = u.engineText({ code: e.code, params, text: "" }, lookup(table));
+      if (text.includes(" CHF")) withChf++;
+      assert.doesNotMatch(text, /\d{4,} CHF/, `${lang}: ${e.code}: ${text}`);
+      if (e.code.startsWith("event_") && /\{amount:\w+\} \{currency\}/.test(template)) assert.match(text, /2'116'961 CHF/, `${lang}: ${e.code}`);
+    }
+    assert.ok(withChf > 30, `${lang}: ${withChf}`);
+  }
+});

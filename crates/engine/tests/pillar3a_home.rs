@@ -101,11 +101,11 @@ fn issue_301_ak1_home_goes_into_wealth() {
     );
     let p = payouts(&r);
     assert_eq!(p[0].0, ym(2032, 6), "{p:?}");
-    assert!(p[0].1.contains("30000 CHF"), "{}", p[0].1);
+    assert!(p[0].1.contains("30'000 CHF"), "{}", p[0].1);
     // The remainder 70'000 at the AHV payout as before.
     TOL.close(rec(&r, 2045, 1).pillar3a, 0.0, "remainder at the AHV payout");
     assert!(
-        p.iter().any(|x| x.0 == ym(2045, 1) && x.1.contains("70000 CHF")),
+        p.iter().any(|x| x.0 == ym(2045, 1) && x.1.contains("70'000 CHF")),
         "{p:?}"
     );
 }
@@ -140,7 +140,7 @@ fn issue_301_ak3_ak6_whole_balance_and_contributions_afterwards() {
     let r = run(&v);
     // June 2032: 100'000 + 30 × 500 contributions (January 2030 to June 2032) = 115'000.
     TOL.close(rec(&r, 2032, 6).pillar3a, 0.0, "whole balance");
-    assert!(payouts(&r)[0].1.contains("115000 CHF"), "{:?}", payouts(&r));
+    assert!(payouts(&r)[0].1.contains("115'000 CHF"), "{:?}", payouts(&r));
     TOL.close(rec(&r, 2032, 12).pillar3a, 3_000.0, "contributions afterwards");
 }
 
@@ -211,7 +211,7 @@ fn issue_301_ak6_capital_tax_added_to_other_lump_sums() {
     v["taxes"]["capital"] = json!([[0, 0.0], [200_000, 0.10]]);
     let r = run(&v);
     TOL.close(rec(&r, 2032, 6).tax_capital, 5_000.0, "lump-sum tax alone");
-    assert!(payouts(&r)[0].1.contains("tax 5000 CHF"), "{:?}", payouts(&r));
+    assert!(payouts(&r)[0].1.contains("tax 5'000 CHF"), "{:?}", payouts(&r));
     v["milestones"][1]["years"] = json!(58);
     v["pillar3a"][0]["payouts"] = json!([home("2038-06", Some(100_000.0))]);
     v["pension"]["pk"] = json!({ "capital": 100_000, "at": "retire", "lumpsum": 1, "conversion": 0 });
@@ -245,7 +245,7 @@ fn issue_301_early_withdrawal_with_tranches() {
         ],
         "{p:?}"
     );
-    assert!(p[1..].iter().all(|x| x.1.contains("14000 CHF")), "{p:?}");
+    assert!(p[1..].iter().all(|x| x.1.contains("14'000 CHF")), "{p:?}");
     // The early withdrawal is checked with tranches too (AK5).
     v["realestate"] = json!({ "properties": [] });
     assert_eq!(errors(&v).len(), 1, "{:?}", errors(&v));

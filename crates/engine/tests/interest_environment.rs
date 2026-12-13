@@ -77,7 +77,7 @@ fn issue_307_ak3_ak4_fixed_rate_from_the_interest_environment_at_renewal() {
     assert!((renewal_rate(&r) - 0.042).abs() < 1e-12, "{}", renewal_rate(&r));
     assert_eq!(
         renewal_text(&r),
-        "New mortgage period Haus: 4.20 % (10-year Swiss Confederation bonds 3.00 % + margin 1.20 %), 400000 CHF"
+        "New mortgage period Haus: 4.20 % (10-year Swiss Confederation bonds 3.00 % + margin 1.20 %), 400'000 CHF"
     );
     // Interest, paid at the end of the quarter: 400'000 × 1 % / 4 = 1'000 in 2030, 400'000 × 4.2 % / 4 = 4'200 from 2031
     let housing = |y: i32, m: u32| {
@@ -110,7 +110,7 @@ fn issue_307_ak4_events_name_the_origin_of_the_rate() {
     ));
     assert_eq!(
         renewal_text(&r),
-        "New mortgage period Haus: 1.50 % (SARON 0.50 % + margin 1.00 %), 400000 CHF"
+        "New mortgage period Haus: 1.50 % (SARON 0.50 % + margin 1.00 %), 400'000 CHF"
     );
     let r = run(&plan(
         json!({ "type": "fixed", "term": 1, "rate": 0.02 }),
@@ -119,7 +119,7 @@ fn issue_307_ak4_events_name_the_origin_of_the_rate() {
     ));
     assert_eq!(
         renewal_text(&r),
-        "New mortgage period Haus: 2.00 % (fixed rate), 400000 CHF"
+        "New mortgage period Haus: 2.00 % (fixed rate), 400'000 CHF"
     );
 }
 

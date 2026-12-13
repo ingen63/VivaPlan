@@ -236,6 +236,7 @@ test("#143/AK2: taxes are shown rounded to 100 francs, the values stay exact", (
   assert.deepEqual(r.params, { ...m.params, tax: 18_800 });
   assert.equal(m.params.tax, 18_765.43);
   const en = require("../../crates/app/ui/i18n/en.json");
-  assert.equal(u.engineText(r, k => en[k]), "Pension fund payout: lump sum 250123 CHF (tax 18800 CHF), pension 1234 CHF / month");
+  // #442: amounts with thousands separator, rounded half away from zero like `int` (1'234.5 → 1'235)
+  assert.equal(u.engineText(r, k => en[k]), "Pension fund payout: lump sum 250'123 CHF (tax 18'800 CHF), pension 1'235 CHF / month");
   for (const x of [null, "text", { code: "cancelled", params: {} }, { code: "x", params: { tax: "n/a" } }]) assert.equal(u.taxRounded(x), x);
 });

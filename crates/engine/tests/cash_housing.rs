@@ -127,7 +127,7 @@ fn issue_53_ak7_upgrade_keeps_the_result() {
         out.notes
             .iter()
             .any(|n| n
-                .contains("The housing costs at the simulation start (1500 per month) have been added to each value")),
+                .contains("The housing costs at the simulation start (1'500 per month) have been added to each value")),
         "{:?}",
         out.notes
     );

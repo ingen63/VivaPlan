@@ -113,7 +113,7 @@ erscheint eine Meldung als `{ "code", "params", "text" }`.
   Tippfehler im Code ist ein Übersetzungsfehler). Aufbau mit `msg!(code, name = wert, …)`. Platzhalter `{name}` oder
   `{name:format}`: ohne Format Text, Zahl, Liste (", ") oder verschachtelte Meldung; `int` gerundet mit `'`
   (12'500), `fix0`–`fix2` feste Nachkommastellen, `pct0`–`pct2` Anteil × 100, `ym` Monat als MM.JJJJ, `lines` Liste
-  zeilenweise. Geldbeträge der Ereignisse sind Zahlen mit `{x:fix0} {currency}` (Parameter `currency`). Parameter
+  zeilenweise. Geldbeträge der Ereignisse sind Zahlen mit `{x:int} {currency}` (Parameter `currency`; Tausendertrennung `'`, #442). Parameter
   sind `message::Arg` (Zahl, Text, Liste, Meldung), keine JSON-Maps: Läufe mit vielen Pfaden erzeugen viele
   Ereignisse; der Text entsteht erst bei Gebrauch, und `batch::run_all`/`run_paths`/`run_with_bands` behalten nur
   Zusammenfassung und Bezeichnung (`summary_only`), damit die Ereignislisten parallel freigegeben werden.

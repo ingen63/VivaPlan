@@ -1305,3 +1305,61 @@ fn issue_435_ak1_validate_rejects_start_outside_the_series() {
         .collect();
     assert!(fields.contains(&serde_json::json!("returns.startDate")), "{v}");
 }
+
+/// Line with a number of four or more digits without thousands separator right before « CHF», if any (#442).
+fn bare_amount_before_chf(text: &str) -> Option<&str> {
+    text.lines().find(|l| {
+        l.match_indices(" CHF")
+            .any(|(i, _)| l[..i].chars().rev().take_while(char::is_ascii_digit).count() >= 4)
+    })
+}
+
+/// #442/AK1, AK2: `vivaplan run --events` writes the amounts of the events with thousands separator (2'116'961 CHF);
+/// months stay MM.YYYY.
+#[test]
+fn issue_442_ak1_run_events_amounts_with_separator() {
+    let (_tmp, d) = tmp("442-events");
+    let p = plan_file(&d, "fixed", |_| {});
+    let o = run(&["run", &p, "--events"]);
+    let t = text(&o);
+    assert!(o.status.success(), "{t}");
+    let events = t.split("Events:").nth(1).expect("events");
+    assert_eq!(bare_amount_before_chf(events), None, "{events}");
+    let grouped = events
+        .lines()
+        .filter(|l| {
+            l.contains(" CHF")
+                && l.split(" CHF")
+                    .any(|s| s.rsplit(' ').next().unwrap_or("").contains('\''))
+        })
+        .count();
+    assert!(grouped >= 3, "{events}");
+    // AK2: the month of each event stays MM.YYYY, the age without separator
+    for l in events.lines().filter(|l| l.contains("(age ")) {
+        let month = l.trim_start().split(' ').next().unwrap();
+        assert!(
+            month.len() == 7 && month.as_bytes()[2] == b'.' && !month.contains('\''),
+            "{l}"
+        );
+    }
+}
+
+/// #442/AK3: `vivaplan run` with many paths names the percentiles with English ordinal numbers.
+#[test]
+fn issue_442_ak3_run_percentiles_with_ordinals() {
+    let (_tmp, d) = tmp("442-percentiles");
+    let p = plan_file(&d, "bootstrap", |_| {});
+    let o = run(&["run", &p]);
+    let t = text(&o);
+    assert!(o.status.success(), "{t}");
+    for want in [
+        "  1st percentile",
+        "  5th percentile",
+        " 50th percentile",
+        " 99th percentile",
+        "200 runs",
+    ] {
+        assert!(t.contains(want), "{want}: {t}");
+    }
+    assert!(!t.contains("1th") && !t.contains(" 1 runs"), "{t}");
+}

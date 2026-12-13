@@ -933,7 +933,7 @@ fn issue_191_ak3_payout_at_63_reduces_the_pension_by_13_6_percent_for_good() {
     close(month(&res, 2035, 11).ahv, 2_177.0, "November 2035");
     let start = res.events.iter().find(|e| e.kind == EventKind::AhvStart).unwrap();
     assert_eq!(start.month, YearMonth::new(2028, 1));
-    assert!(start.text.contains("2177"), "{}", start.text);
+    assert!(start.text.contains("2'177"), "{}", start.text);
 }
 
 /// #191/AK4: Payout 15 months before 65 (63 years 9 months): reduction 8.5 %; 2'000 → 1'830.00.

@@ -393,7 +393,7 @@ fn renewal_cases_affordable_lump_sum_and_two_emergency_sales() {
     assert!(b
         .events
         .iter()
-        .any(|e| e.text.starts_with("New mortgage period") && e.text.contains("320000")));
+        .any(|e| e.text.starts_with("New mortgage period") && e.text.contains("320'000")));
     assert!(!b.events.iter().any(|e| e.kind == EventKind::EmergencySale));
 
     // 3. The lump sum would bring wealth below 0: income 2'000 → payment 400'000, wealth 10'000
@@ -511,7 +511,7 @@ fn renewal_reduces_only_the_unaffordable_part() {
         .iter()
         .find(|e| e.text.contains("One-off mortgage repayment"))
         .expect("One-off mortgage repayment");
-    assert!(ev.text.contains("80000 CHF"), "{}", ev.text);
+    assert!(ev.text.contains("80'000 CHF"), "{}", ev.text);
     assert!(
         (debt_in(&res, 2031, 1) - 320_000.0).abs() < 1.0,
         "{}",

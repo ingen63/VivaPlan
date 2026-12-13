@@ -179,3 +179,70 @@ fn issue_402_ak1_table_in_own_file_and_message_short() {
     let lines = code_lines(message);
     assert!(lines <= 500, "message.rs has {lines} lines of code");
 }
+
+/// Position of a number of four or more digits without thousands separator right before « CHF», if any (#442).
+fn bare_amount_before_chf(text: &str) -> Option<usize> {
+    text.match_indices(" CHF").map(|(i, _)| i).find(|&i| {
+        let digits = text[..i].chars().rev().take_while(char::is_ascii_digit).count();
+        digits >= 4
+    })
+}
+
+/// #442/AK5: every message of the engine, rendered with invented amounts in CHF, writes amounts of four or more digits
+/// with the thousands separator ', never «2116961 CHF».
+#[test]
+fn issue_442_ak5_no_amount_without_separator_before_chf() {
+    let mut checked = 0;
+    for &c in Code::ALL {
+        let mut params: Params = vec![];
+        for (name, format) in placeholders(c.template()) {
+            let v = match (name, format) {
+                ("currency", _) => arg("CHF"),
+                (_, "int" | "fix0" | "fix1" | "fix2") => arg(&2116961.4),
+                (_, "pct0" | "pct1" | "pct2") => arg(&0.0371),
+                (_, "ym") => arg("2031-07"),
+                _ => arg("Haus"),
+            };
+            params.push((name, v));
+        }
+        let text = Message::new(c, params).text().to_string();
+        if text.contains(" CHF") {
+            checked += 1;
+        }
+        assert_eq!(bare_amount_before_chf(&text), None, "{}: {text}", c.as_str());
+    }
+    assert!(checked > 30, "{checked}");
+    assert_eq!(bare_amount_before_chf("Sale: 2116961 CHF"), Some(13));
+    assert_eq!(bare_amount_before_chf("Sale: 2'116'961 CHF, 422 CHF"), None);
+}
+
+/// #442/AK1, AK2: amounts of an event with thousands separator; months, the number of months and shares stay without.
+#[test]
+fn issue_442_ak2_only_amounts_get_the_separator() {
+    let reason = msg!(
+        reason_emergency_reserve,
+        months = 1200,
+        liquid = 2116961.4,
+        available = 1234.5,
+        gap = 4000.0,
+        currency = "CHF"
+    );
+    assert_eq!(
+        reason.text(),
+        "Emergency sale threshold of 1200 months undercut: liquid wealth of 2'116'961 CHF covers only 1234.5 months \
+         of uncovered spending (4'000 CHF / month)"
+    );
+    let period = msg!(
+        event_mortgage_period,
+        name = "Haus",
+        tranche = "",
+        rate = 0.02,
+        origin = "fixed rate",
+        amount = 1200000.0,
+        currency = "CHF"
+    );
+    assert_eq!(
+        period.text(),
+        "New mortgage period Haus: 2.00 % (fixed rate), 1'200'000 CHF"
+    );
+}

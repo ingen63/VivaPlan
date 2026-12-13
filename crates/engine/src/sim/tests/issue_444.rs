@@ -87,11 +87,11 @@ fn issue_444_ak2_assets_show_the_amounts() {
     assert_eq!(ret[0].text.code(), "event_pk_payout");
     assert_eq!(
         ret[0].text.text(),
-        "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 1000 CHF / month"
+        "Pension fund payout: lump sum 0 CHF (tax 0 CHF), pension 1'000 CHF / month"
     );
     let r = run(&plan(200_000.0, 0.5));
     assert_eq!(
         retirements(&r)[0].text.text(),
-        "Pension fund payout: lump sum 100000 CHF (tax 10000 CHF), pension 500 CHF / month"
+        "Pension fund payout: lump sum 100'000 CHF (tax 10'000 CHF), pension 500 CHF / month"
     );
 }

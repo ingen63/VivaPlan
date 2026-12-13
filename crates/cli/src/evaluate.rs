@@ -4,7 +4,7 @@ use std::path::Path;
 
 use engine::experiment::{self, EvaluateOut, Evaluation, Ranked, Status};
 
-use crate::{app_data, chf, json_out, positionals, print_json, JsonOut, R};
+use crate::{app_data, chf, count, json_out, positionals, print_json, JsonOut, R};
 
 /// A number: amounts with thousands separator, shares and small numbers with four decimals.
 fn number(v: f64) -> String {
@@ -63,25 +63,40 @@ fn print_text(out: &EvaluateOut) {
     }
     if let Some(e) = &out.estimate {
         let time = e.seconds.map(|s| format!(", about {s:.1} s")).unwrap_or_default();
-        println!("Estimate: {} variants, {} runs{time}", e.variants, chf(e.runs as f64));
+        println!(
+            "Estimate: {}, {} runs{time}",
+            count(e.variants as u64, "variant", "variants"),
+            chf(e.runs as f64)
+        );
     }
     let Some(r) = &out.result else {
         return;
     };
     let seed = |s: Option<u64>| s.map(|s| format!(", seed {s}")).unwrap_or_default();
     println!(
-        "Experiment: {} variants ({:?}), search on {} paths{}{}",
-        r.variants,
+        "Experiment: {} ({:?}), search on {}{}{}",
+        count(r.variants as u64, "variant", "variants"),
         r.method,
-        r.paths.search,
+        count(r.paths.search as u64, "path", "paths"),
         seed(r.paths.search_seed),
         if r.ranking.is_empty() {
             String::new()
         } else {
             format!(
-                ", confirmation on {} {} paths{}",
-                r.paths.confirm,
-                if r.paths.independent { "independent" } else { "the same" },
+                ", confirmation on {}{}",
+                count(
+                    r.paths.confirm as u64,
+                    if r.paths.independent {
+                        "independent path"
+                    } else {
+                        "the same path"
+                    },
+                    if r.paths.independent {
+                        "independent paths"
+                    } else {
+                        "the same paths"
+                    }
+                ),
                 seed(r.paths.confirm_seed)
             )
         }
@@ -90,7 +105,7 @@ fn print_text(out: &EvaluateOut) {
         println!("{}", ranked_text(x));
     }
     if r.omitted > 0 {
-        println!("… {} more variants not listed", r.omitted);
+        println!("… {} more not listed", count(r.omitted as u64, "variant", "variants"));
     }
     for h in &r.hints {
         println!("Hint: {h}");

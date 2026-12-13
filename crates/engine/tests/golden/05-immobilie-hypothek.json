@@ -20,32 +20,32 @@
       {
         "kind": "mortgageRenewal",
         "month": "2035-01",
-        "text": "New mortgage period Haus (Fest): 1.70 % (SARON 1.00 % + margin 0.70 %), 300000 CHF"
+        "text": "New mortgage period Haus (Fest): 1.70 % (SARON 1.00 % + margin 0.70 %), 300'000 CHF"
       },
       {
         "kind": "pillar3aPayout",
         "month": "2035-01",
-        "text": "Pillar 3a: Payout of the remainder at the end of the pillar 3a 42075 CHF, tax 124 CHF, to mortgage 0 CHF"
+        "text": "Pillar 3a: Payout of the remainder at the end of the pillar 3a 42'075 CHF, tax 124 CHF, to mortgage 0 CHF"
       },
       {
         "kind": "mortgageRepayment",
         "month": "2036-01",
-        "text": "Mortgage repayment Haus: 200000 CHF"
+        "text": "Mortgage repayment Haus: 200'000 CHF"
       },
       {
         "kind": "mortgageRenewal",
         "month": "2040-01",
-        "text": "New mortgage period Haus (Fest): 1.70 % (SARON 1.00 % + margin 0.70 %), 300000 CHF"
+        "text": "New mortgage period Haus (Fest): 1.70 % (SARON 1.00 % + margin 0.70 %), 300'000 CHF"
       },
       {
         "kind": "mortgageRenewal",
         "month": "2045-01",
-        "text": "New mortgage period Haus (Fest): 1.70 % (SARON 1.00 % + margin 0.70 %), 300000 CHF"
+        "text": "New mortgage period Haus (Fest): 1.70 % (SARON 1.00 % + margin 0.70 %), 300'000 CHF"
       },
       {
         "kind": "mortgageRenewal",
         "month": "2050-01",
-        "text": "New mortgage period Haus (Fest): 1.70 % (SARON 1.00 % + margin 0.70 %), 300000 CHF"
+        "text": "New mortgage period Haus (Fest): 1.70 % (SARON 1.00 % + margin 0.70 %), 300'000 CHF"
       }
     ],
     "label": "Fixed returns",

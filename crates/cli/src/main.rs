@@ -11,7 +11,8 @@ mod args;
 mod cmd;
 mod data;
 
-pub(crate) use args::{chf, json_out, opt, positional, positionals, print_json, JsonOut, R};
+pub(crate) use args::ordinal;
+pub(crate) use args::{chf, count, json_out, opt, positional, positionals, print_json, JsonOut, R};
 pub(crate) use data::{app_data, project, AppData};
 
 // #116: memory limit per test process (engine::test_alloc).

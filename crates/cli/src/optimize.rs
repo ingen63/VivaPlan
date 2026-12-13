@@ -3,7 +3,7 @@
 use engine::model::{Goal, Plan, PropertyMode, ReturnSource};
 use engine::optimize::{self as opt, Objective, Outcome, Request};
 
-use crate::{chf, json_out, opt as option, print_json, project, JsonOut, R};
+use crate::{chf, count, json_out, opt as option, print_json, project, JsonOut, R};
 
 fn num(args: &[String], name: &str) -> Result<Option<f64>, Box<dyn std::error::Error>> {
     option(args, &[name])
@@ -200,13 +200,16 @@ pub fn cmd_optimize(args: &[String]) -> R {
 
     if report.compare {
         println!(
-            "Comparison of strategies without optimization of “{path}”: retirement {}, {} paths (as in run)",
-            report.retire, report.check_paths
+            "Comparison of strategies without optimization of “{path}”: retirement {}, {} (as in run)",
+            report.retire,
+            count(report.check_paths as u64, "path", "paths")
         );
     } else {
         println!(
-            "Optimization of “{path}”: retirement {}, {} paths (search), {} (check)",
-            report.retire, report.fit_paths, report.check_paths
+            "Optimization of “{path}”: retirement {}, {} (search), {} (check)",
+            report.retire,
+            count(report.fit_paths as u64, "path", "paths"),
+            report.check_paths
         );
     }
     match report.property {

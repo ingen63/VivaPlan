@@ -5550,8 +5550,8 @@
       "tax": 12345.678,
       "value": 12345.678
     },
-    "template": "Sale {name}: value {value:fix0} {currency}, mortgage {debt:fix0} {currency}, property gains tax {tax:fix0} {currency}",
-    "text": "Sale Person 2: value 12346 Person 2, mortgage 12346 Person 2, property gains tax 12346 Person 2"
+    "template": "Sale {name}: value {value:int} {currency}, mortgage {debt:int} {currency}, property gains tax {tax:int} {currency}",
+    "text": "Sale Person 2: value 12'346 Person 2, mortgage 12'346 Person 2, property gains tax 12'346 Person 2"
   },
   {
     "code": "event_emergency_sale",
@@ -5581,8 +5581,8 @@
       "tax": 12345.678,
       "value": 12345.678
     },
-    "template": "Emergency sale {name}: value {value:fix0} {currency}, mortgage {debt:fix0} {currency}, property gains tax {tax:fix0} {currency}; trigger: {reason}",
-    "text": "Emergency sale Person 2: value 12346 Person 2, mortgage 12346 Person 2, property gains tax 12346 Person 2; trigger: Person 2"
+    "template": "Emergency sale {name}: value {value:int} {currency}, mortgage {debt:int} {currency}, property gains tax {tax:int} {currency}; trigger: {reason}",
+    "text": "Emergency sale Person 2: value 12'346 Person 2, mortgage 12'346 Person 2, property gains tax 12'346 Person 2; trigger: Person 2"
   },
   {
     "code": "event_sale_reserved",
@@ -5603,8 +5603,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Sale proceeds {name} ({amount:fix0} {currency}) reserved for a purchase in the following month",
-    "text": "Sale proceeds Person 2 (12346 Person 2) reserved for a purchase in the following month"
+    "template": "Sale proceeds {name} ({amount:int} {currency}) reserved for a purchase in the following month",
+    "text": "Sale proceeds Person 2 (12'346 Person 2) reserved for a purchase in the following month"
   },
   {
     "code": "event_sale_triggered",
@@ -5634,8 +5634,8 @@
       "tax": 12345.678,
       "value": 12345.678
     },
-    "template": "Sale {name}: value {value:fix0} {currency}, mortgage {debt:fix0} {currency}, property gains tax {tax:fix0} {currency}; trigger: {reason}",
-    "text": "Sale Person 2: value 12346 Person 2, mortgage 12346 Person 2, property gains tax 12346 Person 2; trigger: Person 2"
+    "template": "Sale {name}: value {value:int} {currency}, mortgage {debt:int} {currency}, property gains tax {tax:int} {currency}; trigger: {reason}",
+    "text": "Sale Person 2: value 12'346 Person 2, mortgage 12'346 Person 2, property gains tax 12'346 Person 2; trigger: Person 2"
   },
   {
     "code": "note_sale_reserved",
@@ -5702,8 +5702,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Care home{who}: costs {amount:fix0} {currency} / month",
-    "text": "Care homePerson 2: costs 12346 Person 2 / month"
+    "template": "Care home{who}: costs {amount:int} {currency} / month",
+    "text": "Care homePerson 2: costs 12'346 Person 2 / month"
   },
   {
     "code": "event_mortgage_unaffordable_wealth",
@@ -5725,8 +5725,8 @@
       },
       "wealth": 12345.678
     },
-    "template": "Mortgage {name} no longer affordable: one-off payment of {lump:fix0} {currency} required, wealth of {wealth:fix0} {currency} is not enough; mortgage not renewed, emergency sale initiated",
-    "text": "Mortgage Person 2 no longer affordable: one-off payment of 12346 Person 2 required, wealth of 12346 Person 2 is not enough; mortgage not renewed, emergency sale initiated"
+    "template": "Mortgage {name} no longer affordable: one-off payment of {lump:int} {currency} required, wealth of {wealth:int} {currency} is not enough; mortgage not renewed, emergency sale initiated",
+    "text": "Mortgage Person 2 no longer affordable: one-off payment of 12'346 Person 2 required, wealth of 12'346 Person 2 is not enough; mortgage not renewed, emergency sale initiated"
   },
   {
     "code": "event_mortgage_unaffordable_criterion",
@@ -5747,8 +5747,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Mortgage {name} no longer affordable: one-off payment of {lump:fix0} {currency} required, after which the emergency sale criterion would trigger; mortgage not renewed, emergency sale initiated",
-    "text": "Mortgage Person 2 no longer affordable: one-off payment of 12346 Person 2 required, after which the emergency sale criterion would trigger; mortgage not renewed, emergency sale initiated"
+    "template": "Mortgage {name} no longer affordable: one-off payment of {lump:int} {currency} required, after which the emergency sale criterion would trigger; mortgage not renewed, emergency sale initiated",
+    "text": "Mortgage Person 2 no longer affordable: one-off payment of 12'346 Person 2 required, after which the emergency sale criterion would trigger; mortgage not renewed, emergency sale initiated"
   },
   {
     "code": "event_mortgage_unaffordable_kept",
@@ -5769,8 +5769,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Mortgage {name} not affordable: one-off payment of {lump:fix0} {currency} would be required; properties are never sold, mortgage renewed in full",
-    "text": "Mortgage Person 2 not affordable: one-off payment of 12346 Person 2 would be required; properties are never sold, mortgage renewed in full"
+    "template": "Mortgage {name} not affordable: one-off payment of {lump:int} {currency} would be required; properties are never sold, mortgage renewed in full",
+    "text": "Mortgage Person 2 not affordable: one-off payment of 12'346 Person 2 would be required; properties are never sold, mortgage renewed in full"
   },
   {
     "code": "event_mortgage_lump_sum",
@@ -5792,8 +5792,8 @@
         "text": "Person 2"
       }
     },
-    "template": "One-off mortgage repayment {name} for affordability: {lump:fix0} {currency}, new mortgage {debt:fix0} {currency}",
-    "text": "One-off mortgage repayment Person 2 for affordability: 12346 Person 2, new mortgage 12346 Person 2"
+    "template": "One-off mortgage repayment {name} for affordability: {lump:int} {currency}, new mortgage {debt:int} {currency}",
+    "text": "One-off mortgage repayment Person 2 for affordability: 12'346 Person 2, new mortgage 12'346 Person 2"
   },
   {
     "code": "event_purchase_impossible",
@@ -5815,8 +5815,8 @@
       },
       "needed": 12345.678
     },
-    "template": "Purchase {name} not possible: equity of {needed:fix0} {currency} required, {available:fix0} {currency} available",
-    "text": "Purchase Person 2 not possible: equity of 12346 Person 2 required, 12346 Person 2 available"
+    "template": "Purchase {name} not possible: equity of {needed:int} {currency} required, {available:int} {currency} available",
+    "text": "Purchase Person 2 not possible: equity of 12'346 Person 2 required, 12'346 Person 2 available"
   },
   {
     "code": "event_purchase",
@@ -5838,8 +5838,8 @@
       },
       "price": 12345.678
     },
-    "template": "Purchase {name}: price {price:fix0} {currency}, mortgage {mortgage:fix0} {currency}",
-    "text": "Purchase Person 2: price 12346 Person 2, mortgage 12346 Person 2"
+    "template": "Purchase {name}: price {price:int} {currency}, mortgage {mortgage:int} {currency}",
+    "text": "Purchase Person 2: price 12'346 Person 2, mortgage 12'346 Person 2"
   },
   {
     "code": "event_purchase_lump_sum",
@@ -5862,8 +5862,8 @@
       },
       "price": 12345.678
     },
-    "template": "Purchase {name}: price {price:fix0} {currency}, mortgage {mortgage:fix0} {currency}, one-off repayment of {lump:fix0} {currency} for affordability",
-    "text": "Purchase Person 2: price 12346 Person 2, mortgage 12346 Person 2, one-off repayment of 12346 Person 2 for affordability"
+    "template": "Purchase {name}: price {price:int} {currency}, mortgage {mortgage:int} {currency}, one-off repayment of {lump:int} {currency} for affordability",
+    "text": "Purchase Person 2: price 12'346 Person 2, mortgage 12'346 Person 2, one-off repayment of 12'346 Person 2 for affordability"
   },
   {
     "code": "event_mortgage_period",
@@ -5899,8 +5899,8 @@
         "text": "Person 2"
       }
     },
-    "template": "New mortgage period {name}{tranche}: {rate:pct2} % ({origin}), {amount:fix0} {currency}",
-    "text": "New mortgage period Person 2Person 2: 3.71 % (Person 2), 12346 Person 2"
+    "template": "New mortgage period {name}{tranche}: {rate:pct2} % ({origin}), {amount:int} {currency}",
+    "text": "New mortgage period Person 2Person 2: 3.71 % (Person 2), 12'346 Person 2"
   },
   {
     "code": "rate_origin_fixed",
@@ -5945,8 +5945,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Mortgage repayment {name}: {amount:fix0} {currency}",
-    "text": "Mortgage repayment Person 2: 12346 Person 2"
+    "template": "Mortgage repayment {name}: {amount:int} {currency}",
+    "text": "Mortgage repayment Person 2: 12'346 Person 2"
   },
   {
     "code": "event_amortization_direct",
@@ -5981,8 +5981,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Amortization of mortgage {name}{tranche} from the end of the pillar 3a{who} directly instead of via pillar 3a: {amount:fix0} {currency} per year",
-    "text": "Amortization of mortgage Person 2Person 2 from the end of the pillar 3aPerson 2 directly instead of via pillar 3a: 12346 Person 2 per year"
+    "template": "Amortization of mortgage {name}{tranche} from the end of the pillar 3a{who} directly instead of via pillar 3a: {amount:int} {currency} per year",
+    "text": "Amortization of mortgage Person 2Person 2 from the end of the pillar 3aPerson 2 directly instead of via pillar 3a: 12'346 Person 2 per year"
   },
   {
     "code": "event_pillar3a_short",
@@ -6004,8 +6004,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Pillar 3a{who}: planned {planned:fix0} {currency}, the balance only covers {available:fix0} {currency}",
-    "text": "Pillar 3aPerson 2: planned 12346 Person 2, the balance only covers 12346 Person 2"
+    "template": "Pillar 3a{who}: planned {planned:int} {currency}, the balance only covers {available:int} {currency}",
+    "text": "Pillar 3aPerson 2: planned 12'346 Person 2, the balance only covers 12'346 Person 2"
   },
   {
     "code": "event_pillar3a_payout",
@@ -6035,8 +6035,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Pillar 3a{who}: {what} {amount:fix0} {currency}, tax {tax:fix0} {currency}, to mortgage {repaid:fix0} {currency}",
-    "text": "Pillar 3aPerson 2: Person 2 12346 Person 2, tax 12346 Person 2, to mortgage 12346 Person 2"
+    "template": "Pillar 3a{who}: {what} {amount:int} {currency}, tax {tax:int} {currency}, to mortgage {repaid:int} {currency}",
+    "text": "Pillar 3aPerson 2: Person 2 12'346 Person 2, tax 12'346 Person 2, to mortgage 12'346 Person 2"
   },
   {
     "code": "payout",
@@ -6090,8 +6090,8 @@
         "text": "Person 2"
       }
     },
-    "template": "{label}: {amount:fix0} {currency}",
-    "text": "Person 2: 12346 Person 2"
+    "template": "{label}: {amount:int} {currency}",
+    "text": "Person 2: 12'346 Person 2"
   },
   {
     "code": "event_pk_payout",
@@ -6114,8 +6114,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Pension fund payout{who}: lump sum {lump:fix0} {currency} (tax {tax:fix0} {currency}), pension {pension:fix0} {currency} / month",
-    "text": "Pension fund payoutPerson 2: lump sum 12346 Person 2 (tax 12346 Person 2), pension 12346 Person 2 / month"
+    "template": "Pension fund payout{who}: lump sum {lump:int} {currency} (tax {tax:int} {currency}), pension {pension:int} {currency} / month",
+    "text": "Pension fund payoutPerson 2: lump sum 12'346 Person 2 (tax 12'346 Person 2), pension 12'346 Person 2 / month"
   },
   {
     "code": "event_retirement",
@@ -6150,8 +6150,8 @@
         "text": "Person 2"
       }
     },
-    "template": "AHV pension{who} {pension:fix0} {currency} / month",
-    "text": "AHV pensionPerson 2 12346 Person 2 / month"
+    "template": "AHV pension{who} {pension:int} {currency} / month",
+    "text": "AHV pensionPerson 2 12'346 Person 2 / month"
   },
   {
     "code": "event_withdrawal_start",
@@ -6167,8 +6167,8 @@
       "rate": 0.0371,
       "wealth": 12345.678
     },
-    "template": "Withdrawal {amount:fix0} {currency} per year ({rate:pct1} % of {wealth:fix0} {currency})",
-    "text": "Withdrawal 12346 Person 2 per year (3.7 % of 12346 Person 2)"
+    "template": "Withdrawal {amount:int} {currency} per year ({rate:pct1} % of {wealth:int} {currency})",
+    "text": "Withdrawal 12'346 Person 2 per year (3.7 % of 12'346 Person 2)"
   },
   {
     "code": "event_guardrail_cut",
@@ -6184,8 +6184,8 @@
       },
       "rate": 0.0371
     },
-    "template": "Guardrail: withdrawal cut by {adjust:pct0} % to {amount:fix0} {currency} per year (rate {rate:pct1} %)",
-    "text": "Guardrail: withdrawal cut by 4 % to 12346 Person 2 per year (rate 3.7 %)"
+    "template": "Guardrail: withdrawal cut by {adjust:pct0} % to {amount:int} {currency} per year (rate {rate:pct1} %)",
+    "text": "Guardrail: withdrawal cut by 4 % to 12'346 Person 2 per year (rate 3.7 %)"
   },
   {
     "code": "event_guardrail_raise",
@@ -6201,8 +6201,8 @@
       },
       "rate": 0.0371
     },
-    "template": "Guardrail: withdrawal raised by {adjust:pct0} % to {amount:fix0} {currency} per year (rate {rate:pct1} %)",
-    "text": "Guardrail: withdrawal raised by 4 % to 12346 Person 2 per year (rate 3.7 %)"
+    "template": "Guardrail: withdrawal raised by {adjust:pct0} % to {amount:int} {currency} per year (rate {rate:pct1} %)",
+    "text": "Guardrail: withdrawal raised by 4 % to 12'346 Person 2 per year (rate 3.7 %)"
   },
   {
     "code": "event_strategy_applied",
@@ -6230,8 +6230,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Own rule: the result is not a finite number; the withdrawal stays at {amount:fix0} {currency} per year",
-    "text": "Own rule: the result is not a finite number; the withdrawal stays at 12346 Person 2 per year"
+    "template": "Own rule: the result is not a finite number; the withdrawal stays at {amount:int} {currency} per year",
+    "text": "Own rule: the result is not a finite number; the withdrawal stays at 12'346 Person 2 per year"
   },
   {
     "code": "event_depleted",
@@ -6251,8 +6251,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Liquid wealth negative ({amount:fix0} {currency} missing): no emergency sale because the income covers the running costs; the gap is not financed in the plan",
-    "text": "Liquid wealth negative (12346 Person 2 missing): no emergency sale because the income covers the running costs; the gap is not financed in the plan"
+    "template": "Liquid wealth negative ({amount:int} {currency} missing): no emergency sale because the income covers the running costs; the gap is not financed in the plan",
+    "text": "Liquid wealth negative (12'346 Person 2 missing): no emergency sale because the income covers the running costs; the gap is not financed in the plan"
   },
   {
     "code": "reason_care_home_sale",
@@ -6287,8 +6287,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Emergency sale threshold of {months} months undercut: liquid wealth of {liquid:fix0} {currency} covers only {available:fix1} months of uncovered spending ({gap:fix0} {currency} / month)",
-    "text": "Emergency sale threshold of Person 2 months undercut: liquid wealth of 12346 Person 2 covers only 12345.7 months of uncovered spending (12346 Person 2 / month)"
+    "template": "Emergency sale threshold of {months} months undercut: liquid wealth of {liquid:int} {currency} covers only {available:fix1} months of uncovered spending ({gap:int} {currency} / month)",
+    "text": "Emergency sale threshold of Person 2 months undercut: liquid wealth of 12'346 Person 2 covers only 12345.7 months of uncovered spending (12'346 Person 2 / month)"
   },
   {
     "code": "reason_wealth_negative",
@@ -6329,8 +6329,8 @@
         "text": "Person 2"
       }
     },
-    "template": "Affordability at the renewal of mortgage {name}: after the one-off payment of {lump:fix0} {currency} liquid wealth would cover only {available:fix1} months of uncovered spending, threshold {months} months",
-    "text": "Affordability at the renewal of mortgage Person 2: after the one-off payment of 12346 Person 2 liquid wealth would cover only 12345.7 months of uncovered spending, threshold Person 2 months"
+    "template": "Affordability at the renewal of mortgage {name}: after the one-off payment of {lump:int} {currency} liquid wealth would cover only {available:fix1} months of uncovered spending, threshold {months} months",
+    "text": "Affordability at the renewal of mortgage Person 2: after the one-off payment of 12'346 Person 2 liquid wealth would cover only 12345.7 months of uncovered spending, threshold Person 2 months"
   },
   {
     "code": "reason_renewal_wealth",
@@ -6352,8 +6352,8 @@
       },
       "wealth": 12345.678
     },
-    "template": "Affordability at the renewal of mortgage {name}: one-off payment of {lump:fix0} {currency} required, liquid wealth only {wealth:fix0} {currency}",
-    "text": "Affordability at the renewal of mortgage Person 2: one-off payment of 12346 Person 2 required, liquid wealth only 12346 Person 2"
+    "template": "Affordability at the renewal of mortgage {name}: one-off payment of {lump:int} {currency} required, liquid wealth only {wealth:int} {currency}",
+    "text": "Affordability at the renewal of mortgage Person 2: one-off payment of 12'346 Person 2 required, liquid wealth only 12'346 Person 2"
   },
   {
     "code": "reason_sale_no_follow_up",
@@ -6478,8 +6478,8 @@
         "text": "Person 2"
       }
     },
-    "template": "3 buckets inflow to the reservation ({why}): {amount:fix0} {currency}",
-    "text": "3 buckets inflow to the reservation (Person 2): 12346 Person 2"
+    "template": "3 buckets inflow to the reservation ({why}): {amount:int} {currency}",
+    "text": "3 buckets inflow to the reservation (Person 2): 12'346 Person 2"
   },
   {
     "code": "reason_reservation_inflow",
@@ -6517,8 +6517,8 @@
         "text": "Person 2"
       }
     },
-    "template": "3 buckets external to bucket 3 ({why}): {amount:fix0} {currency}; buckets 1/2/3 after {pot1:fix0} {currency} / {pot2:fix0} {currency} / {pot3:fix0} {currency}",
-    "text": "3 buckets external to bucket 3 (Person 2): 12346 Person 2; buckets 1/2/3 after 12346 Person 2 / 12346 Person 2 / 12346 Person 2"
+    "template": "3 buckets external to bucket 3 ({why}): {amount:int} {currency}; buckets 1/2/3 after {pot1:int} {currency} / {pot2:int} {currency} / {pot3:int} {currency}",
+    "text": "3 buckets external to bucket 3 (Person 2): 12'346 Person 2; buckets 1/2/3 after 12'346 Person 2 / 12'346 Person 2 / 12'346 Person 2"
   },
   {
     "code": "event_buckets_inflow_reservation",
@@ -6542,8 +6542,8 @@
         "text": "Person 2"
       }
     },
-    "template": "3 buckets reservation to bucket 3 ({why}): {amount:fix0} {currency}; buckets 1/2/3 after {pot1:fix0} {currency} / {pot2:fix0} {currency} / {pot3:fix0} {currency}",
-    "text": "3 buckets reservation to bucket 3 (Person 2): 12346 Person 2; buckets 1/2/3 after 12346 Person 2 / 12346 Person 2 / 12346 Person 2"
+    "template": "3 buckets reservation to bucket 3 ({why}): {amount:int} {currency}; buckets 1/2/3 after {pot1:int} {currency} / {pot2:int} {currency} / {pot3:int} {currency}",
+    "text": "3 buckets reservation to bucket 3 (Person 2): 12'346 Person 2; buckets 1/2/3 after 12'346 Person 2 / 12'346 Person 2 / 12'346 Person 2"
   },
   {
     "code": "reason_inflow_pot3",
@@ -6652,8 +6652,8 @@
       "target1": 12345.678,
       "target2": 12345.678
     },
-    "template": "3 buckets refilled ({reason}): net need {need:fix0} {currency} (spending {expenses:fix0} {currency} − income {receipts:fix0} {currency}, {source}); target bucket 1 {target1:fix0} {currency}, bucket 2 {target2:fix0} {currency}; {criterion}; buckets 1/2/3 before {before1:fix0} {currency} / {before2:fix0} {currency} / {before3:fix0} {currency}, after {after1:fix0} {currency} / {after2:fix0} {currency} / {after3:fix0} {currency}",
-    "text": "3 buckets refilled (Person 2): net need 12346 Person 2 (spending 12346 Person 2 − income 12346 Person 2, Person 2); target bucket 1 12346 Person 2, bucket 2 12346 Person 2; Person 2; buckets 1/2/3 before 12346 Person 2 / 12346 Person 2 / 12346 Person 2, after 12346 Person 2 / 12346 Person 2 / 12346 Person 2"
+    "template": "3 buckets refilled ({reason}): net need {need:int} {currency} (spending {expenses:int} {currency} − income {receipts:int} {currency}, {source}); target bucket 1 {target1:int} {currency}, bucket 2 {target2:int} {currency}; {criterion}; buckets 1/2/3 before {before1:int} {currency} / {before2:int} {currency} / {before3:int} {currency}, after {after1:int} {currency} / {after2:int} {currency} / {after3:int} {currency}",
+    "text": "3 buckets refilled (Person 2): net need 12'346 Person 2 (spending 12'346 Person 2 − income 12'346 Person 2, Person 2); target bucket 1 12'346 Person 2, bucket 2 12'346 Person 2; Person 2; buckets 1/2/3 before 12'346 Person 2 / 12'346 Person 2 / 12'346 Person 2, after 12'346 Person 2 / 12'346 Person 2 / 12'346 Person 2"
   },
   {
     "code": "reason_lookahead_met",
@@ -6701,8 +6701,8 @@
       },
       "payment": 12345.678
     },
-    "template": "3 buckets C2 refill of bucket 1 before the payment (bucket 1 does not cover the spending of {payment:fix0} {currency}): buckets 1/2/3 before {before1:fix0} {currency} / {before2:fix0} {currency} / {before3:fix0} {currency}, after {after1:fix0} {currency} / {after2:fix0} {currency} / {after3:fix0} {currency}",
-    "text": "3 buckets C2 refill of bucket 1 before the payment (bucket 1 does not cover the spending of 12346 Person 2): buckets 1/2/3 before 12346 Person 2 / 12346 Person 2 / 12346 Person 2, after 12346 Person 2 / 12346 Person 2 / 12346 Person 2"
+    "template": "3 buckets C2 refill of bucket 1 before the payment (bucket 1 does not cover the spending of {payment:int} {currency}): buckets 1/2/3 before {before1:int} {currency} / {before2:int} {currency} / {before3:int} {currency}, after {after1:int} {currency} / {after2:int} {currency} / {after3:int} {currency}",
+    "text": "3 buckets C2 refill of bucket 1 before the payment (bucket 1 does not cover the spending of 12'346 Person 2): buckets 1/2/3 before 12'346 Person 2 / 12'346 Person 2 / 12'346 Person 2, after 12'346 Person 2 / 12'346 Person 2 / 12'346 Person 2"
   },
   {
     "code": "event_buckets_empty",
@@ -6716,8 +6716,8 @@
         "text": "Person 2"
       }
     },
-    "template": "3 buckets: all buckets empty, no property left – bucket 1 is negative ({cash:fix0} {currency}), buckets 2 and 3 are frozen",
-    "text": "3 buckets: all buckets empty, no property left – bucket 1 is negative (12346 Person 2), buckets 2 and 3 are frozen"
+    "template": "3 buckets: all buckets empty, no property left – bucket 1 is negative ({cash:int} {currency}), buckets 2 and 3 are frozen",
+    "text": "3 buckets: all buckets empty, no property left – bucket 1 is negative (12'346 Person 2), buckets 2 and 3 are frozen"
   },
   {
     "code": "basis_january",
@@ -6886,16 +6886,16 @@
     "params": {
       "housing": 12345.678
     },
-    "template": "Living expenses now include housing costs. The housing costs at the simulation start ({housing:fix0} per month) have been added to each value; the result stays the same.",
-    "text": "Living expenses now include housing costs. The housing costs at the simulation start (12346 per month) have been added to each value; the result stays the same."
+    "template": "Living expenses now include housing costs. The housing costs at the simulation start ({housing:int} per month) have been added to each value; the result stays the same.",
+    "text": "Living expenses now include housing costs. The housing costs at the simulation start (12'346 per month) have been added to each value; the result stays the same."
   },
   {
     "code": "note_amort_excluded",
     "params": {
       "amort": 12345.678
     },
-    "template": "The housing costs contained in the living expenses no longer include the amortization, which builds wealth. The living expenses have therefore been lowered by the amortization at the simulation start ({amort:fix0} per month); the result stays the same.",
-    "text": "The housing costs contained in the living expenses no longer include the amortization, which builds wealth. The living expenses have therefore been lowered by the amortization at the simulation start (12346 per month); the result stays the same."
+    "template": "The housing costs contained in the living expenses no longer include the amortization, which builds wealth. The living expenses have therefore been lowered by the amortization at the simulation start ({amort:int} per month); the result stays the same.",
+    "text": "The housing costs contained in the living expenses no longer include the amortization, which builds wealth. The living expenses have therefore been lowered by the amortization at the simulation start (12'346 per month); the result stays the same."
   },
   {
     "code": "note_indexation",

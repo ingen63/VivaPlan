@@ -100,9 +100,9 @@ fn issue_300_ak2_three_tranches_of_50000() {
         vec![ym(2043, 1), ym(2044, 1), ym(2045, 1)],
         "{p:?}"
     );
-    assert!(p[0].1.contains("Tranche 1 of 3 50000 CHF"), "{}", p[0].1);
-    assert!(p[1].1.contains("Tranche 2 of 3 50000 CHF"), "{}", p[1].1);
-    assert!(p[2].1.contains("Tranche 3 of 3 50000 CHF"), "{}", p[2].1);
+    assert!(p[0].1.contains("Tranche 1 of 3 50'000 CHF"), "{}", p[0].1);
+    assert!(p[1].1.contains("Tranche 2 of 3 50'000 CHF"), "{}", p[1].1);
+    assert!(p[2].1.contains("Tranche 3 of 3 50'000 CHF"), "{}", p[2].1);
     // into wealth: January 2044 + 50'000 − 1'000 spending
     TOL.close(
         rec(&r, 2044, 1).liquid - rec(&r, 2043, 12).liquid,
@@ -118,8 +118,8 @@ fn issue_300_ak2_tranches_before_the_start_are_past() {
     let r = run(base(on(60, 6)));
     let p = payouts(&r);
     assert_eq!(p.len(), 3, "{p:?}");
-    assert!(p[0].1.contains("Tranche 4 of 6 50000 CHF"), "{}", p[0].1);
-    assert!(p[2].1.contains("Tranche 6 of 6 50000 CHF"), "{}", p[2].1);
+    assert!(p[0].1.contains("Tranche 4 of 6 50'000 CHF"), "{}", p[0].1);
+    assert!(p[2].1.contains("Tranche 6 of 6 50'000 CHF"), "{}", p[2].1);
 }
 
 /// #300/AK3: With contributions the tranche follows the balance of the month. Contribution 6'000 per year (500 per
@@ -132,9 +132,9 @@ fn issue_300_ak3_tranches_follow_contributions() {
     v["pillar3a"][0]["contribution"] = json!(6000);
     let r = run(&v);
     let p = payouts(&r);
-    assert!(p[0].1.contains("Tranche 1 of 3 50167 CHF"), "{}", p[0].1);
-    assert!(p[1].1.contains("Tranche 2 of 3 53167 CHF"), "{}", p[1].1);
-    assert!(p[2].1.contains("Tranche 3 of 3 58667 CHF"), "{}", p[2].1);
+    assert!(p[0].1.contains("Tranche 1 of 3 50'167 CHF"), "{}", p[0].1);
+    assert!(p[1].1.contains("Tranche 2 of 3 53'167 CHF"), "{}", p[1].1);
+    assert!(p[2].1.contains("Tranche 3 of 3 58'667 CHF"), "{}", p[2].1);
     TOL.close(rec(&r, 2045, 1).pillar3a, 0.0, "empty after the last tranche");
 }
 
@@ -222,7 +222,7 @@ fn issue_300_ak5_payout_plan_locked_and_usage_for_all_tranches() {
             "periods": [{ "type": "fixed", "term": 20, "rate": 0, "amort": 0, "amortMode": "indirect" }] } ] } } ] });
     let p = payouts(&run(&v));
     assert_eq!(p.len(), 3, "{p:?}");
-    assert!(p.iter().all(|x| x.1.contains("to mortgage 50000 CHF")), "{p:?}");
+    assert!(p.iter().all(|x| x.1.contains("to mortgage 50'000 CHF")), "{p:?}");
 }
 
 /// #300/AK7: Lump-sum tax per year on each tranche. Rate linear: 50'000 → 2.5 % = 1'250 per tranche, 3'750 together
@@ -235,7 +235,7 @@ fn issue_300_ak7_capital_tax_per_tranche_and_yearly_values() {
     for y in [2043, 2044, 2045] {
         TOL.close(rec(&r, y, 1).tax_capital, 1_250.0, "tax of the tranche");
     }
-    assert!(payouts(&r)[0].1.contains("tax 1250 CHF"));
+    assert!(payouts(&r)[0].1.contains("tax 1'250 CHF"));
     let rows = api::yearly(&serde_json::to_value(&r).unwrap())
         .expect("yearly values")
         .nominal;

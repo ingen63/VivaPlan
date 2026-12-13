@@ -641,3 +641,19 @@ fn issue_437_ak2_evaluate_names_each_error_once() {
     );
     assert_each_error_once(&got, &errors);
 }
+
+/// #442/AK1: result_get `view: events` writes the amounts of the events with thousands separator («-10'226 CHF», the
+/// one-off amount of 10'000 indexed to 2028).
+// slow: computes the example plan
+#[test]
+fn issue_442_ak1_result_get_events_amounts_with_separator() {
+    let mut s = session_405(&[CHILDREN], false);
+    answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    let events = answer(&mut s, "result_get", json!({ "result": "r1", "view": "events" }));
+    assert!(events.contains("Expense 1: -10'226 CHF"), "{events}");
+    assert!(events.contains("lump sum 536'764 CHF"), "{events}");
+    let bare = events
+        .match_indices(" CHF")
+        .any(|(i, _)| events[..i].chars().rev().take_while(char::is_ascii_digit).count() >= 4);
+    assert!(!bare, "{events}");
+}
