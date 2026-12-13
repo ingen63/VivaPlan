@@ -3974,6 +3974,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #441 Kommandozeile: Panic bei abgebrochener Ausgabe (| head)
+
+[Issue #441](https://github.com/ingen63/VivaPlan/issues/441) · geschlossen · Umsetzung: 22db9f5
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #441/AK1 | Schliesst der Leser die Ausgabe vorzeitig, endet `vivaplan` still ohne Panic und ohne Meldung auf stderr. Test: Unterbefehl mit langer Ausgabe (`schema`), Leser liest eine Zeile und schliesst. | ☑ | **gilt** (Panic-Hook in `pipe.rs` erkennt genau die Panic von `print!` bei geschlossener Pipe) | [broken_pipe.rs](../crates/cli/tests/broken_pipe.rs) `issue_441_ak1_ak4_…`, `pipe::tests::issue_441_ak1_…` | 13.12.2026 ok (Test; Gegenprobe ohne Hook rot) |
+| #441/AK2 | Andere Schreibfehler auf stdout führen weiter zu einer Fehlermeldung und einem Exit-Code ungleich 0. | ☑ | **gilt** (übrige Panics laufen über den Standard-Hook: Meldung, Exit-Code 101) | `pipe::tests::issue_441_ak2_…`; [broken_pipe.rs](../crates/cli/tests/broken_pipe.rs) `issue_441_ak2_device_full_…` (nur Linux) | 13.12.2026 ok (Unit-Test; /dev/full-Test unter macOS nicht ausgeführt) |
+| #441/AK3 | `vivaplan mcp` (stdio) ist davon nicht verändert: schliesst der Client, endet der Server wie bisher. | ☑ | **gilt** (MCP schreibt über eigenen Writer) | [broken_pipe.rs](../crates/cli/tests/broken_pipe.rs) `issue_441_ak3_…`, [mcp.rs](../crates/cli/tests/mcp.rs) | 13.12.2026 ok (Tests) |
+| #441/AK4 | Der Exit-Code bei vorzeitig geschlossener Ausgabe ist 0; der Test prüft ihn. | ☑ | **gilt** | [broken_pipe.rs](../crates/cli/tests/broken_pipe.rs) `issue_441_ak1_ak4_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1841 Rust-Tests grün) |
+
 ### #440 describe experiment: constraints, search und objective ohne Beschreibung
 
 [Issue #440](https://github.com/ingen63/VivaPlan/issues/440) · geschlossen · Umsetzung: 7a8ba20
