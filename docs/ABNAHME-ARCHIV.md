@@ -3974,6 +3974,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #434 evaluate: Suche hält Varianten trotz erfüllter Nebenbedingung für unzulässig
+
+[Issue #434](https://github.com/ingen63/VivaPlan/issues/434) · geschlossen · Umsetzung: ddad10b
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #434/AK1 | Die Grenze mit Marge wird für Wahrscheinlichkeiten auf 0..1 begrenzt: `le`/`lt` nicht unter 0, `ge`/`gt` nicht über 1. Test: fixe Renditen, `ruin le 0.05`, Ruin 0 → `search.feasible: true`. | ☑ | **gilt** (begrenzt wird die Marge; eine Grenze ausserhalb 0..1 bleibt wie erfasst) | [experiment_margin.rs](../crates/engine/tests/experiment_margin.rs) `issue_434_ak1_…`, `experiment::tests::issue_434_ak1_ak3_…` | 13.12.2026 ok (Tests) |
+| #434/AK2 | Ein Fall mit vielen Pfaden, bei dem die Marge greift (gemessener Wert zwischen Grenze − Marge × SE und Grenze), bleibt in der Suche unzulässig (Regression der Marge). | ☑ | **gilt** | [experiment_margin.rs](../crates/engine/tests/experiment_margin.rs) `issue_434_ak2_…` (200 Pfade), `experiment::tests::issue_434_ak2_…` | 13.12.2026 ok (Tests) |
+| #434/AK3 | Ein Wert, der die Nebenbedingung ohne Marge erfüllt und an der Grenze des Bereichs liegt (Ruin 0 bei `le`/`lt 0.05`, Erfolg 1 bei `ge`/`gt 0.95`), gilt in der Suche als zulässig. `lt 0` selbst bleibt für Ruin 0 verletzt (streng). | ☑ | **gilt** (`lt 0` war vor der Umsetzung als zulässig ausgewiesen: Gleichheit lag auf der Schwelle 1e-12; neu `STRICT_VIOLATION`) | [experiment_margin.rs](../crates/engine/tests/experiment_margin.rs) `issue_434_ak3_…`, `experiment::tests::issue_434_ak1_ak3_…` | 13.12.2026 ok (Tests) |
+| #434/AK4 | Die Golden-Dateien der Tests zu `evaluate` bleiben unverändert; ändert sich eine, trägt der Commit `Golden: #Nr`. | ☑ | **gilt** | `git show --stat ddad10b` (keine Golden-Datei), `make test-quiet` | 13.12.2026 ok (Durchsicht, 1821 Rust-Tests grün) |
+| #434/AK5 | Mit `budget.margin: 0` fällen Suche und Bestätigung für dieselbe Variante dasselbe Urteil. | ☑ | **gilt** (geprüft mit fixen Renditen: beide Stufen rechnen denselben Pfad) | [experiment_margin.rs](../crates/engine/tests/experiment_margin.rs) `issue_434_ak5_…` | 13.12.2026 ok (Test) |
+
 ### #370 Grenzen der Lebenshaltung ziehen die Amortisation als Wohnkosten ab
 
 [Issue #370](https://github.com/ingen63/VivaPlan/issues/370) · geschlossen · Umsetzung: 218e6b4, Test 9615242
