@@ -170,7 +170,7 @@ Text und dieselben Daten strukturiert. Feldpfade haben die Form der Prüfmeldung
 | `simulation_run` | Simulation gemäss Renditequelle, mit Variationen | `plan`, `paths` (optional, überschreibt die Pfadzahl nur für diesen Lauf) | `result`, Erfolgsquote, Perzentile des Endvermögens, früheste Erschöpfung, Ergebnis in Worten, Variationen als Tabelle, Rechenzeit |
 | `optimize_run` | Entnahmestrategie optimieren | `plan`, `request` (Felder wie `optimize::Request`; leer = gespeicherte Einstellungen) | `result`, Referenz, Rangliste der Strategien mit Kennzahlen und Parametern |
 | `optimize_apply` | Ein Optimum in die Planung übernehmen | `plan`, `result`, `strategy` | übernommene Änderungen (wie `plan_set`) |
-| `result_get` | Details eines Ergebnisses abrufen | `result`, `view`: `summary`, `yearly`, `events`, `bands`, `variations`; `percentile`, `from`, `to` (optional) | gewählte Sicht, auf den Zeitraum begrenzt |
+| `result_get` | Details eines Ergebnisses abrufen | `result`, `view`: `summary`, `yearly`, `events`, `bands`, `variations`; `percentile`, `from`, `to`, `variation` (optional) | gewählte Sicht, auf den Zeitraum begrenzt; `variations` als Kurzfassung je Kombination (Name `feld=wert`, Kennzahlen), mit `variation` (Nummer ab 1 oder Name) eine Kombination vollständig; bei einem einzigen Lauf ein Endvermögen statt Perzentilen (#438) |
 | `result_list` | Ergebnisse der Sitzung auflisten | keine | Kennung, Planung, Art, Zeitpunkt, wichtigste Kennzahl |
 | `result_compare` | Ergebnisse vergleichen | `results` (2 bis 6) | Kennzahlen nebeneinander, Unterschiede der Planungen |
 | `plan_save` | Planung speichern | `plan`, `path` (optional), `overwrite` (optional) | geschriebener Pfad, Pfad der Sicherungskopie; Regeln in Abschnitt 7 |
@@ -184,8 +184,8 @@ Zuordnung zu den verlangten Funktionen: Planung öffnen (`plan_open`), prüfen (
 Regeln für alle Werkzeuge:
 
 - **Grösse:** Keine Antwort über 20'000 Zeichen. `result_get` mit `yearly` liefert eine Zeile pro Jahr; Monatswerte gibt
-  es nur für einen Zeitraum von höchstens 24 Monaten. Was nicht passt, wird gekürzt, mit dem Hinweis, wie der Rest
-  abzurufen ist.
+  es nur für einen Zeitraum von höchstens 24 Monaten; `variations` liefert eine Kurzfassung je Kombination, `variation`
+  eine Kombination vollständig (#438). Was nicht passt, wird gekürzt, mit dem Hinweis, wie der Rest abzurufen ist.
 - **Lesend oder ändernd:** Die Werkzeuge tragen die Kennzeichen des Protokolls (`readOnlyHint`, `destructiveHint`).
   Nur `plan_save` schreibt auf die Platte.
 - **Fehler:** Fehler der Planung kommen als Prüfmeldungen zurück, nicht als Protokollfehler, damit Claude sie beheben

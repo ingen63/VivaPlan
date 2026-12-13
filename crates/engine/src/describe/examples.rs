@@ -129,6 +129,7 @@ pub const LIMITS: &[&str] = &[
     "Once the liquid wealth is depleted the computation goes on below 0 (#406): a negative wealth is an uncovered \
      shortfall, the cumulated spending not financed (yearly values: shortfall, positive; digest: shortfallNominal, \
      shortfallReal of a negative end wealth), not debt. Percentiles stay ordered by the wealth.",
+    "result_get view variations: short form; variation (number or name): one in full.",
     "Computing time: 10 000 variants × 10 000 paths take minutes; estimate first (performance), keep a budget.",
     "What the model does not know (care, inheritances, tax law beyond the tables) parametrization does not fix.",
     "Model calculation without guarantee. No tax or investment advice. Taxes are estimates.",

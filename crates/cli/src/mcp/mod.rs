@@ -23,6 +23,7 @@ mod sha256;
 mod shortfall;
 mod skills;
 mod tools;
+mod variations;
 
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};

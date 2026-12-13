@@ -36,7 +36,7 @@ pub(crate) fn fit(mut data: Value, budget: usize) -> Value {
     let note = |cut: &Map<String, Value>| {
         json!({
             "lists": cut,
-            "hint": "The answer was shortened to stay below 20'000 characters; ask for a part (section, path, view, from/to).",
+            "hint": "The answer was shortened to stay below 20'000 characters; ask for a part (section, path, view, from/to, variation).",
         })
     };
     loop {

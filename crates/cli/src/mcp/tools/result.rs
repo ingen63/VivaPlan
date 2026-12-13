@@ -17,7 +17,8 @@ pub(crate) fn result_tools() -> Vec<Value> {
         "Details of a result",
         "Details of a result of the session. view: summary (key figures and the result in words, default), yearly \
          (one row per calendar year, nominal or real), events (events of the run), bands (wealth per year at the \
-         percentiles over all runs), variations (key figures per combination of the variations). With several runs \
+         percentiles over all runs), variations (short form per combination of the variations: name and key figures; \
+         variation picks one combination in full). With several runs \
          percentile picks the run for yearly and events (0 worst, 1, 5, 50, 95, 99; default 50); the runs of the \
          percentiles are ordered by the nominal end wealth, with real by the end wealth in today's purchasing power \
          (the run of a percentile may differ). from and to limit the calendar years.",
@@ -28,6 +29,7 @@ pub(crate) fn result_tools() -> Vec<Value> {
             "real": { "type": "boolean", "description": "Values in today's purchasing power instead of nominal (yearly, bands); yearly and events take the run of the percentile in the real order." },
             "from": { "type": "integer", "description": "First calendar year." },
             "to": { "type": "integer", "description": "Last calendar year." },
+            "variation": { "type": ["integer", "string"], "description": "View variations: the combination with this number (from 1) or name (wealth.stockShare=0.5) in full." },
         }),
         &["result"],
     ),
@@ -236,14 +238,7 @@ pub(crate) fn result_get(s: &mut Session, args: &Value) -> Outcome {
         "yearly" => yearly_view(s, result, file.as_deref(), &v, &mut out)?,
         "events" => events_view(result, &v, &mut out)?,
         "bands" => bands_view(result, &v, &mut out)?,
-        "variations" => {
-            let sc = &result["scenarios"];
-            if sc.is_null() {
-                return Err("The result has no variations".into());
-            }
-            out.insert("params".into(), sc["params"].clone());
-            out.insert("variations".into(), sc["results"].clone());
-        }
+        "variations" => crate::mcp::variations::view(&result["scenarios"], args.get("variation"), &mut out)?,
         _ => unreachable!("checked against the enum"),
     }
     Ok(Answer::results(Value::Object(out)))

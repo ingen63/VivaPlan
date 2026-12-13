@@ -626,7 +626,7 @@ wo die Skill liegt und wie man sie einrichtet.
 MCP-Server (#210): `vivaplan mcp [--data-dir <ordner>] [--library <ordner>] [--names] [--read-only] [--allow-dir <ordner>]` verbindet VivaPlan mit
 KI-Programmen, die das Model Context Protocol unterstützen (Claude Desktop, Claude Code, ChatGPT Desktop, LM Studio und
 andere). Das Programm spricht über Standardein- und -ausgabe und öffnet keine Netzwerkverbindung. Lesend: `plan_open`, `plan_get`, `plan_schema`, `plan_validate`, `describe`, `result_list`,
-`result_get`, `library_list`; rechnend (#211): `simulation_run` (die Planung wie in der App, mit ihren Variationen) und
+`result_get` (Sicht `variations`: Kurzfassung je Kombination, mit `variation` eine vollständig, #438), `library_list`; rechnend (#211): `simulation_run` (die Planung wie in der App, mit ihren Variationen) und
 `evaluate` (Experiment wie `vivaplan evaluate`; darüber laufen Optimierung und Vergleich). Vor jeder Rechnung schätzt
 der Server die Dauer; ab 60 Sekunden rechnet er nur mit `"confirm": true`. Lange Rechnungen melden den Fortschritt
 (`notifications/progress`) und lassen sich abbrechen (`notifications/cancelled`); es läuft eine Rechnung aufs Mal.

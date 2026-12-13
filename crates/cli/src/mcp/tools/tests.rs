@@ -657,3 +657,59 @@ fn issue_432_ak1_ak5_missing_inputs_name_the_unit_of_describe() {
     // income, living costs, savings credits of the pension fund and the AHV pension
     assert_eq!(monthly, 4);
 }
+
+/// #438/AK2, AK3: The variations of the example plan (one run per combination) come as a short form below 20'000
+/// characters, each with one end wealth; with variation one combination in full; an unknown one names the valid ones.
+// slow: computes the example plan as the app does
+#[test]
+fn issue_438_ak2_ak3_variations_of_the_example() {
+    let mut s = session();
+    let (id, run) = computed(&mut s);
+    let n = run["scenarios"]["results"].as_array().unwrap().len();
+    assert!(n > 1, "the example plan has variations");
+    let all = ok(call(
+        &mut s,
+        "result_get",
+        &json!({ "result": id, "view": "variations" }),
+    ));
+    let size = crate::mcp::fit::chars(&all);
+    assert!(size < 20_000, "{size} characters");
+    let list = all["variations"].as_array().unwrap();
+    assert_eq!(list.len(), n);
+    assert!(list
+        .iter()
+        .all(|v| v["runs"] == 1 && v["endWealth"].is_number() && v.get("p5").is_none()));
+    let one = ok(call(
+        &mut s,
+        "result_get",
+        &json!({ "result": id, "view": "variations", "variation": list[1]["name"] }),
+    ));
+    assert_eq!(one["variation"]["variation"], 2);
+    assert!(one["variation"]["run"].is_object() && one["variation"].get("percentiles").is_none());
+    let e = err(call(
+        &mut s,
+        "result_get",
+        &json!({ "result": id, "view": "variations", "variation": n + 1 }),
+    ));
+    assert!(e.contains(list[0]["name"].as_str().unwrap()), "{e}");
+}
+
+/// #438/AK4: The description of result_get, its argument and describe name the argument variation.
+#[test]
+fn issue_438_ak4_description_and_describe_name_variation() {
+    let get = result_tools().into_iter().find(|t| t["name"] == "result_get").unwrap();
+    assert!(get["description"]
+        .as_str()
+        .unwrap()
+        .contains("variation picks one combination"));
+    assert!(get["inputSchema"]["properties"]["variation"]["description"]
+        .as_str()
+        .unwrap()
+        .contains("number (from 1) or name"));
+    let mut s = session();
+    let d = ok(call(&mut s, "describe", &json!({ "section": "limits" })));
+    let limits = d["limits"].as_array().unwrap();
+    assert!(limits
+        .iter()
+        .any(|n| n.as_str().unwrap().contains("variation (number or name): one in full")));
+}
