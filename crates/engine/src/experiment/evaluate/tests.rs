@@ -101,3 +101,73 @@ fn issue_326_ak1_start_values_of_a_simplex() {
     let plan = serde_json::json!({ "p0": 0.4, "w0": 2.0, "w1": 0.5 });
     assert_eq!(start_values(&b, &plan), [Some(0.4), Some(1.0), Some(0.25)]);
 }
+
+fn named(ranges: &[(&str, f64, f64)], grid: &[(&str, &[f64])]) -> Branch {
+    let mut b = Branch::default();
+    b.ranges = ranges.iter().map(|(p, lo, hi)| (p.to_string(), *lo, *hi)).collect();
+    b.grid = grid.iter().map(|(p, g)| (p.to_string(), g.to_vec())).collect();
+    b
+}
+
+fn grid_hints(path: &str, values: &[f64], x: f64) -> Vec<&'static str> {
+    let mut h = vec![];
+    grid_edge_hints(&named(&[], &[(path, values)]), &[(path.to_string(), json!(x))], &mut h);
+    codes(&h)
+}
+
+fn range_hints(path: &str, lo: f64, hi: f64, x: f64) -> Vec<&'static str> {
+    let mut h = vec![];
+    range_edge_hints(&named(&[(path, lo, hi)], &[]), &[x], &mut h);
+    codes(&h)
+}
+
+/// #439/AK1, #439/AK4: At the bound of the field (`pension.pk.lumpsum` 0..1) there is no hint in that direction, for a
+/// grid and for a range of the search.
+#[test]
+fn issue_439_ak1_ak4_no_hint_at_the_bound_of_the_field() {
+    let p = "pension.pk.lumpsum";
+    assert!(grid_hints(p, &[0.0, 0.5, 1.0], 0.0).is_empty());
+    assert!(grid_hints(p, &[0.0, 0.5, 1.0], 1.0).is_empty());
+    assert!(range_hints(p, 0.0, 1.0, 0.0).is_empty());
+    assert!(range_hints(p, 0.0, 1.0, 1.0 - 5e-10).is_empty());
+    // lower bound only (>= 0): no hint at 0, the hint at the upper edge of the grid stays
+    let s = "flows.spending";
+    assert!(grid_hints(s, &[0.0, 1000.0, 2000.0], 0.0).is_empty());
+    assert_eq!(grid_hints(s, &[0.0, 1000.0, 2000.0], 2000.0), ["experiment_edge_high"]);
+    // with an index in the path
+    let c = "household.persons.0.careHome.age";
+    assert!(grid_hints(c, &[80.0, 120.0, 150.0], 150.0).is_empty());
+}
+
+/// #439/AK2: At the edge of the grid or range but inside the bounds of the field the hint stays.
+#[test]
+fn issue_439_ak2_hint_inside_the_bounds_of_the_field() {
+    let p = "pension.pk.lumpsum";
+    assert_eq!(grid_hints(p, &[0.2, 0.5, 0.8], 0.2), ["experiment_edge_low"]);
+    assert_eq!(grid_hints(p, &[0.2, 0.5, 0.8], 0.8), ["experiment_edge_high"]);
+    assert_eq!(range_hints(p, 0.1, 0.9, 0.1), ["experiment_edge_low"]);
+    assert_eq!(range_hints(p, 0.1, 0.9, 0.9), ["experiment_edge_high"]);
+    // a range reaching the bound on one side only keeps the hint on the other side
+    assert_eq!(range_hints(p, 0.0, 0.6, 0.6), ["experiment_edge_high"]);
+}
+
+/// #439/AK3: Fields without a range (unknown path, `> 0`, text) behave as before.
+#[test]
+fn issue_439_ak3_fields_without_bounds_as_before() {
+    assert_eq!(crate::describe::field_bounds("unknown.path"), (None, None));
+    assert_eq!(crate::describe::field_bounds("flows.spendingFactor"), (None, None));
+    assert_eq!(crate::describe::field_bounds("flows.spending"), (Some(0.0), None));
+    assert_eq!(
+        crate::describe::field_bounds("pension.pk.lumpsum"),
+        (Some(0.0), Some(1.0))
+    );
+    assert_eq!(
+        grid_hints("flows.spendingFactor", &[0.0, 1.0, 2.0], 0.0),
+        ["experiment_edge_low"]
+    );
+    assert_eq!(
+        grid_hints("unknown.path", &[0.0, 1.0, 2.0], 2.0),
+        ["experiment_edge_high"]
+    );
+    assert_eq!(range_hints("unknown.path", 0.0, 1.0, 0.0), ["experiment_edge_low"]);
+}

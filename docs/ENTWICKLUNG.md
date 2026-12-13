@@ -658,7 +658,8 @@ und Prüfung des Inhalts), `space.rs` (Variationsraum: `Branch`, `expand`, `coun
   `optimize::MAX_RUNS`; bei `cma` zählt je Zweig Startpunkt plus Population × Generationen, und die Generationen werden
   so gekürzt, dass die Läufe in `maxRuns` passen. Fortschritt und Abbruch über `progress`.
 - **Ergebnis:** `ranking` (je `settings`, `search`, `confirm`), ohne Ziel `listed` (höchstens 50), `hints`
-  (`experiment_edge_low/high`, `experiment_confirm_same_paths`), `paths` (Anzahl, Startwerte, `independent`), das
+  (`experiment_edge_low/high`, nicht in der Richtung, in der der Wert zugleich an der Grenze des Feldes nach
+  `describe::field_bounds` liegt, #439; `experiment_confirm_same_paths`), `paths` (Anzahl, Startwerte, `independent`), das
   vollständige `experiment` und `version`. `api::evaluate` und `vivaplan evaluate` (`--json`, `--yes`); der MCP-Server
   (#210–#212) soll `evaluate` als Hauptwerkzeug nutzen.
 

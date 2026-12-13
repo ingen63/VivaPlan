@@ -272,5 +272,30 @@ pub fn fields() -> Vec<Field> {
         .collect()
 }
 
+/// #439: Bounds of the field `path` from its range in [`UNITS`]: `a..b` gives both, `>= a` the lower one; other
+/// ranges (`> 0`, `0..legal maximum`, texts) give no bound on the side without a number. `*` in the table matches
+/// an index.
+pub fn field_bounds(path: &str) -> (Option<f64>, Option<f64>) {
+    let parts: Vec<&str> = path.split('.').collect();
+    let range = UNITS.iter().find_map(|(p, _, r)| {
+        let pp: Vec<&str> = p.split('.').collect();
+        (pp.len() == parts.len()
+            && pp
+                .iter()
+                .zip(&parts)
+                .all(|(a, b)| a == b || (*a == "*" && b.parse::<usize>().is_ok())))
+        .then_some(*r)
+    });
+    let first = range.and_then(|r| r.split(',').next()).unwrap_or("").trim();
+    let num = |t: &str| t.trim().parse::<f64>().ok();
+    if let Some(lo) = first.strip_prefix(">=") {
+        (num(lo), None)
+    } else if let Some((lo, hi)) = first.split_once("..") {
+        (num(lo), num(hi))
+    } else {
+        (None, None)
+    }
+}
+
 #[cfg(test)]
 mod tests;

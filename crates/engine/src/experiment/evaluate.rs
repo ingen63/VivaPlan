@@ -520,28 +520,34 @@ fn generated_paths(monte_carlo: bool, fit: usize, check: usize, confirmed: usize
     }
 }
 
-/// Hints for the values `x` of the pattern search at the edge of their range.
+/// Hints for the values `x` of the pattern search at the edge of their range; none in the direction in which the
+/// value also lies at the bound of the field (#439).
 fn range_edge_hints(b: &Branch, x: &[f64], hints: &mut Vec<Message>) {
     for ((path, lo, hi), x) in b.ranges.iter().zip(x) {
-        if (x - lo).abs() <= 1e-9 * (hi - lo).abs().max(1.0) {
+        let tol = 1e-9 * (hi - lo).abs().max(1.0);
+        let (min, max) = crate::describe::field_bounds(path);
+        let at = |bound: Option<f64>| bound.is_some_and(|b| (x - b).abs() <= tol);
+        if (x - lo).abs() <= tol && !at(min) {
             hints.push(msg!(experiment_edge_low, path = path.as_str(), value = *x));
-        } else if (x - hi).abs() <= 1e-9 * (hi - lo).abs().max(1.0) {
+        } else if (x - hi).abs() <= tol && !at(max) {
             hints.push(msg!(experiment_edge_high, path = path.as_str(), value = *x));
         }
     }
 }
 
-/// Hints for the settings `s` of the best variant at the edge of a grid with at least three values.
+/// Hints for the settings `s` of the best variant at the edge of a grid with at least three values; none in the
+/// direction in which the value also lies at the bound of the field (#439).
 fn grid_edge_hints(branch: &Branch, s: &[(String, Value)], hints: &mut Vec<Message>) {
     for (path, values) in &branch.grid {
         let chosen = s.iter().rev().find(|(p, _)| p == path).and_then(|(_, v)| v.as_f64());
         let lo = values.iter().copied().fold(f64::INFINITY, f64::min);
         let hi = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let (min, max) = crate::describe::field_bounds(path);
         match chosen {
-            Some(x) if values.len() >= 3 && x == lo => {
+            Some(x) if values.len() >= 3 && x == lo && min != Some(x) => {
                 hints.push(msg!(experiment_edge_low, path = path.as_str(), value = x))
             }
-            Some(x) if values.len() >= 3 && x == hi => {
+            Some(x) if values.len() >= 3 && x == hi && max != Some(x) => {
                 hints.push(msg!(experiment_edge_high, path = path.as_str(), value = x))
             }
             _ => {}
