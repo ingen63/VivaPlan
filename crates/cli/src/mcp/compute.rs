@@ -63,7 +63,8 @@ pub(crate) fn list() -> Vec<Value> {
              on independent confirmation paths. This is the way to optimize and to compare variants. The format of the \
              experiment: describe with section experiment. The plan itself stays unchanged. First the duration is \
              estimated; from 60 s nothing is computed without confirm: true (status needsConfirmation with the estimate). \
-             Long computations report progress and can be cancelled. A variant that sets a helper field the app does \
+             Long computations report progress and can be cancelled. feasible: in the search the constraints must hold \
+             with budget.margin standard errors, in the confirmation without margin. A variant that sets a helper field the app does \
              not show (flows.spendingFactor) has inAppTerms: the changes plan_apply would make, with the labels of the \
              app (changes[].text). Every setting of a variant has text, its value in the words of the app, for \
              a helper field with its translation (settings[].text). Name variants, settings, changes and \
@@ -283,11 +284,14 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
                     o.insert("hints".into(), Value::Array(hints));
                 }
                 in_app_terms(s, &p.plan_id, &exp, &mut result)?;
+                // #445/AK3: search.feasible with the margin, confirm.feasible without
+                let feasible = engine::describe::FEASIBLE;
                 Ok(Answer::results(json!({
                     "result": id,
                     "plan": p.plan_id,
                     "status": "done",
                     "estimate": out["estimate"],
+                    "feasible": feasible,
                     "experiment": result,
                 })))
             }

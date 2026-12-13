@@ -21,7 +21,8 @@ pub(crate) fn result_tools() -> Vec<Value> {
          variation picks one combination in full). With several runs \
          percentile picks the run for yearly and events (0 worst, 1, 5, 50, 95, 99; default 50); the runs of the \
          percentiles are ordered by the nominal end wealth, with real by the end wealth in today's purchasing power \
-         (the run of a percentile may differ). from and to limit the calendar years.",
+         (the run of a percentile may differ). from and to limit the calendar years. describe with section results \
+         explains every field of a year row (monthly averages, sums of the year, nominal fields).",
         json!({
             "result": { "type": "string", "description": "Id of the result (r1, …)." },
             "view": { "type": "string", "enum": VIEWS },
@@ -321,6 +322,13 @@ pub(crate) fn yearly_view(
         .collect();
     out.insert("percentile".into(), json!(pct));
     out.insert("basis".into(), json!(v.basis()));
+    if v.real {
+        // #445/AK1: the fields that stay nominal with real: true
+        out.insert(
+            "nominal".into(),
+            json!({ "fields": engine::describe::NOMINAL_IN_REAL, "note": "Stay nominal with real: true; describe section results explains every field." }),
+        );
+    }
     if let Some(note) = crate::mcp::shortfall::yearly_note(&rows) {
         out.insert("shortfall".into(), json!(note));
     }

@@ -290,7 +290,7 @@ Instead of a value or a course over time, the [stock allocation](#f-stockshare) 
 ## @f-reserve Cash reserve
 Keywords: cash, reserve, months, liquidity reserve
 
-How many **months of uncovered spending** (spending minus income and pensions) are held as cash **from retirement** before the rest is invested according to the [stock allocation](#f-stockshare). Before retirement, the field “Cash” under [Wealth & investment](#s-wealth) applies.
+How many **months of uncovered spending** (spending minus income and pensions, without taxes) are held as cash **from retirement** before the rest is invested according to the [stock allocation](#f-stockshare). Before retirement, the field “Cash” under [Wealth & investment](#s-wealth) applies.
 
 - A high reserve protects against having to sell stocks at low prices, but costs return.
 - Adjustable only with the strategy “Standard” (card “Standard” under “Withdrawal strategy”) and only effective from retirement. **All other strategies** (guardrails, fixed rate, VPW, endowment) calculate with a **fixed reserve of 3 months** from retirement; with the [3-bucket strategy](#f-wd-three_buckets), the buckets replace the reserve.
@@ -608,7 +608,7 @@ The first period starts on the start date of the tranche (at the purchase), ever
 ## @f-re-emergency Emergency sale
 Keywords: sale, liquidity, threshold, emergency sale, forced sale
 
-If liquid wealth runs low, the app sells the property in the following month. The **threshold** is months of uncovered spending: if liquid wealth covers fewer months (spending minus income), an emergency sale is necessary.
+If liquid wealth runs low, the app sells the property in the following month. The **threshold** is months of uncovered spending: if liquid wealth covers fewer months (spending minus income), an emergency sale is necessary. The uncovered spending does not include taxes.
 
 An emergency sale shows that the plan does not work out without selling the property. If [Never sell properties](#f-re-never-sell) is switched on, there is no emergency sale. It appears in the [events](#r-events) of the results. The higher the threshold, the earlier the sale.
 

@@ -9,7 +9,8 @@ pub struct RealEstate {
     /// renewal (the mortgage is renewed in full). Purchases and rents «nach Verkauf» do not take place.
     #[serde(default, skip_serializing_if = "is_false")]
     pub never_sell: bool,
-    /// Emergency sale if liquid wealth no longer covers the uncovered spending of this number of months.
+    /// Emergency sale below months of uncovered costs (no taxes). Liquid wealth below this number of months of
+    /// spending minus earned income and pensions (without taxes) triggers the sale.
     #[serde(default)]
     pub emergency_months: Series,
     #[serde(default)]

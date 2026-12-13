@@ -603,7 +603,14 @@ Formen von Variationsraum und Ziel, drei Beispiel-Experimente, die beim Aufruf g
 erzeugt, ist englisch und bleibt unter 20'000 Zeichen; einzelne Abschnitte mit `describe <abschnitt>`. Die Übersicht
 nennt jeden Abschnitt mit einem Satz zum Zweck (#327). Nur einzeln abgefragt: `rules` (die eigene Entnahmeregel als
 Ausdrucksbaum: Knoten, Variablen, Grenzen und die vier festen Strategien als Bäume) und `recipes` (drei Experimente:
-eigene Regel mit variierten Parametern, Gewichte als Simplex, `cma` mit `holdout`).
+eigene Regel mit variierten Parametern, Gewichte als Simplex, `cma` mit `holdout`) und `results` (#445: was die
+Ergebnisse bedeuten: jedes Feld einer Jahreszeile mit Einheit und Bezug, also Monatsmittel, Jahressummen `flows.*`,
+`yearDraw` und `rate` auch real nominal, die zwei Entnahmeraten, veranlagte gegen bezahlte Steuer; reale Werte, wobei
+`taxableIncome` mit dem Preisstand des Veranlagungsmonats umgerechnet wird; die ungedeckten Ausgaben von Notverkauf und
+Cash-Reserve ohne Steuern; die Vereinfachungen: Veranlagung nur im Dezember, unverheiratete Paare gemeinsam auf dem
+Haushaltseinkommen zum Tarif für Alleinstehende). Der Abschnitt `experiment` erklärt `feasible` (Suche mit
+`budget.margin` × Standardfehler, Bestätigung ohne Marge), ebenso die Antwort von `evaluate` des KI-Servers; die
+Jahreswerte von `result_get` mit `real: true` nennen unter `nominal` die Felder, die nominal bleiben.
 Auswahlfelder (#304): Der Abschnitt `choices` (nur einzeln abgefragt) erklärt jeden Wert jedes Felds mit festen Werten
 einzeln mit seiner Bezeichnung in der App und seiner Bedeutung, etwa `returns.source`: `bootstrap` ist «Monte Carlo ·
 historisch», `rolling` «Alle historischen Startzeitpunkte»; bei den Entnahmestrategien auch «3-Topf + Guardrails»

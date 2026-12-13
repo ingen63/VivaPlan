@@ -24,6 +24,7 @@ mod compare_strategies;
 mod custom_rule;
 mod data;
 mod describe;
+mod describe_results;
 mod digest;
 mod example_neu;
 mod experiment;

@@ -169,9 +169,11 @@ fn issue_398_ak2_schema_and_project_files_unchanged() {
     // project files stay the same bytes.
     // #443: titles and descriptions without issue numbers and Rust references, the title is the first sentence; the
     // structure of the schema and the project files stay the same.
+    // #445: the descriptions of the emergency sale and of the cash reserve say «no taxes»; the structure and the
+    // project files stay the same.
     assert_eq!(
         got,
-        [0x8192_8d3e_f928_84cb, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
+        [0xf1bf_7f1f_0df4_40dc, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
         "{got:x?}"
     );
     // Writing what was read again gives the same bytes.

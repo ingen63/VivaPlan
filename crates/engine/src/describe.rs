@@ -18,6 +18,7 @@ use serde_json::Value;
 mod answer;
 mod examples;
 mod recipes;
+mod results;
 mod rules;
 mod schema;
 mod sections;
@@ -27,8 +28,10 @@ use answer::item;
 pub use answer::*;
 pub use examples::*;
 pub use recipes::recipes;
+pub use results::{result_notes, ResultNotes, NOMINAL_IN_REAL};
 pub use rules::TEMPLATES;
 pub use schema::*;
+pub use sections::FEASIBLE;
 use sections::{experiment_forms, metric_blocks, series_forms, state_items};
 pub use units::*;
 
@@ -59,6 +62,8 @@ pub fn describe(
         // #327: rules and recipes only when asked for (the whole catalog stays under 20 000 characters).
         rules: (section == Some(Section::Rules)).then(rules::rules),
         recipes: (section == Some(Section::Recipes)).then(recipes),
+        // #445: the meaning of the results only when asked for (the whole catalog stays under 20 000 characters).
+        results: (section == Some(Section::Results)).then(result_notes),
     }
 }
 

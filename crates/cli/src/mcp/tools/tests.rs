@@ -598,6 +598,8 @@ fn issue_210_ak3_computations_only_through_dispatch() {
         "engine::labels::change_text",
         // #349: the settings of a variant in the words of the app, no computations.
         "engine::labels::variant_setting_text",
+        // #445: the meaning of feasible from describe on the answer of evaluate, no computation.
+        "engine::describe::FEASIBLE",
     ];
     for u in uses.keys() {
         assert!(allowed.contains(&u.as_str()), "{u} bypasses engine::dispatch::call");

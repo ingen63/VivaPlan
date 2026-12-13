@@ -3,7 +3,9 @@
 use std::fmt::Write;
 use std::path::Path;
 
-use engine::describe::{Catalog, Example, ExperimentForms, Fields, Item, MetricBlocks, Performance, Rules, Section};
+use engine::describe::{
+    Catalog, Example, ExperimentForms, Fields, Item, MetricBlocks, Performance, ResultNotes, Rules, Section,
+};
 
 use crate::{app_data, json_out, opt, positionals, print_json, JsonOut, R};
 
@@ -64,6 +66,9 @@ pub(crate) fn text(c: &Catalog) -> String {
     }
     if let Some(x) = &c.recipes {
         experiments_text(&mut out, "recipes", x);
+    }
+    if let Some(r) = &c.results {
+        results_text(&mut out, r);
     }
     if let Some(l) = &c.limits {
         let _ = writeln!(out, "\n## limits");
@@ -157,6 +162,24 @@ fn experiment_text(out: &mut String, e: &ExperimentForms) {
         "At most {} variants; from an estimated {} s only with \"confirm\": true (vivaplan evaluate --yes).",
         e.max_variants, e.confirm_seconds
     );
+    let _ = writeln!(out, "feasible: {}", e.feasible);
+}
+
+/// #445: Section `results`: fields of a year row, real values, triggers and simplifications.
+fn results_text(out: &mut String, r: &ResultNotes) {
+    let _ = writeln!(out, "\n## results");
+    items(out, "Year rows (result_get view yearly)", &r.yearly);
+    let _ = writeln!(out, "Nominal also with real: true: {}", r.nominal_in_real.join(", "));
+    for (title, list) in [
+        ("Real values", &r.real),
+        ("Triggers", &r.triggers),
+        ("Simplifications", &r.simplifications),
+    ] {
+        let _ = writeln!(out, "{title}:");
+        for x in list {
+            let _ = writeln!(out, "- {x}");
+        }
+    }
 }
 
 /// Section `performance`: the measurement on the plan and the estimate.

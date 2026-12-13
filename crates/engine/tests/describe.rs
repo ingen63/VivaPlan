@@ -85,9 +85,9 @@ fn issue_219_ak1_catalog_has_all_parts() {
 fn catalog_head_and_fields(c: &Catalog) {
     assert!(c.performance.as_ref().is_some_and(|p| p.us_per_run.is_some()));
     assert_eq!(c.format, "vivaplan-describe/1");
-    // #304: the ninth section `choices` only when asked for; #327: also `rules` and `recipes`.
-    assert_eq!(c.sections.len(), 11);
-    assert!(c.choices.is_none() && c.rules.is_none() && c.recipes.is_none());
+    // #304: the ninth section `choices` only when asked for; #327: also `rules` and `recipes`; #445: `results`.
+    assert_eq!(c.sections.len(), 12);
+    assert!(c.choices.is_none() && c.rules.is_none() && c.recipes.is_none() && c.results.is_none());
 
     // Fields: the meaning only in the section (the whole catalog stays small).
     let f = c.fields.as_ref().unwrap();

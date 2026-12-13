@@ -69,7 +69,8 @@ the strategy only when the user asks for it. Beyond the fixed strategies you can
 (strategy custom: an expression tree in JSON, no formulas as text) and search many dimensions at once (simplex, cma) \
 with a test outside the sample (holdout) against overfitting: describe section rules has the nodes, the variables and \
 the fixed strategies as trees, section recipes ready experiments; follow the hints in next of the evaluate answer. \
-Results of the session: result_list, result_get. Change values of the working copy with plan_set (plan_changes, \
+Results of the session: result_list, result_get; describe section results explains the year rows, real values \
+and simplifications of the model. Change values of the working copy with plan_set (plan_changes, \
 plan_undo), take over a variant of an evaluate result with plan_apply, save with plan_save (a new file unless the user \
 agrees to replace one). Experiments (evaluate) may vary helper fields such as flows.spendingFactor; plan_set refuses \
 fields the app does not show and names the field to change instead, plan_apply translates the factor into fields the \

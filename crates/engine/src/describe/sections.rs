@@ -138,6 +138,9 @@ pub(super) fn metric_blocks() -> MetricBlocks {
     }
 }
 
+/// #445: Meaning of `feasible` (search with the margin, confirmation without; `experiment::bound_violation`).
+pub const FEASIBLE: &str = "search: constraints met by budget.margin × stdError; confirm: met without margin.";
+
 pub(super) fn experiment_forms() -> ExperimentForms {
     let root = crate::experiment::schema();
     let defaults = json!({
@@ -174,6 +177,7 @@ pub(super) fn experiment_forms() -> ExperimentForms {
         defaults,
         max_variants: crate::experiment::MAX_VARIANTS,
         confirm_seconds: crate::experiment::CONFIRM_SECONDS,
+        feasible: FEASIBLE,
     }
 }
 

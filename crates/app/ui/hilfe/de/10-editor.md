@@ -290,7 +290,7 @@ Statt eines Werts oder Verlaufs über die Zeit kann der [Aktienanteil](#f-stocks
 ## @f-reserve Cash-Reserve
 Stichworte: Cash, Reserve, Monate, Liquidität, Liquiditätsreserve
 
-Wie viele **Monate der ungedeckten Ausgaben** (Ausgaben minus Einkommen und Renten) **ab der Pensionierung** als Cash gehalten werden, bevor der Rest nach der [Aktienquote](#f-stockshare) investiert wird. Vor der Pensionierung gilt das Feld «Cash» unter [Vermögen & Anlage](#s-wealth).
+Wie viele **Monate der ungedeckten Ausgaben** (Ausgaben minus Einkommen und Renten, ohne Steuern) **ab der Pensionierung** als Cash gehalten werden, bevor der Rest nach der [Aktienquote](#f-stockshare) investiert wird. Vor der Pensionierung gilt das Feld «Cash» unter [Vermögen & Anlage](#s-wealth).
 
 - Eine hohe Reserve schützt davor, bei tiefen Kursen Aktien verkaufen zu müssen, kostet aber Rendite.
 - Einstellbar nur bei der Strategie «Standard» (Karte «Standard» unter «Entnahmestrategie») und wirksam erst ab der Pensionierung. **Alle anderen Strategien** (Guardrails, feste Rate, VPW, Endowment) rechnen ab der Pensionierung mit einer **festen Reserve von 3 Monaten**; bei der [3-Topf-Strategie](#f-wd-three_buckets) ersetzen die Töpfe die Reserve.
@@ -608,7 +608,7 @@ Die erste Periode beginnt am Startdatum der Tranche (beim Kauf), jede weitere am
 ## @f-re-emergency Notverkauf
 Stichworte: Verkauf, Liquidität, Schwelle, Zwangsverkauf
 
-Wird das liquide Vermögen knapp, verkauft die App die Immobilie im Folgemonat. Die **Schwelle** sind Monate ungedeckter Ausgaben: Deckt das liquide Vermögen weniger Monate (Ausgaben minus Einkommen), ist ein Notverkauf nötig.
+Wird das liquide Vermögen knapp, verkauft die App die Immobilie im Folgemonat. Die **Schwelle** sind Monate ungedeckter Ausgaben: Deckt das liquide Vermögen weniger Monate (Ausgaben minus Einkommen), ist ein Notverkauf nötig. Die ungedeckten Ausgaben enthalten die Steuern nicht.
 
 Ein Notverkauf zeigt, dass die Planung ohne Immobilienverkauf nicht aufgeht. Ist [Immobilien nie verkaufen](#f-re-never-sell) eingeschaltet, gibt es keinen Notverkauf. Er erscheint in den [Ereignissen](#r-events) der Ergebnisse. Je höher die Schwelle, desto früher wird verkauft.
 

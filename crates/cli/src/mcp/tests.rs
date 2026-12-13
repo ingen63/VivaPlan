@@ -690,3 +690,44 @@ fn issue_432_ak4_no_amounts_per_year_in_general() {
         assert!(text.contains("describe"), "{text}");
     }
 }
+
+/// #445/AK1, AK3: result_get yearly with real: true names the fields that stay nominal (without real: true not); the
+/// answer of evaluate explains feasible (search with the margin, confirmation without).
+// slow: computes the example plan and an experiment on it
+#[test]
+fn issue_445_ak1_ak3_nominal_fields_and_feasible_in_the_answers() {
+    let mut s = session_405(&["A", "B"], false);
+    answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    let real: Value = first_json(&answer(
+        &mut s,
+        "result_get",
+        json!({ "result": "r1", "view": "yearly", "real": true }),
+    ));
+    assert_eq!(real["nominal"]["fields"], json!(["yearDraw", "rate"]), "{real}");
+    assert!(real["nominal"]["note"]
+        .as_str()
+        .unwrap()
+        .contains("describe section results"));
+    let nominal: Value = first_json(&answer(
+        &mut s,
+        "result_get",
+        json!({ "result": "r1", "view": "yearly" }),
+    ));
+    assert!(nominal.get("nominal").is_none(), "{nominal}");
+    let e: Value = first_json(&answer(
+        &mut s,
+        "evaluate",
+        json!({ "plan": "p1", "experiment": vary_second_extra() }),
+    ));
+    let f = e["feasible"].as_str().unwrap();
+    assert!(f.contains("budget.margin") && f.contains("without margin"), "{f}");
+}
+
+/// The JSON at the start of an answer text (the disclaimer follows it).
+fn first_json(text: &str) -> Value {
+    serde_json::Deserializer::from_str(text)
+        .into_iter::<Value>()
+        .next()
+        .expect("JSON")
+        .expect("valid JSON")
+}

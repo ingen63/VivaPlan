@@ -74,10 +74,10 @@ fn issue_399_ak2_whole_catalog_equals_single_sections() {
     let base = Path::new(".");
     let whole = serde_json::to_value(describe(None, None, base, None, "de")).expect("JSON");
     for s in Section::ALL {
-        // #327: rules and recipes, like choices, only when asked for.
+        // #327: rules and recipes, like choices, only when asked for; #445: results as well.
         if matches!(
             s,
-            Section::Performance | Section::Choices | Section::Rules | Section::Recipes
+            Section::Performance | Section::Choices | Section::Rules | Section::Recipes | Section::Results
         ) {
             continue;
         }

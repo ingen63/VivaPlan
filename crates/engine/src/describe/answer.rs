@@ -41,10 +41,12 @@ pub enum Section {
     Rules,
     /// #327: Experiments for own rules, weights on a simplex and `cma` with a test outside the sample.
     Recipes,
+    /// #445: Fields of a year row, real values and the simplifications of the model.
+    Results,
 }
 
 impl Section {
-    pub const ALL: [Section; 11] = [
+    pub const ALL: [Section; 12] = [
         Section::Fields,
         Section::Series,
         Section::State,
@@ -56,6 +58,7 @@ impl Section {
         Section::Choices,
         Section::Rules,
         Section::Recipes,
+        Section::Results,
     ];
 
     pub fn name(self) -> &'static str {
@@ -71,23 +74,25 @@ impl Section {
             Section::Choices => "choices",
             Section::Rules => "rules",
             Section::Recipes => "recipes",
+            Section::Results => "results",
         }
     }
 
     /// #327: The purpose of the section in one sentence (the overview of the catalog).
     pub fn purpose(self) -> &'static str {
         match self {
-            Section::Fields => "Fields of the plan: path, type, unit, range.",
-            Section::Series => "Forms of a course over time, points in time.",
-            Section::State => "State variables, the input of a curve.",
+            Section::Fields => "Plan fields: path, type, unit, range.",
+            Section::Series => "Courses over time, points in time.",
+            Section::State => "Inputs of a curve (state).",
             Section::Metrics => "Building blocks of a metric.",
-            Section::Experiment => "Form of an experiment for evaluate.",
-            Section::Examples => "Three example experiments.",
-            Section::Performance => "Measured computing time per run.",
-            Section::Limits => "Limits of the model and of searches.",
-            Section::Choices => "Values of choice fields, labels of the app.",
-            Section::Rules => "Own withdrawal rules as trees; the strategies as trees.",
-            Section::Recipes => "Experiments: own rule, simplex, cma with holdout.",
+            Section::Experiment => "Experiment form for evaluate.",
+            Section::Examples => "Example experiments.",
+            Section::Performance => "Computing time per run.",
+            Section::Limits => "Limits of the model and searches.",
+            Section::Choices => "Choice values with app labels.",
+            Section::Rules => "Own withdrawal rules, strategies as trees.",
+            Section::Recipes => "Own rule, simplex, cma with holdout.",
+            Section::Results => "Year rows, real values, simplifications.",
         }
     }
 
@@ -132,6 +137,9 @@ pub struct Catalog {
     /// #327: only as the section `recipes`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recipes: Option<Vec<Example>>,
+    /// #445: only as the section `results`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub results: Option<super::results::ResultNotes>,
 }
 
 /// A name with its meaning.
@@ -204,9 +212,9 @@ impl Fields {
         }
         Fields {
             notes: vec![
-                "Set with vivaplan set <plan> <path>=<value> or in an experiment (set, vary); * is a list index.",
+                "Set with vivaplan set <plan> <path>=<value> or experiment set, vary; * is a list index.",
                 "type series: a course over time (section series); one step with path@<point in time>.",
-                "Meanings: vivaplan describe fields; full texts and structure: vivaplan schema.",
+                "Meanings: describe fields; full texts and structure: vivaplan schema.",
                 "Values a|b with the labels of the app: describe choices.",
                 "= <group>: the fields of that group.",
             ],
@@ -226,7 +234,7 @@ fn as_map_opt<S: serde::Serializer>(items: &Option<Vec<Item>>, s: S) -> Result<S
 }
 
 /// A list of names with meanings as a JSON object in the order of the list (smaller than a list of objects).
-fn as_map<S: serde::Serializer>(items: &[Item], s: S) -> Result<S::Ok, S::Error> {
+pub(super) fn as_map<S: serde::Serializer>(items: &[Item], s: S) -> Result<S::Ok, S::Error> {
     use serde::ser::SerializeMap;
     let mut m = s.serialize_map(Some(items.len()))?;
     for i in items {
@@ -304,6 +312,8 @@ pub struct ExperimentForms {
     pub max_variants: usize,
     /// From this estimated duration (seconds) only with `"confirm": true`.
     pub confirm_seconds: f64,
+    /// #445: Meaning of `feasible` in the answer of evaluate.
+    pub feasible: &'static str,
 }
 
 /// An example experiment.

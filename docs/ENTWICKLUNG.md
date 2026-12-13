@@ -448,7 +448,7 @@ $B optimize crates/engine/assets/example.vplan --max-ruin 5 --ruin-age 95   # be
 $B optimize crates/engine/assets/example.vplan --compare --property both    # Strategien ohne Suche vergleichen (#197)
 $B run crates/engine/assets/example.vplan --metric '{"quantity": "total", "real": true, "reduce": "atEnd", "aggregate": {"kind": "quantile", "q": 0.05}}'   # eigene Kennzahl (#214)
 $B evaluate crates/engine/assets/example.vplan experiment.json --json   # Experiment (#216), ab 60 s nur mit --yes
-$B describe [fields|series|state|metrics|experiment|examples|performance|limits|choices|rules|recipes] [--json]   # Katalog für KIs (#219)
+$B describe [fields|series|state|metrics|experiment|examples|performance|limits|choices|rules|recipes|results] [--json]   # Katalog für KIs (#219)
 $B schema > planung.schema.json                  # JSON-Schema der Projektdatei
 $B library                                       # Zeitreihen der Datenbibliothek (Ordner crates/engine/data/)
 $B import-shiller ie_data.xls                    # Shiller-Daten neu einlesen (.xls, .xlsx, .ods)
@@ -678,8 +678,11 @@ Code in `crates/engine/src/describe.rs` (Funktion `describe`) und je Abschnitt e
 (Gang durch das Schema: `schema_leaves`, `fields`, `short`), `sections.rs` (Abschnitte aus Metrik, Experiment und
 Zustand), `examples.rs` (Beispiele, Leistung, `LIMITS`), `rules.rs` (#327: eigene Regel; die Vorlagen
 `assets/rules/*.json` als `TEMPLATES` eingebunden), `recipes.rs` (#327: Rezepte, laufen im Test auf der
-Beispielplanung). `Section::purpose` gibt den Satz der Übersicht (`sections` als Objekt Name → Zweck); `choices`,
-`rules` und `recipes` kommen nur einzeln (Grösse).
+Beispielplanung), `results.rs` (#445: Bedeutung der Jahreszeilen, reale Werte, Auslöser ohne Steuern, Vereinfachungen;
+`NOMINAL_IN_REAL` nutzt auch `result_get`). `Section::purpose` gibt den Satz der Übersicht (`sections` als Objekt
+Name → Zweck); `choices`, `rules`, `recipes` und `results` kommen nur einzeln (Grösse). Platz (#445): der ganze
+Katalog lag danach bei rund 19'900 Zeichen, `fields` bei rund 19'930; Neues gehört in einen eigenen, nur einzeln
+abgefragten Abschnitt.
 - **Hinweise `next` (#327):** `experiment/next.rs` prüft nach jedem `evaluate`, das sich lesen lässt (auch bei `invalid`):
   Raster über `MAX_VARIANTS` → `experiment_next_search`; Mustersuche mit mehr als `NEXT_DIMENSIONS` (4) stetigen
   Dimensionen (Bereiche, Gewichte eines Simplex) → `experiment_next_cma`; ohne `budget.holdout` eine eigene Regel

@@ -126,9 +126,8 @@ pub const LIMITS: &[&str] = &[
     "Probabilities and means carry a standard error; differences between variants are more precise than single \
      values (same paths).",
     "Amounts are nominal unless a metric says real: true.",
-    "Once the liquid wealth is depleted the computation goes on below 0 (#406): a negative wealth is an uncovered \
-     shortfall, the cumulated spending not financed (yearly values: shortfall, positive; digest: shortfallNominal, \
-     shortfallReal of a negative end wealth), not debt. Percentiles stay ordered by the wealth.",
+    "Depleted liquid wealth goes on below 0 (#406): an uncovered shortfall, the cumulated spending not financed, \
+     not debt (yearly: shortfall; digest: shortfallNominal, shortfallReal). Percentiles stay ordered by the wealth.",
     "result_get view variations: short form; variation (number or name): one in full.",
     "Computing time: 10 000 variants × 10 000 paths take minutes; estimate first (performance), keep a budget.",
     "What the model does not know (care, inheritances, tax law beyond the tables) parametrization does not fix.",

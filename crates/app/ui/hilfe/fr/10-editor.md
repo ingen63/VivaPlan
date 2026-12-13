@@ -290,7 +290,7 @@ Au lieu d’une valeur ou d’une évolution dans le temps, la [part d’actions
 ## @f-reserve Réserve de cash
 Mots-clés: cash, réserve, mois, liquidités, réserve de liquidités
 
-Combien de **mois de dépenses non couvertes** (dépenses moins revenus et rentes) sont détenus en cash **dès la retraite**, avant que le reste ne soit investi selon la [quote-part d’actions](#f-stockshare). Avant la retraite, c’est le champ «Cash» sous [Fortune et placement](#s-wealth) qui s’applique.
+Combien de **mois de dépenses non couvertes** (dépenses moins revenus et rentes, sans les impôts) sont détenus en cash **dès la retraite**, avant que le reste ne soit investi selon la [quote-part d’actions](#f-stockshare). Avant la retraite, c’est le champ «Cash» sous [Fortune et placement](#s-wealth) qui s’applique.
 
 - Une réserve élevée protège contre la nécessité de vendre des actions à des cours bas, mais coûte du rendement.
 - Réglable uniquement avec la stratégie «Standard» (carte «Standard» sous «Stratégie de prélèvement») et efficace seulement dès la retraite. **Toutes les autres stratégies** (Guardrails, taux fixe, VPW, Endowment) calculent dès la retraite avec une **réserve fixe de 3 mois**; avec la [stratégie à 3 compartiments](#f-wd-three_buckets), les compartiments remplacent la réserve.
@@ -608,7 +608,7 @@ La première période commence à la date de début de la tranche (à l’achat)
 ## @f-re-emergency Vente forcée
 Mots-clés: vente, liquidités, seuil, vente forcée, vente contrainte
 
-Si la fortune liquide devient insuffisante, l’application vend le bien immobilier le mois suivant. Le **seuil** est exprimé en mois de dépenses non couvertes: si la fortune liquide couvre moins de mois (dépenses moins revenus), une vente forcée est nécessaire.
+Si la fortune liquide devient insuffisante, l’application vend le bien immobilier le mois suivant. Le **seuil** est exprimé en mois de dépenses non couvertes: si la fortune liquide couvre moins de mois (dépenses moins revenus), une vente forcée est nécessaire. Les dépenses non couvertes ne comprennent pas les impôts.
 
 Une vente forcée montre que la planification ne fonctionne pas sans vente immobilière. Si [Ne jamais vendre les biens immobiliers](#f-re-never-sell) est activé, il n’y a pas de vente forcée. Elle apparaît dans les [événements](#r-events) des résultats. Plus le seuil est élevé, plus la vente intervient tôt.
 

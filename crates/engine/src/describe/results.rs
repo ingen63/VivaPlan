@@ -1,0 +1,132 @@
+//! #445: Section `results`: what the answers of the results mean where a client without the specification would read
+//! them wrongly: the fields of a year row (unit and basis), real values and the simplifications of the model.
+
+use serde::Serialize;
+
+use super::answer::{as_map, item, Item};
+
+/// Fields of a year row that stay nominal with `real: true` (`result_get`, view `yearly`).
+pub const NOMINAL_IN_REAL: &[&str] = &["yearDraw", "rate"];
+
+/// #445: The meaning of the results: year rows, real values, simplifications.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResultNotes {
+    /// Fields of a year row (`result_get` view `yearly`, command `yearly`): unit and basis.
+    #[serde(serialize_with = "as_map")]
+    pub yearly: Vec<Item>,
+    /// Fields of a year row that stay nominal with `real: true`.
+    pub nominal_in_real: &'static [&'static str],
+    /// Real values (`real: true`).
+    pub real: Vec<&'static str>,
+    /// Triggers that count spending without taxes.
+    pub triggers: Vec<&'static str>,
+    /// Documented simplifications of the model that shape the results visibly.
+    pub simplifications: Vec<&'static str>,
+}
+
+/// Fields of a year row: name → unit and basis.
+const YEARLY: &[(&str, &str)] = &[
+    ("year", "calendar year"),
+    (
+        "months",
+        "months of the year in the plan (fewer in the first and last year)",
+    ),
+    ("age", "age of the first person at the end of the year"),
+    (
+        "liquid, property, pension, total",
+        "CHF, balance at the end of the year",
+    ),
+    (
+        "shortfall",
+        "CHF, uncovered shortfall at the end of the year (cumulated, positive)",
+    ),
+    (
+        "spending",
+        "CHF/month, monthly average of the year: living costs, housing, care home, pillar 3a contributions; without \
+         taxes",
+    ),
+    ("care", "CHF/month, monthly average of the care home costs"),
+    (
+        "draw",
+        "CHF/month, monthly average of the withdrawal from wealth: spending minus income, before taxes",
+    ),
+    ("receipts", "CHF/month, monthly average: income plus draw"),
+    ("deviation", "CHF/month, receipts minus spending"),
+    (
+        "yearDraw",
+        "CHF/year, withdrawal of the year (draw × 12, a partial year extrapolated); nominal also with real: true",
+    ),
+    (
+        "rate",
+        "share/year, yearDraw over the total wealth at the start of the year (liquid, property, pension); nominal \
+         also with real: true; null without withdrawal or wealth",
+    ),
+    (
+        "inflation",
+        "share, price index at the end of the year over the end of the year before",
+    ),
+    ("taxYield", "CHF/year, taxable yield of the wealth in the tax year"),
+    (
+        "taxableIncome",
+        "CHF/year, taxable income of the tax year (canton), assessed in December",
+    ),
+    (
+        "taxIncome, taxWealth",
+        "CHF/year, income and wealth tax assessed for this tax year (in December); paid in May of the next year, so \
+         in flows.taxes of the next year",
+    ),
+    (
+        "taxCapital, taxGain",
+        "CHF/year, tax on capital payouts and on property gains, in the year they are due",
+    ),
+    (
+        "taxTotal",
+        "CHF/year, taxIncome + taxWealth + taxCapital + taxGain (assessed, not paid)",
+    ),
+    (
+        "basis",
+        "assessment of the tax year: income, deductions, taxable income (CHF/year)",
+    ),
+    (
+        "flows.*",
+        "CHF/year, sums of the year (bar charts): earned, pk, ahv, living, housing, care, p3a, taxes (paid in the \
+         year), income, spending (with the taxes paid), draw (spending minus income, after taxes)",
+    ),
+    (
+        "flows.liquidStart",
+        "CHF, liquid wealth before the first month of the year",
+    ),
+    (
+        "flows.rate",
+        "share/year, flows.draw (at least 0) over flows.liquidStart, per 12 months: the rate on the liquid wealth \
+         after taxes, unlike rate (total wealth, before taxes)",
+    ),
+];
+
+/// #445: The section `results`.
+pub fn result_notes() -> ResultNotes {
+    ResultNotes {
+        yearly: YEARLY.iter().map(|&(n, m)| item(n, m)).collect(),
+        nominal_in_real: NOMINAL_IN_REAL,
+        real: vec![
+            "real: true divides each amount by the price index of its month (prices of the start month); balances at \
+             the end of the year by the index of December.",
+            "yearDraw and rate stay nominal with real: true.",
+            "taxableIncome and basis are converted with the price index of the month of the assessment (December), \
+             flows.income month by month; in real values the two therefore differ slightly.",
+        ],
+        triggers: vec![
+            "The uncovered spending of the emergency sale (realestate.emergencyMonths) and of the cash reserve \
+             (wealth.reserveMonths) is spending minus earned income and pensions, without taxes.",
+        ],
+        // #430: the first entry goes once the partial years are assessed.
+        simplifications: vec![
+            "Taxes are assessed only in December, on the months of the calendar year in the plan: a plan starting \
+             during the year taxes these months at the rates of a full year (too low, almost none from December); a \
+             last partial year ending before December is not assessed.",
+            "Unmarried couples are assessed together on the household income with the rates and deductions for \
+             single persons.",
+        ],
+    }
+}

@@ -10,7 +10,7 @@ pub struct Wealth {
     pub cash: f64,
     /// Stock share of the invested wealth 0..1; #218: also a characteristic curve over a state variable.
     pub stock_share: StateSeries,
-    /// Cash reserve in months of uncovered spending.
+    /// Cash reserve in months of uncovered spending (no taxes).
     #[serde(default)]
     pub reserve_months: Series,
 }

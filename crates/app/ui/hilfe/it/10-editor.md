@@ -290,7 +290,7 @@ Invece di un valore o di un andamento nel tempo, la [quota azionaria](#f-stocksh
 ## @f-reserve Riserva di cash
 Parole chiave: cash, riserva, mesi, liquidità, riserva di liquidità
 
-Quanti **mesi di spese non coperte** (spese meno redditi e rendite) vengono tenuti come cash **dal pensionamento**, prima che il resto venga investito secondo la [quota azionaria](#f-stockshare). Prima del pensionamento vale il campo «Cash» sotto [Sostanza e investimento](#s-wealth).
+Quanti **mesi di spese non coperte** (spese meno redditi e rendite, senza le imposte) vengono tenuti come cash **dal pensionamento**, prima che il resto venga investito secondo la [quota azionaria](#f-stockshare). Prima del pensionamento vale il campo «Cash» sotto [Sostanza e investimento](#s-wealth).
 
 - Una riserva alta protegge dal dover vendere azioni a corsi bassi, ma costa rendimento.
 - Impostabile solo con la strategia «Standard» (scheda «Standard» sotto «Strategia di prelievo») ed efficace solo dal pensionamento. **Tutte le altre strategie** (Guardrails, tasso fisso, VPW, Endowment) calcolano dal pensionamento con una **riserva fissa di 3 mesi**; con la [strategia a 3 comparti](#f-wd-three_buckets) i comparti sostituiscono la riserva.
@@ -608,7 +608,7 @@ Il primo periodo inizia alla data d’inizio della tranche (all’acquisto), ogn
 ## @f-re-emergency Vendita forzata
 Parole chiave: vendita, liquidità, soglia, vendita forzata, vendita obbligata
 
-Se la sostanza liquida diventa scarsa, l’app vende l’immobile nel mese successivo. La **soglia** sono mesi di spese non coperte: se la sostanza liquida copre meno mesi (spese meno reddito), è necessaria una vendita forzata.
+Se la sostanza liquida diventa scarsa, l’app vende l’immobile nel mese successivo. La **soglia** sono mesi di spese non coperte: se la sostanza liquida copre meno mesi (spese meno reddito), è necessaria una vendita forzata. Le spese non coperte non comprendono le imposte.
 
 Una vendita forzata mostra che la pianificazione non funziona senza vendita immobiliare. Se [Non vendere mai gli immobili](#f-re-never-sell) è attivato, non c’è vendita forzata. Appare negli [eventi](#r-events) dei risultati. Più alta è la soglia, prima si vende.
 
