@@ -29,7 +29,8 @@ pub(crate) fn plan_tools() -> Vec<Value> {
         "Reads the values of a section of an open plan (e.g. household, flows, wealth, pension, realestate, taxes, \
          returns, withdrawal, scenarios) or of a single field by field path as in the check messages \
          (household.persons.0.birth). Without section and path: the list of sections with their size. Shares are \
-         fractions (0.05 = 5 %), amounts are per year in the currency of the plan unless the field says otherwise.",
+         fractions (0.05 = 5 %), amounts in the currency of the plan, per month or per year as the unit of the field in \
+         describe (section fields) says.",
         json!({
             "plan": { "type": "string", "description": "Id of the open plan (p1, …)." },
             "section": { "type": "string", "description": "Top-level section of the plan." },
@@ -61,13 +62,17 @@ pub(crate) fn plan_tools() -> Vec<Value> {
 }
 
 /// #269/AK2: Inputs a new plan needs from the user, with the field path, while they are still empty (0 or no text).
+/// #432/AK1: an amount names the unit of its field as `describe` lists it (per month, per year).
 pub(crate) const NEEDED: &[(&str, &str)] = &[
     (
         "household.persons.0.name",
         "Name or neutral label of the person (any label, e.g. «Person 1»)",
     ),
-    ("flows.income", "Net earned income per year until retirement"),
-    ("flows.spending", "Living costs per year (housing included)"),
+    (
+        "flows.income",
+        "Net earned income per month until retirement (the app shows the annual amount)",
+    ),
+    ("flows.spending", "Living costs per month (housing included)"),
     ("wealth.stocks", "Wealth today in shares"),
     ("wealth.bonds", "Wealth today in bonds"),
     ("wealth.cash", "Wealth today in cash and accounts"),
@@ -77,7 +82,7 @@ pub(crate) const NEEDED: &[(&str, &str)] = &[
     ),
     (
         "pension.pk.contribution",
-        "Pension fund: savings credits per year until retirement",
+        "Pension fund: savings credits per month until retirement",
     ),
     (
         "pension.ahv.monthly",

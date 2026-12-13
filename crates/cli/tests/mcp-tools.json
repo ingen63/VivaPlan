@@ -75,7 +75,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Reads the values of a section of an open plan (e.g. household, flows, wealth, pension, realestate, taxes, returns, withdrawal, scenarios) or of a single field by field path as in the check messages (household.persons.0.birth). Without section and path: the list of sections with their size. Shares are fractions (0.05 = 5 %), amounts are per year in the currency of the plan unless the field says otherwise.",
+    "description": "Reads the values of a section of an open plan (e.g. household, flows, wealth, pension, realestate, taxes, returns, withdrawal, scenarios) or of a single field by field path as in the check messages (household.persons.0.birth). Without section and path: the list of sections with their size. Shares are fractions (0.05 = 5 %), amounts in the currency of the plan, per month or per year as the unit of the field in describe (section fields) says.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

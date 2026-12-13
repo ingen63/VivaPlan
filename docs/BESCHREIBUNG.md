@@ -613,7 +613,8 @@ sonst Deutsch); Werte ohne Auswahl in der App (z. B. Grundstückgewinnsteuer-Mod
 Steuerdaten) haben nur die Bedeutung. Dieselben Bezeichnungen nennt der MCP-Server in den Änderungstexten
 («Renditequelle: Monte Carlo · historisch → Monte Carlo · parametrisch») und in den Einstellungen der Varianten von
 `evaluate`, ein Hilfsfeld samt Übersetzung in Felder der App (#349), einen Meilenstein mit Name und Alter, einen
-zusammengesetzten Wert als Liste seiner Felder (#350).
+zusammengesetzten Wert als Liste seiner Felder (#350), das Erwerbseinkommen wie in der App pro Jahr (das Zwölffache des
+gespeicherten Monatsbetrags) und einen Verlauf mit konstantem Wert als Zahl (#432).
 
 Agent Skill (#208): Dem Paket liegt die Anleitung `vivaplan-skill` (Ordner mit `SKILL.md`, offenes Format) für
 KI-Assistenten mit Zugriff auf die Kommandozeile bei, etwa Claude Code oder Claude Desktop (Bereich «Code»). Sie
@@ -648,7 +649,8 @@ schreibgeschützten Zustand lesbar. Ältere Clients sehen weder Skill noch Resso
 Paket (#208) bleibt für KIs mit Befehlszeile.
 Neue Planung (#269): `plan_open` mit `new: true` öffnet eine leere Planung ohne Datei, dieselbe wie *Datei → Neu* in
 der App; beide baut der Rechenkern (`api::blank_plan`, Befehl `blank_plan`). Die Antwort nennt die noch fehlenden
-Angaben mit Feldpfad (`missing`: Name der Person, Einkommen, Ausgaben, Vermögen, Pensionskasse, AHV), die angenommenen
+Angaben mit Feldpfad (`missing`: Name der Person, Einkommen, Ausgaben, Vermögen, Pensionskasse, AHV; Beträge mit der
+Einheit des Feldes wie in `describe`, Einkommen, Ausgaben und Sparbeiträge pro Monat, #432), die angenommenen
 Werte (`assumed`: Geburtsdatum, Alter der Meilensteine, Steuertarife) und was zusätzlich zu erfragen ist (Partner,
 Säule 3a, Liegenschaften, einmalige Ausgaben). `new` zusammen mit `path` oder `example` ist ein Fehler. Die Anweisungen
 des Servers sagen der KI, für eigene Zahlen so zu beginnen, Fehlendes beim Menschen zu erfragen und keine Werte zu

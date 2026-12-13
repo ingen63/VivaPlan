@@ -345,6 +345,8 @@ fn shown(language: &str, plan: &Value, path: &str, v: &Value, unit: Option<&str>
             let p = n.as_f64().unwrap_or(0.0) * 100.0;
             format!("{} %", trim(p))
         }
+        // #432/AK2: an amount the app shows per year and stores per month, as the app shows it
+        (Value::Number(n), _) if shown_per_year(path) => trim(n.as_f64().unwrap_or(0.0) * 12.0),
         // #328/AK4: parameters of the own rule are free numbers, shown as the app shows them (up to 6 decimals)
         (Value::Number(n), _) if path.starts_with("withdrawal.custom.params.") => trim_to(n.as_f64().unwrap_or(0.0), 6),
         (Value::Number(n), _) => trim(n.as_f64().unwrap_or(0.0)),
@@ -387,6 +389,18 @@ fn nested(language: &str, plan: &Value, path: &str, v: &Value) -> String {
         Value::Object(_) | Value::Array(_) if !s.is_empty() => format!("({s})"),
         _ => s,
     }
+}
+
+/// #432/AK2: whether the field is an income the app shows per year and stores per month (`chfyear`): the constant
+/// value, a row or a point of the course.
+fn shown_per_year(path: &str) -> bool {
+    let parts: Vec<&str> = path.split('.').collect();
+    matches!(
+        parts[..],
+        ["flows" | "partner", "income"]
+            | ["flows" | "partner", "income", "value"]
+            | ["flows" | "partner", "income", "rows" | "points", _, "value"]
+    )
 }
 
 /// Whether the field holds a text the user enters freely (never a reference).

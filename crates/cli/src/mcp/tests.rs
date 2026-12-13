@@ -657,3 +657,36 @@ fn issue_442_ak1_result_get_events_amounts_with_separator() {
         .any(|(i, _)| events[..i].chars().rev().take_while(char::is_ascii_digit).count() >= 4);
     assert!(!bare, "{events}");
 }
+
+/// #432/AK2, AK3: plan_set on the income of a new plan names the label of the app («/ Jahr») with twelve times the
+/// stored amount per month, the old constant course as a number.
+#[test]
+fn issue_432_ak2_ak3_income_per_year_in_the_change_text() {
+    let lib = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/data");
+    let data = crate::AppData {
+        library: Some(lib),
+        settings: german(),
+    };
+    let mut s = Session::new(data, false);
+    answer(&mut s, "plan_open", json!({ "new": true }));
+    let a = answer(
+        &mut s,
+        "plan_set",
+        json!({ "plan": "p1", "changes": [{ "path": "flows.income", "value": 10000 }] }),
+    );
+    assert!(a.contains("Einkünfte aus Erwerb netto / Jahr: 0 → 120'000"), "{a}");
+    assert!(!a.contains("mode: const"), "{a}");
+}
+
+/// #432/AK4: The description of plan_get and the instructions of the server no longer say that amounts are per year
+/// and point to the unit of each field in describe.
+#[test]
+fn issue_432_ak4_no_amounts_per_year_in_general() {
+    let get = tools::list().into_iter().find(|t| t["name"] == "plan_get").unwrap();
+    let d = get["description"].as_str().unwrap();
+    for text in [d, INSTRUCTIONS] {
+        assert!(!text.contains("amounts are per year"), "{text}");
+        assert!(text.contains("per month or per year as the unit of"), "{text}");
+        assert!(text.contains("describe"), "{text}");
+    }
+}

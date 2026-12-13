@@ -625,3 +625,35 @@ fn issue_210_ak3_verdict_in_words() {
         "In 99.0 % of the runs (high) the wealth lasts until the end of the plan."
     );
 }
+
+/// #432/AK1, AK5: every input `plan_open new` asks for names the unit of its field as `describe` lists it: per month
+/// for `CHF/month`, per year for `CHF/year`, neither for any other unit or a field without a unit.
+#[test]
+fn issue_432_ak1_ak5_missing_inputs_name_the_unit_of_describe() {
+    let unit = |path: &str| {
+        let parts: Vec<&str> = path.split('.').collect();
+        engine::describe::UNITS.iter().find_map(|(p, u, _)| {
+            let pp: Vec<&str> = p.split('.').collect();
+            (pp.len() == parts.len()
+                && pp
+                    .iter()
+                    .zip(&parts)
+                    .all(|(a, b)| a == b || (*a == "*" && b.parse::<usize>().is_ok())))
+            .then_some(*u)
+        })
+    };
+    let mut monthly = 0;
+    for (path, ask) in NEEDED {
+        let (month, year) = (ask.contains("per month"), ask.contains("per year"));
+        match unit(path) {
+            Some("CHF/month") => {
+                monthly += 1;
+                assert!(month && !year, "{path}: {ask}");
+            }
+            Some("CHF/year") => assert!(year && !month, "{path}: {ask}"),
+            _ => assert!(!month && !year, "{path}: {ask}"),
+        }
+    }
+    // income, living costs, savings credits of the pension fund and the AHV pension
+    assert_eq!(monthly, 4);
+}

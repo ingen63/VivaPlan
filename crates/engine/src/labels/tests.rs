@@ -348,7 +348,7 @@ fn issue_436_ak2_parts_of_a_course_with_the_label_of_the_field() {
     let constant = json!({ "mode": "const", "value": 9000 });
     assert_eq!(
         change_text("de", &Value::Null, "flows.income", &Value::Null, &constant),
-        "Einkünfte aus Erwerb netto / Jahr: – → 9'000"
+        "Einkünfte aus Erwerb netto / Jahr: – → 108'000"
     );
 }
 
@@ -385,4 +385,52 @@ fn issue_436_ak2_only_a_course_shows_a_constant_as_its_value() {
     let constant = json!({ "mode": "const", "value": 1 });
     let text = setting_text("de", &Value::Null, "taxes.location", &constant);
     assert_eq!(text, "Wohnort: mode: const, value: 1");
+}
+
+/// #432/AK2: an income the app shows per year and stores per month appears with twelve times the stored value, as a
+/// constant course, a row or a point, for both persons; other amounts per month stay as stored.
+#[test]
+fn issue_432_ak2_income_per_year_twelve_times_the_month() {
+    let old = json!({ "mode": "const", "value": 0 });
+    let new = json!({ "mode": "const", "value": 10000 });
+    assert_eq!(
+        change_text("de", &Value::Null, "flows.income", &old, &new),
+        "Einkünfte aus Erwerb netto / Jahr: 0 → 120'000"
+    );
+    assert_eq!(
+        change_text(
+            "de",
+            &Value::Null,
+            "partner.income.rows.0.value",
+            &json!(500),
+            &json!(1000)
+        ),
+        "Einkünfte aus Erwerb netto / Jahr, Zeile 1: 6'000 → 12'000"
+    );
+    assert!(setting_text("de", &Value::Null, "flows.income.points.1.value", &json!(1)).ends_with(": 12"));
+    assert!(setting_text("de", &Value::Null, "flows.income@retire", &json!(2)).ends_with(": 24"));
+    assert!(shown_per_year("flows.income") && shown_per_year("partner.income.value"));
+    assert!(!shown_per_year("flows.incomeIndexed") && !shown_per_year("flows.income.rows.0.from"));
+    let spending = change_text("de", &Value::Null, "flows.spending", &old, &new);
+    assert!(spending.ends_with(": 0 → 10'000"), "{spending}");
+}
+
+/// #432/AK3: a course with a constant value appears as the number, not as «mode: const, value: 0».
+#[test]
+fn issue_432_ak3_constant_course_as_a_number() {
+    for path in [
+        "flows.income",
+        "flows.spending",
+        "pension.pk.contribution",
+        "partner.income",
+    ] {
+        let text = change_text(
+            "de",
+            &Value::Null,
+            path,
+            &json!({ "mode": "const", "value": 0 }),
+            &json!(5),
+        );
+        assert!(!text.contains("mode") && text.contains(": 0 → "), "{text}");
+    }
 }

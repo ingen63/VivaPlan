@@ -59,8 +59,8 @@ withdrawal of the wealth) on this computer. Open a project file with plan_open, 
 with plan_validate. To compute with the user's own figures without a file, start with plan_open new: true (an empty plan \
 as «New» in the app), ask the user for every missing input the answer lists and never invent values; the example plan \
 (example: true) only serves to try out or demonstrate VivaPlan, never take its values for the user's situation. describe explains field paths, units, metrics and the experiment format: shares are \
-fractions (0.05 = 5 %), amounts are per year in the currency of the plan, nominal or real (today's purchasing power) as \
-stated. People name a choice with its label in the app («Monte Carlo · historisch», «3-Topf»), the plan stores an \
+fractions (0.05 = 5 %), amounts are in the currency of the plan, per month or per year as the unit of each field \
+in describe says, nominal or real (today's purchasing power) as stated. People name a choice with its label in the app («Monte Carlo · historisch», «3-Topf»), the plan stores an \
 internal value (bootstrap, three_buckets): before setting a choice field look up its value with describe section \
 choices. For a question about withdrawal, depletion of the wealth or the risk of ruin name the withdrawal strategy set \
 in the plan with its label in the app and point out that there are others (their labels: describe choices); change \
