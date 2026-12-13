@@ -165,9 +165,11 @@ fn issue_398_ak2_schema_and_project_files_unchanged() {
     // #323: the strategy «Eigene Regel» (`custom`) with `withdrawal.custom` and the expression tree; the example plans
     // stay the same bytes.
     // #326: the experiment schema knows `simplex`, the search `cma`, `generations`, `maxRuns` and `holdout`.
+    // #440: descriptions of `constraints`, `search` and the forms of `objective` in the experiment schema; the
+    // project files stay the same bytes.
     assert_eq!(
         got,
-        [0x2a0e_dc42_5fbd_a515, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
+        [0xce75_5a22_932e_e11b, 0x282d_04a2_ac79_bd9a, 0xe945_ed01_b9f8_1ef6],
         "{got:x?}"
     );
     // Writing what was read again gives the same bytes.

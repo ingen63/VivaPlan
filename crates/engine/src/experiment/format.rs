@@ -11,17 +11,22 @@ pub struct Experiment {
     /// Changes for all variants: field path → value.
     #[serde(default)]
     pub set: BTreeMap<String, Value>,
-    /// Space of variations: the variations are combined with each other (each with each), the members of a group not.
+    /// Variations, combined each with each. The members of a group are not combined with each other.
     #[serde(default)]
     pub vary: Vec<Variation>,
-    /// Metrics of the measurement layer, each with a `name` for constraints and objective.
+    /// Metrics, each with a `name`. Metrics of the measurement layer; constraints and objective use the `name`.
     #[serde(default)]
     pub metrics: Vec<Metric>,
+    /// #440: Each {metric, op, value}, op le, lt, ge or gt. A variant is feasible if it meets all of
+    /// them; the search adds the margin of `budget`.
     #[serde(default)]
     pub constraints: Vec<Constraint>,
-    /// Without an objective all variants are listed (no ranking and no confirmation).
+    /// Optional; without it all variants, no ranking. Without an objective all variants are listed (no ranking and
+    /// no confirmation).
     #[serde(default)]
     pub objective: Option<ExperimentObjective>,
+    /// #440: Method grid, pattern or cma, with settings. `pattern` and `cma` search within the
+    /// ranges and simplexes, per combination of the other values.
     #[serde(default)]
     pub search: ExperimentSearch,
     #[serde(default)]
@@ -89,12 +94,17 @@ pub struct Constraint {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExperimentObjective {
+    /// #440: Maximize this metric. The value is the `name` of a metric.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub maximize: Option<String>,
+    /// #440: Minimize this metric. The value is the `name` of a metric.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub minimize: Option<String>,
+    /// #440: Maximize the weighted sum. The sum of the metrics times their weights; a negative weight counts against.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub weighted: Option<Vec<Weight>>,
+    /// #440: Maximize the score of optimize. The score of the optimization: consumption from retirement, risk of
+    /// ruin and fluctuation as in `vivaplan optimize`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub score: Option<Score>,
 }
@@ -155,10 +165,11 @@ pub enum Method {
     /// All variants (ranges in steps).
     #[default]
     Grid,
-    /// Pattern search within the ranges (as the optimization), per combination of the other values.
+    /// Pattern search in the ranges (as optimize). Pattern search within the ranges (as the optimization), per
+    /// combination of the other values.
     Pattern,
-    /// #326: CMA-ES (evolution strategy with an adapted covariance) within the ranges and simplexes, up to 30
-    /// continuous dimensions, per combination of the other values.
+    /// #326: CMA-ES evolution strategy in the ranges. CMA-ES (evolution strategy with an adapted covariance) within
+    /// the ranges and simplexes, up to 30 continuous dimensions, per combination of the other values.
     Cma,
 }
 
