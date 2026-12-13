@@ -4047,6 +4047,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #437/AK2 | Dasselbe gilt für `evaluate` mit einem ungültigen Plan. | ☑ | **gilt** (bisher einmal, aber ohne Feld; neu mit Feld aus der Prüfung wie `plan_validate`) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_437_ak2_…` | 13.12.2026 ok (Test) |
 | #437/AK3 | `plan_validate` meldet weiter dieselben Fehler (Regression). | ☑ | **gilt** | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_437_ak3_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1832 Rust-Tests grün) |
 
+### #436 Änderungstexte nennen Feldpfade statt Beschriftungen
+
+[Issue #436](https://github.com/ingen63/VivaPlan/issues/436) · geschlossen · Umsetzung: 4d5e067
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #436/AK1 | Kanton und Gemeinde erscheinen mit der Beschriftung der App; die Gemeinde mit ihrem Namen statt der Nummer, ein leerer alter Wert als «–». Das gilt für `plan_set`, `plan_changes`, `plan_apply` und `evaluate` `settings[].text`. | ☑ | **gilt** (Kanton mit Namen wie im Feld der App; auch weitere Wohnorte, Kanton einer Liegenschaft und der ganze `taxes.location` als «Wohnort»; `plan_changes` liefert keine Texte) | [edit/tests.rs](../crates/cli/src/mcp/edit/tests.rs) `issue_436_ak1_…`, [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_436_ak1_…` | 13.12.2026 ok (Tests) |
+| #436/AK2 | Teilpfade eines Verlaufs (`flows.income.value`, `flows.spending.value`) bekommen die Beschriftung des Feldes. | ☑ | **gilt** | [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_436_ak2_…` | 13.12.2026 ok (Tests) |
+| #436/AK3 | Ein Test geht über alle Felder, die `plan_set` annimmt (Liste aus `describe`), und findet keinen Änderungstext, der mit dem Feldpfad beginnt; Ausnahmen stehen mit Begründung in einer Liste im Test. | ☑ | **gilt** (122 Ausnahmen in `UNLABELLED`, nach Grund gruppiert; der Test schlägt auch bei einer nicht mehr nötigen Ausnahme fehl; Beschriftungen folgen in #447) | [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_436_ak3_…` | 13.12.2026 ok (Test, alle vier Sprachen) |
+| #436/AK4 | Eine Gemeindenummer ohne Namen in den Steuerdaten erscheint als Nummer, ohne Fehler und ohne Absturz. | ☑ | **gilt** (ohne Tausendertrennung) | [labels/tests.rs](../crates/engine/src/labels/tests.rs) `issue_436_ak4_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1867 Rust-Tests grün) |
+
 ### #435 Prüfung nimmt historischen Start ausserhalb der Reihe an, die Rechnung bricht ab
 
 [Issue #435](https://github.com/ingen63/VivaPlan/issues/435) · geschlossen · Umsetzung: 1a30728
