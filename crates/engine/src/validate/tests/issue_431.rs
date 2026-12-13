@@ -73,6 +73,9 @@ fn issue_431_ak2_limit_follows_the_couple_cap() {
         serde_json::to_value(&found[0]).unwrap()["params"]["max"],
         json!(2_600.0)
     );
+    // a cap of 0 is an error of its own (household), no limit for this warning
+    v["household"]["ahvCoupleCap"] = json!(0.0);
+    assert!(above_max(&v).is_empty());
 }
 
 /// #431/AK3: Compared is the entered pension with 65, before reduction (early payout) or supplement (deferral).

@@ -105,7 +105,7 @@ fn check_person(cx: &Ctx, v: &mut Issues, i: usize, k: &PersonKeys) -> Option<Ye
 /// married couples divided by 1.5. A warning, the computation stays the same (no capping).
 fn check_ahv_max(plan: &Plan, v: &mut Issues, field: &str, what: Code, monthly: f64) {
     let max = plan.household.ahv_couple_cap / 1.5;
-    if max > 0.0 && monthly > max + 1e-9 {
+    if max > 0.0 && monthly > max {
         let msg = msg!(ahv_above_max, what = term(bare(what)), amount = monthly, max = max);
         v.warn_at("pension", field, msg);
     }
