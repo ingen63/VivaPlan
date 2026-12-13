@@ -4141,6 +4141,20 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #432/AK4 | Die Beschreibung von `plan_get` und die Server-Anweisungen enthalten den Satz «amounts are per year» nicht mehr und verweisen auf die Einheit je Feld in `describe`. | ☑ | **gilt** (aufgezeichnete Werkzeugliste `mcp-tools.json` nachgeführt) | [tests.rs](../crates/cli/src/mcp/tests.rs) `issue_432_ak4_…` | 13.12.2026 ok (Test) |
 | #432/AK5 | Ein Test vergleicht für jeden Eintrag von `NEEDED` die im Text genannte Einheit mit `describe/units.rs`. | ☑ | **gilt** (`CHF/month` → «per month», `CHF/year` → «per year», sonst keines) | [tools/tests.rs](../crates/cli/src/mcp/tools/tests.rs) `issue_432_ak1_ak5_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1872 Rust-Tests grün) |
 
+### #431 Hinweis bei AHV-Rente über der Maximalrente
+
+[Issue #431](https://github.com/ingen63/VivaPlan/issues/431) · geschlossen · Umsetzung: 70c92c9, 2b027f9
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #431/AK1 | Monatsrente über der Maximalrente: Warnung (kein Fehler) am Feld der Rente mit Betrag und Grenze; bei 2'520 warnt 2'521, 2'520 nicht. | ☑ | **gilt** (Code `ahv_above_max`, Feld `pension.ahv.monthly` bzw. `partner.ahv.monthly`) | [tests](../crates/engine/src/validate/tests/issue_431.rs) `issue_431_ak1_…`; e2e #431 AK1, AK5 | 13.12.2026 ok (Test) |
+| #431/AK2 | Grenze = `household.ahvCoupleCap` / 1.5 (3'780 → 2'520), folgt dem Plafond; kein neues Feld. | ☑ | **gilt** (Plafond 0: keine Grenze, Fehler des Haushalts) | [tests](../crates/engine/src/validate/tests/issue_431.rs) `issue_431_ak2_…` | 13.12.2026 ok (Test) |
+| #431/AK3 | Verglichen wird der eingegebene Betrag vor Zuschlag oder Kürzung; 2'520 mit Aufschub oder Vorbezug warnt nicht. | ☑ | **gilt** | [tests](../crates/engine/src/validate/tests/issue_431.rs) `issue_431_ak3_…` (63, 65, 68, 70) | 13.12.2026 ok (Test) |
+| #431/AK4 | Je Person: 3'000 und 2'000 genau eine Warnung; 2 × 2'500 keine. | ☑ | **gilt** | [tests](../crates/engine/src/validate/tests/issue_431.rs) `issue_431_ak4_…` | 13.12.2026 ok (Test) |
+| #431/AK5 | Warnung in App, `vivaplan validate` und `plan_validate` mit Beschriftung statt Feldpfad, in vier Sprachen. | ☑ | **gilt** (eine Prüfung für alle; Begriff `term_ahv_monthly`) | [tests](../crates/engine/src/validate/tests/issue_431.rs) `issue_431_ak5_…`; e2e #431 AK1, AK5; `check_i18n.py`, `engine-messages.test.js`; CLI von Hand | 13.12.2026 ok (Test) |
+| #431/AK6 | Zahlen gleich, Golden-Dateien unverändert. | ☑ | **gilt** (keine Kappung) | [reference](../crates/engine/tests/reference.rs) `issue_431_ak6_…`; Golden-Tests | 13.12.2026 ok (Test) |
+| #431/AK7 | Abschnitt AHV der Hilfe nennt die Warnung. | ☑ | **gilt** (de, en, fr, it) | `crates/app/ui/hilfe/*/10-editor.md`, Punkt «Rente pro Monat bei Bezugsbeginn» | 13.12.2026 ok (Test) |
+
 ### #430 Steuern in Teiljahren am Anfang und am Ende der Planung
 
 [Issue #430](https://github.com/ingen63/VivaPlan/issues/430) · geschlossen · Umsetzung: f4da096
