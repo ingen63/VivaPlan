@@ -5,6 +5,7 @@ mod devserver;
 mod evaluate;
 mod mcp;
 mod optimize;
+mod pipe;
 
 mod args;
 mod cmd;
@@ -67,6 +68,7 @@ Model calculation without guarantee. No tax or investment advice. Taxes are esti
 ";
 
 fn main() -> ExitCode {
+    pipe::exit_quietly_on_closed_stdout();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
         Some("run") => cmd::run::cmd_run(&args[1..]),
