@@ -3974,6 +3974,15 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #440 describe experiment: constraints, search und objective ohne Beschreibung
+
+[Issue #440](https://github.com/ingen63/VivaPlan/issues/440) · geschlossen · Umsetzung: 7a8ba20
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #440/AK1 | Jeder Eintrag des Abschnitts `experiment` hat eine nicht leere Beschreibung; ein Test geht über alle Einträge. | ☑ | **gilt** (Schlüssel, Formen von `vary` und `objective`, Verfahren; Katalog bleibt unter 20'000 Zeichen, #219/AK4) | [tests.rs](../crates/engine/src/describe/sections/tests.rs) `issue_440_ak1_…`, `issue_219_ak4_…` | 13.12.2026 ok (Test) |
+| #440/AK2 | Die Beschreibung von `constraints` nennt die Operatoren (`le`, `lt`, `ge`, `gt`), die von `search` alle Verfahren, die der Code kennt (der Test vergleicht mit der Aufzählung im Code), und die von `objective` je Art, was maximiert oder minimiert wird. | ☑ | **gilt** (Vergleich mit `Method` über einen vollständigen `match`) | [tests.rs](../crates/engine/src/describe/sections/tests.rs) `issue_440_ak2_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1837 Rust-Tests grün) |
+
 ### #439 evaluate: Hinweis «kleinerer Wert könnte besser sein» an der Grenze des Feldes
 
 [Issue #439](https://github.com/ingen63/VivaPlan/issues/439) · geschlossen · Umsetzung: da0088e
