@@ -590,6 +590,11 @@ nachrechnet (#265).
 (`Reduce`) × Aggregation über Pfade (`Aggregate`, mit `kind`). Kein Ausdrucksparser; das JSON-Schema (`measure::schema`)
 beschreibt alle Bausteine samt Doku-Kommentaren (für `describe`, #219).
 
+Das Schema der Projektdatei (`engine::schema_json()`, Quelle von `vivaplan schema` und `plan_schema`) bereinigt die
+Texte aus den Doku-Kommentaren (`engine::schema_text`, #443): ohne Issue-Nummern, `crate::`-Pfade und Verweise in
+eckigen Klammern; `title` ist der erste Satz, der Rest steht in `description`. Die Doku-Kommentare selbst behalten
+Nummern und Verweise.
+
 - **Im Strom:** `Simulator::run_observed` übergibt jeden Monat einem `MonthObserver` (Datensatz und `Summary` nach dem
   Monat), auch ohne `record`. `Measurement` legt gleiche Teile je Pfad (Grösse, Einheit, Fenster, Reduktion,
   Bedingung) zu einem Sammler zusammen und aggregiert danach. `annualSums` sind Blöcke zu 12 Monaten ab Fensterbeginn,

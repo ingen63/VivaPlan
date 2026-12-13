@@ -40,6 +40,7 @@ pub mod rates;
 pub mod report;
 pub mod resolve;
 pub mod scenarios;
+pub mod schema_text;
 pub mod series_text;
 pub mod settings;
 pub mod sim;
@@ -118,7 +119,15 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 /// JSON schema of the project file (for validation in the editor and as documentation).
 /// #216/AK1: The definitions also contain the experiment (`definitions.Experiment` and its parts).
+/// #443: Titles and descriptions without issue numbers and Rust references, the title is the first sentence.
 pub fn schema_json() -> String {
+    let mut v = raw_schema();
+    schema_text::tidy(&mut v);
+    serde_json::to_string_pretty(&v).expect("Schema ist serialisierbar")
+}
+
+/// The schema as schemars writes it from the doc comments (#443: before tidying the texts).
+pub(crate) fn raw_schema() -> serde_json::Value {
     let mut v = serde_json::to_value(schemars::schema_for!(model::Plan)).expect("Schema ist serialisierbar");
     let exp = experiment::schema();
     if let Some(defs) = v["definitions"].as_object_mut() {
@@ -132,7 +141,7 @@ pub fn schema_json() -> String {
         }
         defs.insert("Experiment".into(), root);
     }
-    serde_json::to_string_pretty(&v).expect("Schema ist serialisierbar")
+    v
 }
 
 #[cfg(test)]

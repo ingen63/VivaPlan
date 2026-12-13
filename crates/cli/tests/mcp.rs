@@ -1548,3 +1548,32 @@ fn issue_424_ak5_ak6_pictet_over_the_ai_server() {
     assert_eq!(data(&t)["status"], "done", "{t}");
     s.close();
 }
+
+/// #443/AK3: `vivaplan schema` and `plan_schema` give the same tidied schema as `engine::schema_json()`: the output of
+/// the command, the sections and every definition.
+#[test]
+fn issue_443_ak3_cli_and_plan_schema_alike() {
+    let schema: Value = serde_json::from_str(&engine::schema_json()).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_vivaplan"))
+        .arg("schema")
+        .output()
+        .unwrap();
+    let cli: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(cli, schema);
+    let tmp = tempfile::tempdir().unwrap();
+    let mut s = Server::start(tmp.path(), &[]);
+    s.initialize();
+    let (text, _) = s.tool("plan_schema", json!({}));
+    let sections = data(&text)["sections"].clone();
+    assert!(sections.is_object(), "{text}");
+    for (k, desc) in sections.as_object().unwrap() {
+        let own = schema["properties"][k].get("description");
+        assert!(own.is_none() || own == Some(desc), "{k}");
+        assert!(!desc.to_string().contains("crate::"), "{k}: {desc}");
+    }
+    for d in schema["definitions"].as_object().unwrap().keys() {
+        let (text, error) = s.tool("plan_schema", json!({ "definition": d }));
+        assert!(!error, "{text}");
+        assert_eq!(data(&text)["schema"], schema["definitions"][d], "{d}");
+    }
+}

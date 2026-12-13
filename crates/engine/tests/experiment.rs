@@ -120,8 +120,9 @@ fn issue_216_ak1_schema_contains_the_experiment() {
     ] {
         assert!(v["definitions"].get(def).is_some(), "{def}");
     }
-    // The definitions of the plan stay as they are.
-    let plan_only = serde_json::to_value(schemars::schema_for!(engine::model::Plan)).unwrap();
+    // The definitions of the plan stay as they are (#443: with the tidied texts).
+    let mut plan_only = serde_json::to_value(schemars::schema_for!(engine::model::Plan)).unwrap();
+    engine::schema_text::tidy(&mut plan_only);
     for (k, d) in plan_only["definitions"].as_object().unwrap() {
         assert_eq!(&v["definitions"][k], d, "{k}");
     }
