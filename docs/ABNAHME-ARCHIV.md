@@ -3974,6 +3974,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #435 Prüfung nimmt historischen Start ausserhalb der Reihe an, die Rechnung bricht ab
+
+[Issue #435](https://github.com/ingen63/VivaPlan/issues/435) · geschlossen · Umsetzung: 1a30728
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #435/AK1 | `validate` meldet einen Fehler am Feld `returns.startDate`, wenn das Startdatum ausserhalb des Zeitraums liegt, den die Rechnung nutzen kann; der Text nennt den erlaubten Zeitraum. Die Prüfung bezieht den Zeitraum aus derselben Funktion wie die Rechnung. Beispiel: Reihe ab 01.1970, Start 01.1960 → Fehler. | ☑ | **gilt** (`market::check_historical_start`; die Reihe lädt `api::validate_with_data` wie die Rechnung: Befehl `validate` der App mit `path`, Dispatcher/MCP, Vorschau, `vivaplan validate`) | [historical_start.rs](../crates/engine/tests/historical_start.rs) `issue_435_ak1_…`, App `issue_435_ak1_…`, CLI `issue_435_ak1_…` | 13.12.2026 ok (Tests) |
+| #435/AK2 | Grenzen: der erste und der letzte Monat der Reihe sind gültig, wenn die Rechnung sie annimmt; Prüfung und Rechnung entscheiden für dasselbe Datum gleich (ein Test vergleicht beide an den Rändern). | ☑ | **gilt** (Monats- und Jahresreihe) | [historical_start.rs](../crates/engine/tests/historical_start.rs) `issue_435_ak2_…` | 13.12.2026 ok (Tests) |
+| #435/AK3 | Lässt sich die Reihe in der Prüfung nicht laden (z. B. `library:`-Datei fehlt), bleibt die bisherige Meldung; es entsteht kein zweiter Fehler und kein Absturz. | ☑ | **gilt** | [historical_start.rs](../crates/engine/tests/historical_start.rs) `issue_435_ak3_…` | 13.12.2026 ok (Test) |
+| #435/AK4 | Bei `source: rolling` entsteht kein Fehler am Startdatum; die Rechnung ist unverändert. | ☑ | **gilt** | [historical_start.rs](../crates/engine/tests/historical_start.rs) `issue_435_ak4_…`, `make test-quiet` | 13.12.2026 ok (Tests, 1829 Rust-Tests grün) |
+
 ### #434 evaluate: Suche hält Varianten trotz erfüllter Nebenbedingung für unzulässig
 
 [Issue #434](https://github.com/ingen63/VivaPlan/issues/434) · geschlossen · Umsetzung: ddad10b
