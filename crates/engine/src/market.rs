@@ -159,7 +159,6 @@ impl DataSet {
         let mut ds = DataSet {
             name: name.to_string(),
             saron: c_saron.map(|_| vec![]),
-            yield10: None,
             ..Default::default()
         };
         let mut prev: Option<YearMonth> = None;

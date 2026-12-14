@@ -278,3 +278,23 @@ fn defaults_and_variants() {
     );
     assert_eq!(r.plan.realestate.properties[0].buy, Some(TimeRef::after_sale()));
 }
+
+/// #451/AK1: The affordability values of the previous program are taken over, each from its own key; the maximum
+/// loan-to-value keeps the default.
+#[test]
+fn issue_451_ak1_affordability_taken_over() {
+    let mut cfg = full_config_json();
+    cfg["RealEstate"]["Affordability"] = json!({ "Sustainability": 0.25, "MortageInterest": 0.045,
+        "FixCosts": 0.007, "CapitalContribution": 0.02 });
+    let a = &imp(cfg).plan.realestate.affordability;
+    assert_eq!(
+        [
+            a.sustainability,
+            a.imputed_rate,
+            a.fix_costs,
+            a.wealth_contribution,
+            a.max_loan_to_value
+        ],
+        [0.25, 0.045, 0.007, 0.02, Affordability::default().max_loan_to_value]
+    );
+}
