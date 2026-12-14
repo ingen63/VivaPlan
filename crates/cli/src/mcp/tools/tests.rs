@@ -488,7 +488,12 @@ fn issue_210_ak3_key_figures_as_in_the_app() {
     let lib = s.data.library().unwrap().to_path_buf();
     let app = |cmd: &str, args: Value| engine::dispatch::call(cmd, &args, &lib, Path::new("/")).unwrap();
     let sum = ok(call(&mut s, "result_get", &json!({ "result": id })));
-    assert_eq!(sum["digest"], app("digest", json!({ "result": run })));
+    // #449/AK10: the digest counts the emergencies, the verdict names their months
+    let mut digest = app("digest", json!({ "result": run }));
+    if let Some(n) = digest["emergencies"].as_array().map(Vec::len) {
+        digest["emergencies"] = json!(n);
+    }
+    assert_eq!(sum["digest"], digest);
     assert!(sum["verdict"].as_str().unwrap().starts_with("The wealth"));
     let run_value = if run["single"].is_null() {
         run["batch"]["details"][3][1].clone()

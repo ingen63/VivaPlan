@@ -208,5 +208,77 @@ fn round_at(v: &mut Value, key: &str, metrics: &Map<String, Value>) {
     }
 }
 
+/// #449/AK6: The parts of the experiment `full` (as the engine completed it) that `given` (the input of the AI) does
+/// not hold: the values the server took from defaults.
+pub(crate) fn defaults(full: &Value, given: &Value) -> Value {
+    let mut out = Map::new();
+    for (k, v) in full.as_object().into_iter().flatten() {
+        match given.get(k) {
+            None => {
+                out.insert(k.clone(), v.clone());
+            }
+            Some(g) if v.is_object() && g.is_object() => {
+                let inner = defaults(v, g);
+                if inner.as_object().is_some_and(|o| !o.is_empty()) {
+                    out.insert(k.clone(), inner);
+                }
+            }
+            Some(_) => {}
+        }
+    }
+    Value::Object(out)
+}
+
+/// #449/AK7: The changes from `set` of the experiment (`common`, as `inAppTerms` names them) once in `commonChanges`
+/// of the result instead of in every variant.
+pub(crate) fn common_changes(result: &mut Value, common: Vec<Value>) {
+    for list in ["ranking", "listed"] {
+        let variants = result.get_mut(list).and_then(Value::as_array_mut);
+        for variant in variants.into_iter().flatten() {
+            let Some(changes) = variant.pointer_mut("/inAppTerms/changes").and_then(Value::as_array_mut) else {
+                continue;
+            };
+            changes.retain(|c| !common.contains(c));
+            // Without changes of its own the variant needs no inAppTerms.
+            if changes.is_empty() {
+                if let Some(o) = variant.as_object_mut() {
+                    o.remove("inAppTerms");
+                }
+            }
+        }
+    }
+    if let Some(o) = result.as_object_mut() {
+        o.insert("commonChanges".into(), Value::Array(common));
+    }
+}
+
+/// #449/AK9: Changes of the rows of one list with its label once: «Label, Zeile 1: a», «Label, Zeile 2: b» become
+/// «Label: Zeile 1: a; Zeile 2: b». Texts without a label shared with the next one stay as they are.
+pub(crate) fn merge_rows(texts: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut label: Option<String> = None;
+    for (i, t) in texts.iter().enumerate() {
+        if let Some(rest) = label.as_ref().and_then(|l| t.strip_prefix(&format!("{l}, "))) {
+            let last = out.last_mut().expect("a group was started");
+            last.push_str("; ");
+            last.push_str(rest);
+            continue;
+        }
+        // The longest label before «, » that the next text shares.
+        label = texts.get(i + 1).and_then(|next| {
+            t.match_indices(", ")
+                .map(|(at, _)| &t[..at])
+                .filter(|l| next.starts_with(&format!("{l}, ")))
+                .last()
+                .map(str::to_string)
+        });
+        match &label {
+            Some(l) => out.push(format!("{l}: {}", &t[l.len() + 2..])),
+            None => out.push(t.clone()),
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests;

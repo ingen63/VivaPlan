@@ -236,3 +236,113 @@ fn issue_449_ak5_describe_overview_and_sections() {
         .unwrap_err();
     assert!(e.contains("fields") && e.contains("results"), "{e}");
 }
+
+/// #449/AK6–AK9, AK11: evaluate with the example spending of describe (top 3): of the experiment only the defaults,
+/// the change from set once in commonChanges, the label of the rows once per setting, at most 2'831 characters with
+/// rank, key figures with standard error (search and confirm), settings and changes in the words of the app;
+/// plan_apply takes over the change from set and the one of the variant.
+// slow: computes the example experiment
+#[test]
+fn issue_449_ak6_to_ak9_ak11_evaluate_compact() {
+    let mut s = session();
+    let examples = engine::describe::examples();
+    let spending = examples.iter().find(|e| e.name == "spending").unwrap();
+    let experiment = serde_json::to_value(&spending.experiment).unwrap();
+    let text = answer(&mut s, "evaluate", json!({ "plan": "p1", "experiment": experiment }));
+    assert!(text.chars().count() <= 2_831, "{} {text}", text.chars().count());
+    let e = first_json(&text);
+    let x = &e["experiment"];
+    // AK6
+    assert!(x.get("experiment").is_none(), "{x}");
+    assert_eq!(x["defaults"]["budget"], json!({ "margin": 2.0 }), "{x}");
+    assert_eq!(x["defaults"]["search"]["method"], "grid", "{x}");
+    assert!(x["defaults"].get("vary").is_none() && x["defaults"].get("metrics").is_none());
+    // AK7
+    let source = "Renditequelle: Fixe Renditen → Monte Carlo · parametrisch";
+    assert_eq!(x["commonChanges"][0]["text"], source, "{x}");
+    assert_eq!(text.matches(source).count(), 1, "{text}");
+    let ranking = x["ranking"].as_array().unwrap();
+    assert_eq!(ranking.len(), 3);
+    for (i, v) in ranking.iter().enumerate() {
+        // AK11
+        assert_eq!(v["rank"], i + 1);
+        for part in ["search", "confirm"] {
+            let figures = v[part]["figures"].as_array().unwrap();
+            assert!(figures.iter().any(|f| f["stdError"].is_number()), "{part} {v}");
+        }
+        let t = v["settings"][0]["text"].as_str().unwrap();
+        assert!(t.starts_with("Faktor auf die Lebenshaltung"), "{t}");
+        // AK9
+        assert!(t.matches("Lebenshaltungskosten / Monat").count() <= 1, "{t}");
+        if v["settings"][0]["value"] != json!(1.0) {
+            assert!(
+                t.contains("Amortisation): Zeile 1: 9'700 → ") && t.contains("; Zeile 2: 8'700 → "),
+                "{t}"
+            );
+        }
+    }
+    // AK8
+    let rank2 = ranking[1]["settings"][0]["text"].as_str().unwrap().to_string();
+    let applied = first_json(&answer(
+        &mut s,
+        "plan_apply",
+        json!({ "result": e["result"], "rank": 2 }),
+    ));
+    let texts: Vec<&str> = applied["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["text"].as_str().unwrap())
+        .collect();
+    assert!(texts.contains(&source), "{texts:?}");
+    let rows: Vec<&&str> = texts.iter().filter(|t| t.starts_with("Lebenshaltungskosten")).collect();
+    assert_eq!(rows.len(), 4, "{texts:?}");
+    for r in rows {
+        let row = r.rsplit_once(", ").unwrap().1;
+        assert!(rank2.contains(row), "{row} not in {rank2}");
+    }
+}
+
+/// #449/AK9: rows of one list with the label once; other texts stay.
+#[test]
+fn issue_449_ak9_label_of_a_list_once() {
+    let t = |v: &[&str]| merge_rows(&v.iter().map(|x| x.to_string()).collect::<Vec<_>>());
+    assert_eq!(
+        t(&[
+            "Kosten (a, b), Zeile 1: 1 → 2",
+            "Kosten (a, b), Zeile 2: 3 → 4",
+            "Untergrenze: 95 % → 81 %"
+        ]),
+        [
+            "Kosten (a, b): Zeile 1: 1 → 2; Zeile 2: 3 → 4",
+            "Untergrenze: 95 % → 81 %"
+        ]
+    );
+    assert_eq!(t(&["Untergrenze: 95 % → 81 %", "Obergrenze: 150 % → 128 %"]).len(), 2);
+}
+
+/// #449/AK10: simulation_run and result_get summary name every emergency with its month once, in verdict; the digest
+/// names their number.
+// slow: computes the example plan
+#[test]
+fn issue_449_ak10_emergencies_once() {
+    let mut s = session();
+    let run = answer(&mut s, "simulation_run", json!({ "plan": "p1" }));
+    let summary = answer(&mut s, "result_get", json!({ "result": "r1" }));
+    for text in [run, summary] {
+        let a = first_json(&text);
+        assert!(a["digest"]["emergencies"].as_u64().unwrap() > 0, "{a}");
+        let verdict = a["verdict"].as_str().unwrap();
+        let named = verdict
+            .split("Not planned: ")
+            .nth(1)
+            .unwrap()
+            .split(". ")
+            .next()
+            .unwrap();
+        for item in named.split(", ") {
+            assert_eq!(text.matches(item).count(), 1, "{item}: {text}");
+        }
+        assert!(!text.contains("\"month\""), "{text}");
+    }
+}

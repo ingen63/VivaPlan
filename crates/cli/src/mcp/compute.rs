@@ -288,6 +288,11 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
                     o.insert("hints".into(), Value::Array(hints));
                 }
                 in_app_terms(s, &p.plan_id, &exp, &mut result)?;
+                // #449/AK6: of the experiment only what the server took from defaults
+                if let Some(o) = result.as_object_mut() {
+                    let full = o.remove("experiment").unwrap_or_default();
+                    o.insert("defaults".into(), super::compact::defaults(&full, &exp));
+                }
                 // #445/AK3: search.feasible with the margin, confirm.feasible without
                 let feasible = engine::describe::FEASIBLE;
                 Ok(Answer::results(json!({
@@ -338,6 +343,13 @@ fn in_app_terms(s: &Session, plan_id: &str, exp: &Value, result: &mut Value) -> 
                     .flatten()
                     .any(|v| engine::hidden::find(v["path"].as_str().unwrap_or_default()).is_some());
             edit::name_variant(language, plan, &set, variant, hidden);
+        }
+    }
+    // #449/AK7: the changes from set once for all variants
+    if set.as_object().is_some_and(|o| !o.is_empty()) {
+        let (terms, _) = edit::terms_and_translation(language, plan, &set, &json!({ "settings": [] }));
+        if let Some(common) = terms["changes"].as_array() {
+            super::compact::common_changes(result, common.clone());
         }
     }
     Ok(())

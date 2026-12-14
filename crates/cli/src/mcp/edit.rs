@@ -350,7 +350,12 @@ pub(crate) fn takeover(plan: &Value, set: &Value, variant: &Value) -> Result<Tak
 /// #347/AK1: what taking over `variant` with `plan_apply` would change in `plan`, in the words of the app (without
 /// changing anything): `changes` as `plan_apply` answers them, or `refused` with the reason; #349/AK1: with the texts
 /// of the changes that come from the translation of the factor (`None` if taking over is refused).
-fn terms_and_translation(language: &str, plan: &Value, set: &Value, variant: &Value) -> (Value, Option<Vec<String>>) {
+pub(crate) fn terms_and_translation(
+    language: &str,
+    plan: &Value,
+    set: &Value,
+    variant: &Value,
+) -> (Value, Option<Vec<String>>) {
     let after = takeover(plan, set, variant).and_then(|t| Ok((set_all(plan, &t.assignments)?, t.translated)));
     match after {
         Ok((after, translated)) => {
@@ -377,16 +382,20 @@ fn terms_and_translation(language: &str, plan: &Value, set: &Value, variant: &Va
 /// instead. With `hidden` the variant also gets `inAppTerms` (#347/AK1). #405: `plan` as the answers show it ([`shown`]);
 /// a setting inside an entry of a list with its name (`entry`: «Expense 2»).
 pub(crate) fn name_variant(language: &str, plan: &Value, set: &Value, variant: &mut Value, hidden: bool) {
-    let (terms, translated) = if hidden {
+    let (mut terms, raw) = if hidden {
         let (t, tr) = terms_and_translation(language, plan, set, variant);
         (Some(t), tr)
     } else {
         (None, None)
     };
+    // #449/AK9: the label of a list once, then its rows
+    let translated = raw.as_deref().map(super::compact::merge_rows);
+    let mut said = false;
     for setting in variant["settings"].as_array_mut().into_iter().flatten() {
         let path = setting["path"].as_str().unwrap_or_default().to_string();
         let factor = path.split('@').next() == Some("flows.spendingFactor");
         let of_factor = translated.as_deref().filter(|_| factor);
+        said |= of_factor.is_some();
         setting["text"] = json!(engine::labels::variant_setting_text(
             language,
             plan,
@@ -397,6 +406,17 @@ pub(crate) fn name_variant(language: &str, plan: &Value, set: &Value, variant: &
         if let Some(entry) = entry_name(plan, path.split('@').next().unwrap_or_default()) {
             setting["entry"] = json!(entry);
         }
+    }
+    // #449/AK11: the changes a setting already names in its text not again in inAppTerms
+    if let (true, Some(raw), Some(changes)) = (
+        said,
+        &raw,
+        terms
+            .as_mut()
+            .and_then(|t| t.get_mut("changes"))
+            .and_then(Value::as_array_mut),
+    ) {
+        changes.retain(|c| !raw.iter().any(|r| c["text"] == r.as_str()));
     }
     if let Some(t) = terms {
         variant["inAppTerms"] = t;

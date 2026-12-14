@@ -318,6 +318,11 @@ pub(crate) fn summary_view(
     if let Some(note) = crate::mcp::shortfall::summary_note(&d) {
         out.insert("shortfall".into(), json!(note));
     }
+    // #449/AK10: the emergencies with their month only in the verdict, the digest names their number
+    let mut d = d;
+    if let Some(n) = d["emergencies"].as_array().map(Vec::len) {
+        d["emergencies"] = json!(n);
+    }
     out.insert("digest".into(), d);
     out.insert("checks".into(), json!(result["issues"].as_array().map_or(0, Vec::len)));
     out.insert(

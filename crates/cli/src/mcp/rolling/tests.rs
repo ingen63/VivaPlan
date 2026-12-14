@@ -99,7 +99,11 @@ fn issue_446_ak2_single_run_names_emergency_sale_and_forced_repayments() {
     assert_eq!(s.plans[0].plan["returns"]["source"], "fixed");
     let a = run(&mut s);
     let verdict = a["verdict"].as_str().unwrap();
-    let list = a["digest"]["emergencies"].as_array().unwrap();
+    // #449/AK10: the answer counts the emergencies; their kinds and months from the digest of the engine
+    let stored = s.result(a["result"].as_str().unwrap()).unwrap().result.clone();
+    let digest = s.call("digest", &json!({ "result": stored }), None).unwrap();
+    let list = digest["emergencies"].as_array().unwrap();
+    assert_eq!(a["digest"]["emergencies"], list.len(), "{a}");
     assert!(list.iter().any(|e| e["kind"] == "emergencySale"), "{a}");
     assert!(list.iter().any(|e| e["kind"] == "forcedRepayment"), "{a}");
     for e in list {

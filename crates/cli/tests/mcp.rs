@@ -737,6 +737,49 @@ impl Server {
     }
 }
 
+/// #449/AK7, AK11: The texts of the changes the answer of evaluate names for a variant: commonChanges, the text of
+/// its settings (translation of a helper field), its own inAppTerms.
+fn answer_changes(e: &Value, variant: &Value) -> Vec<String> {
+    let texts = |v: &Value| -> Vec<String> {
+        v.as_array()
+            .into_iter()
+            .flatten()
+            .map(|c| c["text"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let mut all = texts(&e["experiment"]["commonChanges"]);
+    all.extend(texts(&variant["settings"]));
+    all.extend(texts(&variant["inAppTerms"]["changes"]));
+    all
+}
+
+/// #449/AK7, AK9, AK11: plan_apply makes exactly the changes the answer of evaluate names for the variant: each change
+/// of plan_apply is in commonChanges or inAppTerms or in the text of a setting (rows of a list with the label once),
+/// and every change of commonChanges and inAppTerms is one of plan_apply.
+fn assert_names_changes(e: &Value, variant: &Value, applied: &Value) {
+    let named = answer_changes(e, variant);
+    let applied: Vec<&str> = applied
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["text"].as_str().unwrap())
+        .collect();
+    for a in &applied {
+        let said = named.iter().any(|n| {
+            n == a || n.contains(a) || a.rsplit_once(", ").is_some_and(|(l, r)| n.contains(l) && n.contains(r))
+        });
+        assert!(said, "{a} not in {named:?}");
+    }
+    for list in [&e["experiment"]["commonChanges"], &variant["inAppTerms"]["changes"]] {
+        for c in list.as_array().into_iter().flatten() {
+            assert!(
+                applied.contains(&c["text"].as_str().unwrap()),
+                "{c} not applied: {applied:?}"
+            );
+        }
+    }
+}
+
 /// #347/AK1, AK2, AK5: An optimization over flows.spendingFactor names every variant in the words of the app
 /// (`inAppTerms`), for a strategy with a withdrawal rate (VPW: floor and ceiling) and one with planned spending
 /// (standard: the spending); the changes are the same that plan_apply makes. Variants without such a field have none.
@@ -776,23 +819,19 @@ fn issue_347_ak1_ak2_ak5_evaluate_names_variants_in_app_terms() {
         let e = data(&text);
         let result = e["result"].as_str().unwrap().to_string();
         for variant in e["experiment"]["listed"].as_array().unwrap() {
-            let terms = &variant["inAppTerms"]["changes"];
-            let texts: Vec<&str> = terms
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|c| c["text"].as_str().unwrap())
-                .collect();
+            // #449/AK7, AK11: the changes from set in commonChanges, those of the factor in the text of the setting,
+            // other ones in inAppTerms
+            let texts = answer_changes(&e, variant);
             assert!(texts.iter().all(|t| !t.contains("spendingFactor")), "{texts:?}");
             if variant["settings"][0]["value"] == json!(0.85) {
                 for x in &expected {
-                    assert!(texts.iter().any(|t| t.starts_with(x)), "{x}: {texts:?}");
+                    assert!(texts.iter().any(|t| t.contains(x)), "{x}: {texts:?}");
                 }
             }
             // AK2: the same changes as plan_apply
             let (text, error) = s.tool("plan_apply", json!({ "result": result, "rank": variant["rank"] }));
             assert!(!error, "{text}");
-            assert_eq!(&data(&text)["changes"], terms, "{variant}");
+            assert_names_changes(&e, variant, &data(&text)["changes"]);
             let (text, error) = s.tool("plan_undo", json!({ "plan": "p1" }));
             assert!(!error, "{text}");
         }
@@ -861,15 +900,11 @@ fn issue_349_ak1_ak3_ak4_ak6_settings_of_evaluate_in_the_words_of_the_app() {
             let setting = &variant["settings"][0];
             let t = setting["text"].as_str().unwrap();
             assert!(!t.contains("spendingFactor"), "{t}");
-            let changes: Vec<&str> = variant["inAppTerms"]["changes"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|c| c["text"].as_str().unwrap())
-                .collect();
+            // #449/AK7: the fixed value of the experiment in commonChanges
+            let changes = answer_changes(&e, variant);
             // AK4: the fixed value of the experiment with the labels of the choice
             assert!(
-                changes.contains(&"Renditequelle: Monte Carlo · historisch → Monte Carlo · parametrisch"),
+                changes.contains(&"Renditequelle: Monte Carlo · historisch → Monte Carlo · parametrisch".to_string()),
                 "{changes:?}"
             );
             if setting["value"] == json!(0.85) {
@@ -877,13 +912,8 @@ fn issue_349_ak1_ak3_ak4_ak6_settings_of_evaluate_in_the_words_of_the_app() {
                 for x in &expected {
                     assert!(t.contains(x), "{x}: {t}");
                 }
-                // AK1: the same changes as inAppTerms
-                let of_factor: Vec<&str> = changes
-                    .iter()
-                    .copied()
-                    .filter(|c| !c.starts_with("Renditequelle"))
-                    .collect();
-                assert!(t.ends_with(&format!(" entspricht {}", of_factor.join("; "))), "{t}");
+                // AK1 (#449/AK11): the translation in the text of the setting, not again in inAppTerms
+                assert!(variant.get("inAppTerms").is_none(), "{variant}");
             } else {
                 assert!(t.ends_with(": 1 ändert in der App nichts"), "{t}");
             }
