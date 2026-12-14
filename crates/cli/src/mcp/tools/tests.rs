@@ -658,6 +658,8 @@ fn issue_210_ak3_computations_only_through_dispatch() {
         "engine::describe::FEASIBLE",
         // #449/AK5: the overview of describe from the names and purposes of the sections, no computation.
         "engine::describe::FORMAT",
+        // #449/AK12: the form of a part of the experiment from the examples of describe, no computation.
+        "engine::describe::examples",
     ];
     for u in uses.keys() {
         assert!(allowed.contains(&u.as_str()), "{u} bypasses engine::dispatch::call");

@@ -310,9 +310,12 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
                 texts(&out["errors"]).into_iter().next().unwrap_or(Value::Null),
             ),
             _ => {
-                let errors: Vec<String> = texts(&out["errors"])
-                    .iter()
-                    .map(|t| t.as_str().map_or_else(|| t.to_string(), str::to_string))
+                // #449/AK12: an error of the form of the experiment with an example of the form
+                let errors: Vec<String> = out["errors"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(super::compact::with_form)
                     .collect();
                 // #437/AK2: the errors of the check with their field, as plan_validate names them.
                 let issues = s

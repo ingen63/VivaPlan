@@ -346,3 +346,29 @@ fn issue_449_ak10_emergencies_once() {
         assert!(!text.contains("\"month\""), "{text}");
     }
 }
+
+/// #449/AK12: A part of the experiment that does not fit its form: the error names the form with a short example, at
+/// most 300 characters (vary as an object, aggregate as a text).
+#[test]
+fn issue_449_ak12_errors_name_the_form() {
+    let mut s = session();
+    let examples = engine::describe::examples();
+    let spending = examples.iter().find(|e| e.name == "spending").unwrap();
+    let good = serde_json::to_value(&spending.experiment).unwrap();
+    let mut vary = good.clone();
+    vary["vary"] = json!({ "path": "flows.spendingFactor", "range": [0.8, 1.0, 0.1] });
+    let mut aggregate = good.clone();
+    aggregate["metrics"][0]["aggregate"] = json!("mean");
+    for (exp, expected) in [(vary, "vary: "), (aggregate, "metrics[0].aggregate: ")] {
+        let text = answer(&mut s, "evaluate", json!({ "plan": "p1", "experiment": exp }));
+        assert!(text.chars().count() <= 300, "{text}");
+        assert!(text.starts_with(expected), "{text}");
+        let form = text.split_once("; form, e.g. ").unwrap_or_else(|| panic!("{text}")).1;
+        let example: Value = serde_json::from_str(form).unwrap_or_else(|_| panic!("{form}"));
+        if expected == "vary: " {
+            assert!(example.is_array() && example[0]["path"].is_string(), "{text}");
+        } else {
+            assert!(example["kind"].is_string(), "{text}");
+        }
+    }
+}

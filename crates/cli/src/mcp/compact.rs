@@ -280,5 +280,44 @@ pub(crate) fn merge_rows(texts: &[String]) -> Vec<String> {
     out
 }
 
+/// The value at `path` (`metrics[0].aggregate`) of an experiment; an index takes the first element of a list.
+fn at_path<'a>(v: &'a Value, path: &str) -> Option<&'a Value> {
+    path.split('.').try_fold(v, |v, part| {
+        let name = part.split('[').next().unwrap_or(part);
+        let v = if name.is_empty() { v } else { v.get(name)? };
+        part.matches('[').try_fold(v, |v, _| v.get(0))
+    })
+}
+
+/// #449/AK12: An error of the check of an experiment that a part does not fit the expected form, with the form from
+/// an example experiment of describe (at most 300 characters); other errors as they are.
+pub(crate) fn with_form(error: &Value) -> String {
+    let text = error
+        .get("text")
+        .and_then(Value::as_str)
+        .map_or_else(|| error.to_string(), str::to_string);
+    let path = error["params"]["path"].as_str().unwrap_or_default();
+    if error["code"] != "experiment_value_wrong" || path.is_empty() {
+        return text;
+    }
+    let examples: Vec<Value> = engine::describe::examples()
+        .iter()
+        .filter_map(|e| serde_json::to_value(&e.experiment).ok())
+        .collect();
+    let Some(form) = examples.iter().find_map(|e| at_path(e, path)) else {
+        return text;
+    };
+    let mut form = form.to_string();
+    if form.chars().count() > 120 {
+        form = format!("{}…", form.chars().take(119).collect::<String>());
+    }
+    let full = format!("{text}; form, e.g. {form}");
+    if full.chars().count() <= 300 {
+        full
+    } else {
+        text
+    }
+}
+
 #[cfg(test)]
 mod tests;
