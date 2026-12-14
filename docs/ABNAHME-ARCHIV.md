@@ -3974,6 +3974,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #450 Nicht erkannte Mutanten im wöchentlichen Lauf vom 13.12.2026
+
+[Issue #450](https://github.com/ingen63/VivaPlan/issues/450) · geschlossen · Umsetzung: 3f17aaf
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #450/AK1 | Jeder der 15 Mutanten von einem Test erkannt oder begründet ausgeschlossen. | ☑ | **gilt** | `issue_450_ak1_…` (8 Tests), 6 Einträge in `.cargo/mutants.toml` | 14.12.2026 ok (Test, Mutationslauf) |
+| #450/AK2 | Neue Tests prüfen fachliches Verhalten. | ☑ | **gilt** | `issue_450_ak1_…` | 14.12.2026 ok (Code) |
+| #450/AK3 | `cargo mutants` meldet keinen der 15 mehr als missed. | ☑ | **gilt** | gezielter Lauf über 9 Stellen: 9 caught | 14.12.2026 ok (Mutationslauf) |
+| #450/AK4 | `make mutants-excludes` bleibt grün. | ☑ | **gilt** | `tools/check_mutants_excludes.py` (108 Einträge) | 14.12.2026 ok (Test) |
+
 ### #449 Antworten des KI-Servers kompakt und vollständig
 
 [Issue #449](https://github.com/ingen63/VivaPlan/issues/449) · geschlossen · Umsetzung: 9efe163 … 63900ef · Annahmen als [Kommentar in #449](https://github.com/ingen63/VivaPlan/issues/449#issuecomment-7691232658)
