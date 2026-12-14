@@ -94,3 +94,20 @@ fn issue_399_ak2_whole_catalog_equals_single_sections() {
         assert_eq!(a, b, "section {}", s.name());
     }
 }
+
+/// #449/AK15: the results section names the compact format of the AI server: columns, rows and the rounding.
+#[test]
+fn issue_449_ak15_results_name_the_compact_format() {
+    let value = serde_json::to_value(results::result_notes()).expect("JSON");
+    let texts: Vec<&str> = value["aiServer"]
+        .as_array()
+        .expect("aiServer is a list")
+        .iter()
+        .map(|t| t.as_str().expect("text"))
+        .collect();
+    assert_eq!(texts.len(), 3);
+    let all = texts.join(" ");
+    assert!(all.contains("columns"), "{all}");
+    assert!(all.contains("rows"), "{all}");
+    assert!(all.contains("4 significant digits"), "{all}");
+}
