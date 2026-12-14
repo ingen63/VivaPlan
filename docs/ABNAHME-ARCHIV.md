@@ -3974,6 +3974,28 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #449 Antworten des KI-Servers kompakt und vollständig
+
+[Issue #449](https://github.com/ingen63/VivaPlan/issues/449) · geschlossen · Umsetzung: 9efe163 … 63900ef · Annahmen als [Kommentar in #449](https://github.com/ingen63/VivaPlan/issues/449#issuecomment-7691232658)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #449/AK1 | `result_get` yearly im Spaltenformat (`columns`, `rows` als Listen, `flows.*` flach, fehlend `null`). | ☑ | **gilt** | `mcp::compact::tests::issue_449_ak1_rows_in_columns`, `issue_449_ak1_ak2_yearly_columns_hold_every_value` | 14.12.2026 ok (Test) |
+| #449/AK2 | Jahreswerte der Beispielplanung (40 Jahre) ungekürzt, Felder und Werte gleich bis auf Rundung. | ☑ | **gilt** | `issue_449_ak1_ak2_…`, `issue_449_ak2_ak3_ak4_answers_rounded_and_complete` | 14.12.2026 ok (Test) |
+| #449/AK3 | Berechnete Werte nach Einheit gerundet; Eingaben der Planung ungerundet. | ☑ | **gilt** | `issue_449_ak3_rounding_by_unit`, `issue_449_ak2_ak3_ak4_…` | 14.12.2026 ok (Test) |
+| #449/AK4 | Nur im KI-Server; Rechenkern, Kommandozeile, App, Golden unverändert. | ☑ | **gilt** | `issue_449_ak2_ak3_ak4_…` (`tools::call` ungerundet), Golden-Lauf, `make test-quiet` | 14.12.2026 ok (Test) |
+| #449/AK5 | `describe` ohne section nur Abschnitte mit Zweck (≤ 1'500 Zeichen), mit section ohne Liste. | ☑ | **gilt** | `issue_449_ak5_describe_overview_and_sections` | 14.12.2026 ok (Test) |
+| #449/AK6 | `evaluate` nennt vom Experiment nur ergänzte Vorgabewerte. | ☑ | **gilt** | `issue_449_ak6_to_ak9_ak11_evaluate_compact` (`defaults`) | 14.12.2026 ok (Test) |
+| #449/AK7 | Änderungen aus `set` einmal in `commonChanges`; Test mit 3 Varianten. | ☑ | **gilt** | `issue_449_ak6_to_ak9_ak11_…` | 14.12.2026 ok (Test) |
+| #449/AK8 | `plan_apply` übernimmt `set` und Variante; `changes[].text` nennt beide (Rang 2). | ☑ | **gilt** | `issue_449_ak6_to_ak9_ak11_…` | 14.12.2026 ok (Test) |
+| #449/AK9 | Beschriftung einer Zeilenliste in `settings[].text` höchstens einmal. | ☑ | **gilt** | `issue_449_ak9_label_of_a_list_once`, `issue_449_ak6_to_ak9_ak11_…` | 14.12.2026 ok (Test) |
+| #449/AK10 | Notfälle mit Monat nur im Urteil, `digest` nur Anzahl. | ☑ | **gilt** | `issue_449_ak10_emergencies_once` | 14.12.2026 ok (Test) |
+| #449/AK11 | Beispiel spending (top 3) ≤ 2'831 Zeichen mit Rang, Kennzahlen, Standardfehler, Texten der App. | ☑ | **gilt** | `issue_449_ak6_to_ak9_ak11_…` (2'425 Zeichen) | 14.12.2026 ok (Test) |
+| #449/AK12 | Formfehler nennen die Form mit kurzem Beispiel (≤ 300 Zeichen). | ☑ | **gilt** | `issue_449_ak12_errors_name_the_form` | 14.12.2026 ok (Test) |
+| #449/AK13 | Jede Regel an einer Stelle; Anweisungen und Werkzeugliste ≤ 12'000 Zeichen. | ☑ | **gilt** | `issue_449_ak13_fixed_context_small_and_every_rule_once` (11'976) | 14.12.2026 ok (Test) |
+| #449/AK14 | Keine Regel verloren (Suchtext je Regel). | ☑ | **gilt** | `issue_449_ak14_no_rule_lost` (11 Regeln) | 14.12.2026 ok (Test) |
+| #449/AK15 | Hilfe, `VivaPlan in Claude (MCP).md`, describe results, Skill beschreiben das neue Format. | ☑ | **gilt** | `issue_449_ak15_docs_describe_the_new_format`, `describe::tests::issue_449_ak15_results_name_the_compact_format` | 14.12.2026 ok (Test, Hilfe nur de) |
+
 ### #448 Drei Oberflächentests der Ergebnisse schlagen auf main fehl
 
 [Issue #448](https://github.com/ingen63/VivaPlan/issues/448) · geschlossen · Umsetzung: 4f3f361
