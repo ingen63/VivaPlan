@@ -651,6 +651,8 @@ fn issue_210_ak3_computations_only_through_dispatch() {
         "engine::labels::variant_setting_text",
         // #445: the meaning of feasible from describe on the answer of evaluate, no computation.
         "engine::describe::FEASIBLE",
+        // #449/AK5: the overview of describe from the names and purposes of the sections, no computation.
+        "engine::describe::FORMAT",
     ];
     for u in uses.keys() {
         assert!(allowed.contains(&u.as_str()), "{u} bypasses engine::dispatch::call");

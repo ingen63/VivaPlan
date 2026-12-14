@@ -215,12 +215,11 @@ fn describe(s: &mut Session, args: &Value) -> Outcome {
     let section = arg(args, "section").and_then(engine::describe::Section::parse);
     let Some(section) = section else {
         // #449/AK5: without section only the sections with their purpose
-        let sections: Map<String, Value> = engine::describe::Section::ALL
-            .iter()
-            .map(|x| (x.name().to_string(), json!(x.purpose())))
-            .collect();
+        let all = engine::describe::Section::ALL.iter();
+        let format = engine::describe::FORMAT;
+        let sections: Map<String, Value> = all.map(|x| (x.name().to_string(), json!(x.purpose()))).collect();
         return Ok(Answer::data(json!({
-            "format": engine::describe::FORMAT,
+            "format": format,
             "engine": env!("CARGO_PKG_VERSION"),
             "sections": sections,
             "next": "describe with section for one part, e.g. fields (paths and units) or experiment (form of evaluate).",
