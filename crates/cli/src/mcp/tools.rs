@@ -95,9 +95,10 @@ fn describe_tool() -> Value {
          explains every value of a choice field with its label in the app, section rules the own withdrawal rule \
          as an expression tree, section recipes experiments with own rules, simplex and cma with holdout, section results \
          the fields of the year rows, real values and simplifications of the model. Without \
-         section a compact overview with the purpose of every section; read the section you need. With plan the computing time is measured on that plan.",
+         section only the sections with their purpose; read the section you need. With plan section performance \
+         measures the computing time on that plan.",
         json!({
-            "section": { "type": "string", "enum": sections, "description": "Part of the catalog; without: all sections." },
+            "section": { "type": "string", "enum": sections, "description": "Part of the catalog; without: the list of the sections." },
             "plan": { "type": "string", "description": "Id of an open plan (p1, …) to measure the computing time on." },
         }),
         &[],
@@ -212,6 +213,19 @@ pub(crate) fn full_disclaimer() -> String {
 
 fn describe(s: &mut Session, args: &Value) -> Outcome {
     let section = arg(args, "section").and_then(engine::describe::Section::parse);
+    let Some(section) = section else {
+        // #449/AK5: without section only the sections with their purpose
+        let sections: Map<String, Value> = engine::describe::Section::ALL
+            .iter()
+            .map(|x| (x.name().to_string(), json!(x.purpose())))
+            .collect();
+        return Ok(Answer::data(json!({
+            "format": engine::describe::FORMAT,
+            "engine": env!("CARGO_PKG_VERSION"),
+            "sections": sections,
+            "next": "describe with section for one part, e.g. fields (paths and units) or experiment (form of evaluate).",
+        })));
+    };
     let (plan, file) = match arg(args, "plan") {
         Some(id) => {
             let p = s.plan(id)?;
@@ -224,8 +238,13 @@ fn describe(s: &mut Session, args: &Value) -> Outcome {
         .and_then(Path::parent)
         .map(Path::to_path_buf)
         .unwrap_or_default();
-    let catalog = engine::api::describe(section, plan.as_ref(), &base, s.data.library(), s.data.language());
-    Ok(Answer::data(serde_json::to_value(catalog).map_err(|e| e.to_string())?))
+    let catalog = engine::api::describe(Some(section), plan.as_ref(), &base, s.data.library(), s.data.language());
+    let mut v = serde_json::to_value(catalog).map_err(|e| e.to_string())?;
+    // #449/AK5: the list of the sections only without section
+    if let Some(o) = v.as_object_mut() {
+        o.remove("sections");
+    }
+    Ok(Answer::data(v))
 }
 
 #[cfg(test)]

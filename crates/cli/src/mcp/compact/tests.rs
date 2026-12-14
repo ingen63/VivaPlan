@@ -214,3 +214,25 @@ fn issue_449_ak2_ak3_ak4_answers_rounded_and_complete() {
     ));
     assert!(plan.to_string().contains("0.0123456"), "{plan}");
 }
+
+/// #449/AK5: describe without section lists the sections with their purpose (at most 1'500 characters); with a section
+/// without the list of the sections, with an unknown one the error names them.
+#[test]
+fn issue_449_ak5_describe_overview_and_sections() {
+    let mut s = session();
+    let text = answer(&mut s, "describe", json!({}));
+    assert!(text.chars().count() <= 1_500, "{} {text}", text.chars().count());
+    let o = first_json(&text);
+    for x in engine::describe::Section::ALL {
+        assert_eq!(o["sections"][x.name()], x.purpose(), "{text}");
+    }
+    assert!(o.get("fields").is_none() && o.get("examples").is_none(), "{text}");
+    for x in engine::describe::Section::ALL {
+        let a = first_json(&answer(&mut s, "describe", json!({ "section": x.name() })));
+        assert!(a.get("sections").is_none(), "{}", x.name());
+    }
+    let e = tools::call(&mut s, "describe", &json!({ "section": "nothing" }))
+        .unwrap()
+        .unwrap_err();
+    assert!(e.contains("fields") && e.contains("results"), "{e}");
+}
