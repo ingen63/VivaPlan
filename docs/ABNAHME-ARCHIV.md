@@ -3974,6 +3974,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #451 Nicht erkannte Mutanten «delete field» im Import alter Planungen und in market.rs
+
+[Issue #451](https://github.com/ingen63/VivaPlan/issues/451) · geschlossen · Umsetzung: 1fb0a3b
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #451/AK1 | Test importiert vier abweichende Werte der Tragbarkeit und prüft sie. | ☑ | **gilt** | `legacy::tests::issue_451_ak1_affordability_taken_over` | 14.12.2026 ok (Test) |
+| #451/AK2 | `max_loan_to_value` und `yield10` ausgeschlossen oder Zuweisung entfernt. | ☑ | **gilt** | Zuweisungen entfernt; `make test-quiet`, Golden unverändert | 14.12.2026 ok (Code, Test) |
+| #451/AK3 | Gezielter Mutationslauf: keiner der 6 missed. | ☑ | **gilt** | `cargo mutants --re 'delete field .* in (import\|DataSet::parse_csv)$'`: 62 caught | 14.12.2026 ok (Mutationslauf) |
+| #451/AK4 | `make mutants-excludes` bleibt grün. | ☑ | **gilt** | `tools/check_mutants_excludes.py` (108 Einträge) | 14.12.2026 ok (Test) |
+
 ### #450 Nicht erkannte Mutanten im wöchentlichen Lauf vom 13.12.2026
 
 [Issue #450](https://github.com/ingen63/VivaPlan/issues/450) · geschlossen · Umsetzung: 3f17aaf
