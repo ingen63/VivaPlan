@@ -121,8 +121,8 @@ fn issue_449_ak3_rounding_by_unit() {
         "experiment": {
             "ranking": [{ "search": { "figures": [
                 { "name": "ruin", "value": 0.023333333, "stdError": 0.0087156734 },
-                { "name": "cons15", "value": 100_321.2025 }
-            ], "objective": 100_321.2025 } }],
+                { "name": "cons15", "value": 100_321.202_5 }
+            ], "objective": 100_321.202_5 } }],
             "experiment": { "vary": [{ "path": "x", "range": [0.8, 1.4, 0.1] }] }
         }
     });
@@ -264,30 +264,36 @@ fn issue_449_ak6_to_ak9_ak11_evaluate_compact() {
     let ranking = x["ranking"].as_array().unwrap();
     assert_eq!(ranking.len(), 3);
     for (i, v) in ranking.iter().enumerate() {
-        // AK11
-        assert_eq!(v["rank"], i + 1);
-        for part in ["search", "confirm"] {
-            let figures = v[part]["figures"].as_array().unwrap();
-            assert!(figures.iter().any(|f| f["stdError"].is_number()), "{part} {v}");
-        }
-        let t = v["settings"][0]["text"].as_str().unwrap();
-        assert!(t.starts_with("Faktor auf die Lebenshaltung"), "{t}");
-        // AK9
-        assert!(t.matches("Lebenshaltungskosten / Monat").count() <= 1, "{t}");
-        if v["settings"][0]["value"] != json!(1.0) {
-            assert!(
-                t.contains("Amortisation): Zeile 1: 9'700 → ") && t.contains("; Zeile 2: 8'700 → "),
-                "{t}"
-            );
-        }
+        check_variant(i, v);
     }
     // AK8
     let rank2 = ranking[1]["settings"][0]["text"].as_str().unwrap().to_string();
-    let applied = first_json(&answer(
-        &mut s,
-        "plan_apply",
-        json!({ "result": e["result"], "rank": 2 }),
-    ));
+    check_apply_rank2(&mut s, &e["result"], source, &rank2);
+}
+
+/// #449/AK9, AK11: one variant of the evaluate answer of the example spending.
+fn check_variant(i: usize, v: &Value) {
+    // AK11
+    assert_eq!(v["rank"], i + 1);
+    for part in ["search", "confirm"] {
+        let figures = v[part]["figures"].as_array().unwrap();
+        assert!(figures.iter().any(|f| f["stdError"].is_number()), "{part} {v}");
+    }
+    let t = v["settings"][0]["text"].as_str().unwrap();
+    assert!(t.starts_with("Faktor auf die Lebenshaltung"), "{t}");
+    // AK9
+    assert!(t.matches("Lebenshaltungskosten / Monat").count() <= 1, "{t}");
+    if v["settings"][0]["value"] != json!(1.0) {
+        assert!(
+            t.contains("Amortisation): Zeile 1: 9'700 → ") && t.contains("; Zeile 2: 8'700 → "),
+            "{t}"
+        );
+    }
+}
+
+/// #449/AK8: plan_apply of rank 2 takes over the change from set and the rows of the variant.
+fn check_apply_rank2(s: &mut Session, result: &Value, source: &str, rank2: &str) {
+    let applied = first_json(&answer(s, "plan_apply", json!({ "result": result, "rank": 2 })));
     let texts: Vec<&str> = applied["changes"]
         .as_array()
         .unwrap()
