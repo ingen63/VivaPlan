@@ -258,6 +258,16 @@ exclude_re = [
     # #323: Mit «custom_tracks → true» führt jede Planung den Tracker mit (Entnahmen der letzten 12 Monate, Höchststand);
     # gelesen wird er nur von der Aktienkurve und von einer eigenen Regel, die ihn braucht. Gleichwertig, nur langsamer.
     "sim/mod\\.rs:\\d+:9: replace Simulator::custom_tracks -> bool with true",
+    # #450: Abbruch der Jacobi-Iteration in eigen: Mit «i * 1» (Diagonale mitgezählt), «/» statt «*» (Summe der
+    # Quotienten 1 oder NaN) oder «==»/«<=» statt «<» bricht die Schleife nicht früher, sondern erst nach 100 Durchgängen
+    # ab; die Matrix ist dann schon diagonal (Elemente ausserhalb 0 werden übersprungen). Gleichwertig, nur langsamer.
+    "experiment/evaluate/cma\\.rs:\\d+:30: replace \\+ with \\* in eigen",
+    "experiment/evaluate/cma\\.rs:\\d+:35: replace \\* with / in eigen",
+    "experiment/evaluate/cma\\.rs:\\d+:16: replace < with (<=|==) in eigen",
+    # #450: Grenzfälle der CMA-Suche bei exakter Gleichheit zweier gerechneter Gleitkommazahlen: Schwelle der
+    # Evolutionspfad-Norm (h) und Abbruch bei σ · Achse = 1e-4. Fachlich ohne Bedeutung.
+    "experiment/evaluate/cma\\.rs:\\d+:46: replace < with <= in State::update",
+    "experiment/evaluate/cma\\.rs:\\d+:30: replace < with <= in cma_maximize",
 ]
 
 # #43: Laufzeit begrenzen. Das Zeitlimit eines Mutanten ist max(Mindestzeit, Dauer des unveränderten Testlaufs × Faktor).

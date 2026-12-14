@@ -766,3 +766,13 @@ fn issue_424_ak6_pictet_with_the_label_of_the_app() {
         assert!(!text.contains("chPictet"), "{field}: {text}");
     }
 }
+
+/// #450/AK1, AK2: A node with a variable number of arguments shows the minimum («≥2»), one with a fixed number the
+/// number.
+#[test]
+fn issue_450_ak1_rules_number_of_arguments() {
+    let r = catalog(Some(Section::Rules), None).rules.expect("rules");
+    let meaning = |name: &str| r.nodes.iter().find(|n| n.name == name).expect(name).meaning.clone();
+    assert!(meaning("add").starts_with("(≥2) "), "{}", meaning("add"));
+    assert!(meaning("sub").starts_with("(2) "), "{}", meaning("sub"));
+}

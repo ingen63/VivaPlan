@@ -769,3 +769,28 @@ fn issue_375_ak1_fixed_paths_reused_only_with_equal_curves() {
     seen.dedup();
     assert_eq!(seen.len(), 3, "the retirement date changes the result");
 }
+
+/// #450/AK1, AK2: A variant with another historical series computes on its own returns, not on the series of the base:
+/// each variant has the result of the plan with that series alone.
+#[test]
+fn issue_450_ak1_variant_with_another_series_uses_its_own_returns() {
+    let mut p = engine::api::example_plan();
+    p["returns"]["source"] = json!("historical");
+    p["returns"]["series"] = json!("library:Shiller CHF.csv");
+    p["returns"]["startDate"] = json!("1970-01");
+    let series = ["library:Shiller CHF.csv", "library:Pictet CH.csv"];
+    let r = done(
+        &p,
+        &json!({ "vary": [ { "path": "returns.series", "values": series } ], "metrics": [ end50() ], "confirm": true }),
+    );
+    assert_eq!(r.listed.len(), 2);
+    let mut seen = vec![];
+    for x in &r.listed {
+        let s = setting(x, "returns.series").expect("series").as_str().expect("text");
+        let own = measured(&p, &[&format!("returns.series=\"{s}\"")], &[end50()])[0].expect("end50");
+        assert_eq!(figure(&x.search, "end50").to_bits(), own.to_bits(), "{s}");
+        seen.push(own.to_bits());
+    }
+    seen.dedup();
+    assert_eq!(seen.len(), 2, "the series changes the result");
+}

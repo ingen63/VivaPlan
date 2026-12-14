@@ -106,3 +106,26 @@ fn issue_327_ak3_own_rule_or_many_dimensions_without_holdout_warn_of_overfitting
     .is_empty());
     assert!(codes("custom", json!({})).is_empty());
 }
+
+/// #450/AK1, AK2: A grid of exactly `MAX_VARIANTS` variants still fits: no hint to search; one value more points to a
+/// search.
+#[test]
+fn issue_450_ak1_grid_of_exactly_the_maximum_needs_no_search() {
+    let values: Vec<f64> = (0..100).map(|i| f64::from(i) / 100.0).collect();
+    let mut exp = json!({ "vary": [
+        { "path": "wealth.a", "values": values },
+        { "path": "wealth.b", "values": values } ] });
+    assert_eq!(count(&parse(&exp).unwrap().vary), MAX_VARIANTS as u128);
+    assert!(codes("standard", exp.clone()).is_empty());
+    exp["vary"][0]["values"].as_array_mut().unwrap().push(json!(1.0));
+    assert_eq!(codes("standard", exp), ["experiment_next_search"]);
+}
+
+/// #450/AK1, AK2: A continuous dimension counts as varied even if its grid has a single value: an own rule without
+/// holdout warns of overfitting.
+#[test]
+fn issue_450_ak1_continuous_dimension_counts_as_varied() {
+    let exp = json!({ "vary": [ { "path": "wealth.a", "range": [0.3, 0.3, 0.1] } ], "search": { "method": "cma" } });
+    assert_eq!(count(&parse(&exp).unwrap().vary), 1);
+    assert_eq!(codes("custom", exp), ["experiment_next_holdout"]);
+}

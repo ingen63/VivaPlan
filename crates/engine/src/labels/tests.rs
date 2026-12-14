@@ -434,3 +434,13 @@ fn issue_432_ak3_constant_course_as_a_number() {
         assert!(!text.contains("mode") && text.contains(": 0 → "), "{text}");
     }
 }
+
+/// #450/AK1, AK2: Numbers outside the parameters of the own rule show at most 2 decimals; parameters of the own rule up
+/// to 6.
+#[test]
+fn issue_450_ak1_two_decimals_outside_the_own_rule() {
+    let text = setting_text("de", &Value::Null, "wealth.stocks", &json!(1234.5678));
+    assert!(text.ends_with(": 1'234.57"), "{text}");
+    let text = setting_text("de", &Value::Null, "withdrawal.custom.params.rate", &json!(0.0123456));
+    assert!(text.ends_with(": 0.012346"), "{text}");
+}

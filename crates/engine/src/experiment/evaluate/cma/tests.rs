@@ -220,3 +220,27 @@ fn issue_326_ak2_stops_when_the_distribution_has_contracted() {
     .unwrap();
     assert!(evals < 1 + 4 * 1000, "{evals}");
 }
+
+/// #450/AK1, AK2: A zero on the diagonal: the rotation angle comes from the difference of the diagonal entries; the
+/// eigenvalues of [[0, 1], [1, 1]] are (1 ± √5) / 2, the negative one counts as 1e-20.
+#[test]
+fn issue_450_ak1_eigen_with_zero_on_the_diagonal() {
+    let (_, d) = eigen(&[vec![0.0, 1.0], vec![1.0, 1.0]]);
+    let mut d = d;
+    d.sort_by(f64::total_cmp);
+    close(&d, &[1e-10, ((1.0 + 5.0_f64.sqrt()) / 2.0).sqrt()]);
+}
+
+/// #450/AK1, AK2: The search stops in the generation in which σ times the largest axis falls below 1e-4, not before
+/// and not after: the evaluations are fixed by the seed (regression value).
+#[test]
+fn issue_450_ak1_stop_generation_of_the_contracted_distribution() {
+    let mut evals = 0;
+    cma_maximize(&[0.5], 1000, 1, |x| {
+        evals += 1;
+        bowl(&[0.3])(x)
+    })
+    .unwrap();
+    // the start and 25 generations of 4 samples
+    assert_eq!(evals, 1 + 4 * 25);
+}

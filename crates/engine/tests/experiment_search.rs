@@ -440,3 +440,11 @@ fn issue_327_ak3_answer_carries_next() {
     let v = serde_json::to_value(&out).unwrap();
     assert_eq!(v["next"][0]["code"], "experiment_next_search", "{v}");
 }
+
+/// #450/AK1, AK2: A simplex needs a total above 0, also without a step (search cma).
+#[test]
+fn issue_450_ak1_simplex_with_total_zero_without_step() {
+    let exp = json!({ "vary": [ { "simplex": WEIGHTS, "total": 0 } ], "metrics": [end50()],
+        "objective": { "maximize": "end50" }, "search": { "method": "cma" } });
+    assert_eq!(codes(&evaluate(&plan("fixed"), &exp)), ["experiment_simplex_form"]);
+}
