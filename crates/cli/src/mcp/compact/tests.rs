@@ -418,3 +418,29 @@ fn issue_449_ak14_no_rule_lost() {
         assert!(instructions.contains(text) || tools.contains(text), "{rule}: {text}");
     }
 }
+
+/// #449/AK15: The help, the developer document, describe section results and the skill describe the new format.
+#[test]
+fn issue_449_ak15_docs_describe_the_new_format() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap();
+    let help = read("crates/app/ui/hilfe/de/60-referenz.md");
+    let doc = read("docs/VivaPlan in Claude (MCP).md");
+    let notes = serde_json::to_string(&engine::describe::result_notes()).unwrap();
+    for (name, text) in [
+        ("help", help.as_str()),
+        ("doc", doc.as_str()),
+        ("describe", notes.as_str()),
+        ("skill", crate::mcp::skills::TEXT),
+    ] {
+        for part in ["`columns`", "`rows`", "4 "] {
+            let part = if name == "describe" {
+                part.trim_matches('`')
+            } else {
+                part
+            };
+            assert!(text.contains(part), "{name}: {part}");
+        }
+    }
+    assert!(help.contains("`commonChanges`") && doc.contains("`commonChanges`"));
+}

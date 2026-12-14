@@ -25,6 +25,8 @@ pub struct ResultNotes {
     pub simplifications: Vec<&'static str>,
     /// #446: Fields of the summary (`simulation_run`, `result_get` view `summary`) beyond the key figures.
     pub summary: Vec<&'static str>,
+    /// #449: The compact form of the answers of the AI server (`vivaplan mcp`).
+    pub ai_server: Vec<&'static str>,
 }
 
 /// Fields of a year row: name → unit and basis.
@@ -143,6 +145,13 @@ pub fn result_notes() -> ResultNotes {
              at a renewal for affordability) with their month; the verdict names them as MM.YYYY.",
             "rolling (simulation_run with returns.source rolling): number of runs and the common period of the \
              series; below 50 runs the runs overlap strongly (note overlap).",
+        ],
+        ai_server: vec![
+            "result_get yearly: columns names the fields once (year first, flows.* flat with a dot), rows has one list \
+             per year in this order; a missing value is null.",
+            "Computed numbers are rounded: amounts to whole units, shares, rates and standard errors to 4 significant \
+             digits, |x| < 1e-9 to 0, times to whole ms; values of the plan stay unrounded.",
+            "digest.emergencies is the number; their months are in the verdict.",
         ],
     }
 }

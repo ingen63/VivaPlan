@@ -643,10 +643,14 @@ KI-Programmen, die das Model Context Protocol unterstützen (Claude Desktop, Cla
 andere). Das Programm spricht über Standardein- und -ausgabe und öffnet keine Netzwerkverbindung. Lesend: `plan_open`, `plan_get`, `plan_schema`, `plan_validate`, `describe`, `result_list`,
 `result_get` (Sicht `variations`: Kurzfassung je Kombination, mit `variation` eine vollständig, #438), `library_list`; rechnend (#211): `simulation_run` (die Planung wie in der App, mit ihren Variationen; #446: das Ergebnis in Worten
 nennt bei mehreren Läufen die früheste Erschöpfung über alle Läufe, beim Einzellauf Notverkäufe und erzwungene
-Rückzahlungen der Hypothek mit Monat MM.JJJJ (`digest.emergencies`), bei «Alle historischen Startzeitpunkte» nennt
+Rückzahlungen der Hypothek mit Monat MM.JJJJ (`digest.emergencies` nennt im KI-Server seit #449 nur ihre Zahl), bei «Alle historischen Startzeitpunkte» nennt
 `rolling` die Zahl der Läufe und den gemeinsamen Zeitraum der Reihen, unter 50 Läufen mit dem Hinweis auf die starke
 Überlappung) und
-`evaluate` (Experiment wie `vivaplan evaluate`; darüber laufen Optimierung und Vergleich). Vor jeder Rechnung schätzt
+`evaluate` (Experiment wie `vivaplan evaluate`; darüber laufen Optimierung und Vergleich). Kompakte Antworten (#449):
+Jahreswerte als `columns` und `rows`, berechnete Zahlen gerundet (Beträge ganz, Anteile und Raten auf 4 geltende
+Stellen), Eingaben der Planung ungerundet; `evaluate` nennt die Änderungen aus `set` einmal (`commonChanges`) und vom
+Experiment nur die ergänzten Felder (`defaults`); Anweisungen und Werkzeugliste zusammen höchstens 12'000 Zeichen.
+Vor jeder Rechnung schätzt
 der Server die Dauer; ab 60 Sekunden rechnet er nur mit `"confirm": true`. Lange Rechnungen melden den Fortschritt
 (`notifications/progress`) und lassen sich abbrechen (`notifications/cancelled`); es läuft eine Rechnung aufs Mal.
 Ändernd (#212): `plan_set` (Werte per Feldpfad, ein Aufruf ist ein Schritt, alles oder nichts), `plan_changes`

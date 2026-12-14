@@ -186,6 +186,22 @@ Regeln für alle Werkzeuge:
 - **Grösse:** Keine Antwort über 20'000 Zeichen. `result_get` mit `yearly` liefert eine Zeile pro Jahr; Monatswerte gibt
   es nur für einen Zeitraum von höchstens 24 Monaten; `variations` liefert eine Kurzfassung je Kombination, `variation`
   eine Kombination vollständig (#438). Was nicht passt, wird gekürzt, mit dem Hinweis, wie der Rest abzurufen ist.
+- **Kompakte Antworten (#449):** Ergebnisse kommen im Spaltenformat und gerundet, damit sie wenig Kontext brauchen
+  (Modul `crates/cli/src/mcp/compact.rs`, nur im KI-Server; Rechenkern, Kommandozeile, App und Golden-Dateien
+  unverändert). `result_get` `yearly` liefert `columns` (Jahr zuerst, `flows.*` flach mit Punkt) und `rows` als
+  Listen in dieser Reihenfolge, ein fehlender Wert `null`; die 40 Jahre der Beispielplanung passen ungekürzt.
+  `tool_result` rundet nach der Anonymisierung und vor dem Kürzen nach Einheit, erkannt am Feldnamen und bei
+  `evaluate` an den Kennzahlen des Experiments: Beträge ganz, Anteile, Raten und Standardfehler auf 4 geltende
+  Stellen, |x| < 1e-9 als 0, Zeiten (`…Ms`) ganze Millisekunden; ungültige Werte bleiben `null`. Eingaben der
+  Planung (`set`, `settings`, `changes`, `commonChanges`, `inAppTerms`, `defaults`, `plan_get`, `plan_set`,
+  `plan_changes`, `plan_apply`) bleiben ungerundet. `evaluate` liefert statt des Experiments nur `defaults` (vom
+  Server ergänzte Felder) und die Änderungen aus `set` einmal in `commonChanges`; Notverkäufe stehen nur im
+  Ergebnis in Worten, `digest.emergencies` ist ihre Zahl. Fehler der Form eines Experiments nennen ein kurzes
+  Beispiel (höchstens 300 Zeichen). `describe` ohne `section` nennt nur die Abschnitte mit Zweck.
+- **Fester Kontext (#449):** Anweisungen und Werkzeugliste zusammen höchstens 12'000 Zeichen; jede Regel steht
+  entweder in den Anweisungen oder in einer Werkzeugbeschreibung (Tests `issue_449_ak13_…`, `issue_449_ak14_…`).
+  Das Eingabeschema nennt kein `additionalProperties` und kein leeres `required`; unbekannte Argumente lehnt der
+  Server selbst ab.
 - **Lesend oder ändernd:** Die Werkzeuge tragen die Kennzeichen des Protokolls (`readOnlyHint`, `destructiveHint`).
   Nur `plan_save` schreibt auf die Platte.
 - **Fehler:** Fehler der Planung kommen als Prüfmeldungen zurück, nicht als Protokollfehler, damit Claude sie beheben
@@ -263,7 +279,8 @@ Texte, die bei der Umsetzung nachzuführen sind:
   zeigt, und `plan_apply` übernimmt eine Variante von `cma` mit allen Parametern; die
   Anweisungen verlangen, sie dem Nutzer so zu nennen. `evaluate` liefert dazu bei jeder Variante, die ein solches
   Feld setzt (auch über `set`), `inAppTerms.changes`: die Änderungen, die `plan_apply` machen würde, aus derselben
-  Funktion (`edit::takeover`), oder `inAppTerms.refused` mit dem Grund. Anweisungen, Beschreibung von `evaluate` und
+  Funktion (`edit::takeover`), oder `inAppTerms.refused` mit dem Grund; seit #449 entfallen dort die Änderungen, die
+  schon der Text der Einstellung nennt, und die Änderungen aus `set` stehen einmal in `commonChanges`. Anweisungen, Beschreibung von `evaluate` und
   Beispiel «spending» verlangen, Varianten und Empfehlungen nur so zu nennen, nie als Ausgabenfaktor (#347). Jede
   Einstellung einer Variante trägt `text` mit Bezeichnung und Wert der App (`engine::labels::variant_setting_text`),
   bei einem Feld aus `HIDDEN` mit der Übersetzung, z. B. «Faktor auf die Lebenshaltung (ohne Wohnen): 0.85 entspricht
