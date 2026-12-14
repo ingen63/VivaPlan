@@ -444,6 +444,10 @@ fn tool_result(session: &Session, outcome: tools::Outcome) -> Value {
     match outcome {
         Ok(mut answer) => {
             redactor.value(&mut answer.data);
+            if answer.results {
+                // #449/AK3: computed numbers rounded by their unit, in one place before the answer is shortened
+                compact::round(&mut answer.data, &answer.units);
+            }
             let tail = if answer.results {
                 format!("\n\n{DISCLAIMER}")
             } else {

@@ -638,23 +638,30 @@ fn issue_211_ak3_confirmation_from_60_seconds() {
     s.close();
 }
 
-/// Equal up to the last digits of a number (reading JSON text rounds in the last place).
-fn assert_close(a: &Value, b: &Value, at: &str) {
+/// #449/AK3: The answer of the server rounds the numbers of the engine by their unit: `a` is `b` (up to the last digits
+/// of reading JSON), `b` rounded to whole units or `b` with 4 significant digits.
+fn assert_rounded(a: &Value, b: &Value, at: &str) {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => {
             let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
-            assert!((x - y).abs() <= 1e-12 * x.abs().max(y.abs()), "{at}: {x} != {y}");
+            let four: f64 = format!("{y:.3e}").parse().unwrap();
+            let same = (x - y).abs() <= 1e-12 * x.abs().max(y.abs());
+            let tiny = y.abs() < 1e-9 && x == 0.0;
+            assert!(
+                same || tiny || x == y.round() || x == four,
+                "{at}: {x} is no rounding of {y}"
+            );
         }
         (Value::Array(x), Value::Array(y)) => {
             assert_eq!(x.len(), y.len(), "{at}");
             for (i, (x, y)) in x.iter().zip(y).enumerate() {
-                assert_close(x, y, &format!("{at}.{i}"));
+                assert_rounded(x, y, &format!("{at}.{i}"));
             }
         }
         (Value::Object(x), Value::Object(y)) => {
             assert_eq!(x.keys().collect::<Vec<_>>(), y.keys().collect::<Vec<_>>(), "{at}");
             for (k, x) in x {
-                assert_close(x, &y[k], &format!("{at}.{k}"));
+                assert_rounded(x, &y[k], &format!("{at}.{k}"));
             }
         }
         _ => assert_eq!(a, b, "{at}"),
@@ -662,6 +669,7 @@ fn assert_close(a: &Value, b: &Value, at: &str) {
 }
 
 /// #211/AK4: The key figures of simulation_run are those of api::run, the ranking of evaluate that of api::evaluate.
+/// #449/AK3: rounded by their unit.
 // slow: computes over stdio and in the test
 #[test]
 fn issue_211_ak4_key_figures_as_api_run_and_evaluate() {
@@ -684,7 +692,7 @@ fn issue_211_ak4_key_figures_as_api_run_and_evaluate() {
     let library = library.is_dir().then_some(library.as_path());
     let run = engine::api::run(&plan, tmp.path(), library);
     let digest = engine::api::digest(&serde_json::to_value(&run).unwrap()).unwrap();
-    assert_close(&answer["digest"], &serde_json::to_value(digest).unwrap(), "digest");
+    assert_rounded(&answer["digest"], &serde_json::to_value(digest).unwrap(), "digest");
     assert_eq!(answer["digest"]["runs"], 500);
     let direct = engine::api::evaluate(&plan, &small_experiment(), tmp.path(), library);
     let direct = serde_json::to_value(direct).unwrap();
@@ -695,7 +703,7 @@ fn issue_211_ak4_key_figures_as_api_run_and_evaluate() {
             assert!(setting.as_object_mut().unwrap().remove("text").is_some(), "{setting}");
         }
     }
-    assert_close(&listed, &direct["result"]["listed"], "listed");
+    assert_rounded(&listed, &direct["result"]["listed"], "listed");
     assert_eq!(experiment["experiment"]["paths"], direct["result"]["paths"]);
 }
 

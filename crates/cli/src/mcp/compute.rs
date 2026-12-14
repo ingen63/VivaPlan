@@ -297,7 +297,8 @@ pub(crate) fn finish(s: &mut Session, p: Prepared, out: Value) -> Outcome {
                     "estimate": out["estimate"],
                     "feasible": feasible,
                     "experiment": result,
-                })))
+                }))
+                .of_experiment(&out["result"]["experiment"]))
             }
             "needsConfirmation" => needs_confirmation(
                 &out["estimate"],

@@ -100,3 +100,117 @@ fn issue_449_ak1_ak2_yearly_columns_hold_every_value() {
         }
     }
 }
+
+/// #449/AK3: rounding by the unit of the field: amounts whole, shares 4 significant digits (0 below 1e-9), times
+/// whole ms; null stays null; inputs stay as they are; the year rows by the unit of their column.
+#[test]
+fn issue_449_ak3_rounding_by_unit() {
+    assert_eq!(rounded(100_000.4, unit_of("total")), json!(100_000));
+    assert_eq!(rounded(0.051234, unit_of("successRate")), json!(0.05123));
+    assert_eq!(rounded(0.051234, unit_of("flows.rate")), json!(0.05123));
+    assert_eq!(rounded(0.0043172908, unit_of("stdError")), json!(0.004317));
+    assert_eq!(rounded(4e-10, unit_of("inflation")), json!(0));
+    assert_eq!(rounded(547.254584, unit_of("elapsedMs")), json!(547));
+    assert_eq!(rounded(0.19656701045, unit_of("seconds")), json!(0.197));
+    let mut v = json!({
+        "digest": { "taxesTotal": 502_858.25, "successRate": 0.97816, "depleted": null },
+        "columns": ["year", "total", "rate", "flows.rate"],
+        "rows": [[2030, 1_200_000.4, 0.0011232561, null]],
+        "settings": [{ "path": "flows.spendingFactor", "value": 0.912345 }],
+        "inAppTerms": { "changes": [{ "new": 8_850.5, "old": 9_700.25 }] },
+        "experiment": {
+            "ranking": [{ "search": { "figures": [
+                { "name": "ruin", "value": 0.023333333, "stdError": 0.0087156734 },
+                { "name": "cons15", "value": 100_321.2025 }
+            ], "objective": 100_321.2025 } }],
+            "experiment": { "vary": [{ "path": "x", "range": [0.8, 1.4, 0.1] }] }
+        }
+    });
+    let units = metric_units(&json!({
+        "metrics": [
+            { "name": "ruin", "quantity": "depleted", "reduce": "any", "aggregate": { "kind": "probability" } },
+            { "name": "cons15", "quantity": "consumption", "reduce": "annualSums", "aggregate": { "kind": "mean" } }
+        ],
+        "objective": { "maximize": "cons15" }
+    }));
+    round(&mut v, &units);
+    assert_eq!(
+        v["digest"],
+        json!({ "taxesTotal": 502_858, "successRate": 0.9782, "depleted": null })
+    );
+    assert_eq!(v["rows"], json!([[2030, 1_200_000, 0.001123, null]]));
+    assert_eq!(v["settings"][0]["value"], 0.912345);
+    assert_eq!(v["inAppTerms"]["changes"][0]["new"], 8_850.5);
+    let search = &v["experiment"]["ranking"][0]["search"];
+    assert_eq!(
+        search["figures"],
+        json!([{ "name": "ruin", "value": 0.02333, "stdError": 0.008716 }, { "name": "cons15", "value": 100_321 }])
+    );
+    assert_eq!(search["objective"], 100_321);
+    assert_eq!(
+        v["experiment"]["experiment"]["vary"][0]["range"],
+        json!([0.8, 1.4, 0.1])
+    );
+}
+
+/// Every number of `v` that is not whole, with its JSON pointer.
+fn fractions(v: &Value, at: &str, out: &mut Vec<String>) {
+    match v {
+        Value::Number(n) if n.as_f64().is_some_and(|f| f.fract() != 0.0) => out.push(format!("{at}={n}")),
+        Value::Array(a) => a
+            .iter()
+            .enumerate()
+            .for_each(|(i, x)| fractions(x, &format!("{at}/{i}"), out)),
+        Value::Object(o) => o.iter().for_each(|(k, x)| fractions(x, &format!("{at}/{k}"), out)),
+        _ => {}
+    }
+}
+
+/// #449/AK2, #449/AK3, #449/AK4: simulation_run and result_get (summary, yearly, events, variations) of the example
+/// plan: amounts whole, shares with at most 4 significant digits; the 40 years come in full. The tools before the
+/// answer (as the command line and the app get them from the engine) keep every digit; plan_get is not rounded.
+// slow: computes the example plan
+#[test]
+fn issue_449_ak2_ak3_ak4_answers_rounded_and_complete() {
+    let mut s = session();
+    tools::call(
+        &mut s,
+        "plan_set",
+        &json!({ "plan": "p1", "changes": [{ "path": "withdrawal.fixedRate.rate", "value": 0.0123456 }] }),
+    )
+    .unwrap()
+    .unwrap();
+    let sim = first_json(&answer(&mut s, "simulation_run", json!({ "plan": "p1" })));
+    assert!(sim["elapsedMs"].is_i64(), "{sim}");
+    let mut seen = Vec::new();
+    for view in ["summary", "yearly", "events", "variations"] {
+        let a = first_json(&answer(&mut s, "result_get", json!({ "result": "r1", "view": view })));
+        assert!(a.get("truncated").is_none(), "{view}");
+        let mut f = Vec::new();
+        fractions(&a, "", &mut f);
+        for x in &f {
+            let (at, n) = x.rsplit_once('=').unwrap();
+            let digits = n.trim_start_matches(['-', '0', '.']).replace('.', "");
+            assert!(digits.len() <= 4, "{view} {at} {n}");
+            assert!(!at.ends_with("/total") && !at.contains("p50"), "{view} {at} {n}");
+        }
+        seen.extend(f);
+        if view == "yearly" {
+            assert_eq!(a["rows"].as_array().unwrap().len(), 40);
+        }
+    }
+    assert!(!seen.is_empty(), "shares of the year rows keep 4 digits");
+    let raw = tools::call(&mut s, "result_get", &json!({ "result": "r1", "view": "yearly" }))
+        .unwrap()
+        .unwrap()
+        .data;
+    let mut digits = Vec::new();
+    fractions(&raw, "", &mut digits);
+    assert!(digits.iter().any(|x| x.len() > 30), "the engine keeps every digit");
+    let plan = first_json(&answer(
+        &mut s,
+        "plan_get",
+        json!({ "plan": "p1", "path": "withdrawal.fixedRate.rate" }),
+    ));
+    assert!(plan.to_string().contains("0.0123456"), "{plan}");
+}

@@ -20,16 +20,31 @@ pub(crate) use result::*;
 #[derive(Debug)]
 pub(crate) struct Answer {
     pub(crate) data: Value,
-    /// Answer with results: ends with the disclaimer (AK6).
+    /// Answer with results: ends with the disclaimer (AK6); #449/AK3: computed numbers rounded.
     pub(crate) results: bool,
+    /// #449/AK3: Units of the metrics of an experiment (`compact::metric_units`) for rounding its key figures.
+    pub(crate) units: Map<String, Value>,
 }
 
 impl Answer {
     pub(crate) fn data(data: Value) -> Self {
-        Answer { data, results: false }
+        Answer {
+            data,
+            results: false,
+            units: Map::new(),
+        }
     }
     pub(crate) fn results(data: Value) -> Self {
-        Answer { data, results: true }
+        Answer {
+            data,
+            results: true,
+            units: Map::new(),
+        }
+    }
+    /// #449/AK3: The key figures of the variants of `experiment` rounded in the units of its metrics.
+    pub(crate) fn of_experiment(mut self, experiment: &Value) -> Self {
+        self.units = super::compact::metric_units(experiment);
+        self
     }
 }
 

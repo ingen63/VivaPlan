@@ -237,9 +237,10 @@ pub(crate) fn result_get(s: &mut Session, args: &Value) -> Outcome {
                 r.id
             ));
         }
-        return Ok(Answer::results(
-            json!({ "result": r.id, "plan": r.plan, "experiment": r.result }),
-        ));
+        return Ok(
+            Answer::results(json!({ "result": r.id, "plan": r.plan, "experiment": r.result }))
+                .of_experiment(&r.result["result"]["experiment"]),
+        );
     }
     let plan = s.plans.iter().find(|p| p.id == r.plan);
     let currency = plan
