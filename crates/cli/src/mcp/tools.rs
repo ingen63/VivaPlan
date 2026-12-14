@@ -57,17 +57,18 @@ fn read_only() -> Value {
     json!({ "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false })
 }
 
+/// #449/AK13: The schema without `additionalProperties` and without an empty `required` (the server names unknown and
+/// missing arguments itself).
 pub(crate) fn tool(name: &str, title: &str, description: &str, properties: Value, required: &[&str]) -> Value {
+    let mut schema = json!({ "type": "object", "properties": properties });
+    if !required.is_empty() {
+        schema["required"] = json!(required);
+    }
     json!({
         "name": name,
         "title": title,
         "description": description,
-        "inputSchema": {
-            "type": "object",
-            "properties": properties,
-            "required": required,
-            "additionalProperties": false,
-        },
+        "inputSchema": schema,
         "annotations": read_only(),
     })
 }
@@ -90,16 +91,13 @@ fn describe_tool() -> Value {
     tool(
         "describe",
         "Catalog for AIs",
-        "What VivaPlan can change, vary and measure: field paths with units, forms of time series, state variables, \
-         metric building blocks, experiment format, examples, measured computing time and limits; section choices \
-         explains every value of a choice field with its label in the app, section rules the own withdrawal rule \
-         as an expression tree, section recipes experiments with own rules, simplex and cma with holdout, section results \
-         the fields of the year rows, real values and simplifications of the model. Without \
-         section only the sections with their purpose; read the section you need. With plan section performance \
-         measures the computing time on that plan.",
+        "Catalog: field paths with units, time series, metrics, experiment format, examples, computing time, \
+         limits; section choices: choice values with their label in the app; section rules: own withdrawal \
+         rules; section recipes: experiments with simplex, cma, holdout; section results: fields of the \
+         results. Without section the sections.",
         json!({
-            "section": { "type": "string", "enum": sections, "description": "Part of the catalog; without: the list of the sections." },
-            "plan": { "type": "string", "description": "Id of an open plan (p1, …) to measure the computing time on." },
+            "section": { "type": "string", "enum": sections, "description": "Part of the catalog." },
+            "plan": { "type": "string", "description": "Plan id for section performance." },
         }),
         &[],
     )

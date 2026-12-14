@@ -49,8 +49,9 @@ fn issue_347_ak3_ak4_variants_in_the_words_of_the_app() {
     assert!(INSTRUCTIONS.contains("never with helper fields such as the spending factor"));
     let evaluate = compute::list().into_iter().find(|t| t["name"] == "evaluate").unwrap();
     let d = evaluate["description"].as_str().unwrap();
+    // #449/AK13: the rule stands only in the instructions.
     assert!(
-        d.contains("inAppTerms") && d.contains("never with helper fields"),
+        d.contains("inAppTerms") && !d.contains("never with helper fields"),
         "{d}"
     );
     let spending = engine::describe::examples()
@@ -78,8 +79,9 @@ fn issue_349_ak5_settings_and_changes_only_with_the_texts() {
     }
     let evaluate = compute::list().into_iter().find(|t| t["name"] == "evaluate").unwrap();
     let d = evaluate["description"].as_str().unwrap();
+    // #449/AK13: the rule stands only in the instructions.
     assert!(
-        d.contains("settings[].text") && d.contains("only with these texts"),
+        d.contains("settings[].text") && !d.contains("only with these texts"),
         "{d}"
     );
 }
@@ -97,13 +99,12 @@ fn issue_269_ak3_instructions_start_empty_and_ask() {
     assert!(!INSTRUCTIONS.contains("(or example: true)"));
     let open = tools::list().into_iter().find(|t| t["name"] == "plan_open").unwrap();
     let d = open["description"].as_str().unwrap();
-    for t in [
-        "With new: true an empty plan",
-        "own figures",
-        "never invent values",
-        "only to try out or demonstrate",
-    ] {
+    for t in ["With new: true an empty plan", "own figures"] {
         assert!(d.contains(t), "{t}");
+    }
+    // #449/AK13: the rules stand only in the instructions.
+    for t in ["never invent values", "only to try out or demonstrate"] {
+        assert!(!d.contains(t), "{t}");
     }
     assert_eq!(open["inputSchema"]["properties"]["new"]["type"], "boolean");
 }
@@ -686,9 +687,9 @@ fn issue_432_ak4_no_amounts_per_year_in_general() {
     let d = get["description"].as_str().unwrap();
     for text in [d, INSTRUCTIONS] {
         assert!(!text.contains("amounts are per year"), "{text}");
-        assert!(text.contains("per month or per year as the unit of"), "{text}");
-        assert!(text.contains("describe"), "{text}");
     }
+    // #449/AK13: the rule stands only in the instructions.
+    assert!(INSTRUCTIONS.contains("per month or per year as the unit of the field in describe"));
 }
 
 /// #445/AK1, AK3: result_get yearly with real: true names the fields that stay nominal (without real: true not); the

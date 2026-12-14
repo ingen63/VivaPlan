@@ -5,59 +5,51 @@ use super::*;
 /// The tools that read and check plans.
 pub(crate) fn plan_tools() -> Vec<Value> {
     vec![
-    tool(
-        "plan_open",
-        "Open a plan",
-        "Opens a VivaPlan project file (.vplan or an older .rplan) as a working copy in memory, brought up to the current \
-         format, and returns its id (p1, …) with an overview without values: period, number of persons and properties, \
-         notes of the update, number of check messages. Only the named file is read; folders are not searched. \
-         If the user released plan folders, only files inside them are opened. \
-         With new: true an empty plan without a file is opened, as «New» in the app: use it when the user wants to \
-         compute with their own figures and has no file; the answer lists the missing inputs, ask the user for them \
-         and never invent values. With example: true the example plan is opened, only to try out or demonstrate \
-         VivaPlan; never compute the user's own situation with its values.",
-        json!({
-            "path": { "type": "string", "description": "Path of the file (.vplan or .rplan); ~/ stands for the home folder." },
-            "new": { "type": "boolean", "description": "Open a new, empty plan without a file (for the user's own figures)." },
-            "example": { "type": "boolean", "description": "Open the example plan (only to try out or demonstrate)." },
-        }),
-        &[],
-    ),
-    tool(
-        "plan_get",
-        "Read part of a plan",
-        "Reads the values of a section of an open plan (e.g. household, flows, wealth, pension, realestate, taxes, \
-         returns, withdrawal, scenarios) or of a single field by field path as in the check messages \
-         (household.persons.0.birth). Without section and path: the list of sections with their size. Shares are \
-         fractions (0.05 = 5 %), amounts in the currency of the plan, per month or per year as the unit of the field in \
-         describe (section fields) says.",
-        json!({
-            "plan": { "type": "string", "description": "Id of the open plan (p1, …)." },
-            "section": { "type": "string", "description": "Top-level section of the plan." },
-            "path": { "type": "string", "description": "Field path, dot separated, list entries by number from 0." },
-        }),
-        &["plan"],
-    ),
-    tool(
-        "plan_schema",
-        "Structure of the project file",
-        "Looks up the structure of the project file (JSON Schema with descriptions). Without arguments the sections \
-         with their description; with section the part of the schema with the definitions it uses; with definition a \
-         single definition. Units and the meaning of the fields in short: describe with section fields.",
-        json!({
-            "section": { "type": "string", "description": "Top-level section of the plan." },
-            "definition": { "type": "string", "description": "Name of a definition of the schema (e.g. Person)." },
-        }),
-        &[],
-    ),
-    tool(
-        "plan_validate",
-        "Check a plan",
-        "Checks an open plan as the app does: messages with severity (error, warning, info), section, field path and text. \
-         A plan with errors cannot be computed.",
-        json!({ "plan": { "type": "string", "description": "Id of the open plan (p1, …)." } }),
-        &["plan"],
-    ),
+        tool(
+            "plan_open",
+            "Open a plan",
+            "Opens a project file (.vplan, .rplan) as a working copy: id (p1, …), period, persons, properties, \
+         update notes, check messages. With new: true an empty plan (as «New» in the app, for own figures; \
+         the answer lists the missing inputs), with example: true the example plan.",
+            json!({
+                "path": { "type": "string", "description": "File (.vplan, .rplan); ~/ is the home folder." },
+                "new": { "type": "boolean", "description": "A new, empty plan without a file." },
+                "example": { "type": "boolean", "description": "The example plan." },
+            }),
+            &[],
+        ),
+        tool(
+            "plan_get",
+            "Read part of a plan",
+            "Values of a section (household, flows, wealth, pension, realestate, taxes, returns, withdrawal, \
+         scenarios) or of a field path (household.persons.0.birth); without both the sections with their \
+         size.",
+            json!({
+                "plan": { "type": "string", "description": "Plan id." },
+                "section": { "type": "string", "description": "Top-level section." },
+                "path": { "type": "string", "description": "Field path, list entries from 0." },
+            }),
+            &["plan"],
+        ),
+        tool(
+            "plan_schema",
+            "Structure of the project file",
+            "JSON Schema of the project file: without arguments the sections, with section its part, with \
+         definition one definition. Units and meanings: describe section fields.",
+            json!({
+                "section": { "type": "string", "description": "Top-level section." },
+                "definition": { "type": "string", "description": "Definition (e.g. Person)." },
+            }),
+            &[],
+        ),
+        tool(
+            "plan_validate",
+            "Check a plan",
+            "Checks a plan as the app does: messages with severity, field path and text; a plan with errors \
+         cannot be computed.",
+            json!({ "plan": { "type": "string", "description": "Plan id." } }),
+            &["plan"],
+        ),
     ]
 }
 

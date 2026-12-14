@@ -34,23 +34,18 @@ fn computing(mut tool: Value) -> Value {
 pub(crate) fn list() -> Vec<Value> {
     let confirm = json!({
         "type": "boolean",
-        "description": "Compute even if the estimate is 60 s or more. Set it only after the user agreed to the duration.",
+        "description": "Compute although the estimate is 60 s or more.",
     });
     vec![
         computing(tools::tool(
             "simulation_run",
             "Simulate a plan",
-            "Simulates an open plan as the desktop app does: according to its source of returns (fixed, historical, rolling, \
-             bootstrap, parametric; returns.source) and with the variations stored in the plan. To choose the source by its \
-             label in the app («Monte Carlo · historisch» is bootstrap, «Alle historischen Startzeitpunkte» is rolling) \
-             read describe with section choices first. Returns the id of the result (r1, …), the \
-             key figures, the result in words and the estimate of the duration. First the duration is estimated; from 60 s \
-             nothing is computed without confirm: true (the answer then gives the estimate). Long computations report \
-             progress and can be cancelled. Details afterwards with result_get (yearly, events, bands, variations). To \
-             compare changes or search for better values use evaluate.",
+            "Simulates a plan as the app does, with its source of returns (returns.source; «Monte Carlo · \
+         historisch» is bootstrap, labels: describe with section choices) and variations. Returns result id, \
+         key figures, result in words, duration. Details: result_get; comparing: evaluate.",
             json!({
-                "plan": { "type": "string", "description": "Id of the open plan (p1, …)." },
-                "paths": { "type": "integer", "description": "Number of paths for this run only (sources bootstrap and parametric)." },
+                "plan": { "type": "string", "description": "Plan id." },
+                "paths": { "type": "integer", "description": "Paths (bootstrap, parametric)." },
                 "confirm": confirm,
             }),
             &["plan"],
@@ -58,21 +53,14 @@ pub(crate) fn list() -> Vec<Value> {
         computing(tools::tool(
             "evaluate",
             "Experiment on a plan",
-            "Computes an experiment on an open plan in one call: changes by field path (set), variations as a grid or a \
-             pattern search (vary), metrics, constraints and an objective; the ranking of the variants comes with values \
-             on independent confirmation paths. This is the way to optimize and to compare variants. The format of the \
-             experiment: describe with section experiment. The plan itself stays unchanged. First the duration is \
-             estimated; from 60 s nothing is computed without confirm: true (status needsConfirmation with the estimate). \
-             Long computations report progress and can be cancelled. feasible: in the search the constraints must hold \
-             with budget.margin standard errors, in the confirmation without margin. A variant that sets a helper field the app does \
-             not show (flows.spendingFactor) has inAppTerms: the changes plan_apply would make, with the labels of the \
-             app (changes[].text). Every setting of a variant has text, its value in the words of the app, for \
-             a helper field with its translation (settings[].text). Name variants, settings, changes and \
-             recommendations to the user only with these texts, never with field paths or internal values and never \
-             with helper fields such as the spending factor.",
+            "Experiment on a plan: fixed changes (set), variations (vary), metrics, constraints, objective; ranks \
+         the variants and confirms them on independent paths. The way to optimize and compare; the plan stays \
+         unchanged. Format: describe section experiment. feasible: in the search with budget.margin standard \
+         errors, in the confirmation without. Texts in the words of the app: commonChanges (from set), \
+         settings[].text, inAppTerms (further changes of plan_apply).",
             json!({
-                "plan": { "type": "string", "description": "Id of the open plan (p1, …)." },
-                "experiment": { "type": "object", "description": "The experiment (set, vary, metrics, constraints, objective, search, budget)." },
+                "plan": { "type": "string", "description": "Plan id." },
+                "experiment": { "type": "object", "description": "See describe section experiment." },
                 "confirm": confirm,
             }),
             &["plan", "experiment"],

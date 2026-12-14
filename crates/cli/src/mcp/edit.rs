@@ -30,21 +30,19 @@ fn in_memory(mut t: Value) -> Value {
     reason = "table: the JSON schemas of the changing tools, one entry per tool"
 )]
 pub(crate) fn list() -> Vec<Value> {
-    let plan = json!({ "type": "string", "description": "Id of the open plan (p1, …)." });
+    let plan = json!({ "type": "string", "description": "Plan id." });
     let mut save = tool(
         "plan_save",
         "Save a plan",
-        "Saves the working copy as a project file (.vplan). Without path and overwrite a new file next to the opened one \
-         (<name> (AI).vplan, with a number if needed); an existing file is never touched. path saves to another new file \
-         in the folder of the plan or a folder released with --allow-dir; a file name alone is enough. A plan without a file \
-         (new or example plan) is saved in the first released plan folder, so give only a file name such as \
-         `My plan.vplan`; ~/ stands for the home folder. overwrite: true replaces an existing file, but \
-         only after the program asked the user and showed the changes; a backup <file>.bak is kept, a file changed since \
-         opening and old .rplan files are never replaced. Answers the file name written.",
+        "Saves the working copy as a project file (.vplan). Without path a new file next to the opened one \
+         (<name> (AI).vplan); an existing file is never touched. A plan without a file goes to the first \
+         released plan folder: a file name such as `My plan.vplan` is enough. overwrite: true replaces a file \
+         only after the user agreed to the changes shown; a backup <file>.bak is kept.",
         json!({
             "plan": plan,
-            "path": { "type": "string", "description": "File to write (.vplan). A file name alone is enough: it is saved in the folder of the plan, for a plan without a file (new or example plan) in the first released plan folder. ~/ stands for the home folder." },
-            "overwrite": { "type": "boolean", "description": "Replace an existing file (asks the user first)." },
+            "path": { "type": "string", "description": "File (.vplan). A file name alone is enough: in the folder of the plan, for a new or example plan in \
+         the first released plan folder. ~/ is the home folder." },
+            "overwrite": { "type": "boolean", "description": "Replace an existing file." },
         }),
         &["plan"],
     );
@@ -54,16 +52,14 @@ pub(crate) fn list() -> Vec<Value> {
         in_memory(tool(
             "plan_set",
             "Change values",
-            "Changes values of the working copy by field path as in the check messages (wealth.stockShare, \
-             household.persons.0.birth); a step of a course over time with path@<milestone id>, path@age:<years> or \
-             path@YYYY-MM. All changes of a call are one step: if one path or type is wrong, none is made. Answers every \
-             changed field with old and new value and the check messages afterwards. Nothing is written to a file; \
-             plan_undo takes the step back, plan_save saves.",
+            "Changes values of the working copy by field path (wealth.stockShare); a step of a course over time \
+         with path@<milestone id>, path@age:<years> or path@YYYY-MM. A call is one step: if one path or type \
+         is wrong, nothing changes. Answers each change with old and new value and the check messages.",
             json!({
                 "plan": plan,
                 "changes": {
                     "type": "array",
-                    "description": "List of {path, value}; value as JSON (number, text, true/false, object).",
+                    "description": "List of {path, value}, value as JSON.",
                     "items": {
                         "type": "object",
                         "properties": { "path": { "type": "string" }, "value": {} },
@@ -76,31 +72,29 @@ pub(crate) fn list() -> Vec<Value> {
         in_memory(tool(
             "plan_changes",
             "Changes against the file",
-            "Lists all differences of the working copy against the file as it was opened or last saved: field path, \
-             value in the file, current value; with the number of steps plan_undo can take back.",
+            "Differences of the working copy against the file (path, value in the file, current value) and the \
+         number of steps to undo.",
             json!({ "plan": plan }),
             &["plan"],
         )),
         in_memory(tool(
             "plan_undo",
             "Undo",
-            "Takes back the last step of plan_set or plan_apply, with all: true all steps. Answers the values restored and \
-             the steps left.",
+            "Takes back the last step of plan_set or plan_apply (all: true every step).",
             json!({
                 "plan": plan,
-                "all": { "type": "boolean", "description": "Take back all steps." },
+                "all": { "type": "boolean", "description": "All steps." },
             }),
             &["plan"],
         )),
         in_memory(tool(
             "plan_apply",
             "Take over a variant",
-            "Takes over a variant of an evaluate result into the plan it was computed from: the fixed values of the \
-             experiment (set) and the values of the variant with the rank given (1 = best), as one step like plan_set. \
-             The variations of the plan itself stay as they are.",
+            "Takes over a variant of an evaluate result into its plan (set and the values of the variant) as one \
+         step.",
             json!({
-                "result": { "type": "string", "description": "Id of an evaluate result (r1, …)." },
-                "rank": { "type": "integer", "description": "Rank of the variant in the result; default 1." },
+                "result": { "type": "string", "description": "Id of an evaluate result." },
+                "rank": { "type": "integer", "description": "Rank of the variant, default 1 (best)." },
             }),
             &["result"],
         )),

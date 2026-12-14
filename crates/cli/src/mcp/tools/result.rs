@@ -4,44 +4,39 @@ use super::*;
 
 pub(crate) fn result_tools() -> Vec<Value> {
     vec![
-    tool(
-        "result_list",
-        "Results of the session",
-        "Lists the results computed in this session: id (r1, …), plan, tool, number of runs, main key figure. \
-         Results stay only in the memory of the server; the results of the desktop app are separate.",
-        json!({}),
-        &[],
-    ),
-    tool(
-        "result_get",
-        "Details of a result",
-        "Details of a result of the session. view: summary (key figures and the result in words, default), yearly \
-         (one row per calendar year, nominal or real), events (events of the run), bands (wealth per year at the \
-         percentiles over all runs), variations (short form per combination of the variations: name and key figures; \
-         variation picks one combination in full). With several runs \
-         percentile picks the run for yearly and events (0 worst, 1, 5, 50, 95, 99; default 50); the runs of the \
-         percentiles are ordered by the nominal end wealth, with real by the end wealth in today's purchasing power \
-         (the run of a percentile may differ). from and to limit the calendar years. describe with section results \
-         explains every field of a year row (monthly averages, sums of the year, nominal fields).",
-        json!({
-            "result": { "type": "string", "description": "Id of the result (r1, …)." },
-            "view": { "type": "string", "enum": VIEWS },
-            "percentile": { "type": "integer", "enum": [0, 1, 5, 50, 95, 99] },
-            "real": { "type": "boolean", "description": "Values in today's purchasing power instead of nominal (yearly, bands); yearly and events take the run of the percentile in the real order." },
-            "from": { "type": "integer", "description": "First calendar year." },
-            "to": { "type": "integer", "description": "Last calendar year." },
-            "variation": { "type": ["integer", "string"], "description": "View variations: the combination with this number (from 1) or name (wealth.stockShare=0.5) in full." },
-        }),
-        &["result"],
-    ),
-    tool(
-        "library_list",
-        "Data library",
-        "Time series of the data library of the app (folder «Zeitreihen» of its data folder): file, currency, period, \
-         monthly or yearly, average returns of stocks and bonds and inflation. Plans refer to them as library:<file>.",
-        json!({}),
-        &[],
-    ),
+        tool(
+            "result_list",
+            "Results of the session",
+            "Results of this session (r1, …) with plan, tool, runs, main key figure; only in memory.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "result_get",
+            "Details of a result",
+            "view: summary (default), yearly (columns once, one row per year), events, bands (wealth at \
+         percentiles), variations (one line per combination; variation picks one combination in full). \
+         percentile picks the run of yearly and events (default 50), from/to limit the years. Fields: \
+         describe section results.",
+            json!({
+                "result": { "type": "string", "description": "Result id (r1, …)." },
+                "view": { "type": "string", "enum": VIEWS },
+                "percentile": { "type": "integer", "enum": [0, 1, 5, 50, 95, 99] },
+                "real": { "type": "boolean", "description": "In today's purchasing power (run picked in real order)." },
+                "from": { "type": "integer", "description": "First calendar year." },
+                "to": { "type": "integer", "description": "Last calendar year." },
+                "variation": { "type": ["integer", "string"], "description": "Combination: number (from 1) or name." },
+            }),
+            &["result"],
+        ),
+        tool(
+            "library_list",
+            "Data library",
+            "Time series of the app (folder «Zeitreihen»): file, currency, period, average returns, inflation; \
+         plans use them as library:<file>.",
+            json!({}),
+            &[],
+        ),
     ]
 }
 

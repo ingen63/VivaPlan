@@ -6,16 +6,15 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "What VivaPlan can change, vary and measure: field paths with units, forms of time series, state variables, metric building blocks, experiment format, examples, measured computing time and limits; section choices explains every value of a choice field with its label in the app, section rules the own withdrawal rule as an expression tree, section recipes experiments with own rules, simplex and cma with holdout, section results the fields of the year rows, real values and simplifications of the model. Without section only the sections with their purpose; read the section you need. With plan section performance measures the computing time on that plan.",
+    "description": "Catalog: field paths with units, time series, metrics, experiment format, examples, computing time, limits; section choices: choice values with their label in the app; section rules: own withdrawal rules; section recipes: experiments with simplex, cma, holdout; section results: fields of the results. Without section the sections.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "plan": {
-          "description": "Id of an open plan (p1, …) to measure the computing time on.",
+          "description": "Plan id for section performance.",
           "type": "string"
         },
         "section": {
-          "description": "Part of the catalog; without: the list of the sections.",
+          "description": "Part of the catalog.",
           "enum": [
             "fields",
             "series",
@@ -33,7 +32,6 @@
           "type": "string"
         }
       },
-      "required": [],
       "type": "object"
     },
     "name": "describe",
@@ -46,24 +44,22 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Opens a VivaPlan project file (.vplan or an older .rplan) as a working copy in memory, brought up to the current format, and returns its id (p1, …) with an overview without values: period, number of persons and properties, notes of the update, number of check messages. Only the named file is read; folders are not searched. If the user released plan folders, only files inside them are opened. With new: true an empty plan without a file is opened, as «New» in the app: use it when the user wants to compute with their own figures and has no file; the answer lists the missing inputs, ask the user for them and never invent values. With example: true the example plan is opened, only to try out or demonstrate VivaPlan; never compute the user's own situation with its values.",
+    "description": "Opens a project file (.vplan, .rplan) as a working copy: id (p1, …), period, persons, properties, update notes, check messages. With new: true an empty plan (as «New» in the app, for own figures; the answer lists the missing inputs), with example: true the example plan.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "example": {
-          "description": "Open the example plan (only to try out or demonstrate).",
+          "description": "The example plan.",
           "type": "boolean"
         },
         "new": {
-          "description": "Open a new, empty plan without a file (for the user's own figures).",
+          "description": "A new, empty plan without a file.",
           "type": "boolean"
         },
         "path": {
-          "description": "Path of the file (.vplan or .rplan); ~/ stands for the home folder.",
+          "description": "File (.vplan, .rplan); ~/ is the home folder.",
           "type": "string"
         }
       },
-      "required": [],
       "type": "object"
     },
     "name": "plan_open",
@@ -76,20 +72,19 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Reads the values of a section of an open plan (e.g. household, flows, wealth, pension, realestate, taxes, returns, withdrawal, scenarios) or of a single field by field path as in the check messages (household.persons.0.birth). Without section and path: the list of sections with their size. Shares are fractions (0.05 = 5 %), amounts in the currency of the plan, per month or per year as the unit of the field in describe (section fields) says.",
+    "description": "Values of a section (household, flows, wealth, pension, realestate, taxes, returns, withdrawal, scenarios) or of a field path (household.persons.0.birth); without both the sections with their size.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "path": {
-          "description": "Field path, dot separated, list entries by number from 0.",
+          "description": "Field path, list entries from 0.",
           "type": "string"
         },
         "plan": {
-          "description": "Id of the open plan (p1, …).",
+          "description": "Plan id.",
           "type": "string"
         },
         "section": {
-          "description": "Top-level section of the plan.",
+          "description": "Top-level section.",
           "type": "string"
         }
       },
@@ -108,20 +103,18 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Looks up the structure of the project file (JSON Schema with descriptions). Without arguments the sections with their description; with section the part of the schema with the definitions it uses; with definition a single definition. Units and the meaning of the fields in short: describe with section fields.",
+    "description": "JSON Schema of the project file: without arguments the sections, with section its part, with definition one definition. Units and meanings: describe section fields.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "definition": {
-          "description": "Name of a definition of the schema (e.g. Person).",
+          "description": "Definition (e.g. Person).",
           "type": "string"
         },
         "section": {
-          "description": "Top-level section of the plan.",
+          "description": "Top-level section.",
           "type": "string"
         }
       },
-      "required": [],
       "type": "object"
     },
     "name": "plan_schema",
@@ -134,12 +127,11 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Checks an open plan as the app does: messages with severity (error, warning, info), section, field path and text. A plan with errors cannot be computed.",
+    "description": "Checks a plan as the app does: messages with severity, field path and text; a plan with errors cannot be computed.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "plan": {
-          "description": "Id of the open plan (p1, …).",
+          "description": "Plan id.",
           "type": "string"
         }
       },
@@ -158,11 +150,9 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Lists the results computed in this session: id (r1, …), plan, tool, number of runs, main key figure. Results stay only in the memory of the server; the results of the desktop app are separate.",
+    "description": "Results of this session (r1, …) with plan, tool, runs, main key figure; only in memory.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {},
-      "required": [],
       "type": "object"
     },
     "name": "result_list",
@@ -175,9 +165,8 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Details of a result of the session. view: summary (key figures and the result in words, default), yearly (one row per calendar year, nominal or real), events (events of the run), bands (wealth per year at the percentiles over all runs), variations (short form per combination of the variations: name and key figures; variation picks one combination in full). With several runs percentile picks the run for yearly and events (0 worst, 1, 5, 50, 95, 99; default 50); the runs of the percentiles are ordered by the nominal end wealth, with real by the end wealth in today's purchasing power (the run of a percentile may differ). from and to limit the calendar years. describe with section results explains every field of a year row (monthly averages, sums of the year, nominal fields).",
+    "description": "view: summary (default), yearly (columns once, one row per year), events, bands (wealth at percentiles), variations (one line per combination; variation picks one combination in full). percentile picks the run of yearly and events (default 50), from/to limit the years. Fields: describe section results.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "from": {
           "description": "First calendar year.",
@@ -195,11 +184,11 @@
           "type": "integer"
         },
         "real": {
-          "description": "Values in today's purchasing power instead of nominal (yearly, bands); yearly and events take the run of the percentile in the real order.",
+          "description": "In today's purchasing power (run picked in real order).",
           "type": "boolean"
         },
         "result": {
-          "description": "Id of the result (r1, …).",
+          "description": "Result id (r1, …).",
           "type": "string"
         },
         "to": {
@@ -207,7 +196,7 @@
           "type": "integer"
         },
         "variation": {
-          "description": "View variations: the combination with this number (from 1) or name (wealth.stockShare=0.5) in full.",
+          "description": "Combination: number (from 1) or name.",
           "type": [
             "integer",
             "string"
@@ -239,11 +228,9 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Time series of the data library of the app (folder «Zeitreihen» of its data folder): file, currency, period, monthly or yearly, average returns of stocks and bonds and inflation. Plans refer to them as library:<file>.",
+    "description": "Time series of the app (folder «Zeitreihen»): file, currency, period, average returns, inflation; plans use them as library:<file>.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {},
-      "required": [],
       "type": "object"
     },
     "name": "library_list",
@@ -256,20 +243,19 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Simulates an open plan as the desktop app does: according to its source of returns (fixed, historical, rolling, bootstrap, parametric; returns.source) and with the variations stored in the plan. To choose the source by its label in the app («Monte Carlo · historisch» is bootstrap, «Alle historischen Startzeitpunkte» is rolling) read describe with section choices first. Returns the id of the result (r1, …), the key figures, the result in words and the estimate of the duration. First the duration is estimated; from 60 s nothing is computed without confirm: true (the answer then gives the estimate). Long computations report progress and can be cancelled. Details afterwards with result_get (yearly, events, bands, variations). To compare changes or search for better values use evaluate.",
+    "description": "Simulates a plan as the app does, with its source of returns (returns.source; «Monte Carlo · historisch» is bootstrap, labels: describe with section choices) and variations. Returns result id, key figures, result in words, duration. Details: result_get; comparing: evaluate.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Compute even if the estimate is 60 s or more. Set it only after the user agreed to the duration.",
+          "description": "Compute although the estimate is 60 s or more.",
           "type": "boolean"
         },
         "paths": {
-          "description": "Number of paths for this run only (sources bootstrap and parametric).",
+          "description": "Paths (bootstrap, parametric).",
           "type": "integer"
         },
         "plan": {
-          "description": "Id of the open plan (p1, …).",
+          "description": "Plan id.",
           "type": "string"
         }
       },
@@ -288,20 +274,19 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Computes an experiment on an open plan in one call: changes by field path (set), variations as a grid or a pattern search (vary), metrics, constraints and an objective; the ranking of the variants comes with values on independent confirmation paths. This is the way to optimize and to compare variants. The format of the experiment: describe with section experiment. The plan itself stays unchanged. First the duration is estimated; from 60 s nothing is computed without confirm: true (status needsConfirmation with the estimate). Long computations report progress and can be cancelled. feasible: in the search the constraints must hold with budget.margin standard errors, in the confirmation without margin. A variant that sets a helper field the app does not show (flows.spendingFactor) has inAppTerms: the changes plan_apply would make, with the labels of the app (changes[].text). Every setting of a variant has text, its value in the words of the app, for a helper field with its translation (settings[].text). Name variants, settings, changes and recommendations to the user only with these texts, never with field paths or internal values and never with helper fields such as the spending factor.",
+    "description": "Experiment on a plan: fixed changes (set), variations (vary), metrics, constraints, objective; ranks the variants and confirms them on independent paths. The way to optimize and compare; the plan stays unchanged. Format: describe section experiment. feasible: in the search with budget.margin standard errors, in the confirmation without. Texts in the words of the app: commonChanges (from set), settings[].text, inAppTerms (further changes of plan_apply).",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "confirm": {
-          "description": "Compute even if the estimate is 60 s or more. Set it only after the user agreed to the duration.",
+          "description": "Compute although the estimate is 60 s or more.",
           "type": "boolean"
         },
         "experiment": {
-          "description": "The experiment (set, vary, metrics, constraints, objective, search, budget).",
+          "description": "See describe section experiment.",
           "type": "object"
         },
         "plan": {
-          "description": "Id of the open plan (p1, …).",
+          "description": "Plan id.",
           "type": "string"
         }
       },
@@ -321,12 +306,11 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Changes values of the working copy by field path as in the check messages (wealth.stockShare, household.persons.0.birth); a step of a course over time with path@<milestone id>, path@age:<years> or path@YYYY-MM. All changes of a call are one step: if one path or type is wrong, none is made. Answers every changed field with old and new value and the check messages afterwards. Nothing is written to a file; plan_undo takes the step back, plan_save saves.",
+    "description": "Changes values of the working copy by field path (wealth.stockShare); a step of a course over time with path@<milestone id>, path@age:<years> or path@YYYY-MM. A call is one step: if one path or type is wrong, nothing changes. Answers each change with old and new value and the check messages.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "changes": {
-          "description": "List of {path, value}; value as JSON (number, text, true/false, object).",
+          "description": "List of {path, value}, value as JSON.",
           "items": {
             "properties": {
               "path": {
@@ -343,7 +327,7 @@
           "type": "array"
         },
         "plan": {
-          "description": "Id of the open plan (p1, …).",
+          "description": "Plan id.",
           "type": "string"
         }
       },
@@ -363,12 +347,11 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Lists all differences of the working copy against the file as it was opened or last saved: field path, value in the file, current value; with the number of steps plan_undo can take back.",
+    "description": "Differences of the working copy against the file (path, value in the file, current value) and the number of steps to undo.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "plan": {
-          "description": "Id of the open plan (p1, …).",
+          "description": "Plan id.",
           "type": "string"
         }
       },
@@ -387,16 +370,15 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Takes back the last step of plan_set or plan_apply, with all: true all steps. Answers the values restored and the steps left.",
+    "description": "Takes back the last step of plan_set or plan_apply (all: true every step).",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "all": {
-          "description": "Take back all steps.",
+          "description": "All steps.",
           "type": "boolean"
         },
         "plan": {
-          "description": "Id of the open plan (p1, …).",
+          "description": "Plan id.",
           "type": "string"
         }
       },
@@ -415,16 +397,15 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Takes over a variant of an evaluate result into the plan it was computed from: the fixed values of the experiment (set) and the values of the variant with the rank given (1 = best), as one step like plan_set. The variations of the plan itself stay as they are.",
+    "description": "Takes over a variant of an evaluate result into its plan (set and the values of the variant) as one step.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "rank": {
-          "description": "Rank of the variant in the result; default 1.",
+          "description": "Rank of the variant, default 1 (best).",
           "type": "integer"
         },
         "result": {
-          "description": "Id of an evaluate result (r1, …).",
+          "description": "Id of an evaluate result.",
           "type": "string"
         }
       },
@@ -443,20 +424,19 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "Saves the working copy as a project file (.vplan). Without path and overwrite a new file next to the opened one (<name> (AI).vplan, with a number if needed); an existing file is never touched. path saves to another new file in the folder of the plan or a folder released with --allow-dir; a file name alone is enough. A plan without a file (new or example plan) is saved in the first released plan folder, so give only a file name such as `My plan.vplan`; ~/ stands for the home folder. overwrite: true replaces an existing file, but only after the program asked the user and showed the changes; a backup <file>.bak is kept, a file changed since opening and old .rplan files are never replaced. Answers the file name written.",
+    "description": "Saves the working copy as a project file (.vplan). Without path a new file next to the opened one (<name> (AI).vplan); an existing file is never touched. A plan without a file goes to the first released plan folder: a file name such as `My plan.vplan` is enough. overwrite: true replaces a file only after the user agreed to the changes shown; a backup <file>.bak is kept.",
     "inputSchema": {
-      "additionalProperties": false,
       "properties": {
         "overwrite": {
-          "description": "Replace an existing file (asks the user first).",
+          "description": "Replace an existing file.",
           "type": "boolean"
         },
         "path": {
-          "description": "File to write (.vplan). A file name alone is enough: it is saved in the folder of the plan, for a plan without a file (new or example plan) in the first released plan folder. ~/ stands for the home folder.",
+          "description": "File (.vplan). A file name alone is enough: in the folder of the plan, for a new or example plan in the first released plan folder. ~/ is the home folder.",
           "type": "string"
         },
         "plan": {
-          "description": "Id of the open plan (p1, …).",
+          "description": "Plan id.",
           "type": "string"
         }
       },
