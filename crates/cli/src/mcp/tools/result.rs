@@ -356,7 +356,10 @@ pub(crate) fn yearly_view(
     if let Some(note) = crate::mcp::shortfall::yearly_note(&rows) {
         out.insert("shortfall".into(), json!(note));
     }
-    out.insert("rows".into(), Value::Array(rows));
+    // #449/AK1: column names once, values as lists
+    let table = crate::mcp::compact::columns(&rows);
+    out.insert("columns".into(), table["columns"].clone());
+    out.insert("rows".into(), table["rows"].clone());
     Ok(())
 }
 

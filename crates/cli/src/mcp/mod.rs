@@ -11,6 +11,7 @@
 //! #427: Protocol revision 2026-07-28 next to the older ones (`modern.rs`) with the skill `vivaplan` (`skills.rs`).
 
 mod ask;
+mod compact;
 mod compute;
 mod contract;
 mod edit;

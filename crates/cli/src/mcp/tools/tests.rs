@@ -453,6 +453,24 @@ fn issue_273_default_tax_value_over_plan_set_and_describe() {
 }
 
 /// The example plan computed as the app does (dispatch `run_simulation`), kept as a result of the session.
+/// #449/AK1: The year rows of an answer in columns as objects with the column names as keys.
+fn objects(y: &Value) -> Vec<Value> {
+    let names = y["columns"].as_array().unwrap();
+    y["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| {
+            let o: Map<String, Value> = names
+                .iter()
+                .zip(r.as_array().unwrap())
+                .map(|(n, v)| (n.as_str().unwrap().to_string(), v.clone()))
+                .collect();
+            Value::Object(o)
+        })
+        .collect()
+}
+
 fn computed(s: &mut Session) -> (String, Value) {
     ok(call(s, "plan_open", &json!({ "example": true })));
     let plan = s.with_settings(&s.plans[0].plan);
@@ -482,18 +500,18 @@ fn issue_210_ak3_key_figures_as_in_the_app() {
         "result_get",
         &json!({ "result": id, "view": "yearly", "real": true }),
     ));
-    assert_eq!(y["rows"], app("yearly", json!({ "run": run_value }))["real"]);
+    // #449/AK1: the rows in columns
+    let rows = app("yearly", json!({ "run": run_value }))["real"].clone();
+    assert_eq!(
+        y["rows"],
+        crate::mcp::compact::columns(rows.as_array().unwrap())["rows"]
+    );
     let part = ok(call(
         &mut s,
         "result_get",
         &json!({ "result": id, "view": "yearly", "from": 2030, "to": 2031 }),
     ));
-    let years: Vec<i64> = part["rows"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|r| r["year"].as_i64().unwrap())
-        .collect();
+    let years: Vec<i64> = objects(&part).iter().map(|r| r["year"].as_i64().unwrap()).collect();
     assert_eq!(years, [2030, 2031]);
     let ev = ok(call(&mut s, "result_get", &json!({ "result": id, "view": "events" })));
     assert!(!ev["events"].as_array().unwrap().is_empty());
@@ -513,7 +531,7 @@ fn issue_281_ak5_yearly_values_with_taxable_income() {
             "result_get",
             &json!({ "result": id, "view": "yearly", "real": real }),
         ));
-        let rows = y["rows"].as_array().unwrap();
+        let rows = objects(&y);
         assert!(rows.iter().all(|r| r["taxableIncome"].is_number()), "real {real}");
         assert!(
             rows.iter().any(|r| r["taxableIncome"].as_f64().unwrap() > 0.0),
@@ -537,9 +555,9 @@ fn issue_429_ak1_ak4_yearly_buckets_of_the_chosen_run() {
         ));
         let (picked, _) = pick_run(&run, Some(pct), false).unwrap();
         let records = picked["records"].as_array().unwrap();
-        let rows = y["rows"].as_array().unwrap();
+        let rows = objects(&y);
         assert!(!rows.is_empty());
-        for row in rows {
+        for row in &rows {
             let year = row["year"].to_string();
             let last = records
                 .iter()
