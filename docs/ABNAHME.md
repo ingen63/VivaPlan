@@ -884,7 +884,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 ### #427 Skill über den KI-Server ausliefern (Skills over MCP)
 
-[Issue #427](https://github.com/ingen63/VivaPlan/issues/427) · offen · Umsetzung: a85ad0e · Kriterien AK2, AK3, AK4, AK8 nach dem Abgleich mit der Spezifikation (AK1) per Kommentar angepasst
+[Issue #427](https://github.com/ingen63/VivaPlan/issues/427) · offen · Umsetzung: a85ad0e · Kriterien AK2, AK3, AK4, AK8 nach dem Abgleich mit der Spezifikation (AK1) per Kommentar angepasst; AK10 am 16.12.2026 nach dem Handtest per Kommentar angepasst
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -897,7 +897,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #427/AK7 | Mit älterer Fassung `initialize` unverändert, `skills/list` -32601, bestehende MCP-Tests grün. | ☑ | **gilt** | `mcp::modern::tests::issue_427_ak7_…`, [mcp_modern.rs](../crates/cli/tests/mcp_modern.rs) `issue_427_ak3_ak4_ak7_…`, `make test-quiet` | 10.12.2026 ok (Tests, 1763 grün) |
 | #427/AK8 | Fremde und unbekannte URIs geben -32602 mit der gültigen URI; Skill eingebaut, kein Dateizugriff, kein Netz. | ☑ | **gilt** | `mcp::skills::tests::issue_427_ak8_…`, `mcp::modern::tests::issue_427_ak8_…`, `make network-free` | 10.12.2026 ok (Tests; `include_str!`) |
 | #427/AK9 | Skill lesbar auch gesperrt (#270) und schreibgeschützt. | ☑ | **gilt** | `mcp::modern::tests::issue_427_ak9_…` | 10.12.2026 ok (Test, drei Zustände) |
-| #427/AK10 | Handtest mit Claude Code ≥ 2.1.331, über `.mcpb` und über `vivaplan mcp`: Skill als `vivaplan:vivaplan` unter `/skills`. | ☐ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: Skill über den KI-Server (#427)» | 12.12.2026 offen (Prüfung von Hand steht aus; übrige Tests grün) |
+| #427/AK10 | Handtest mit Claude Code ≥ 2.1.331 über `vivaplan mcp`: Skill `vivaplan` des Servers in der Skill-Liste der Sitzung (`<Servername>:vivaplan`), lässt sich laden. | ☐ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: Skill über den KI-Server (#427)» | 16.12.2026 ok von Hand über `vivaplan mcp` (`vivaplan:vivaplan` geladen); Weg über `.mcpb` ausgelagert nach #461 (Claude Desktop fragt keine Skills an) |
 | #427/AK11 | Hilfe, `BESCHREIBUNG.md`, `ENTWICKLUNG.md`, `TESTS.md` nachgeführt; `make ui-texts` und Hilfeprüfung grün; `vivaplan-skill` bleibt. | ☑ | **gilt** | `make ui-texts`, `vivaplan-app::help`, `tools/check_i18n.py`, Durchsicht 4 Sprachen | 10.12.2026 ok (dazu Konzept «VivaPlan in Claude (MCP)» und QA.md) |
 
 ### #321 Ein-Klick-Paket für Claude Desktop (.mcpb) auch für Windows und Linux

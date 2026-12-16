@@ -329,13 +329,16 @@ Voraussetzung: eine App mit #427 (oder `vivaplan` aus `cargo build --release`), 
 Version, die Skills über MCP lädt; Fassung 2026-07-28) und Claude Desktop mit dem Paket `.mcpb`.
 
 1. Claude Code: `claude mcp add --scope user vivaplan -- <Pfad zu vivaplan> mcp --allow-dir ~/Documents`, neue
-   Sitzung, `/skills` aufrufen. Erwartet (AK10): die Skill `vivaplan:vivaplan` mit ihrer Beschreibung.
+   Sitzung. Erwartet (AK10): die Skill `vivaplan:vivaplan` (Servername aus der Konfiguration, dann `vivaplan`) steht
+   in der Skill-Liste der Sitzung; Claude fragen, welche Skills es hat. Der Dialog `/skills` führt nur Skills aus
+   Dateien und Plugins auf, keine vom MCP-Server gelieferten.
 2. Die Skill laden (Eingabe `/vivaplan:vivaplan` oder eine Frage zu einer Planung). Erwartet: Claude liest
    `skill://vivaplan/SKILL.md` und nennt vor dem ersten Lesen einer Planung den Datenschutzhinweis.
 3. Bitten, eine Planung mit `overwrite` zu ersetzen. Erwartet: Claude Code fragt mit einem Formular «Replace the
    file»; «Nein» schreibt nichts, «Ja» ersetzt die Datei mit Sicherung `.bak`.
-4. Dasselbe über das Paket `.mcpb` in Claude Desktop (Schritt 1 mit dessen Skill-Liste, sofern Claude Desktop Skills
-   über MCP anzeigt).
+4. Über das Paket `.mcpb` erscheint die Skill nicht: Claude Desktop baut die Verbindung mit `initialize` auf und
+   ruft nur `tools/list` auf, Claude Code im Bereich «Code» sieht deshalb nur die Werkzeuge (Stand 16.12.2026,
+   ausgelagert aus #427/AK10 nach #461). Prüfen, sobald Claude Desktop Skills über MCP lädt.
 5. Gegenprobe mit einem älteren KI-Programm (z. B. LM Studio): Werkzeuge wie bisher, keine Skill.
 
 ## Offene Punkte
