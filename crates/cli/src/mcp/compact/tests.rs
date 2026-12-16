@@ -2,13 +2,16 @@ use super::*;
 use crate::mcp::session::Session;
 use crate::mcp::{compute, tool_result, tools};
 
-/// The example plan, open as p1.
+/// The example plan, open as p1. The language is German (as in `mcp/tests.rs`, #416), so the texts in the words of
+/// the app do not depend on `LC_ALL`, `LC_MESSAGES` and `LANG` of the environment.
 pub(crate) fn session() -> Session {
     let lib = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/data");
+    let mut settings = Map::new();
+    settings.insert("language".into(), json!("de"));
     let mut s = Session::new(
         crate::AppData {
             library: Some(lib),
-            settings: Map::new(),
+            settings,
         },
         false,
     );
