@@ -17,7 +17,7 @@
   <img src="docs/bilder/uebersicht-fr.png" alt="VivaPlan: la planification de Jean et Anne Dubois des vidéos avec ligne du temps, saisies et aperçu en direct de l’évolution de la fortune" width="900">
 </p>
 
-https://github.com/user-attachments/assets/e9e3b9d8-debe-462f-b199-298ddb8b8a71
+https://github.com/user-attachments/assets/443393cb-bd88-429f-96fd-7be5e1d1fd36
 
 <p align="center">
   ▶ <a href="https://archive.org/details/vivaplan-video-fr/vivaplan-2min.mp4">VivaPlan en 2 minutes</a> ·
