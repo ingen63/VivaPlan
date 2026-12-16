@@ -3974,6 +3974,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #454 Tests laufen lokal mit englischer Systemsprache wie der macOS-Runner
+
+[Issue #454](https://github.com/ingen63/VivaPlan/issues/454) · geschlossen · Umsetzung: 371e6ed (dazu b23be4c)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #454/AK1 | nextest, `make test-quiet`, Commit-Hook und CI laufen mit `LC_ALL=en_US.UTF-8`, auch in deutscher Umgebung. | ☑ | **gilt** | `data::tests::issue_454_ak1_tests_run_with_an_english_locale` | 16.12.2026 ok (Test, mit `de_CH.UTF-8`) |
+| #454/AK2 | Probe: Test der Art von b23be4c^ schlägt lokal mit `LANG=de_CH.UTF-8` fehl. | ☑ | **gilt** | Test aus b23be4c^ eingesetzt: `issue_449_ak6_to_ak9_ak11_evaluate_compact` rot | 16.12.2026 ok (Probe) |
+| #454/AK3 | Alle Tests grün; Tests mit Sprachprüfung setzen die Sprache selbst. | ☑ | **gilt** | `make test-quiet` (1940), Nachtlauf auf 371e6ed | 16.12.2026 ok (Test, CI) |
+| #454/AK4 | `docs/TESTS.md` nennt die Regel. | ☑ | **gilt** | Absatz «Systemsprache der Tests (#454)» | 16.12.2026 ok (Doku) |
+| #454/AK5 | Nächster Nachtlauf «Test quality» auf macOS grün. | ☑ | **gilt** | Nachtlauf 16.12.2026, `tests-os (macos-latest)` | 16.12.2026 ok (CI) |
+
 ### #451 Nicht erkannte Mutanten «delete field» im Import alter Planungen und in market.rs
 
 [Issue #451](https://github.com/ingen63/VivaPlan/issues/451) · geschlossen · Umsetzung: 1fb0a3b
