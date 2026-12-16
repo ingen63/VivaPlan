@@ -1,0 +1,8 @@
+# #454: Tests (und alles, was cargo startet) laufen mit englischer Systemsprache, wie der macOS-Runner von GitHub.
+# Kommandozeile und KI-Server nehmen bei «wie System» die Sprache aus LC_ALL, LC_MESSAGES oder LANG (#304); ein Test,
+# der Texte in den Worten der App prüft und die Sprache nicht selbst festlegt, fällt damit schon lokal auf
+# (#351, #416, b23be4c). force: auch eine deutsche Umgebung wird überschrieben.
+[env]
+LC_ALL = { value = "en_US.UTF-8", force = true }
+LC_MESSAGES = { value = "en_US.UTF-8", force = true }
+LANG = { value = "en_US.UTF-8", force = true }

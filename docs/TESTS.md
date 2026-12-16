@@ -281,6 +281,8 @@ make coverage                                    # Abdeckung (cargo llvm-cov mit
 python3 tools/slow_tests.py                      # Tests über der Laufzeitgrenze (nach dem Profil ci, #226)
 ```
 
+**Systemsprache der Tests (#454).** Alles, was `cargo` startet (Tests mit nextest, `make test`, `make test-quiet`, die Git-Hooks, CI, Mutationsläufe), läuft mit `LC_ALL`, `LC_MESSAGES` und `LANG` = `en_US.UTF-8` (`[env]` mit `force` in `.cargo/config.toml`), auch auf einem deutschen Rechner. So ist die Umgebung lokal dieselbe wie auf dem macOS-Runner von GitHub. Ein Test, der Texte in den Worten der App prüft, legt die Sprache deshalb selbst fest (Einstellung `language` oder Umgebung des Kindprozesses); sonst schlägt er schon lokal fehl und nicht erst nachts in `tests-os (macos-latest)` (#351, #416, #449). Nebenwirkung: `cargo run` der Kommandozeile antwortet ohne Spracheinstellung englisch; die gebaute App und `vivaplan` sind nicht betroffen. Nachweis: `data::tests::issue_454_ak1_tests_run_with_an_english_locale`.
+
 **Referenzrechnung (#316).** Massstab für Laufzeit und Speicher beim Refactoring (#315): `make reference-run`
 (`python3 tools/reference_run.py`) baut die Kommandozeile im Profil `release`, setzt in der mitgelieferten
 Beispielplanung `crates/engine/assets/example.vplan` (erfundene Daten) die Renditequelle auf Monte Carlo aus der

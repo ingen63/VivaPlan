@@ -119,3 +119,6 @@ impl Project<'_> {
         Ok(Plan::from_json(&self.value.to_string())?)
     }
 }
+
+#[cfg(test)]
+mod tests;
