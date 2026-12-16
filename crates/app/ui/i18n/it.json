@@ -1137,6 +1137,7 @@
   "ai.setting_unchanged": "{setting} non cambia nulla nell’app",
   "ai.setting_instead": "{setting} non esiste nell’app; modificare invece: {instead}",
   "ai.setting_program": "{setting} è impostato dal programma; nulla da modificare nell’app",
+  "ai.internal_error": "Errore interno del programma in {tool}. Le pianificazioni e i risultati di questa sessione sono invariati. La preghiamo di segnalare l’errore e di riprovare, oppure senza questa modifica.",
   "notes.title": "Avvertenze sulla pianificazione",
   "opt.bucketsGuardrails": "3 comparti + Guardrails",
   "optRanges.allFixed": "tutti i parametri fissi",

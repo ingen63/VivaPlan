@@ -1137,6 +1137,7 @@
   "ai.setting_unchanged": "{setting} changes nothing in the app",
   "ai.setting_instead": "{setting} does not exist in the app; change instead: {instead}",
   "ai.setting_program": "{setting} is set by the program; nothing to change in the app",
+  "ai.internal_error": "Internal program error in {tool}. The plans and results of this session are unchanged. Please report the error and try again, or without this change.",
   "notes.title": "Notes on the plan",
   "opt.bucketsGuardrails": "3 buckets + guardrails",
   "optRanges.allFixed": "all parameters fixed",

@@ -68,15 +68,12 @@ pub(crate) fn neutral_plan(plan: &Value) -> Value {
     let mut found = Vec::new();
     free_texts(plan, &mut Vec::new(), &mut found);
     for (segments, _, neutral) in found {
-        let mut target = &mut out;
-        for s in &segments {
-            target = match target {
-                Value::Object(o) => o.get_mut(s.as_str()).expect("path from the same plan"),
-                Value::Array(a) => &mut a[s.parse::<usize>().expect("index")],
-                _ => unreachable!("path from the same plan"),
-            };
-        }
-        if let Some(o) = target.as_object_mut() {
+        // #456/AK5: a JSON pointer instead of indexing: a path that does not fit is left out, never a program error.
+        let pointer: String = segments
+            .iter()
+            .map(|s| format!("/{}", s.replace('~', "~0").replace('/', "~1")))
+            .collect();
+        if let Some(o) = out.pointer_mut(&pointer).and_then(Value::as_object_mut) {
             for key in FREE_TEXT_KEYS {
                 if o.get(*key)
                     .and_then(Value::as_str)

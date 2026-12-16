@@ -11,6 +11,7 @@ use super::privacy::{shown, Redactor};
 use crate::AppData;
 
 /// An open plan.
+#[derive(Clone)]
 pub(crate) struct OpenPlan {
     pub(crate) id: String,
     /// File of the plan; `None` for the example plan and a new plan.
@@ -70,6 +71,13 @@ pub(crate) struct SessionResult {
 pub(crate) const CHOOSE_PLAN_FOLDER: &str = "Choose the plan folder in the settings of the extension (Claude Desktop: \
      Settings, Extensions, VivaPlan) and switch the extension off and on again.";
 
+/// #456: The open plans as they were before a request.
+pub(crate) struct Snapshot {
+    plans: Vec<OpenPlan>,
+    notice_shown: bool,
+    opened: usize,
+}
+
 pub(crate) struct Session {
     pub(crate) data: AppData,
     /// `--names`: names are not replaced.
@@ -89,6 +97,9 @@ pub(crate) struct Session {
     pub(crate) notice_shown: bool,
     /// #383/AK3: Contract of the package not accepted: every tool call is answered with this text.
     pub(crate) locked: Option<String>,
+    /// #456: Only in tests: the tool or step (`compute`) that fails with a program error after its work.
+    #[cfg(test)]
+    pub(crate) fail_in: Option<&'static str>,
     opened: usize,
     computed: usize,
 }
@@ -106,6 +117,8 @@ impl Session {
             results: Vec::new(),
             notice_shown: false,
             locked: None,
+            #[cfg(test)]
+            fail_in: None,
             opened: 0,
             computed: 0,
         }
@@ -197,6 +210,33 @@ impl Session {
             at: Instant::now(),
         });
         id
+    }
+
+    /// #456: What a request on the main thread can change, to restore it after a program error.
+    pub(crate) fn snapshot(&self) -> Snapshot {
+        Snapshot {
+            plans: self.plans.clone(),
+            notice_shown: self.notice_shown,
+            opened: self.opened,
+        }
+    }
+
+    /// #456: Back to the state of `snapshot` (the results stay: only the thread of a computation adds them).
+    pub(crate) fn restore(&mut self, snapshot: Snapshot) {
+        self.plans = snapshot.plans;
+        self.notice_shown = snapshot.notice_shown;
+        self.opened = snapshot.opened;
+    }
+
+    /// #456: Number of results and of computations so far, to take back what a failed computation added.
+    pub(crate) fn results_mark(&self) -> (usize, usize) {
+        (self.results.len(), self.computed)
+    }
+
+    /// #456: Removes the results added after `mark`.
+    pub(crate) fn back_to(&mut self, mark: (usize, usize)) {
+        self.results.truncate(mark.0);
+        self.computed = mark.1;
     }
 
     /// #212: The open plan `id` to change.

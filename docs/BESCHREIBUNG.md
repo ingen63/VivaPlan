@@ -704,6 +704,12 @@ dem Datenordner der App. Namen von Personen und frei eingegebene Bezeichnungen e
 («Person 1»), ausser mit `--names`, und nennt nur Dateinamen; keine Antwort ist länger als 20'000 Zeichen. Das erste
 Öffnen einer Planung weist darauf hin, dass die abgefragten Daten Teil des Gesprächs mit der KI werden und an deren
 Anbieter gehen, und zeigt den vollen Haftungsausschluss; jede Antwort mit Ergebnissen endet mit der Kurzfassung.
+Interne Fehler (#456): Ein Programmfehler (Panic) in einer Anfrage lässt nur diese scheitern. Sie bekommt den
+JSON-RPC-Fehler -32603 mit dem Werkzeug und der Bitte, den Fehler zu melden, in der Sprache der App
+(`ai.internal_error`), nie mit dem Text des Fehlers, der Werte der Planung enthalten kann; diesen schreibt der Server
+nur auf stderr (Protokoll des KI-Programms). Geöffnete Planungen samt Änderungsschritten bleiben wie vor der Anfrage,
+eine fehlgeschlagene Rechnung hinterlässt kein Ergebnis und gibt den Platz für die nächste frei; die Sitzung läuft
+weiter.
 
 Mit KI verbinden (#213): Menü *Hilfe → Mit KI verbinden …* zeigt Anleitungen für Claude Desktop, Claude Code, die
 ChatGPT-Desktop-App (über die Konfiguration von Codex, `~/.codex/config.toml`) und LM Studio, je mit dem Ort der

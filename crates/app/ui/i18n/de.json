@@ -1127,6 +1127,7 @@
   "ai.setting_unchanged": "{setting} ändert in der App nichts",
   "ai.setting_instead": "{setting} gibt es in der App nicht; stattdessen ändern: {instead}",
   "ai.setting_program": "{setting} setzt das Programm; in der App nichts zu ändern",
+  "ai.internal_error": "Interner Programmfehler in {tool}. Planungen und Ergebnisse dieser Sitzung sind unverändert. Bitte melden Sie den Fehler und versuchen Sie es erneut oder ohne diese Änderung.",
   "notes.title": "Hinweise zur Planung",
   "opt.bucketsGuardrails": "3-Topf + Guardrails",
   "optRanges.allFixed": "alle Parameter fix",

@@ -132,7 +132,7 @@ pub(crate) fn call(s: &mut Session, name: &str, args: &Value) -> Option<Outcome>
         Err(e) => return Some(Err(e)),
     };
     let args = &args;
-    Some(match name {
+    let outcome = match name {
         "describe" => describe(s, args),
         "plan_open" => plan_open(s, args),
         "plan_get" => plan_get(s, args),
@@ -146,7 +146,13 @@ pub(crate) fn call(s: &mut Session, name: &str, args: &Value) -> Option<Outcome>
         _ => Err(format!(
             "The tool {name} computes; the server starts it in its own thread"
         )),
-    })
+    };
+    // #456: a program error after the work of the tool, only in tests.
+    #[cfg(test)]
+    if s.fail_in == Some(name) {
+        panic!("#456 test: program error in {name} for Muster Anna");
+    }
+    Some(outcome)
 }
 
 /// Unknown arguments and wrong types are errors the AI can correct.

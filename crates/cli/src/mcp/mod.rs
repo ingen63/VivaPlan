@@ -16,6 +16,7 @@ mod compute;
 mod contract;
 mod edit;
 mod fit;
+mod guard;
 mod modern;
 mod options;
 mod privacy;
@@ -161,6 +162,8 @@ struct Running {
     cancelled: bool,
     /// #427: How the request is answered.
     era: Era,
+    /// #456: Name of the tool, for the answer after a program error.
+    tool: String,
 }
 
 type Slot = Arc<Mutex<Option<Running>>>;
@@ -219,12 +222,12 @@ impl Server {
     }
 
     /// Answers one line; `None` for notifications, answers of the client, empty lines and computations (their thread
-    /// answers when it is done).
+    /// answers when it is done). [`Server::handle`] calls it and catches program errors (#456).
     #[allow(
         clippy::too_many_lines,
         reason = "dispatcher: one arm per JSON-RPC method of the protocol"
     )]
-    pub(crate) fn handle(&mut self, line: &str) -> Option<String> {
+    fn respond(&mut self, line: &str) -> Option<String> {
         let line = line.trim();
         if line.is_empty() {
             return None;
@@ -340,6 +343,7 @@ impl Server {
             job,
             cancelled: false,
             era,
+            tool: name.to_string(),
         });
         drop(running);
         drop(session);
@@ -425,11 +429,25 @@ fn work(
         return;
     }
     let mut session = lock(session);
-    let outcome = match computed {
-        Ok(v) => compute::finish(&mut session, prepared, v),
-        Err(_) => Err("The computation failed".into()),
+    // #456/AK2: a program error in the computation or in taking over its result answers with an error; the results
+    // of the session stay as before.
+    let mark = session.results_mark();
+    let finished = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let outcome = compute::finish(&mut session, prepared, computed.ok()?);
+        #[cfg(test)]
+        if session.fail_in == Some("compute") {
+            panic!("#456 test: program error after the computation of Muster Anna");
+        }
+        Some(outcome)
+    }));
+    let answer = match finished {
+        Ok(Some(outcome)) => response(id, done.era.complete(tool_result(&session, outcome))),
+        _ => {
+            session.back_to(mark);
+            guard::failed_tool(&session, id, &done.tool)
+        }
     };
-    out.send(&response(id, done.era.complete(tool_result(&session, outcome))));
+    out.send(&answer);
 }
 
 /// Text of a tool result: names and paths replaced (AK5), at most [`MAX_CHARS`] characters (AK5), with the disclaimer
