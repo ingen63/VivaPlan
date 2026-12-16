@@ -1,0 +1,60 @@
+# #457: Prüfung der Abhängigkeiten mit cargo-deny: bekannte Sicherheitslücken (RustSec) und Lizenzen.
+# Lokal: `make deny` (lädt die Datenbank von RustSec, braucht also Netz). CI: Workflow `deps.yml`.
+# App, Rechenkern und `vivaplan mcp` greifen dafür nicht aufs Netz zu; nur das Werkzeug lädt die Datenbank.
+
+[graph]
+# Ausgeliefert wird für macOS, Windows und Linux; Entwicklungsabhängigkeiten werden nicht ausgeliefert.
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+]
+exclude-dev = true
+
+[advisories]
+# Jede Meldung ist ein Fehler, auch «unmaintained» und «unsound». Ausnahmen nur mit Grund:
+version = 2
+yanked = "deny"
+unmaintained = "all"
+ignore = [
+    # Nur unter Linux, über Tauri (gtk 0.18 → glib-macros), Makro zur Übersetzungszeit; keine neuere Version möglich,
+    # solange Tauri gtk 0.18 verwendet.
+    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error: nur Linux über Tauri/gtk, Übersetzungszeit, kein Update möglich" },
+    # Nur unter Linux, über tauri-plugin-opener → zbus 5 (D-Bus zum Öffnen von Links); kein Ersatz, solange zbus sie nutzt.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant: nur Linux über tauri-plugin-opener/zbus, kein Update möglich" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names: nur Linux über tauri-plugin-opener/zbus, kein Update möglich" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: nur Linux über tauri-plugin-opener/zbus, kein Update möglich" },
+]
+
+[licenses]
+# #457/AK2: Lizenzen, die mit GPL-3.0 (LICENSE) verträglich sind. Eine neue Lizenz kommt nur nach Prüfung hinzu.
+version = 2
+confidence-threshold = 0.9
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "MPL-2.0",          # verträglich mit GPL-3.0 (MPL-2.0 Abschnitt 3.3)
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+[licenses.private]
+# Die eigenen Pakete (`publish = false`) stehen unter GPL-3.0 (LICENSE) und werden nicht geprüft.
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

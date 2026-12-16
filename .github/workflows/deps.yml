@@ -1,0 +1,29 @@
+name: Dependencies
+# #457: Bekannte Sicherheitslücken (RustSec) und Lizenzen der Abhängigkeiten mit cargo-deny (deny.toml).
+# Wöchentlich, weil neue Lücken auch ohne Änderung am Code bekannt werden, und bei jeder Änderung der Abhängigkeiten.
+on:
+  push:
+    branches: [main]
+    paths: ["Cargo.lock", "**/Cargo.toml", "fuzz/Cargo.lock", "deny.toml", ".github/workflows/deps.yml"]
+  pull_request:
+    paths: ["Cargo.lock", "**/Cargo.toml", "fuzz/Cargo.lock", "deny.toml", ".github/workflows/deps.yml"]
+  schedule:
+    - cron: "43 3 * * 1"          # Montag 03:43 UTC (#159: nicht zur vollen oder halben Stunde)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with: { tool: "cargo-deny" }
+      - name: Workspace (Lücken, Lizenzen, Herkunft)
+        run: cargo deny --locked check
+      - name: fuzz (Lücken, Herkunft; nicht ausgeliefert)
+        run: cargo deny --locked --manifest-path fuzz/Cargo.toml --config deny.toml check advisories sources

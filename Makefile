@@ -1,4 +1,4 @@
-.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config mutants-excludes
+.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config mutants-excludes deny
 test:        ; cargo nextest run --workspace
 # #160: dieselben Tests, aber nur Fehlschläge, langsame Tests und die Zusammenfassung (für Claude Code: wenig Kontext)
 QUIET = --status-level fail --final-status-level slow --hide-progress-bar --cargo-quiet
@@ -18,6 +18,8 @@ reference-run:; python3 tools/reference_run.py
 ui-unit:     ; [ -d e2e/node_modules/fake-indexeddb ] || (cd e2e && npm ci); node --test e2e/unit/*.test.js
 # #157: keine Netzwerk-Bibliothek in den Abhängigkeiten (cargo tree, Sperrliste), samt Tests des Skripts
 network-free:; python3 -m unittest discover -s tools -p 'test_check_network_free.py' && ./tools/check-network-free.sh
+# #457: bekannte Sicherheitslücken und Lizenzen der Abhängigkeiten (cargo-deny, deny.toml; lädt die Datenbank von RustSec)
+deny:        ; cargo deny --locked check && cargo deny --locked --manifest-path fuzz/Cargo.toml --config deny.toml check advisories sources
 # #165: deutsche Kommentare und Testnamen (ohne Pfade der Übergangsliste), samt Tests des Skripts
 english:     ; python3 -m unittest discover -s tools -p 'test_check_english.py' && ./tools/check-english.sh
 # #170: deutsche Oberflächentexte ausserhalb der Texttabelle (crates/app/ui/i18n/de.json), samt Tests des Skripts

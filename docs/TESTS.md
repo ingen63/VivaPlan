@@ -272,6 +272,7 @@ make test-quiet                                  # dasselbe, nur Fehlschläge un
 make ui-unit                                     # Hilfsfunktionen der Oberfläche (node --test, ohne Browser)
 make clippy                                      # clippy, Warnungen sind Fehler (wie im Workflow, #88)
 make network-free                                # keine Netzwerk-Bibliothek in den Abhängigkeiten (#157)
+make deny                                        # Sicherheitslücken und Lizenzen der Abhängigkeiten (#457)
 make english                                     # deutsche Kommentare und Testnamen (#165)
 make test-blocks                                 # eingebettete Testblöcke über 100 Zeilen (#316)
 make reference-run                               # Referenzrechnung: Laufzeit und Spitzenspeicher (#316)
@@ -282,6 +283,15 @@ python3 tools/slow_tests.py                      # Tests über der Laufzeitgrenz
 ```
 
 **Systemsprache der Tests (#454).** Alles, was `cargo` startet (Tests mit nextest, `make test`, `make test-quiet`, die Git-Hooks, CI, Mutationsläufe), läuft mit `LC_ALL`, `LC_MESSAGES` und `LANG` = `en_US.UTF-8` (`[env]` mit `force` in `.cargo/config.toml`), auch auf einem deutschen Rechner. So ist die Umgebung lokal dieselbe wie auf dem macOS-Runner von GitHub. Ein Test, der Texte in den Worten der App prüft, legt die Sprache deshalb selbst fest (Einstellung `language` oder Umgebung des Kindprozesses); sonst schlägt er schon lokal fehl und nicht erst nachts in `tests-os (macos-latest)` (#351, #416, #449). Nebenwirkung: `cargo run` der Kommandozeile antwortet ohne Spracheinstellung englisch; die gebaute App und `vivaplan` sind nicht betroffen. Nachweis: `data::tests::issue_454_ak1_tests_run_with_an_english_locale`.
+
+**Abhängigkeiten (#457).** `make deny` prüft mit `cargo-deny` (`cargo install --locked cargo-deny`) nach `deny.toml`:
+bekannte Sicherheitslücken nach der Datenbank von RustSec (auch «unmaintained», «unsound» und zurückgezogene
+Versionen) über `Cargo.lock` des Workspace und von `fuzz/`, die Lizenzen der ausgelieferten Abhängigkeiten (ohne
+Entwicklungsabhängigkeiten, Ziele macOS, Windows, Linux) gegen die Liste der mit GPL-3.0 verträglichen Lizenzen in
+`deny.toml` und die Herkunft (nur crates.io). Der Befehl lädt die Datenbank aus dem Netz; App, Rechenkern und
+`vivaplan mcp` tun das nicht. Eine Meldung ohne Ausweg (keine behobene Version) kommt nur mit Grund in `ignore` von
+`[advisories]`; eine neue Lizenz nur nach Prüfung in `allow`. CI: Workflow `deps.yml`, wöchentlich (Montag) und bei
+jeder Änderung an `Cargo.lock`, `Cargo.toml` oder `deny.toml`; jede Meldung macht den Lauf rot.
 
 **Referenzrechnung (#316).** Massstab für Laufzeit und Speicher beim Refactoring (#315): `make reference-run`
 (`python3 tools/reference_run.py`) baut die Kommandozeile im Profil `release`, setzt in der mitgelieferten

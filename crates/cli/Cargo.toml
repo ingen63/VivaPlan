@@ -1,4 +1,5 @@
 [package]
+publish = false     # #457: nicht auf crates.io; Lizenz GPL-3.0 (LICENSE)
 name = "vivaplan-cli"
 version.workspace = true
 edition.workspace = true
