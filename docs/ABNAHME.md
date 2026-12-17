@@ -1,6 +1,6 @@
 # Abnahmeliste
 
-Stand 14.11.2026 (#97), nachgeführt am 15.11.2026 mit der Sammelprüfung aller Funktions-Issues (siehe Spalte «Geprüft»). Die Liste nennt die Abnahmekriterien aller umgesetzten Issues und schätzt ein, ob sie zum
+Stand 14.11.2026 (#97), nachgeführt am 15.11.2026 mit der Sammelprüfung aller Funktions-Issues und am 17.12.2026 mit der Abnahme vor 1.0 (#455; siehe Spalte «Geprüft»). Die Liste nennt die Abnahmekriterien aller umgesetzten Issues und schätzt ein, ob sie zum
 heutigen Funktionsstand noch passen. Sie ist die Grundlage für Einzelprüfungen: Claude prüft auf Anweisung ein Issue oder
 ein Kriterium und trägt das Ergebnis in der Spalte «Geprüft» ein.
 
@@ -47,78 +47,75 @@ Vermerk «(Kommentar)» in der Liste. Änderungen an Kriterien per Kommentar sin
 
 ## Übersicht
 
+Stand 17.12.2026 (Abnahme vor 1.0, #455). Grundlage: voller Lauf `make test-quiet` (1947 Rust-Tests und Prüfskripte grün),
+UI-Unit (54 grün), e2e lokal (547 grün), Nachtlauf «Test quality» 50011549520 auf 8e44178 (alle Jobs grün, darunter e2e mit 547 Tests, Windows,
+macOS, Fuzz), gezielte Tests je Issue, Durchsicht von Hilfe (de/en/fr/it), `docs/BESCHREIBUNG.md` und Code. Die Desktop-App
+selbst wurde nicht gestartet; was nur von Hand prüfbar ist, steht unten.
+
 | | Anzahl |
 |---|---|
-| Issues in der Liste | 87 (davon 5 ohne Kriterien) |
-| Kriterien | 494 |
-| gilt | 464 |
-| überholt | 15 |
-| unklar | 1 |
-| im Issue nicht abgehakt | 12 |
-| ohne Test mit Kennung | 176 |
-| geprüft am 15.11.2026: ok | 346 |
-| geprüft: teilweise | 39 |
-| geprüft: nicht geprüft | 23 |
-| geprüft: vom Anwender geschlossen (nicht mehr belegbar) | 3 |
-| geprüft: überholt, nicht geprüft | 11 |
+| Issues in dieser Liste | 28 (davon 4 offen: #327, #328, #458, #467) |
+| Kriterien in dieser Liste | 170 |
+| davon geprüft: teilweise | 27 |
+| davon nicht geprüft (von Hand, lange Läufe) | 12 |
+| im Issue nicht abgehakt | 11 |
+| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 394 |
 
-### Überholt oder unklar
+Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
+#31, #32, #34, #37, #41, #46, #57, #59, #60, #61, #70, #71, #72, #74, #75, #77, #78, #79, #80, #85, #86, #88, #89, #94,
+#97, #116, #119, #132, #188, dazu #453, #456, #457, #465.
 
-| Kennung | Einschätzung |
-|---|---|
-| #4/AK3 | **überholt**: durch #70 und #61: Beim ersten Start erscheinen Haftungsausschluss und Willkommensdialog; ohne gemerkte Datei lädt die Desktop-App `new.vplan`. |
-| #12/AK2 | **gilt** in neuer Fassung: Die Spalte «Zeitreihe» zeigt den Namen der Anlagestrategie bzw. der Reihe (Kommentar in #12 vom 15.11.2026). |
-| #13/AK8 | **überholt**: durch #25: Die Schwelle ist keine Einstellung geworden und gilt fest mit 5 % (Kommentar in #25). |
-| #18/AK3 | **überholt**: durch #74: Der Hinweis erscheint nur einmal, beim ersten Laden einer betroffenen Planung. |
-| #19/AK1 | **überholt**: durch #69: Die Karte «Zeitreihe» gibt es nicht mehr; die Erklärung steht im Info-Popup der Anlagestrategie. |
-| #19/AK4 | **überholt**: durch den Kommentar im Issue (Info in der Tabellenzeile) und danach #69 (keine Tabelle der Reihen mehr). |
-| #19/AK5 | **überholt**: durch #69: Seit #69 gibt es keine eigenen Dateien und keinen Ordnerpfad mehr (Kommentar in #19 vom 15.11.2026). |
-| #19/AK6 | **überholt**: durch den Kommentar im Issue (Texte gekürzt) und #69 (Texte zur Anlagestrategie). |
-| #19/K1 | **überholt**: durch #69: keine Tabelle der Reihen mehr. |
-| #19/K2 | **überholt**: durch #69: keine Tabelle der Reihen mehr; das Popup gibt es je Anlagestrategie. |
-| #19/K3 | **unklar**: Gilt die Grenze von 2 Zeilen auch für die Texte der Anlagestrategie? |
-| #19/K4 | **überholt**: durch #69 und #90: Die vier Reihen sind nicht mehr einzeln wählbar, Pictet ist entfernt. |
-| #36/AK3 | **überholt**: durch die Arbeitsweise in `CLAUDE.md`: keine Pull Requests mehr, gearbeitet wird direkt auf `main`; sinngemäss für den Push prüfen. |
-| #44/AK7 | **überholt**: durch #26: Das öffentliche Repository beginnt mit einem einzigen Commit; die Historie liegt nur im alten, privaten Repository. |
-| #48/AK8 | **überholt**: durch #26: keine übernommene Historie im öffentlichen Repository. |
-| #51/AK7 | **überholt**: durch #25: Die Grenzen kommen aus den Einstellungen. |
-| #52/AK11 | **überholt**: durch #25: Der Maximalbetrag kommt aus den Einstellungen. |
-| #56/AK4 | **überholt**: durch #26: Das öffentliche Repository hat die alte Historie nicht; `.git-blame-ignore-revs` ist entfernt. |
-| #69/AK6 | **überholt**: durch #90: «Schweiz (Pictet)» ist entfernt. |
+## Offene Punkte (Stand 17.12.2026)
 
-### Im Issue nicht abgehakt
+### Von Hand
 
-#13/AK2, #47/AK1, #47/AK2, #47/AK3, #47/AK4, #47/AK5, #48/AK3, #77/AK1, #77/AK2, #77/AK3, #77/AK4, #77/AK5, #77/AK6, #77/AK7, #77/AK8, #92/AK1, #92/AK2, #92/AK3, #92/AK4
+- **KI in anderen Programmen:** #208 AK5 (Skill in Claude Code ohne KI-Server), #210 AK8 (LM Studio), #213 AK1
+  (`.mcpb` in Claude Desktop installieren), #269 AK6 (neue Planung über die KI in Claude Desktop). #208, #210 und #213 sind
+  im Issue abgehakt, aber ohne festgehaltenes Ergebnis (`docs/QA.md` verlangt es); #269 ist geschlossen mit offenem AK6.
+- **In der App:** #27 AK6 (Schliessen-Knopf des Fensters), #29 AK2 («Abbrechen» bei «Neu»), #30 AK2 (zweite Immobilie
+  mit Meilenstein «Kauf ab»).
 
-## Offene Punkte (Stand 15.11.2026)
+### Lange Läufe oder Belege
 
-### Von Hand beim Anwender
+- `mutation-full.yml` ist nie gelaufen: #43 AK5, #44 AK6, #48 AK3. Start von Hand auf GitHub, mehrere Stunden.
+- #38 AK2–AK4, #39 AK1/AK4, #40 AK1, #43 AK3/AK4/AK6: Laufzeiten und Vergleiche stehen nicht im Issue.
+- #35 AK3, #36 AK4: Die Abdeckungsschwelle ist im Code gesetzt, ein Fehlschlag wurde nie erprobt.
 
-- **Mit lokalen Daten:** #92 AK4 (`local/eigene/`), #94 AK2 (Shiller-Datei), #43 AK3/AK4/AK6 (Laufzeiten, Mutantenvergleich), #40 AK1 (voller Mutationslauf), #38 AK2 bis AK4 (Agentenlauf, Laufzeit des Hooks), #44 AK8 (Repository-Umbenennung).
-- **Auf GitHub nach dem Push:** #80 AK2 (Schwelle 99), #86 AK3, #89 AK1/AK2, #41 AK6, #43 AK5, #48 AK3.
-- **Zu entscheiden:** #102 (#102, Laufzeit des Monte-Carlo-Tests, #85 AK3), #61 AK5 (#61, wieder öffnen?), #19 K3 (2-Zeilen-Grenze), #39 AK1/AK2 (Pull Requests gibt es nicht mehr), #50 AK5 (seit #51 kaum noch darstellbar), #20 AK4 (Vergleich Ziel 1 und Ziel 2, Test fehlt).
-- **Hilfetexte und `BESCHREIBUNG.md`** sind nur stichwortartig abgeglichen, nicht Satz für Satz (#18, #25, #32, #50, #52, #51, #54 und weitere).
+### Warten auf andere Issues
 
-### Offene und nicht umgesetzte Issues
+- #327 AK1/AK4/AK5, #328 AK2/AK3/AK5: warten auf #324/#325 (Entscheid 16.12.2026: «Später»).
+- #458 AK3: Changelog 1.0.0 mit #459.
+- #20 AK4: geprüft über die Kommandozeile, Regressionstest folgt mit #463.
 
-- **Offen, umgesetzt, Nachweis fehlt** (Stand 17.11.2026): #89 (#89, Nachtlauf mit e2e). Offen und nicht umgesetzt: #102.
-- **Nicht umgesetzt, deshalb nicht geprüft:** #62 bis #66 (#62 bis #66), #91, #93, #100, #101.
+### Entscheide vom 16.12.2026 (#455 AK2, AK4), vermerkt
+
+- #102 / #85 AK3: 5 s für den Hauptlauf, in CI die Grenze aus #226; #85 AK3 damit ok (Archiv).
+- #61 AK5: nicht wieder geöffnet; geprüft am 17.12.2026, ok (Archiv).
+- #19 K3: überholt durch #69. #50 AK5: überholt durch #51.
+- #39 AK1/AK2: sinngemäss für den Push-Lauf und `make coverage-diff`; AK2 ok, AK1 teilweise.
+- #20 AK4: über die Kommandozeile geprüft, Test folgt mit #463 (Archiv).
+- #327 AK1 (Regionen), AK4, AK5 und #328 AK2, AK3, AK5: verschoben bis #324/#325.
+
+### Fehler aus der Prüfung (gesammelt in #467)
+
+Behoben in d66e06a, geprüft am 17.12.2026 (AK1–AK8 ok, AK9 von Hand, siehe Abschnitt #467 unten).
+
+- **Hilfe nach #341/#52/#54 nicht nachgeführt:** `10-editor.md:65/67` («5 Jahre vor dem AHV-Bezug» statt Referenzalter),
+  `50-ergebnisse.md:167` (Wechsel der Amortisation «im AHV-Bezug»), `50-ergebnisse.md:148` («3a nur bei indirekter
+  Amortisation sichtbar»), `10-editor.md:298` (Reserve «6 Monate bis zur Pensionierung»); je de/en/fr/it. Betrifft #50,
+  #52, #54.
+- **Oberfläche 3a nach #341:** Texte in `de.json` (`pillar3a.*`, `mortgage.indirectHint`, `params.restAtAhv`) sagen
+  «AHV-Bezug»; `editor.js` rechnet Beginn und Ende der 3a vom AHV-Meilenstein statt vom Referenzalter.
+- **Parameter der «Eigenen Regel» im Vergleich:** `stratParams` in `compare.js` hat keinen Fall `custom` und zeigt
+  Aktienanteil und Cash-Reserve des Plans (#11 AK2).
+- **README:** «S&P 500 seit 1872, alles in CHF» (die CHF-Reihe beginnt 1922; #69 AK7); README en/fr/it nennen Pictet
+  nicht (#90, #424).
+- **Kleinigkeiten:** Abrufdatum des SARON fehlt in `QUELLEN.md` (#76 AK5); Vorlage `funktion.md` nennt die Kennung
+  `#Nr/AKn` nicht (#42 AK5); Kommentar in `mutation-full.yml` veraltet (2 Minuten je Mutant, private Repos).
 
 ## Issues
 
 Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen in [ABNAHME-ARCHIV.md](ABNAHME-ARCHIV.md); die Übersicht oben zählt beide Dateien. Nach einer Einzelprüfung, die ein Issue abschliesst, wandert sein Abschnitt dorthin.
-
-### #7 Jahreswerte: Entnahmerate als Spalte
-
-[Issue #7](https://github.com/ingen63/VivaPlan/issues/7) · geschlossen · Umsetzung: nicht vermerkt
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #7/AK1 | Entnahme 40'000 pro Jahr bei Total 1'000'000 und Liquid 500'000 am Jahresanfang ergibt 4.0 % bzw. 8.0 %. | ☑ | **gilt** | [ui-ergebnisse.spec.js:475](../e2e/ui-ergebnisse.spec.js#L475) | 15.11.2026 teilweise: Total-Spalte gerechnet; Liquid-Spalte nicht im Test |
-| #7/AK2 | Im ersten Jahr einer im November startenden Simulation: Entnahme der zwei Monate mal 6, geteilt durch das Startvermögen. | ☑ | **gilt** | [ui-ergebnisse.spec.js:475](../e2e/ui-ergebnisse.spec.js#L475) | 15.11.2026 ok (erstes Jahr mit Startvermögen als Basis) |
-| #7/AK3 | Jahre mit Einkommen über den Ausgaben zeigen leere Zellen. | ☑ | **gilt** | [ui-ergebnisse.spec.js:475](../e2e/ui-ergebnisse.spec.js#L475) | 15.11.2026 ok (leere Zellen bei Entnahme 0) |
-| #7/AK4 | Wechsel nominal/real ändert die Werte nicht. | ☑ | **gilt** | [ui-ergebnisse.spec.js:475](../e2e/ui-ergebnisse.spec.js#L475) | 15.11.2026 ok (nominal gleich real in der Rate) |
-| #7/AK5 | Jede Zeile stimmt mit der manuellen Rechnung aus den Spalten «Entnahme», «Total» und «Liquid» (Test mit `examples/Test 1.rplan`). | ☑ | **gilt**: Die Planung `examples/Test 1.rplan` gibt es nicht mehr (#26); prüfen mit der Beispielplanung `example.vplan` oder einer erfundenen Planung. | [ui-ergebnisse.spec.js:475](../e2e/ui-ergebnisse.spec.js#L475) | 15.11.2026 ok (Zeilen stimmen mit der Rechnung aus Entnahme und Vermögen) |
 
 ### #11 Gespeicherte Ergebnisse: Strategie-Tooltip mit Parametern
 
@@ -127,81 +124,11 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #11/AK1 | Mouseover über «3-Topf» zeigt Jahre Topf 1 und 2 und die Renditeschwelle mit den Werten des Ergebnisses (nicht der aktuellen Planung). | ☑ | **gilt** | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 15.11.2026 ok (Tooltip zeigt Werte des Ergebnisses, nicht der aktuellen Planung) |
-| #11/AK2 | Jede der sechs Strategien zeigt genau ihre Parameter. | ☑ | **gilt**: Heute sieben Strategien (#6: «3-Topf + Guardrails»). | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 15.11.2026 teilweise: nur 3-Topf im Test |
+| #11/AK2 | Jede der sechs Strategien zeigt genau ihre Parameter. | ☑ | **gilt**: Heute sieben Strategien (#6: «3-Topf + Guardrails»). | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 17.12.2026 teilweise: sieben Strategien passend; «Eigene Regel» fällt in `stratParams` (compare.js) in den Standardfall und zeigt falsche Parameter (Fehler); Test nur 3-Topf |
 | #11/AK3 | Die Werte stimmen mit dem Reiter «Parameter» (#5) überein. | ☑ | **gilt** | [ui-einstieg.spec.js:241](../e2e/ui-einstieg.spec.js#L241) | 15.11.2026 ok (Test) |
 | #11/AK4 | Der Tooltip ist per Tastaturfokus erreichbar. | ☑ | **gilt** | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 15.11.2026 ok (Tastaturfokus zeigt den Tooltip) |
 | #11/AK5 | Ein altes Ergebnis ohne Kurzform zeigt «Parameter nicht verfügbar», ohne Fehler. | ☑ | **gilt** | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 15.11.2026 ok («Parameter nicht verfügbar») |
 | #11/AK6 | Die Liste lädt nicht langsamer (Ergebnisdaten werden dafür nicht geladen). | ☑ | **gilt** | kein Test | 15.11.2026 ok (Prüfung in der App vom Anwender) |
-
-### #13 Gespeicherte Ergebnisse: 5-%-Vermögen und Warnsymbol bei Notverkauf
-
-[Issue #13](https://github.com/ingen63/VivaPlan/issues/13) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-gespeichert.spec.js:74](../e2e/ui-gespeichert.spec.js#L74)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #13/AK1 | Ein Monte-Carlo-Ergebnis zeigt «Erfolgsquote · 5 %: Betrag», der Betrag entspricht dem 5. Perzentil der Ergebnistabelle der Übersicht; der Median steht im Tooltip. | ☑ | **gilt** | [ui-gespeichert.spec.js:74](../e2e/ui-gespeichert.spec.js#L74) | 15.11.2026 ok («90 % · 5 %: 1.2 Mio», Median im Tooltip) |
-| #13/AK2 | Mit `examples/Test 1.rplan` und einem Notverkauf in mindestens 5 % der Läufe erscheint das Symbol, der Tooltip nennt Anteil und Anzahl Läufe. | ☑ | **gilt**: Die Planung `examples/Test 1.rplan` gibt es nicht mehr (#26); prüfen mit der Beispielplanung `example.vplan` oder einer erfundenen Planung. Im Issue nicht abgehakt. | [ui-gespeichert.spec.js:74](../e2e/ui-gespeichert.spec.js#L74) | 15.11.2026 ok (Tooltip nennt Anteil und Anzahl Läufe) |
-| #13/AK3 | Bei weniger als 5 % Läufen mit Notverkauf erscheint kein Symbol. | ☑ | **gilt** | [ui-gespeichert.spec.js:74](../e2e/ui-gespeichert.spec.js#L74) | 15.11.2026 ok |
-| #13/AK4 | Eine Planung ohne Notverkauf oder ohne Immobilien zeigt kein Symbol. | ☑ | **gilt** | [ui-gespeichert.spec.js:74](../e2e/ui-gespeichert.spec.js#L74) | 15.11.2026 ok |
-| #13/AK5 | Ein geplanter Verkauf löst das Symbol nicht aus. | ☑ | **gilt** | [ui-einstieg.spec.js:262](../e2e/ui-einstieg.spec.js#L262) | 15.11.2026 ok (Test) |
-| #13/AK6 | Ein Einzellauf mit Notverkauf zeigt das Symbol. | ☑ | **gilt** | [ui-gespeichert.spec.js:74](../e2e/ui-gespeichert.spec.js#L74) | 15.11.2026 ok |
-| #13/AK7 | Alte Einträge ohne Angabe werden fehlerfrei und ohne Symbol angezeigt. | ☑ | **gilt** | [ui-gespeichert.spec.js:74](../e2e/ui-gespeichert.spec.js#L74) | 15.11.2026 ok |
-| #13/AK8 | Wird in den Einstellungen (#25) eine andere Schwelle gewählt, gilt sie. | ☑ | **überholt**: durch #25: Die Schwelle ist keine Einstellung geworden und gilt fest mit 5 % (Kommentar in #25). | kein Test | nicht geprüft: überholt durch #25 (Schwelle fest 5 %) |
-
-### #15 Meilensteine: «Verwendet» entfällt, Löschen mit Umstellung
-
-[Issue #15](https://github.com/ingen63/VivaPlan/issues/15) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-start.spec.js:334](../e2e/ui-start.spec.js#L334), [ui-start.spec.js:373](../e2e/ui-start.spec.js#L373)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #15/AK1 | Keine Spalte «Verwendet». | ☑ | **gilt** | [ui-start.spec.js:334](../e2e/ui-start.spec.js#L334) | 15.11.2026 ok |
-| #15/AK2 | Meilenstein «AHV» löschen: Dialog nennt Verwendung und Datum; danach zeigt die AHV-Rente das feste Datum, die Rechnung liefert dieselben Zahlen wie vorher. | ☑ | **gilt** | [ui-start.spec.js:334](../e2e/ui-start.spec.js#L334) | 15.11.2026 ok (Dialog, Datum, gleiches Endvermögen) |
-| #15/AK3 | Bei «Alter von» wird das berechnete Datum eingetragen. | ☑ | **gilt** | [ui-start.spec.js:373](../e2e/ui-start.spec.js#L373) | 15.11.2026 ok |
-| #15/AK4 | Rückgängig stellt Meilenstein und Verwendungen wieder her. | ☑ | **gilt** | [ui-start.spec.js:334](../e2e/ui-start.spec.js#L334) | 15.11.2026 ok (Rückgängig) |
-| #15/AK5 | «Pensionierung», «Simulationsstart» und «Simulationsende» lassen sich nicht löschen. | ☑ | **gilt**: «Pensionierung» heisst seit #51 «Bezug Pensionskasse»; gesperrt sind heute Simulationsstart, Simulationsende, Bezug Pensionskasse und AHV-Bezug (#51/AK1). | [ui-start.spec.js:334](../e2e/ui-start.spec.js#L334) | 15.11.2026 ok |
-| #15/AK6 | Nicht verwendete Meilensteine lassen sich ohne Dialog löschen. | ☑ | **gilt** | [ui-start.spec.js:373](../e2e/ui-start.spec.js#L373) | 15.11.2026 ok |
-| #15/AK7 | Doppelter Zeitpunkt in einer Reihe: genau eine Zeile bleibt, mit Hinweis. | ☑ | **gilt** | [ui-start.spec.js:373](../e2e/ui-start.spec.js#L373) | 15.11.2026 ok |
-| #15/AK8 | Variation und Optimierung laufen nach dem Löschen eines anderen Meilensteins unverändert. | ☑ | **gilt** | [ui-start.spec.js:373](../e2e/ui-start.spec.js#L373) | 15.11.2026 teilweise: Parameter «Pensionierung» bleibt wählbar; Lauf nicht verglichen |
-
-### #18 Liquiditätsreserve nur für die Strategie «Standard»
-
-[Issue #18](https://github.com/ingen63/VivaPlan/issues/18) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/tests/reserve_standard_only.rs:1](../crates/engine/tests/reserve_standard_only.rs#L1), [ui-optimierung.spec.js:61](../e2e/ui-optimierung.spec.js#L61)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #18/AK1 | «Vermögen & Anlage» enthält die Reserve nicht mehr, die Karte «Standard» enthält sie. | ☑ | **gilt**: «Liquiditätsreserve» heisst seit #54 «Cash-Reserve». | [ui-optimierung.spec.js:61](../e2e/ui-optimierung.spec.js#L61) | 15.11.2026 ok |
-| #18/AK2 | Eine Planung mit Strategie Standard und Reserve 6 liefert dieselben Ergebnisse wie vor der Änderung (Regressionstest mit den Golden-Dateien). | ☑ | **gilt** | [tests/reserve_standard_only.rs:39](../crates/engine/tests/reserve_standard_only.rs#L39) | 15.11.2026 ok (Standard rechnet mit der Reserve; Golden-Dateien grün) |
-| #18/AK3 | Eine Planung mit Guardrails und Reserve 6 rechnet mit 3 Monaten, der Hinweis erscheint beim Laden einmal. | ☑ | **überholt**: durch #74: Der Hinweis erscheint nur einmal, beim ersten Laden einer betroffenen Planung. | [ui-optimierung.spec.js:61](../e2e/ui-optimierung.spec.js#L61) | 15.11.2026 ok (Hinweis einmal (jetzt nach #74)) |
-| #18/AK4 | Die Optimierung bietet die Reserve weiterhin nur für Standard an. | ☑ | **gilt** | [optimize_ranges.rs:168](../crates/engine/tests/optimize_ranges.rs#L168) | 15.11.2026 ok (Test) |
-| #18/AK5 | Hilfe, Beschreibung und Tests sind nachgeführt. | ☑ | **gilt** | [ui-optimierung.spec.js:61](../e2e/ui-optimierung.spec.js#L61) | 15.11.2026 teilweise: Hilfe und Beschreibung nicht Satz für Satz verglichen |
-
-### #20 Optimierung: Ziel wählbar
-
-[Issue #20](https://github.com/ingen63/VivaPlan/issues/20) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/tests/optimize_goal.rs:1](../crates/engine/tests/optimize_goal.rs#L1), [ui-optimierung.spec.js:300](../e2e/ui-optimierung.spec.js#L300)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #20/AK1 | Die Optimierung hat die Auswahl «Ziel»; Standard ist Ziel 1; die Ergebnisse für Ziel 1 sind identisch mit denen vor der Änderung (Regressionstest). | ☑ | **gilt** | [tests/optimize_goal.rs:44](../crates/engine/tests/optimize_goal.rs#L44) | 15.11.2026 ok (Ziel 1 ist Standard und wertet wie bisher) |
-| #20/AK2 | Bei Ziel 2 zeigt die Ergebnistabelle je Strategie den Anteil Läufe mit ungeplantem Immobilienverkauf; die Reihenfolge richtet sich nach diesem Anteil, bei Gleichstand nach der Ruinwahrscheinlichkeit. | ☑ | **gilt** | [tests/optimize_goal.rs:61](../crates/engine/tests/optimize_goal.rs#L61) | 15.11.2026 ok (sortiert nach Anteil, dann Ruin) |
-| #20/AK3 | Strategien mit Konsum unter K % der geplanten Ausgaben werden nicht als beste gewählt. | ☑ | **gilt** | [tests/optimize_goal.rs:76](../crates/engine/tests/optimize_goal.rs#L76) | 15.11.2026 ok (Mindestkonsum als Nebenbedingung) |
-| #20/AK4 | Mit `examples/Test 1.rplan` liefert Ziel 2 eine Strategie mit höchstens so vielen ungeplanten Verkäufen wie Ziel 1. | ☑ | **gilt**: Die Planung `examples/Test 1.rplan` gibt es nicht mehr (#26); prüfen mit der Beispielplanung `example.vplan` oder einer erfundenen Planung. | kein Test | nicht geprüft: Beispielplanung nicht verglichen |
-| #20/AK5 | Planungen ohne Immobilien: Ziel 2 ist nicht wählbar (mit Hinweis). | ☑ | **gilt** | [tests/optimize_goal.rs:136](../crates/engine/tests/optimize_goal.rs#L136) | 15.11.2026 ok (Ziel 2 braucht eine Immobilie) |
-| #20/AK6 | Das Ziel steht in der Plandatei und in der Hilfe. | ☑ | **gilt** | [tests/optimize_goal.rs:155](../crates/engine/tests/optimize_goal.rs#L155) | 15.11.2026 ok (Ziel in der Plandatei; Hilfe nicht verglichen) |
-
-### #25 Einstellungen (Grenzen AHV-/PK-Bezug, Maximalbetrag 3a)
-
-[Issue #25](https://github.com/ingen63/VivaPlan/issues/25) · geschlossen · Umsetzung: `477381f` (altes Repository) · Tests zum Issue ohne Kriterium: [engine/src/upgrade.rs:488](../crates/engine/src/upgrade.rs#L488), [engine/src/validate/tests.rs:493](../crates/engine/src/validate/tests.rs#L493) (+3)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #25/AK1 | Die App hat einen erreichbaren Bereich «Einstellungen» mit den fünf Einstellungen der Tabelle, je mit Beschriftung, Einheit und Standardwert. | ☑ | **gilt**: Laut Kommentar fünf Einstellungen (die Schwelle von #13 entfällt). | [engine/src/settings.rs:69](../crates/engine/src/settings.rs#L69), [ui-optimierung.spec.js:421](../e2e/ui-optimierung.spec.js#L421) | 15.11.2026 ok (Test grün) |
-| #25/AK2 | Eine Änderung wird gespeichert und gilt nach einem Neustart der App weiterhin. Ohne gespeicherten Wert gilt der Standardwert. | ☑ | **gilt** | [ui-optimierung.spec.js:421](../e2e/ui-optimierung.spec.js#L421) | 15.11.2026 ok (Test grün) |
-| #25/AK3 | Eine Schaltfläche «Standardwerte» setzt alle Einstellungen (nach Rückfrage) auf die Standardwerte zurück. | ☑ | **gilt** | [ui-optimierung.spec.js:421](../e2e/ui-optimierung.spec.js#L421) | 15.11.2026 ok (Test grün) |
-| #25/AK4 | Prüfung der Eingabe: Die untere Grenze ist höchstens so gross wie die obere Grenze. Alter sind ganze Jahre. Der Maximalbetrag ist 0 oder mehr. Ein ungültiger Wert wird mit klarer Meldung abgelehnt und nicht gespeichert (Beispiel: untere Grenze AHV 71 bei oberer Grenze 70). | ☑ | **gilt** | [engine/src/settings.rs:83](../crates/engine/src/settings.rs#L83), [ui-optimierung.spec.js:421](../e2e/ui-optimierung.spec.js#L421) | 15.11.2026 ok (Test grün) |
-| #25/AK5 | Die Grenzen für AHV-Bezug und Bezug Pensionskasse (#51) und der Maximalbetrag der 3a (#52) werden an einer Stelle aus den Einstellungen gelesen und dem Rechenkern als Parameter übergeben. Der Rechenkern kennt die Standardwerte als Rückfall (für Kommandozeile und Tests). | ☑ | **gilt** | [engine/tests/milestones_limits.rs:169](../crates/engine/tests/milestones_limits.rs#L169) | 15.11.2026 ok (Test grün) |
-| #25/AK6 | Beispiel: Obere Grenze Bezug Pensionskasse 67 statt 65: Ein Bezug mit 67 Jahren ist gültig, mit 68 wird er abgelehnt. Der Standard 65 des Meilensteins ändert sich dadurch nicht. | ☑ | **gilt** | [engine/tests/milestones_limits.rs:169](../crates/engine/tests/milestones_limits.rs#L169), [ui-optimierung.spec.js:456](../e2e/ui-optimierung.spec.js#L456) | 15.11.2026 ok (Test grün) |
-| #25/AK7 | Die Einstellungen ändern keine Planungsdatei und kein gespeichertes Ergebnis. Liegt eine Planung nach einer Änderung ausserhalb der neuen Grenzen, meldet die Prüfung das mit klarer Meldung (siehe #51). | ☑ | **gilt** | [ui-abnahme.spec.js:67](../e2e/ui-abnahme.spec.js#L67) | 15.11.2026 ok (Test) |
-| #25/AK8 | Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Hilfe nicht Satz für Satz verglichen |
 
 ### #27 Beenden mit ungespeicherten Änderungen fragt nicht nach
 
@@ -209,26 +136,12 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #27/AK1 | Schliessen-Knopf mit Änderungen: Dialog erscheint, «Abbrechen» lässt die App offen. | ☑ | **gilt** | kein Test | – |
-| #27/AK2 | ⌘Q mit Änderungen: dasselbe Verhalten. | ☑ | **gilt** | kein Test | – |
-| #27/AK3 | «Speichern» speichert (bei neuer Planung mit Ortsabfrage) und beendet; bricht die Ortsabfrage ab, bleibt die App offen. | ☑ | **gilt** | kein Test | – |
-| #27/AK4 | «Verwerfen» beendet ohne Speichern. | ☑ | **gilt** | kein Test | – |
-| #27/AK5 | Ohne Änderungen schliesst die App ohne Dialog. | ☑ | **gilt** | kein Test | – |
-| #27/AK6 | Test für beide Wege (Fenster schliessen, ⌘Q). | ☑ | **gilt** | kein Test | – |
-
-### #28 Immobilien: Verkauf auch bei «Kauf geplant» erfassen
-
-[Issue #28](https://github.com/ingen63/VivaPlan/issues/28) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-optimierung.spec.js:395](../e2e/ui-optimierung.spec.js#L395)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #28/AK1 | Bei «Kauf geplant» erscheint das Feld «Verkauf ab» mit Vorgabe «Nie». | ☑ | **gilt** | kein Test | – |
-| #28/AK2 | Datum und Meilenstein sind wählbar; die Simulation verkauft das Objekt zum gewählten Zeitpunkt (Ereignis «Verkauf»). | ☑ | **gilt** | kein Test | – |
-| #28/AK3 | Verkauf vor oder im Monat des Kaufs: Fehler am Feld, Start blockiert (Engine und Oberfläche). | ☑ | **gilt** | kein Test | – |
-| #28/AK4 | Gleiche Prüfung bei «Besitz» gegenüber dem Kaufdatum. | ☑ | **gilt** | kein Test | – |
-| #28/AK5 | Bei Kauf «nach Verkauf von …» keine Fehlermeldung zum Datum. | ☑ | **gilt** | kein Test | – |
-| #28/AK6 | Testfall in der Engine für die Prüfung, Oberflächentest für das Feld. | ☑ | **gilt** | kein Test | – |
-| #28/AK7 | Hilfe (`app/ui/hilfe/`) und Spezifikation sind nachgeführt. | ☑ | **gilt**: Pfad heute `crates/app/ui/hilfe/` (#48). | kein Test | – |
+| #27/AK1 | Schliessen-Knopf mit Änderungen: Dialog erscheint, «Abbrechen» lässt die App offen. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: without changes …»; app `quit_asks_with_changes_and_not_otherwise` | 17.12.2026 ok (Test; Schliessen-Knopf im Code `on_window_event`) |
+| #27/AK2 | ⌘Q mit Änderungen: dasselbe Verhalten. | ☑ | **gilt** | app `quit_menu_item_asks_with_changes_instead_of_quitting` | 17.12.2026 ok (Test) |
+| #27/AK3 | «Speichern» speichert (bei neuer Planung mit Ortsabfrage) und beendet; bricht die Ortsabfrage ab, bleibt die App offen. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: save quits only after saving successfully … (#27)» | 17.12.2026 ok (Test) |
+| #27/AK4 | «Verwerfen» beendet ohne Speichern. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: …» | 17.12.2026 ok (Test) |
+| #27/AK5 | Ohne Änderungen schliesst die App ohne Dialog. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: …»; app `quit_asks_with_changes_and_not_otherwise` | 17.12.2026 ok (Test) |
+| #27/AK6 | Test für beide Wege (Fenster schliessen, ⌘Q). | ☑ | **gilt** | app `quit_menu_item_asks…`, `quit_asks_with_changes…` | 17.12.2026 teilweise: ⌘Q getestet, Schliessen-Knopf nur über die gemeinsame Funktion `ask_before_exit`; echtes Fenster nur von Hand |
 
 ### #29 «Neu» setzt die Planung nicht zurück
 
@@ -236,10 +149,10 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #29/AK1 | «Neu» setzt alle Felder auf Standardwerte oder leer. | ☑ | **gilt** | kein Test | – |
-| #29/AK2 | Mit ungespeicherten Änderungen erscheint die Rückfrage; «Abbrechen» ändert nichts. | ☑ | **gilt** | kein Test | – |
-| #29/AK3 | Der Dateiname im Kopf zeigt «Neue Planung», das Speichern fragt nach einem Pfad. | ☑ | **gilt** | kein Test | – |
-| #29/AK4 | Oberflächentest vorhanden. | ☑ | **gilt** | kein Test | – |
+| #29/AK1 | «Neu» setzt alle Felder auf Standardwerte oder leer. | ☑ | **gilt** | e2e ui-start.spec.js «#29: New loads an empty plan …» | 17.12.2026 ok (Test) |
+| #29/AK2 | Mit ungespeicherten Änderungen erscheint die Rückfrage; «Abbrechen» ändert nichts. | ☑ | **gilt** | e2e ui-planung.spec.js (Rückfrage nach «Neu») | 17.12.2026 teilweise: Rückfrage getestet; «Abbrechen» ändert nichts nur im Code (`confirmDiscard`) |
+| #29/AK3 | Der Dateiname im Kopf zeigt «Neue Planung», das Speichern fragt nach einem Pfad. | ☑ | **gilt** | e2e ui-start.spec.js «#29: …» | 17.12.2026 ok (Test, Code) |
+| #29/AK4 | Oberflächentest vorhanden. | ☑ | **gilt** | e2e ui-start.spec.js «#29: …» | 17.12.2026 ok (Test) |
 
 ### #30 Meilenstein «Verkauf Haus» lässt sich nicht löschen
 
@@ -247,48 +160,9 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #30/AK1 | `Neu.rplan`: «Verkauf Haus» löschen fragt nach und nennt 2 Eingaben im Abschnitt Immobilien. | ☑ | **gilt**: Die Planung `Neu.rplan` mit «Verkauf Haus» gibt es nicht mehr (heute `new.vplan` ohne diesen Meilenstein); prüfen mit einer erfundenen Planung. | kein Test | – |
-| #30/AK2 | Nach «Löschen und umstellen» tragen Verkauf und Kauf das feste Datum 06.2041. | ☑ | **gilt**: Wie AK1: braucht eine erfundene Planung mit dem Meilenstein. | kein Test | – |
-| #30/AK3 | Ein Meilenstein ohne Verwendung lässt sich ohne Rückfrage löschen. | ☑ | **gilt** | kein Test | – |
-
-### #31 Pflicht: Grundstückgewinnsteuer bei Immobilien
-
-[Issue #31](https://github.com/ingen63/VivaPlan/issues/31) · geschlossen · Umsetzung: nicht vermerkt
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #31/AK1 | Immobilie «Besitz» oder «Kauf geplant» ohne Grundstückgewinnsteuer: Fehler im Abschnitt Steuern mit Meldung, Start blockiert (Engine und Oberfläche). | ☑ | **gilt** | [ui-optimierung.spec.js:332](../e2e/ui-optimierung.spec.js#L332) | 15.11.2026 ok (Engine- und Oberflächentest (#29)) |
-| #31/AK2 | Nur Mietobjekte oder keine Immobilie: kein Fehler. | ☑ | **gilt** | [ui-optimierung.spec.js:332](../e2e/ui-optimierung.spec.js#L332) | 15.11.2026 ok |
-| #31/AK3 | Mit Vorlage oder eigenen Regeln (auch Satz 0 %): kein Fehler. | ☑ | **gilt** | [ui-optimierung.spec.js:332](../e2e/ui-optimierung.spec.js#L332) | 15.11.2026 ok |
-| #31/AK4 | Die Pflichtliste (#14) in der Spezifikation und die Hilfe nennen die neue Pflicht. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Pflichtliste und Hilfe nicht Satz für Satz verglichen |
-| #31/AK5 | Test in der Engine und in der Oberfläche. | ☑ | **gilt** | [ui-optimierung.spec.js:332](../e2e/ui-optimierung.spec.js#L332) | 15.11.2026 ok |
-
-### #32 Immobilien: einheitliche Feldreihenfolge
-
-[Issue #32](https://github.com/ingen63/VivaPlan/issues/32) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-optimierung.spec.js:360](../e2e/ui-optimierung.spec.js#L360)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #32/AK1 | Reihenfolge und Plätze der Felder sind bei «Besitz» und «Kauf geplant» gleich. | ☑ | **gilt** | [ui-optimierung.spec.js:359](../e2e/ui-optimierung.spec.js#L359) | 15.11.2026 ok (Test grün) |
-| #32/AK2 | Der Marktwert steht bei «Besitz» in der Kopfzeile neben dem Namen und fehlt bei «Kauf geplant». | ☑ | **gilt** | [ui-optimierung.spec.js:359](../e2e/ui-optimierung.spec.js#L359) | 15.11.2026 ok (Test grün) |
-| #32/AK3 | Beim Statuswechsel bleiben Name, Kaufpreis, Verkauf und Nebenkosten an ihrem Platz. | ☑ | **gilt** | [ui-optimierung.spec.js:359](../e2e/ui-optimierung.spec.js#L359) | 15.11.2026 ok (Test grün) |
-| #32/AK4 | Alle Felder bleiben erreichbar, erfasste Werte sind unverändert. | ☑ | **gilt** | [ui-optimierung.spec.js:359](../e2e/ui-optimierung.spec.js#L359) | 15.11.2026 ok (Test grün) |
-| #32/AK5 | Schmales Fenster: Marktwert unter dem Namen. | ☑ | **gilt** | [ui-optimierung.spec.js:359](../e2e/ui-optimierung.spec.js#L359) | 15.11.2026 ok (Test grün) |
-| #32/AK6 | Oberflächentest prüft die Reihenfolge. | ☑ | **gilt** | [ui-optimierung.spec.js:359](../e2e/ui-optimierung.spec.js#L359) | 15.11.2026 ok (Test grün) |
-| #32/AK7 | Hilfe (`app/ui/hilfe/`) ist nachgeführt. | ☑ | **gilt**: Pfad heute `crates/app/ui/hilfe/` (#48). | kein Test | 15.11.2026 teilweise: Hilfe nicht Satz für Satz verglichen |
-
-### #34 Optimum «≥ 100 %» bei Anteilen irreführend
-
-[Issue #34](https://github.com/ingen63/VivaPlan/issues/34) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [optimum.spec.js:50](../e2e/optimum.spec.js#L50), [optimum.spec.js:55](../e2e/optimum.spec.js#L55) (+1)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #34/AK1 | Kapitalbezug Pensionskasse, bester Wert 100 %: Anzeige «100 %», nicht «≥ 100 %». | ☑ | **gilt** | [optimum.spec.js:54](../e2e/optimum.spec.js#L54) | – |
-| #34/AK2 | Bester Wert 0 %: Anzeige «0 %», nicht «≤ 0 %». | ☑ | **gilt** | [optimum.spec.js:54](../e2e/optimum.spec.js#L54) | – |
-| #34/AK3 | Anteil mit Bereich kleiner als 0 bis 100 % (zum Beispiel 0 bis 50 %), bester Wert 50 %: weiterhin «≥ 50 %». | ☑ | **gilt** | [optimum.spec.js:54](../e2e/optimum.spec.js#L54) | – |
-| #34/AK4 | Ausgaben-Faktor am oberen Rand: weiterhin «≥». | ☑ | **gilt** | [optimum.spec.js:54](../e2e/optimum.spec.js#L54) | – |
-| #34/AK5 | Die Erklärung unter der Tabelle ist angepasst. | ☑ | **gilt** | kein Test | – |
-| #34/AK6 | Test für `Optimum` und die Anzeige. | ☑ | **gilt** | [optimum.spec.js:54](../e2e/optimum.spec.js#L54) | – |
+| #30/AK1 | `Neu.rplan`: «Verkauf Haus» löschen fragt nach und nennt 2 Eingaben im Abschnitt Immobilien. | ☑ | **gilt**: Die Planung `Neu.rplan` mit «Verkauf Haus» gibt es nicht mehr (heute `new.vplan` ohne diesen Meilenstein); prüfen mit einer erfundenen Planung. | e2e ui-start.spec.js «#15/#30, #51/AK1: …» | 17.12.2026 ok (Test, sinngemäss mit der Beispielplanung statt `Neu.rplan`) |
+| #30/AK2 | Nach «Löschen und umstellen» tragen Verkauf und Kauf das feste Datum 06.2041. | ☑ | **gilt**: Wie AK1: braucht eine erfundene Planung mit dem Meilenstein. | e2e ui-start.spec.js «#15/#30, #51/AK1: …» | 17.12.2026 teilweise: Umstellung auf festes Datum beim Verkauf getestet; «Kauf ab» einer zweiten Immobilie nur im Code (`milestoneRefs`) |
+| #30/AK3 | Ein Meilenstein ohne Verwendung lässt sich ohne Rückfrage löschen. | ☑ | **gilt** | e2e ui-start.spec.js «#15: … unused ones deleted without dialog» | 17.12.2026 ok (Test) |
 
 ### #35 coverage.yml: Tauri-Abhängigkeiten fehlen auf dem Runner
 
@@ -296,10 +170,10 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #35/AK1 | Ein Lauf von `coverage.yml` auf GitHub ist grün (Engine und App). | ☑ | **gilt** | kein Test | – |
-| #35/AK2 | Die Abhängigkeiten stehen an einer Stelle und werden von `coverage.yml` und `pakete.yml` gemeinsam verwendet, oder sind in beiden gleich. | ☑ | **gilt** | kein Test | – |
-| #35/AK3 | Sinkt die Abdeckung von Engine oder App unter 80 %, schlägt der Lauf fehl (einmal geprüft). | ☑ | **gilt** | kein Test | – |
-| #35/AK4 | Die Laufzeit des Workflows ist im Issue vermerkt. | ☑ | **gilt** | kein Test | – |
+| #35/AK1 | Ein Lauf von `coverage.yml` auf GitHub ist grün (Engine und App). | ☑ | **gilt** | kein Test | 17.12.2026 ok sinngemäss: `coverage.yml` entfällt (#80); Job tests-coverage grün (CI-Lauf 50000334610) |
+| #35/AK2 | Die Abhängigkeiten stehen an einer Stelle und werden von `coverage.yml` und `pakete.yml` gemeinsam verwendet, oder sind in beiden gleich. | ☑ | **gilt** | kein Test | 17.12.2026 ok (Code: `.github/actions/linux-deps` in test-quality.yml und pakete.yml) |
+| #35/AK3 | Sinkt die Abdeckung von Engine oder App unter 80 %, schlägt der Lauf fehl (einmal geprüft). | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: `--fail-under-lines` je Paket unter `bash -e` (Code); kein Fehlschlag wegen Abdeckung im Verlauf |
+| #35/AK4 | Die Laufzeit des Workflows ist im Issue vermerkt. | ☑ | **gilt** | kein Test | 17.12.2026 überholt durch #80: `coverage.yml` entfällt; tests-coverage heute 12 min (Push), 19 min (Nacht) |
 
 ### #36 Einheitliche Mindestabdeckung 80 % je Paket
 
@@ -307,22 +181,10 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #36/AK1 | `test-quality.yml` prüft 80 % je Paket statt 92 % über alles. | ☑ | **gilt** | kein Test | – |
-| #36/AK2 | Hook, `coverage.yml`, `test-quality.yml`, `CLAUDE.md` und `TESTS.md` nennen dieselbe Schwelle. | ☑ | **gilt** | kein Test | – |
-| #36/AK3 | Ein Pull Request, der Hook und `coverage.yml` besteht, besteht auch `test-quality.yml` bei der Abdeckung. | ☑ | **überholt**: durch die Arbeitsweise in `CLAUDE.md`: keine Pull Requests mehr, gearbeitet wird direkt auf `main`; sinngemäss für den Push prüfen. | kein Test | – |
-| #36/AK4 | Sinkt ein Paket unter 80 %, schlägt `test-quality.yml` fehl (einmal geprüft). | ☑ | **gilt** | kein Test | – |
-
-### #37 Abnahme-Befunde: Jahreswerte, Meilensteine, Texte
-
-[Issue #37](https://github.com/ingen63/VivaPlan/issues/37) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-start.spec.js:244](../e2e/ui-start.spec.js#L244), [ui-start.spec.js:278](../e2e/ui-start.spec.js#L278) (+2)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #37/AK1 | Spalte «Entnahme» steht nach «Ausgaben total», «Entnahmerate» nach «Einkommen total». | ☑ | **gilt** | kein Test | – |
-| #37/AK2 | Der Knopf «Steuern anzeigen/ausblenden» ist sichtbar und blendet die fünf Steuerspalten ein und aus. | ☑ | **gilt** | kein Test | – |
-| #37/AK3 | Punkte 1 bis 12 sind umgesetzt oder durch Rückfrage geklärt. | ☑ | **gilt** | kein Test | – |
-| #37/AK4 | Hilfe (`app/ui/hilfe/`) und Spezifikation sind nachgeführt, wo sich Texte oder Spalten ändern. | ☑ | **gilt**: Pfad heute `crates/app/ui/hilfe/` (#48). | kein Test | – |
-| #37/AK5 | Ein Oberflächentest je Änderung der Tabelle, der Meilensteine und der Warnung. | ☑ | **gilt** | kein Test | – |
+| #36/AK1 | `test-quality.yml` prüft 80 % je Paket statt 92 % über alles. | ☑ | **gilt** | kein Test | 17.12.2026 ok (Code, CI-Lauf 50011549520) |
+| #36/AK2 | Hook, `coverage.yml`, `test-quality.yml`, `CLAUDE.md` und `TESTS.md` nennen dieselbe Schwelle. | ☑ | **gilt** | kein Test | 17.12.2026 ok (Durchsicht: Hook, Workflow, CLAUDE.md, TESTS.md) |
+| #36/AK3 | Ein Pull Request, der Hook und `coverage.yml` besteht, besteht auch `test-quality.yml` bei der Abdeckung. | ☑ | **überholt**: durch die Arbeitsweise in `CLAUDE.md`: keine Pull Requests mehr, gearbeitet wird direkt auf `main`; sinngemäss für den Push prüfen. | kein Test | 17.12.2026 überholt (keine Pull Requests); sinngemäss ok: Hook und Push-Lauf lesen `tools/coverage-min` |
+| #36/AK4 | Sinkt ein Paket unter 80 %, schlägt `test-quality.yml` fehl (einmal geprüft). | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: wie #35/AK3 |
 
 ### #38 Test-Agent: Mutationstest statt nur Abdeckung als Ziel
 
@@ -331,9 +193,9 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #38/AK1 | Die Anweisung `.claude/agents/rust-test-agent.md` enthält den Mutationslauf, das neue Ziel und das Verbot von Tests ohne Prüfung. | ☑ | **gilt** | kein Test (Datei geprüft: `.claude/agents/rust-test-agent.md`) | 15.11.2026 ok (Mutationslauf und «Keine Tests ohne Prüfung» stehen in der Anweisung) |
-| #38/AK2 | Ein Beispiellauf mit einer absichtlich schwach getesteten Änderung im Rechenkern meldet einen missed Mutanten, und der Agent ergänzt einen Test, der ihn tötet. | ☑ | **gilt** | kein Test | nicht geprüft: einmaliger Beispiellauf, nicht wiederholt |
-| #38/AK3 | Der Bericht des Agenten listet verbleibende missed Mutanten. | ☑ | **gilt** | kein Test | nicht geprüft: Bericht des Agenten nicht geprüft |
-| #38/AK4 | Die Laufzeit des pre-push-Hooks ist gemessen und im Issue vermerkt. | ☑ | **gilt** | kein Test | nicht geprüft: Laufzeit im Issue vermerkt? nicht geprüft |
+| #38/AK2 | Ein Beispiellauf mit einer absichtlich schwach getesteten Änderung im Rechenkern meldet einen missed Mutanten, und der Agent ergänzt einen Test, der ihn tötet. | ☑ | **gilt** | kein Test | 17.12.2026 nicht geprüft: einmaliger Beispiellauf des Agenten, nicht wiederholt (langer Mutationslauf) |
+| #38/AK3 | Der Bericht des Agenten listet verbleibende missed Mutanten. | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: Anweisung des Agenten verlangt die Liste (`.claude/agents/rust-test-agent.md`); kein Bericht eingesehen |
+| #38/AK4 | Die Laufzeit des pre-push-Hooks ist gemessen und im Issue vermerkt. | ☑ | **gilt** | kein Test | 17.12.2026 nicht geprüft: Laufzeit des Hooks steht nicht im Issue (Doku-Lücke) |
 | #38/AK5 | `TESTS.md` beschreibt das neue Vorgehen. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (Mutationstest ist beschrieben) |
 
 ### #39 Abdeckung des geänderten Codes im Pull Request anzeigen
@@ -342,10 +204,10 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #39/AK1 | Ein Pull Request mit neuem, ungetestetem Code zeigt in der Lauf-Zusammenfassung einen Diff-Abdeckungswert unter 100 % und die nicht abgedeckten Zeilen. | ☑ | **gilt**: Pull Requests werden nicht mehr verwendet (`CLAUDE.md`); sinngemäss für den Push und lokal mit `make coverage-diff` prüfen. | kein Test | nicht geprüft: Pull Requests werden nicht mehr verwendet |
-| #39/AK2 | Ein Pull Request ohne Rust-Änderungen zeigt «keine Rust-Änderungen». | ☑ | **gilt**: Wie AK1. | kein Test | nicht geprüft: wie AK1 |
+| #39/AK1 | Ein Pull Request mit neuem, ungetestetem Code zeigt in der Lauf-Zusammenfassung einen Diff-Abdeckungswert unter 100 % und die nicht abgedeckten Zeilen. | ☑ | **gilt**: Pull Requests werden nicht mehr verwendet (`CLAUDE.md`); sinngemäss für den Push und lokal mit `make coverage-diff` prüfen. | kein Test | 17.12.2026 teilweise: sinngemäss für den Push; `coverage_diff.py` lokal mit Beispiel ok, Schritt im Push-Lauf vorhanden |
+| #39/AK2 | Ein Pull Request ohne Rust-Änderungen zeigt «keine Rust-Änderungen». | ☑ | **gilt**: Wie AK1. | kein Test | 17.12.2026 ok (CI-Lauf 50000334610, Übersichtsseite) |
 | #39/AK3 | Die Diff-Abdeckung lässt den Lauf nicht fehlschlagen. | ☑ | **gilt** | kein Test (Datei geprüft: `.github/workflows/test-quality.yml`) | 15.11.2026 ok (Schritt mit continue-on-error) |
-| #39/AK4 | Der lokale Befehl liefert dasselbe Ergebnis. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 teilweise: make coverage-diff vorhanden; Gleichheit mit dem Lauf nicht verglichen |
+| #39/AK4 | Der lokale Befehl liefert dasselbe Ergebnis. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 17.12.2026 teilweise: `make coverage-diff` und Workflow nutzen dasselbe Skript; Ergebnisse nicht verglichen |
 | #39/AK5 | `TESTS.md` und `CLAUDE.md` nennen die Diff-Abdeckung und dass die 80 % eine Untergrenze sind. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (TESTS.md und CLAUDE.md nennen es) |
 
 ### #40 Nicht erkannte Mutanten im Rechenkern einzeln beurteilen
@@ -354,24 +216,10 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #40/AK1 | Ein voller Lauf `make mutants` auf `pensionsplaner-engine` ist ausgewertet; jeder missed Mutant ist getestet oder begründet ausgeschlossen. | ☑ | **gilt**: Das Paket heisst seit #44 `vivaplan-engine`. | kein Test | nicht geprüft: voller Lauf nicht wiederholt |
+| #40/AK1 | Ein voller Lauf `make mutants` auf `pensionsplaner-engine` ist ausgewertet; jeder missed Mutant ist getestet oder begründet ausgeschlossen. | ☑ | **gilt**: Das Paket heisst seit #44 `vivaplan-engine`. | kein Test | 17.12.2026 ok (Durchsicht `docs/TESTS.md`: Lauf vom 12.11.2026, 11 Mutanten beurteilt; nicht wiederholt) |
 | #40/AK2 | Jeder Ausschluss trägt eine Begründung im Code oder in `.cargo/mutants.toml`. | ☑ | **gilt** | kein Test (Datei geprüft: `.cargo/mutants.toml`) | 15.11.2026 ok (Ausschlüsse mit Begründung) |
 | #40/AK3 | Die Liste der offenen missed Mutanten ist dokumentiert (Ort in `TESTS.md` genannt). | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (offene Mutanten stehen dort) |
 | #40/AK4 | `TESTS.md` beschreibt die Regel «einzeln beurteilen, kein Score-Ziel» und die Durchsicht pro Version. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (Regel «einzeln beurteilen, kein Score-Ziel») |
-
-### #41 Übersichtsseite Testqualität (Stufe 1: Hygiene und Angemessenheit)
-
-[Issue #41](https://github.com/ingen63/VivaPlan/issues/41) · geschlossen · Umsetzung: nicht vermerkt
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #41/AK1 | `make report` erzeugt die Seite nach einem Lauf von `make test` und `make coverage`; sie öffnet sich ohne Netzwerk. | ☑ | **gilt** | kein Test | 15.11.2026 ok (`report.py` erzeugt die Seite, sie enthält weder Skripte noch Netzwerkadressen) |
-| #41/AK2 | Mit einem absichtlich fehlschlagenden Test zeigt Hygiene «nicht erfüllt» und nennt den Test. | ☑ | **gilt** | [tools/report/test_report.py:29](../tools/report/test_report.py#L29) | 15.11.2026 ok (fehlschlagender Test wird genannt (9 Tests grün)) |
-| #41/AK3 | Mit einem vorhandenen `mutants.out/` stehen die missed Mutanten einzeln mit Datei und Zeile auf der Seite. | ☑ | **gilt** | [test_report.py:116](../tools/report/test_report.py#L116) | 15.11.2026 ok (Test) |
-| #41/AK4 | Ohne Mutationslauf zeigt der Bereich «keine Daten» statt eines Fehlers. | ☑ | **gilt** | [test_report.py:128](../tools/report/test_report.py#L128) | 15.11.2026 ok (Test) |
-| #41/AK5 | Es gibt keine Gesamtnote; jede Schicht hat ihren eigenen Status mit genannter Regel. | ☑ | **gilt** | [tools/report/test_report.py:14](../tools/report/test_report.py#L14) | 15.11.2026 teilweise: Regel je Schicht getestet |
-| #41/AK6 | Ein Lauf von `test-quality.yml` enthält die Seite als Artefakt und die Kurzfassung in der Zusammenfassung. | ☑ | **gilt** | kein Test | 15.11.2026 ok (Lauf 43753527025: Artefakt test-quality-reports mit report-html/index.html, Kurzfassung in der Zusammenfassung) |
-| #41/AK7 | `TESTS.md` beschreibt die Seite, den Befehl und die Statusregeln. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok |
 
 ### #42 Übersichtsseite Testqualität (Stufe 2: Anforderungsbezug und Ergebnis)
 
@@ -383,7 +231,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #42/AK2 | Ein Bug-Issue mit Label `found: usage` erscheint unter «Ergebnis» mit Ursache und Regressionstest. | ☑ | **gilt** | [test_report.py:134](../tools/report/test_report.py#L134) | 15.11.2026 ok (Test) |
 | #42/AK3 | Der Vergleich zur vorherigen Version zeigt Veränderungen je Kennzahl. | ☑ | **gilt** | [test_report.py:145](../tools/report/test_report.py#L145) | 15.11.2026 ok (Test) |
 | #42/AK4 | Ohne `gh`-Anmeldung erscheinen die beiden Schichten als «keine Daten», die übrige Seite bleibt vollständig. | ☑ | **gilt** | [test_report.py:161](../tools/report/test_report.py#L161) | 15.11.2026 ok (Test) |
-| #42/AK5 | Labels und Kennzeichnung sind in `CLAUDE.md`, `TESTS.md` und den Issue-Vorlagen beschrieben. | ☑ | **gilt** | kein Test (Datei geprüft: `CLAUDE.md`) | 15.11.2026 teilweise: Labels in CLAUDE.md; TESTS.md und Vorlagen nicht verglichen |
+| #42/AK5 | Labels und Kennzeichnung sind in `CLAUDE.md`, `TESTS.md` und den Issue-Vorlagen beschrieben. | ☑ | **gilt** | kein Test (Datei geprüft: `CLAUDE.md`) | 17.12.2026 teilweise: Labels in `fehler.md`, TESTS.md und Skill; `funktion.md` nennt die Kennzeichnung `#Nr/AKn` nicht |
 
 ### #43 Mutationstests beschleunigen (Timeout, schwere Tests, Shards)
 
@@ -391,12 +239,12 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #43/AK1 | `.cargo/mutants.toml` setzt den Timeout; ein Mutant mit Endlosschleife bricht nach der Höchstdauer ab. | ☑ | **gilt** | kein Test (Datei geprüft: `.cargo/mutants.toml`) | 15.11.2026 teilweise: Timeout gesetzt; Endlosschleife nicht erprobt |
+| #43/AK1 | `.cargo/mutants.toml` setzt den Timeout; ein Mutant mit Endlosschleife bricht nach der Höchstdauer ab. | ☑ | **gilt** | kein Test (Datei geprüft: `.cargo/mutants.toml`) | 17.12.2026 ok (Code `.cargo/mutants.toml`, Zeitgrenze max(60 s, 3×)) |
 | #43/AK2 | Mutationsläufe verwenden das eigene nextest-Profil ohne die schweren Tests; `make test` führt sie weiterhin aus. | ☑ | **gilt** | kein Test (Datei geprüft: `.config/nextest.toml`) | 15.11.2026 ok (Profil mutants; make test führt alle aus (612)) |
-| #43/AK3 | Voller Lauf lokal (`make mutants`): Wanduhrzeit vorher und nachher im Issue, Ziel unter 8 h. | ☑ | **gilt** | kein Test | nicht geprüft: Laufzeit nur auf dem Rechner des Nutzers |
-| #43/AK4 | `--in-diff` für eine mittlere Änderung (50–100 Zeilen im Rechenkern) dauert lokal unter 10 min. | ☑ | **gilt** | kein Test | nicht geprüft: Laufzeit nicht gemessen |
-| #43/AK5 | `mutation-full.yml` läuft auf GitHub mit allen Shards innerhalb der Zeitgrenze durch. | ☑ | **gilt** | kein Test | nicht geprüft: nur auf GitHub prüfbar |
-| #43/AK6 | Vergleich vorher/nachher: Anteil erkannter Mutanten und Liste neu nicht erkannter Mutanten im Issue. | ☑ | **gilt** | kein Test | nicht geprüft: nicht geprüft |
+| #43/AK3 | Voller Lauf lokal (`make mutants`): Wanduhrzeit vorher und nachher im Issue, Ziel unter 8 h. | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: 86 min laut TESTS.md (vorher 24 h); Wert steht nicht im Issue |
+| #43/AK4 | `--in-diff` für eine mittlere Änderung (50–100 Zeilen im Rechenkern) dauert lokal unter 10 min. | ☑ | **gilt** | kein Test | 17.12.2026 nicht geprüft: keine Messung von `--in-diff`, lokaler Lauf nötig |
+| #43/AK5 | `mutation-full.yml` läuft auf GitHub mit allen Shards innerhalb der Zeitgrenze durch. | ☑ | **gilt** | kein Test | 17.12.2026 nicht geprüft: `mutation-full.yml` lief in diesem Repository nie (Start von Hand, mehrere Stunden) |
+| #43/AK6 | Vergleich vorher/nachher: Anteil erkannter Mutanten und Liste neu nicht erkannter Mutanten im Issue. | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: Ergebnis in TESTS.md, kein Vergleich im Issue |
 | #43/AK7 | `TESTS.md` beschreibt Timeout, Profil und ausgenommene Tests. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok |
 
 ### #44 App umbenennen: RetirementPlanner → VivaPlan (im bestehenden Repository, GitHub-Repository am Schluss umbenennen)
@@ -405,24 +253,14 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #44/AK1 | Die Suche ohne Beachtung der Gross- und Kleinschreibung nach `retirement`, `rplan` und `pensionsplaner` findet nur noch markierte `legacy`-Stellen und die im Bericht genannten fachlichen Begriffe. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Treffer nur noch .rplan-Altformat und Legacy-Stellen (grep) |
+| #44/AK1 | Die Suche ohne Beachtung der Gross- und Kleinschreibung nach `retirement`, `rplan` und `pensionsplaner` findet nur noch markierte `legacy`-Stellen und die im Bericht genannten fachlichen Begriffe. | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: alte Namen nur an markierten Legacy-Stellen; «retirement» ist seit #166 englischer Fachbegriff |
 | #44/AK2 | Die App startet als «VivaPlan»: Dock, Programmmenü, About-Dialog, Fenstertitel `VivaPlan - ‹Dateiname›`. | ☑ | **gilt** | [app/src/main.rs:1791](../crates/app/src/main.rs#L1791) | 15.11.2026 ok (Test grün) |
 | #44/AK3 | Eine `.rplan`-Datei öffnet mit identischen Werten; «Speichern unter» schlägt `.vplan` vor; die `.vplan` öffnet wieder und ergibt dieselben Ergebnisse; die `.rplan` ist unverändert (Prüfsumme). | ☑ | **gilt** | [app/src/main.rs:1731](../crates/app/src/main.rs#L1731), [engine/tests/legacy_format.rs:82](../crates/engine/tests/legacy_format.rs#L82) | 15.11.2026 ok (Test grün) |
 | #44/AK4 | Beim ersten Start werden die App-Daten aus dem alten Datenordner übernommen; der alte Ordner existiert danach noch. | ☑ | **gilt** | [app/src/migrate.rs:92](../crates/app/src/migrate.rs#L92) | 15.11.2026 ok (Test grün) |
 | #44/AK5 | Ein Doppelklick auf eine `.vplan`-Datei im Finder öffnet VivaPlan. | ☑ | **gilt** | [app/src/main.rs:1803](../crates/app/src/main.rs#L1803) | 15.11.2026 ok (Test grün) |
-| #44/AK6 | Alle Tests sind grün (`make test`, Oberflächentests, Rauchtest), Golden-Ergebnisse unverändert, ein Release-Build läuft durch, alle GitHub-Workflows laufen mit den neuen Paketnamen. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Tests heute grün (Rust, e2e, Smoke); Release-Build und Workflows nicht geprüft |
+| #44/AK6 | Alle Tests sind grün (`make test`, Oberflächentests, Rauchtest), Golden-Ergebnisse unverändert, ein Release-Build läuft durch, alle GitHub-Workflows laufen mit den neuen Paketnamen. | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: Tests, Rauchtest, Release-Build (CI-Lauf 49080143834) grün; `mutation-full.yml` nie gelaufen |
 | #44/AK7 | Die Git-Historie umbenannter Dateien bleibt erhalten (`git log --follow`). | ☑ | **überholt**: durch #26: Das öffentliche Repository beginnt mit einem einzigen Commit; die Historie liegt nur im alten, privaten Repository. | kein Test | 15.11.2026 überholt, nicht geprüft |
-| #44/AK8 | Das GitHub-Repository heisst `VivaPlan`, `origin` zeigt auf die neue Adresse, Push und Workflows funktionieren, im Repository verweist nichts mehr auf `RetirementPlanning` (ausser Weiterleitungs-Hinweis, falls gewünscht). | ☑ | **gilt**: Seit #26 ist `ingen63/VivaPlan` ein neues Repository; das alte heisst wieder `RetirementPlanning` und bleibt privat. | kein Test | nicht geprüft: Repository-Umbenennung nicht geprüft |
-
-### #46 Nächtlicher Fuzz-Job baut für musl und bricht ab
-
-[Issue #46](https://github.com/ingen63/VivaPlan/issues/46) · geschlossen · Umsetzung: `b5c8990` (altes Repository)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #46/AK1 | Der Job `fuzz` übergibt das Ziel-Triple des Hosts ausdrücklich (`--target`), unabhängig davon, welche Fassung von cargo-fuzz installiert ist. | ☑ | **gilt** | kein Test | – |
-| #46/AK2 | Im nächsten nächtlichen Lauf (oder einem von Hand gestarteten Lauf) laufen `parse_csv`, `parse_snb` und `validate_plan` je 5 Minuten ohne Baufehler. | ☑ | **gilt** | kein Test | – |
-| #46/AK3 | Die Ursache ist im Workflow kommentiert. | ☑ | **gilt** | kein Test | – |
+| #44/AK8 | Das GitHub-Repository heisst `VivaPlan`, `origin` zeigt auf die neue Adresse, Push und Workflows funktionieren, im Repository verweist nichts mehr auf `RetirementPlanning` (ausser Weiterleitungs-Hinweis, falls gewünscht). | ☑ | **gilt**: Seit #26 ist `ingen63/VivaPlan` ein neues Repository; das alte heisst wieder `RetirementPlanning` und bleibt privat. | kein Test | 17.12.2026 ok (Code: `origin` = ingen63/VivaPlan, Workflows laufen) |
 
 ### #48 Projektstruktur vereinfachen (Workspace mit crates/, docs/, tools/)
 
@@ -431,13 +269,13 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #48/AK1 | `make test` läuft grün, die Golden-Dateien sind unverändert | ☑ | **gilt** | kein Test | 15.11.2026 ok (make test grün; Golden-Dateien seit #82 mit Summen ergänzt (begründet im Issue)) |
-| #48/AK2 | Die Abdeckung von Engine und App erreicht weiterhin die Schwelle in `coverage-min`; `make coverage`, `make mutants` und `make report` laufen mit den neuen Pfaden | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Abdeckung 95.9 % am 14.11.2026; heute nicht neu gemessen |
-| #48/AK3 | Alle GitHub-Workflows (Abdeckung, Pakete, Mutationen, Testqualität) laufen mit den neuen Pfaden grün | ☐ | **gilt**: Im Issue nicht abgehakt; im neuen Repository mit `gh run list` prüfbar. | kein Test | nicht geprüft: nur auf GitHub prüfbar |
-| #48/AK4 | Die Desktop-App lässt sich bauen und starten (`scripts/build-install.sh` bzw. dessen neuer Pfad, Git-Hook und Rauchtest `ui-smoke.sh` inbegriffen); die Oberflächentests laufen | ☑ | **gilt**: Das Skript heisst heute `tools/build-install.sh`. | kein Test | 15.11.2026 teilweise: Oberflächentests und Rauchtest laufen; App-Build nicht geprüft |
+| #48/AK2 | Die Abdeckung von Engine und App erreicht weiterhin die Schwelle in `coverage-min`; `make coverage`, `make mutants` und `make report` laufen mit den neuen Pfaden | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: Abdeckung je Paket ≥ 80 % (CI 50011549520, App 80,4 %); make-Ziele `coverage`, `mutants` nicht lokal ausgeführt |
+| #48/AK3 | Alle GitHub-Workflows (Abdeckung, Pakete, Mutationen, Testqualität) laufen mit den neuen Pfaden grün | ☐ | **gilt**: Im Issue nicht abgehakt; im neuen Repository mit `gh run list` prüfbar. | kein Test | 17.12.2026 teilweise: Testqualität und Pakete grün; `mutation-full.yml` nie gelaufen |
+| #48/AK4 | Die Desktop-App lässt sich bauen und starten (`scripts/build-install.sh` bzw. dessen neuer Pfad, Git-Hook und Rauchtest `ui-smoke.sh` inbegriffen); die Oberflächentests laufen | ☑ | **gilt**: Das Skript heisst heute `tools/build-install.sh`. | kein Test | 17.12.2026 teilweise: App-Build (CI 49080143834), Rauchtest, e2e grün; `tools/build-install.sh` nicht geprüft |
 | #48/AK5 | Die Engine enthält ihre Daten und Beispiele selbst; `cargo package -p <engine>` schlägt nicht an fehlenden Dateien fehl | ☑ | **gilt** | kein Test | 15.11.2026 ok (`cargo package -p vivaplan-engine --allow-dirty --offline` baut das Paket aus den verpackten Dateien) |
 | #48/AK6 | Im Wurzelverzeichnis liegen keine `mutants.out*`-Ordner mehr, neue Mutationsläufe schreiben nach `target/` oder `local/` | ☑ | **gilt** | kein Test | 15.11.2026 ok (keine mutants.out*-Ordner im Wurzelverzeichnis) |
 | #48/AK7 | Hooks, `.claude/`, Makefile, CLAUDE.md, README, `docs/` und Spezifikation verweisen auf die neuen Pfade, keine toten Verweise | ☑ | **gilt** | [docs.test.js:40](../e2e/unit/docs.test.js#L40) | 15.11.2026 ok (Test auf tote Verweise in README, CLAUDE.md und docs/) |
-| #48/AK8 | Die Git-Historie der verschobenen Dateien bleibt erhalten (`git mv`) | ☑ | **überholt**: durch #26: keine übernommene Historie im öffentlichen Repository. | kein Test | 15.11.2026 überholt, nicht geprüft |
+| #48/AK8 | Die Git-Historie der verschobenen Dateien bleibt erhalten (`git mv`) | ☑ | **überholt**: durch #26: keine übernommene Historie im öffentlichen Repository. | kein Test | 17.12.2026 überholt durch #26: keine übernommene Historie |
 
 ### #50 Indirekte Amortisation nur bis zum AHV-Alter, danach direkt; 3a-Auszahlung beim AHV-Alter
 
@@ -449,8 +287,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #50/AK2 | Ab dem Monat des AHV-Bezugs wird dieselbe Amortisation als direkte Amortisation behandelt: Sie verringert die Hypothek und wird nicht mehr in die Säule 3a eingezahlt. Der Betrag je Quartal bleibt gleich. | ☑ | **gilt** | [engine/tests/pillar3a.rs:215](../crates/engine/tests/pillar3a.rs#L215) | 15.11.2026 ok (Test grün) |
 | #50/AK3 | Beispiel mit erfundenen Zahlen: Hypothek 400'000, Tranche mit 750 pro Quartal indirekt, AHV-Bezug im Monat M. Vor M steigt der 3a-Saldo um 750 pro Quartal und die Hypothek bleibt 400'000. Ab M sinkt die Hypothek um 750 pro Quartal, und der 3a-Saldo bleibt unverändert (die Auszahlung des Rests in M ist Sache von #52). | ☑ | **gilt** | [engine/tests/pillar3a.rs:215](../crates/engine/tests/pillar3a.rs#L215) | 15.11.2026 ok (Test grün) |
 | #50/AK4 | Eine Tranche oder Periode, die erst ab dem AHV-Alter beginnt (auch eine Erneuerung), kann nicht indirekt amortisieren; sie wird direkt behandelt. Die Eingabemaske schaltet die Auswahl auf «direkt» und nennt den Grund. | ☑ | **gilt** | [engine/tests/pillar3a.rs:243](../crates/engine/tests/pillar3a.rs#L243), [ui-planung.spec.js:52](../e2e/ui-planung.spec.js#L52) | 15.11.2026 ok (Test grün) |
-| #50/AK5 | Gibt es keine Person mit AHV-Bezug in der Planung, bleibt das Verhalten unverändert. Das ist in der Hilfe benannt. | ☑ | **gilt** | kein Test | nicht geprüft: nicht im Test |
-| #50/AK6 | Regressionstest für den Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfetexte (`app/ui/hilfe/`), `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt**: Pfad heute `crates/app/ui/hilfe/` (#48). | kein Test | 15.11.2026 teilweise: Hilfe nicht Satz für Satz verglichen |
+| #50/AK5 | Gibt es keine Person mit AHV-Bezug in der Planung, bleibt das Verhalten unverändert. Das ist in der Hilfe benannt. | ☑ | **gilt** | kein Test | 17.12.2026 überholt durch #51: AHV-Bezug ist immer ein Meilenstein |
+| #50/AK6 | Regressionstest für den Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfetexte (`app/ui/hilfe/`), `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt**: Pfad heute `crates/app/ui/hilfe/` (#48). | kein Test | 17.12.2026 überholt durch #341: indirekte Amortisation bis Ende der Säule 3a (Hilfe 10-editor, BESCHREIBUNG richtig); `50-ergebnisse.md:167` noch alt (Fehler) |
 
 ### #52 Säule 3a als eigenes Konto mit Auszahlungsplan, Rest spätestens im AHV-Alter
 
@@ -468,10 +306,10 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #52/AK8 | Die Einzahlung erhöht das 3a-Guthaben und zählt zu den Ausgaben: Sie erscheint in «Ausgaben total» der Jahreswerte, erhöht die Entnahme bzw. verringert den Überschuss und wirkt in den Ausgaben der Strategien (3-Topf, Guardrails, Netto-Bedarf). Die Einzahlung verteilt sich auf zwölf gleiche Monatsbeträge. Beispiel mit erfundenen Zahlen: Einzahlung 6'000 pro Jahr, Guthaben 10'000, Zins 0: nach einem Jahr 16'000, die Ausgaben des Jahres sind um 6'000 höher (500 pro Monat im Monatsdurchschnitt). | ☑ | **gilt** | [engine/tests/pillar3a.rs:146](../crates/engine/tests/pillar3a.rs#L146), [ui-planung.spec.js:37](../e2e/ui-planung.spec.js#L37) | 15.11.2026 ok (Test grün) |
 | #52/AK9 | Einzahlungen enden spätestens im Monat vor dem Meilenstein «AHV-Bezug». Danach zahlt keine Einzahlung mehr ein (Hinweis in der Eingabe). | ☑ | **gilt** | [engine/tests/pillar3a.rs:173](../crates/engine/tests/pillar3a.rs#L173) | 15.11.2026 ok (Test grün) |
 | #52/AK10 | Die Einzahlungen und die indirekte Amortisation (#50) zusammen dürfen im Jahr den Maximalbetrag nicht überschreiten. Die Prüfung meldet eine Überschreitung mit klarer Warnung (keine Sperre). | ☑ | **gilt** | [validate/pillar3a.rs:169](../crates/engine/src/validate/pillar3a.rs#L169) | 15.11.2026 ok (Test) |
-| #52/AK11 | Der Maximalbetrag ist an einer Stelle gebündelt, damit #25 ihn später aus den Einstellungen liest. | ☑ | **überholt**: durch #25: Der Maximalbetrag kommt aus den Einstellungen. | kein Test | 15.11.2026 überholt, nicht geprüft |
+| #52/AK11 | Der Maximalbetrag ist an einer Stelle gebündelt, damit #25 ihn später aus den Einstellungen liest. | ☑ | **überholt**: durch #25: Der Maximalbetrag kommt aus den Einstellungen. | kein Test | 17.12.2026 überholt durch #25: Höchstbetrag aus den Einstellungen |
 | #52/AK12 | Die Pensionskasse enthält kein 3a-Guthaben mehr. In den Auswertungen bleibt «Säule 3a» getrennt von «Pensionskasse» (heute schon im Diagramm Vorsorge). | ☑ | **gilt** | [pillar3a.rs:350](../crates/engine/tests/pillar3a.rs#L350) | 15.11.2026 ok (Test) |
 | #52/AK13 | Alte Planungsdateien (`realestate.properties[].mortgage.pillar3a` mit Guthaben, Zins, `payout`) werden beim Laden in das neue 3a-Konto übernommen: Guthaben und Zins bleiben erhalten, die frühere Auszahlung wird ein einzelner Plan-Eintrag über das ganze Guthaben, auf den frühesten erlaubten Zeitpunkt begrenzt, mit Hinweis beim Laden. Mehrere Immobilien mit je einer 3a werden zu einem Konto zusammengefasst (Hinweis). | ☑ | **gilt** | [engine/src/upgrade.rs:533](../crates/engine/src/upgrade.rs#L533), [engine/src/upgrade.rs:592](../crates/engine/src/upgrade.rs#L592) (+2) | 15.11.2026 ok (Test grün) |
-| #52/AK14 | Regressionstest im Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Hilfe nicht Satz für Satz verglichen |
+| #52/AK14 | Regressionstest im Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: BESCHREIBUNG stimmt; Hilfe `10-editor.md:65/67` nennt noch «5 Jahre vor dem AHV-Bezug» statt Referenzalter (#341), `50-ergebnisse.md:148` «3a nur bei indirekter Amortisation sichtbar» (Fehler) |
 
 ### #54 Cash getrennt vom Portfolio, Strategien erst ab Pensionierung, «Liquidität» heisst «Cash»
 
@@ -487,54 +325,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #54/AK6 | «Liquidität…» heisst überall «Cash…» (Oberfläche, Hilfe, Jahreswerte, Grafiken, Berichte, Prüfmeldungen, Dokumentation). Die Feldnamen in der Planungsdatei bleiben (`wealth.cash`, `reserveMonths`), damit bestehende Dateien gültig bleiben. | ☑ | **gilt** | [docs.test.js:18](../e2e/unit/docs.test.js#L18) | 15.11.2026 ok (Test: «Liquidität» nur noch als Suchbegriff in den Stichwortzeilen der Hilfe) |
 | #54/AK7 | Beispiel Nachfüllen und Teuerung: Cash 50'000, Teuerung 2 % pro Jahr, Ausgaben 1'000 über den Einnahmen pro Monat: Cash wird jeden Monat aus dem Portfolio auf den mit der Teuerung fortgeschriebenen Betrag gebracht (nach einem Jahr rund 51'000). | ☑ | **gilt** | [tests/cash_housing.rs:194](../crates/engine/tests/cash_housing.rs#L194) | 15.11.2026 ok (Nachfüllen und Teuerung) |
 | #54/AK8 | Ältere Planungen rechnen nach dem neuen Verhalten; beim Öffnen weist ein Hinweis darauf hin, dass Cash vor der Pensionierung neu fest gehalten wird. | ☑ | **gilt** | [engine/tests/cash_housing.rs:143](../crates/engine/tests/cash_housing.rs#L143), [ui-planung.spec.js:121](../e2e/ui-planung.spec.js#L121) | 15.11.2026 ok (Test grün) |
-| #54/AK9 | Regressionstest im Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Hilfe nicht Satz für Satz verglichen |
-
-### #57 Fehlermeldung am Feld erst beim Verlassen, nicht während der Eingabe
-
-[Issue #57](https://github.com/ingen63/VivaPlan/issues/57) · geschlossen · Umsetzung: `88cf6fe`, `c6d2073` (altes Repository) · Tests zum Issue ohne Kriterium: [ui-start.spec.js:184](../e2e/ui-start.spec.js#L184), [ui-start.spec.js:417](../e2e/ui-start.spec.js#L417) (+7)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #57/AK1 | Solange ein Feld den Fokus hat, erscheint an diesem Feld keine neue Fehlermeldung (weder vom Rechenkern noch zu ungültiger Eingabe wie falschem Datumsformat). Beispiel: Alter 60 → 6 → 65 ohne Meldung. | ☑ | **gilt** | [ui-planung.spec.js:213](../e2e/ui-planung.spec.js#L213), [ui-planung.spec.js:254](../e2e/ui-planung.spec.js#L254) | – |
-| #57/AK2 | Beim Verlassen des Feldes (Tab, Klick daneben, Enter) erscheint die Meldung, wenn der Wert ungültig ist. Beispiel: Alter 6 eingeben und das Feld verlassen: Meldung «ausserhalb der Grenzen». | ☑ | **gilt** | [ui-planung.spec.js:213](../e2e/ui-planung.spec.js#L213), [ui-planung.spec.js:254](../e2e/ui-planung.spec.js#L254) | – |
-| #57/AK3 | Ist an einem Feld bereits eine Meldung sichtbar und wird der Wert gültig, verschwindet sie sofort, schon während der Eingabe. | ☑ | **gilt**: Neu gefasst per Kommentar: Eine sichtbare Meldung bleibt während der Eingabe stehen und verschwindet erst beim Verlassen. | [ui-planung.spec.js:213](../e2e/ui-planung.spec.js#L213) | – |
-| #57/AK4 | Die Vorschau, die Meldungen an anderen Feldern und die Prüfliste rechnen weiter bei jeder Eingabe; nur die Anzeige am aktiven Feld wartet. | ☑ | **gilt**: Neu gefasst per Kommentar: Solange ein Feld den Fokus hat, wartet alles (Vorschau, Meldungen, Prüfliste); Auswahllisten und Kästchen wirken sofort. | [ui-planung.spec.js:213](../e2e/ui-planung.spec.js#L213) | – |
-| #57/AK5 | Oberflächentest für die drei Beispiele; Hilfe nachgeführt. | ☑ | **gilt** | kein Test | – |
-
-### #59 Einstellungen auf macOS im Programmmenü
-
-[Issue #59](https://github.com/ingen63/VivaPlan/issues/59) · geschlossen · Umsetzung: `77f560b` (altes Repository)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #59/AK1 | macOS: Das Menü «RetirementPlanner» zeigt «Über RetirementPlanner», Trennlinie, «Einstellungen…» (⌘,), Trennlinie, dann die Systemeinträge und «Beenden». | ☑ | **gilt**: Das Programmmenü heisst seit #44 «VivaPlan». | [app/src/main.rs:1370](../crates/app/src/main.rs#L1370) | 15.11.2026 ok (Test grün) |
-| #59/AK2 | macOS: Das Menü «Datei» enthält keinen Eintrag «Einstellungen…». | ☑ | **gilt** | [app/src/main.rs:1370](../crates/app/src/main.rs#L1370) | 15.11.2026 ok (Test grün) |
-| #59/AK3 | Windows und Linux: Das Menü «Datei» endet mit «Einstellungen…» (Ctrl+,), Trennlinie, «Beenden». | ☑ | **gilt** | [app/src/main.rs:1370](../crates/app/src/main.rs#L1370) | 15.11.2026 ok (Test grün) |
-| #59/AK4 | Auf jedem System gibt es den Eintrag genau einmal; er öffnet den Dialog «Einstellungen» wie bisher. | ☑ | **gilt** | [app/src/main.rs:1370](../crates/app/src/main.rs#L1370) | 15.11.2026 ok (Test grün) |
-| #59/AK5 | Hilfe, BESCHREIBUNG.md und Spezifikation nennen den Ort je System. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Hilfe und Beschreibung nennen den Ort (grep) |
-
-### #60 Zeitreihen-CSV: Absturz bei Jahreszahl ausserhalb des Bereichs (Fuzz parse_csv)
-
-[Issue #60](https://github.com/ingen63/VivaPlan/issues/60) · geschlossen · Umsetzung: `b900a7e` (altes Repository)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #60/AK1 | Eine jährliche Zeitreihe mit Jahr ausserhalb 1000 bis 9999 (z. B. `99999999999`, `-2147483648`, `2147483647`) ergibt eine Fehlermeldung mit Zeilennummer, keinen Absturz. | ☑ | **gilt** | [engine/tests/data.rs:99](../crates/engine/tests/data.rs#L99) | – |
-| #60/AK2 | Die Prüfung auf fortlaufende Daten stürzt auch bei extremen Werten nicht ab. | ☑ | **gilt** | [engine/tests/data.rs:99](../crates/engine/tests/data.rs#L99) | – |
-| #60/AK3 | Bestehende Zeitreihen (Monats- und Jahresdaten) lesen sich unverändert; alle Rust-Tests und Golden-Dateien bleiben gleich. | ☑ | **gilt** | kein Test | – |
-| #60/AK4 | Regressionstest mit dem Absturzfall des Fuzzers; der Job `fuzz` läuft im nächsten nächtlichen oder von Hand gestarteten Lauf ohne Absturz in `parse_csv`. | ☑ | **gilt** | kein Test | – |
-
-### #61 Haftungsausschluss: Bestätigung beim ersten Start, Fusszeile in den Ergebnissen, vollständiger Text im Info-Bereich
-
-[Issue #61](https://github.com/ingen63/VivaPlan/issues/61) · geschlossen · Umsetzung: `d713431` (altes Repository) · Tests zum Issue ohne Kriterium: [cli/tests/cli.rs:55](../crates/cli/tests/cli.rs#L55), [ui-optimierung.spec.js:101](../e2e/ui-optimierung.spec.js#L101) (+2)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #61/AK1 | Beim ersten Start erscheint die Kurzfassung als Dialog. Weiter geht es erst, wenn das Kästchen «Ich habe den Hinweis gelesen und verstanden» angekreuzt und bestätigt ist; ohne Bestätigung ist die App nicht bedienbar. | ☑ | **gilt** | [ui-optimierung.spec.js:124](../e2e/ui-optimierung.spec.js#L124) | 15.11.2026 ok (Test grün) |
-| #61/AK2 | Die Bestätigung wird lokal gespeichert (wie die Einstellungen, nicht in der Planungsdatei); bei späteren Starts erscheint der Dialog nicht mehr. Ändert sich der Text (Versionsnummer des Hinweises), wird erneut gefragt. | ☑ | **gilt** | [ui-optimierung.spec.js:124](../e2e/ui-optimierung.spec.js#L124), [ui-optimierung.spec.js:153](../e2e/ui-optimierung.spec.js#L153) (+1) | 15.11.2026 ok (Test grün) |
-| #61/AK3 | Alle Ergebnisseiten (Übersicht, Grafiken, Ereignisse, Jahreswerte, Szenarien, Optimierung) zeigen unten die Fusszeile «Modellrechnung ohne Gewähr. Keine Finanz- oder Steuerberatung.»; auch in Ausdruck bzw. PDF-Export, falls vorhanden. | ☑ | **gilt** | [ui-einstieg.spec.js:98](../e2e/ui-einstieg.spec.js#L98), [ui-einstieg.spec.js:111](../e2e/ui-einstieg.spec.js#L111) | 15.11.2026 ok (Test grün) |
-| #61/AK4 | Der vollständige Haftungsausschluss ist jederzeit erreichbar: im Dialog «Über …» (Menü und Hilfe) und als Seite in der Hilfe, mit Stand-Datum. | ☑ | **gilt** | [ui-einstieg.spec.js:124](../e2e/ui-einstieg.spec.js#L124) | 15.11.2026 ok (Test grün) |
-| #61/AK5 | Oberflächentests für AK1 bis AK4 (erster Start, gespeicherte Bestätigung, neue Version fragt erneut, Fusszeile, Info-Bereich). Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt**: Kommentar vom 14.11.2026: «AK-5. Nicht erfüllt.» Das Issue ist trotzdem geschlossen und abgehakt; nachprüfen. | kein Test | nicht geprüft: Kommentar im Issue: «AK-5 nicht erfüllt» |
+| #54/AK9 | Regressionstest im Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: Hilfe und BESCHREIBUNG ohne «Liquidität»; Beispiel `10-editor.md:298` «6 Monate bis zur Pensionierung» widerspricht der Reserve erst ab Pensionierung (Fehler) |
 
 ### #69 Anlagestrategie statt Renditewahl, Gewichtung von CH, EU und USA, Reiter «Renditen & Daten» entfällt
 
@@ -547,82 +338,9 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #69/AK3 | 100 % USA in «Welt individuell» ergibt dieselbe Reihe wie die USA-Reihe der Welt (JST) (Test). | ☑ | **gilt** | [engine/tests/strategy.rs:46](../crates/engine/tests/strategy.rs#L46) | 15.11.2026 ok (Test grün) |
 | #69/AK4 | Feste Renditen funktionieren wie bisher; der Import eigener CSV-Dateien ist entfernt, die Hilfe nennt das. | ☑ | **gilt**: Der Import eigener Zeitreihen ist entfernt; das betrifft auch #91. | [engine/tests/strategy.rs:242](../crates/engine/tests/strategy.rs#L242), [engine/tests/strategy.rs:407](../crates/engine/tests/strategy.rs#L407) (+1) | 15.11.2026 ok (Test grün) |
 | #69/AK5 | Alte Planungen werden beim Öffnen auf die neue Strategie abgebildet; die Abbildung ist beschrieben und getestet. | ☑ | **gilt** | [engine/tests/strategy.rs:179](../crates/engine/tests/strategy.rs#L179), [engine/tests/strategy.rs:228](../crates/engine/tests/strategy.rs#L228) (+2) | 15.11.2026 ok (Test grün) |
-| #69/AK6 | Vor der Umsetzung ist die Frage «CH Pictet bleibt oder nicht» geklärt. | ☑ | **überholt**: durch #90: «Schweiz (Pictet)» ist entfernt. | kein Test | 15.11.2026 überholt, nicht geprüft |
-| #69/AK7 | Hilfe, `BESCHREIBUNG.md`, `README.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Beschreibung nennt es; README nicht |
-| #69/AK8 (Kommentar) | Die Kurzinfo zur Strategie nennt den gemeinsamen Zeitraum, auf den sich die mittleren Renditen beziehen. Wird ein Index gekürzt, weil der andere kürzer ist, erscheint ein Hinweis mit dem Index, seinem eigenen Zeitraum und dem gekürzten Zeitraum, und dass die Simulation (Monte Carlo und historische Verläufe) nur diesen Zeitraum nutzt. Ohne Kürzung kein Hinweis. Test in Rechenkern und Oberfläche. | ☑ | **gilt**: Nachtrag im Kommentar vom 14.11.2026. Das Beispiel dort nutzt Pictet (seit #90 entfernt); mit einer anderen Kombination prüfen. | [engine/tests/strategy.rs:280](../crates/engine/tests/strategy.rs#L280), [engine/tests/strategy.rs:320](../crates/engine/tests/strategy.rs#L320) (+1) | – |
-
-### #70 Willkommensdialog beim ersten Start
-
-[Issue #70](https://github.com/ingen63/VivaPlan/issues/70) · geschlossen · Umsetzung: `7ba159d` (altes Repository) · Tests zum Issue ohne Kriterium: [ui-planung.spec.js:306](../e2e/ui-planung.spec.js#L306), [ui-planung.spec.js:312](../e2e/ui-planung.spec.js#L312)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #70/AK1 | Beim allerersten Start (es gibt noch keine `einstellungen.json`) erscheint der Dialog «Willkommen bei VivaPlan». Er enthält einen Satz zum Zweck der App und drei Knöpfe: «Beispiel erkunden», «Eigene Planung beginnen» und «Leere Planung». | ☑ | **gilt** | [app/src/main.rs:1934](../crates/app/src/main.rs#L1934), [ui-planung.spec.js:313](../e2e/ui-planung.spec.js#L313) | 15.11.2026 ok (Test grün) |
-| #70/AK2 | «Beispiel erkunden» lässt die Beispielplanung geladen, wie heute, und öffnet die Hilfe beim Thema «Was VivaPlan kann» (`@start`). | ☑ | **gilt** | [ui-planung.spec.js:327](../e2e/ui-planung.spec.js#L327) | 15.11.2026 ok (Test grün) |
-| #70/AK3 | «Eigene Planung beginnen» lädt die Beispielplanung als Vorlage, öffnet den Abschnitt «Haushalt & Projekt» und blendet die Checkliste «Erste Schritte» ein (#71). Solange #71 noch nicht umgesetzt ist, öffnet sich stattdessen die Hilfe beim Schnellstart (`@quickstart`). | ☑ | **gilt**: Nacharbeit laut Kommentar: Die Checkliste wird in den Blick gescrollt und erhält den Fokus. | [ui-planung.spec.js:336](../e2e/ui-planung.spec.js#L336), [helpers.js:45](../e2e/helpers.js#L45) | 15.11.2026 ok (Test grün) |
-| #70/AK4 | «Leere Planung» wirkt genau wie Datei → Neu. | ☑ | **gilt** | [ui-planung.spec.js:350](../e2e/ui-planung.spec.js#L350) | 15.11.2026 ok (Test grün) |
-| #70/AK5 | Esc oder der Schliessen-Knopf wirken wie «Beispiel erkunden», nur ohne die Hilfe zu öffnen. | ☑ | **gilt** | [ui-planung.spec.js:360](../e2e/ui-planung.spec.js#L360) | 15.11.2026 ok (Test grün) |
-| #70/AK6 | Bei späteren Starts erscheint der Dialog nicht mehr, auch nicht, wenn die zuletzt geöffnete Datei fehlt. | ☑ | **gilt** | [app/src/main.rs:1934](../crates/app/src/main.rs#L1934) | 15.11.2026 ok (Test grün) |
-| #70/AK7 | Hilfe → «Willkommen …» öffnet den Dialog jederzeit. Bei ungespeicherten Änderungen fragt die App vor dem Laden nach, wie bei Datei → Neu. | ☑ | **gilt** | [app/src/main.rs:1956](../crates/app/src/main.rs#L1956), [ui-planung.spec.js:379](../e2e/ui-planung.spec.js#L379) | 15.11.2026 ok (Test grün) |
-| #70/AK8 | Der Dialog lässt sich ganz mit der Tastatur bedienen (Tab, Enter, Esc). | ☑ | **gilt** | [ui-planung.spec.js:360](../e2e/ui-planung.spec.js#L360) | 15.11.2026 ok (Test grün) |
-| #70/AK9 | Die Hilfe (`00-einstieg.md`, `@bedienung`), `docs/BESCHREIBUNG.md` und die Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Hilfe und Beschreibung nennen es (grep) |
-
-### #71 Checkliste «Erste Schritte» im Editor
-
-[Issue #71](https://github.com/ingen63/VivaPlan/issues/71) · geschlossen · Umsetzung: `7ba159d` (altes Repository) · Tests zum Issue ohne Kriterium: [ui-planung.spec.js:306](../e2e/ui-planung.spec.js#L306), [ui-planung.spec.js:394](../e2e/ui-planung.spec.js#L394)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #71/AK1 | Im Editor gibt es einen Kasten «Erste Schritte» mit den acht Schritten des Schnellstarts: Haushalt & Projekt, Meilensteine, Vorsorge, Einnahmen & Ausgaben, Vermögen & Anlage, Renditen & Daten, Steuern, Simulation starten. | ☑ | **gilt**: Der sechste Schritt heisst seit #69 «Simulation» statt «Renditen & Daten» (Kommentar im Issue). | [ui-planung.spec.js:395](../e2e/ui-planung.spec.js#L395) | 15.11.2026 ok (Test grün) |
-| #71/AK2 | Ein Klick auf einen Schritt öffnet dessen Abschnitt. Das Zeichen ⓘ öffnet die Hilfe zum Schritt. | ☑ | **gilt** | [ui-planung.spec.js:404](../e2e/ui-planung.spec.js#L404) | 15.11.2026 ok (Test grün) |
-| #71/AK3 | Ein Abschnitt-Schritt gilt als erledigt, sobald darin mindestens ein Wert geändert wurde oder der Benutzer ihn von Hand abhakt. «Simulation starten» ist erledigt, sobald eine Simulation ohne Abbruch durchgelaufen ist. | ☑ | **gilt** | [ui-planung.spec.js:413](../e2e/ui-planung.spec.js#L413), [ui-planung.spec.js:431](../e2e/ui-planung.spec.js#L431) | 15.11.2026 ok (Test grün) |
-| #71/AK4 | Ein Haken bleibt, auch wenn die Änderung mit ⌘Z rückgängig gemacht wird. | ☑ | **gilt** | [ui-planung.spec.js:413](../e2e/ui-planung.spec.js#L413) | 15.11.2026 ok (Test grün) |
-| #71/AK5 | Der Fortschritt steht im Kopf des Kastens, zum Beispiel «3 von 8». | ☑ | **gilt** | [ui-planung.spec.js:395](../e2e/ui-planung.spec.js#L395) | 15.11.2026 ok (Test grün) |
-| #71/AK6 | Mit × lässt sich der Kasten ausblenden, über Hilfe → «Erste Schritte» wieder einblenden. | ☑ | **gilt** | [app/src/main.rs:1956](../crates/app/src/main.rs#L1956), [ui-planung.spec.js:438](../e2e/ui-planung.spec.js#L438) | 15.11.2026 ok (Test grün) |
-| #71/AK7 | Sind alle acht Schritte erledigt, erscheint ein kurzer Hinweis. Danach klappt der Kasten zu. | ☑ | **gilt** | [ui-planung.spec.js:438](../e2e/ui-planung.spec.js#L438) | 15.11.2026 ok (Test grün) |
-| #71/AK8 | Wählt der Benutzer im Willkommensdialog (#70) «Eigene Planung beginnen», wird die Checkliste eingeblendet und zurückgesetzt, auch wenn er sie vorher ausgeblendet hatte. Alle Schritte stehen dann auf offen. | ☑ | **gilt** | [ui-einstieg.spec.js:16](../e2e/ui-einstieg.spec.js#L16) | 15.11.2026 ok (Test grün) |
-| #71/AK9 | Der Fortschritt wird in `einstellungen.json` gespeichert und gilt für den Benutzer, nicht für eine einzelne Planung. Das `.vplan`-Format bleibt unverändert. | ☑ | **gilt** | [ui-planung.spec.js:413](../e2e/ui-planung.spec.js#L413) | 15.11.2026 ok (Test grün) |
-| #71/AK10 | Die Hilfe, `docs/BESCHREIBUNG.md` und die Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Hilfe und Beschreibung nennen es (grep) |
-
-### #72 Ergebnis in Worten in der Übersicht
-
-[Issue #72](https://github.com/ingen63/VivaPlan/issues/72) · geschlossen · Umsetzung: `7ba159d` (altes Repository) · Tests zum Issue ohne Kriterium: [ui-planung.spec.js:306](../e2e/ui-planung.spec.js#L306), [ui-einstieg.spec.js:28](../e2e/ui-einstieg.spec.js#L28)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #72/AK1 | **Mehrere Läufe:** Die Einordnung steht in Klammern hinter der Zahl, zum Beispiel «In 87 % (mittel) der Läufe reicht das Vermögen bis 12.2055 (Alter 95).» Die Einordnung ist ein Link auf die Hilfe «Wie viel Erfolgsquote ist genug?» (`@r-overview`). Die Grenzen sind dieselben wie bei der Ampel: «hoch» ab 95 %, «mittel» von 80 % bis unter 95 %, «tief» unter 80 %. | ☑ | **gilt** | [ui-einstieg.spec.js:29](../e2e/ui-einstieg.spec.js#L29) | 15.11.2026 ok (Test grün) |
-| #72/AK2 | An den Grenzen gilt 95,0 % als «hoch» und 80,0 % als «mittel». Massgebend ist derselbe gerundete Wert, den die Kennzahl «Erfolgsquote» anzeigt. | ☑ | **gilt** | [ui-einstieg.spec.js:45](../e2e/ui-einstieg.spec.js#L45) | 15.11.2026 ok (Test grün) |
-| #72/AK3 | Geht in mindestens einem Lauf das Geld aus, folgt der Satz «Im ungünstigsten Lauf ist das Geld mit Alter … aufgebraucht.» Er nennt dasselbe Alter wie die Kennzahl «Früheste Erschöpfung». | ☑ | **gilt** in neuer Fassung (#446): «Früheste Erschöpfung über alle Läufe: Das Geld ist mit Alter … aufgebraucht.» | [ui-einstieg.spec.js:29](../e2e/ui-einstieg.spec.js#L29) | 15.11.2026 ok (Test grün) |
-| #72/AK4 | **Ein einzelner Lauf:** «Das Vermögen reicht bis zum Ende der Planung und beträgt dann CHF ….» oder «Das Vermögen ist im 03.2049 (Alter 84) aufgebraucht.» | ☑ | **gilt** | [ui-einstieg.spec.js:52](../e2e/ui-einstieg.spec.js#L52) | 15.11.2026 ok (Test grün) |
-| #72/AK5 | Beträge im Text folgen dem Umschalter «Nominal» bzw. «Heutige Kaufkraft». | ☑ | **gilt** | [ui-einstieg.spec.js:52](../e2e/ui-einstieg.spec.js#L52) | 15.11.2026 ok (Test grün) |
-| #72/AK6 | Ein Hinweis auf den nächsten Schritt mit Link in die Hilfe: Liegt die Erfolgsquote unter 95 %, verweist er auf die Optimierung. Sonst verweist er auf die Szenarien. | ☑ | **gilt** | [ui-einstieg.spec.js:29](../e2e/ui-einstieg.spec.js#L29), [ui-einstieg.spec.js:71](../e2e/ui-einstieg.spec.js#L71) | 15.11.2026 ok (Test grün) |
-| #72/AK7 | Ergebnisse aus der Liste der Simulationen zeigen den Text ebenfalls. | ☑ | **gilt** | [ui-einstieg.spec.js:52](../e2e/ui-einstieg.spec.js#L52) | 15.11.2026 ok (Test grün) |
-| #72/AK8 | Der Text entsteht in der Oberfläche aus den vorhandenen Kennzahlen. Der Rechenkern und die Golden-Dateien bleiben unverändert. | ☑ | **gilt** | kein Test | 15.11.2026 vom Anwender geschlossen: nicht mehr belegbar (das öffentliche Repository hat nur einen Commit; die Golden-Tests laufen grün) |
-| #72/AK9 | Die Hilfe (`@r-overview`), `docs/BESCHREIBUNG.md` und die Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Hilfe und Beschreibung nennen es (grep) |
-
-### #74 Hinweis zur Cash-Reserve nur einmal, beim ersten Laden einer betroffenen Planung
-
-[Issue #74](https://github.com/ingen63/VivaPlan/issues/74) · geschlossen · Umsetzung: `b73b0d8` (altes Repository)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #74/AK1 | Das erste Laden einer betroffenen Planung nach dem Update (beim Start, über «Öffnen» oder per Doppelklick) zeigt den Hinweis einmal. | ☑ | **gilt** | [ui-optimierung.spec.js:173](../e2e/ui-optimierung.spec.js#L173) | 15.11.2026 ok (Test grün) |
-| #74/AK2 | Jeder weitere Start mit derselben oder einer anderen betroffenen Planung: Kein Hinweis. | ☑ | **gilt** | [ui-optimierung.spec.js:181](../e2e/ui-optimierung.spec.js#L181) | 15.11.2026 ok (Test grün) |
-| #74/AK3 | Nachdem der Hinweis einmal erschienen ist, erscheint er auch beim Öffnen einer betroffenen Planung über «Öffnen» oder per Doppelklick nicht mehr. | ☑ | **gilt** | [ui-optimierung.spec.js:83](../e2e/ui-optimierung.spec.js#L83) | 15.11.2026 ok (Test grün) |
-| #74/AK4 | Nicht betroffene Planungen (z. B. Strategie «Standard») zeigen keinen Hinweis und zählen nicht als «gezeigt»: Beispiel: erster Start mit einer Planung «Standard» ohne Hinweis, danach Öffnen einer betroffenen Planung zeigt den Hinweis einmal. | ☑ | **gilt** | [ui-optimierung.spec.js:188](../e2e/ui-optimierung.spec.js#L188) | 15.11.2026 ok (Test grün) |
-| #74/AK5 | Dass der Hinweis gezeigt wurde, merkt sich die App in den lokalen Einstellungen (nicht in der Planungsdatei); die Planungsdatei bleibt unverändert. | ☑ | **gilt** | [ui-optimierung.spec.js:83](../e2e/ui-optimierung.spec.js#L83), [ui-optimierung.spec.js:173](../e2e/ui-optimierung.spec.js#L173) | 15.11.2026 ok (Test grün) |
-| #74/AK6 | Die Rechenergebnisse ändern sich nicht (der Hinweis ist nur eine Information); Golden-Dateien unverändert. | ☑ | **gilt** | kein Test | 15.11.2026 vom Anwender geschlossen: nicht mehr belegbar (das öffentliche Repository hat nur einen Commit; die Golden-Tests laufen grün) |
-| #74/AK7 | Hilfe und Spezifikation (#18) beschreiben das neue Verhalten. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Hilfe nennt es (grep) |
-
-### #75 Rauchtest: Prüfung der Jahreswerte erwartet veraltete Steuerspalten
-
-[Issue #75](https://github.com/ingen63/VivaPlan/issues/75) · geschlossen · Umsetzung: `96526b0` (altes Repository)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #75/AK1 | `tools/ui-smoke.sh` meldet für `#results/bootstrap/table` «ok», wenn die Jahreswerte vollständig sind. | ☑ | **gilt** | kein Test | – |
-| #75/AK2 | Die Prüfung erkennt weiterhin, wenn eine geforderte Spalte fehlt (z. B. «Ausgaben total»). | ☑ | **gilt** | kein Test | – |
-| #75/AK3 | Die Steuerspalten werden mit den heutigen Namen geprüft, bei eingeblendeten Steuerspalten (oder die Prüfung prüft bewusst den eingeklappten Standard und die Begründung steht im Skript). | ☑ | **gilt** | kein Test | – |
+| #69/AK6 | Vor der Umsetzung ist die Frage «CH Pictet bleibt oder nicht» geklärt. | ☑ | **überholt**: durch #90: «Schweiz (Pictet)» ist entfernt. | kein Test | 17.12.2026 überholt durch #90 |
+| #69/AK7 | Hilfe, `BESCHREIBUNG.md`, `README.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 17.12.2026 teilweise: Hilfe und BESCHREIBUNG nachgeführt; README «S&P 500 seit 1872, alles in CHF» falsch (CHF-Reihe ab 1922) |
+| #69/AK8 (Kommentar) | Die Kurzinfo zur Strategie nennt den gemeinsamen Zeitraum, auf den sich die mittleren Renditen beziehen. Wird ein Index gekürzt, weil der andere kürzer ist, erscheint ein Hinweis mit dem Index, seinem eigenen Zeitraum und dem gekürzten Zeitraum, und dass die Simulation (Monte Carlo und historische Verläufe) nur diesen Zeitraum nutzt. Ohne Kürzung kein Hinweis. Test in Rechenkern und Oberfläche. | ☑ | **gilt**: Nachtrag im Kommentar vom 14.11.2026. Das Beispiel dort nutzt Pictet (seit #90 entfernt); mit einer anderen Kombination prüfen. | engine tests/strategy.rs; e2e «#69 …» | 17.12.2026 ok (Test, Durchsicht Hilfe de/en/fr/it «Gemeinsamer Zeitraum») |
 
 ### #76 Obligationen: kurzfristige Eidgenossen in der Anlagestrategie
 
@@ -633,94 +351,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #76/AK1 | Bei den Obligationen gibt es die Wahl «CH kurzfristig» neben CH, CH Pictet und USA. Hilfe und Info-Fenster nennen Quelle, Zeitraum und dass die Rendite praktisch dem Geldmarktsatz entspricht. | ☑ | **gilt**: «CH Pictet» gibt es seit #90 nicht mehr. | [engine/tests/strategy.rs:369](../crates/engine/tests/strategy.rs#L369), [ui-start.spec.js:138](../e2e/ui-start.spec.js#L138) | 15.11.2026 ok (Test grün) |
 | #76/AK2 | Die Jahresrenditen stammen bis 2020 aus der JST-Datenbank (`bill_rate`, Schweiz, lückenlos ab 1870, verwendet ab 1900) und danach aus einer Reihe der SNB. Der Übergang hat keine Lücke; ein Test rechnet ein Jahr vor und ein Jahr nach dem Übergang von Hand nach. | ☑ | **gilt** | [engine/tests/strategy.rs:343](../crates/engine/tests/strategy.rs#L343) | 15.11.2026 ok (Test grün) |
 | #76/AK3 | Eine Strategie mit «CH kurzfristig» rechnet jährlich über die gemeinsamen Jahre mit der gewählten Aktienreihe, wie die anderen gemischten Kombinationen (#69). | ☑ | **gilt** | [engine/tests/strategy.rs:369](../crates/engine/tests/strategy.rs#L369), [ui-start.spec.js:138](../e2e/ui-start.spec.js#L138) | 15.11.2026 ok (Test grün) |
-| #76/AK4 | Bestehende Planungen rechnen unverändert (Golden-Dateien ohne Änderung). | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Golden-Dateien grün |
-| #76/AK5 | QUELLEN.md nennt Quelle, Abrufdatum und Lizenz der neuen Daten. | ☑ | **gilt** | kein Test (Datei geprüft: `crates/engine/data/QUELLEN.md`) | 15.11.2026 teilweise: Quellen genannt; Abrufdatum für SARON nicht gefunden |
-
-### #77 Konzept: VivaPlan in Claude nutzen (MCP)
-
-[Issue #77](https://github.com/ingen63/VivaPlan/issues/77) · geschlossen · Umsetzung: `5f3475f` (altes Repository)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #77/AK1 | Das Konzept liegt als `docs/spezifikation/VivaPlan in Claude (MCP).md` vor. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/VivaPlan in Claude (MCP).md`) | 15.11.2026 ok (Datei liegt seit #99 in docs/) |
-| #77/AK2 | Es beschreibt mindestens zwei Varianten und vergleicht sie, mindestens: (a) lokaler MCP-Server (stdio) auf Basis von `vivaplan-engine`/`vivaplan-cli`, der Werkzeuge bereitstellt, und (b) die Oberfläche als interaktive Ansicht in Claude (MCP Apps / UI-Ressourcen). Es enthält eine Empfehlung mit Begründung. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/VivaPlan in Claude (MCP).md`) | 15.11.2026 ok (Varianten (a), (b), (c) und Vergleich) |
-| #77/AK3 | Es listet die Werkzeuge (Tools) mit Name, Zweck, Eingaben und Ausgaben, mindestens: Planung öffnen, prüfen, Werte ändern, Vorschau, Simulation, Optimierung, Ergebnisse abrufen und vergleichen, Planung speichern. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/VivaPlan in Claude (MCP).md`) | 15.11.2026 ok (Abschnitt «Werkzeuge») |
-| #77/AK4 | Es legt fest, welche Daten an Claude gehen, und wie das zur Regel «Alle Daten bleiben lokal» passt (die App selbst bleibt ohne Netzwerkzugriff; der Benutzer entscheidet bewusst, Daten an Claude zu geben). Dazu Hinweise für den Benutzer in der Hilfe. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/VivaPlan in Claude (MCP).md`) | 15.11.2026 ok (Abschnitt «Daten und Datenschutz») |
-| #77/AK5 | Es beschreibt, wie Änderungen durch Claude sichtbar und rückgängig zu machen sind und dass Planungsdateien nie ohne Bestätigung überschrieben werden. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/VivaPlan in Claude (MCP).md`) | 15.11.2026 ok (Abschnitt «Änderungen sichtbar machen …») |
-| #77/AK6 | Es beschreibt Grenzen und Risiken (lange Rechenzeiten und Abbruch, Grösse der Ergebnisse, Fehlbedienung, Haftungsausschluss #61). | ☑ | **gilt** | kein Test (Datei geprüft: `docs/VivaPlan in Claude (MCP).md`) | 15.11.2026 ok (Abschnitt «Grenzen und Risiken») |
-| #77/AK7 | Es beschreibt Installation und Einrichtung in Claude Desktop und Claude Code, die Tests (wie der MCP-Server automatisch geprüft wird) und eine Aufteilung der Umsetzung in Folge-Issues mit Abnahmekriterien. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/VivaPlan in Claude (MCP).md`) | 15.11.2026 ok (Abschnitte Installation, Tests, Folge-Issues) |
-| #77/AK8 | Rechenkern und Oberfläche bleiben getrennt: Das Konzept nutzt die bestehende Schnittstelle (`api`) des Rechenkerns, ohne Berechnungen doppelt zu führen. | ☐ | **gilt** | kein Test (Datei geprüft: `docs/VivaPlan in Claude (MCP).md`) | 15.11.2026 teilweise: Abschnitt «Aufbau» nur nach Überschrift beurteilt |
-
-### #78 Testdateien MSCI.csv und beispiel.rplan durch erfundene Daten ersetzen
-
-[Issue #78](https://github.com/ingen63/VivaPlan/issues/78) · geschlossen · Umsetzung: `590a43d` (altes Repository)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #78/AK1 | `crates/engine/tests/fixtures/MSCI.csv` und `crates/engine/tests/fixtures/beispiel.rplan` sind gelöscht; `git ls-files` findet keine Datei mehr, deren Pfad `MSCI` oder `beispiel.rplan` enthält. | ☑ | **gilt** | kein Test | 15.11.2026 ok (git ls-files findet MSCI und beispiel.rplan nicht) |
-| #78/AK2 | Eine erfundene Renditereihe (neutraler Dateiname ohne «MSCI», gleiches CSV-Format) ersetzt `MSCI.csv` in allen oben genannten Tests; die Tests prüfen weiterhin dasselbe Verhalten (Laden, historische Rendite, `series_info` relativ zur Planung). | ☑ | **gilt** | kein Test (Datei geprüft: `crates/engine/tests/fixtures/renditen-muster.csv`) | 15.11.2026 ok (erfundene Reihe vorhanden) |
-| #78/AK3 | Eine erfundene Planung im alten Format `.rplan` (neutraler Name, keine echten Namen oder Beträge) ersetzt `beispiel.rplan` in `legacy_format.rs`; das Lesen des alten Formats bleibt abgedeckt. | ☑ | **gilt**: Die erfundene Planung heisst `crates/engine/tests/fixtures/planung-altformat.rplan`. | kein Test (Datei geprüft: `crates/engine/tests/fixtures/planung-altformat.rplan`) | 15.11.2026 ok |
-| #78/AK4 | `make test` läuft grün, die Abdeckung von Engine und App bleibt je mindestens 80 %. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: make test grün; Abdeckung am 14.11.2026 95.9 % |
-| #78/AK5 | Die Golden-Dateien (`crates/engine/tests/golden/`) bleiben unverändert. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Golden-Dateien seit #82 ergänzt, begründet im Issue |
-
-### #79 Oberflächentests schlagen bei vollem Lauf fehl
-
-[Issue #79](https://github.com/ingen63/VivaPlan/issues/79) · geschlossen · Umsetzung: `62333d7` (altes Repository) · Tests zum Issue ohne Kriterium: [ui-cancel.spec.js:27](../e2e/ui-cancel.spec.js#L27), [helpers.js:26](../e2e/helpers.js#L26) (+3)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #79/AK1 | Die Ursache ist im Issue beschrieben. | ☑ | **gilt** | kein Test | – |
-| #79/AK2 | Drei volle Läufe nacheinander (`npx playwright test`, frischer Server) sind grün. | ☑ | **gilt** | kein Test | – |
-| #79/AK3 | Welcher Test hätte ihn fangen müssen / Regressionstest: im Issue beantwortet. | ☑ | **gilt** | kein Test | – |
-
-### #80 CI: Tests und Abdeckung nur einmal je Push
-
-[Issue #80](https://github.com/ingen63/VivaPlan/issues/80) · offen · Umsetzung: siehe Kommentar im Issue
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #80/AK1 | Ein Push auf `main` startet genau einen Lauf der Rust-Tests mit Abdeckung. | ☑ | **gilt** | kein Test (Datei geprüft: `.github/workflows/test-quality.yml`) | 15.11.2026 ok (Datei) |
-| #80/AK2 | Liegt Engine oder App unter `tools/coverage-min`, schlägt der Lauf fehl (Beispiel: Schwelle vorübergehend 99). | ☑ | **gilt** | kein Test | 15.11.2026 ok (Schwelle 99: alle drei Pakete Exit 1) |
-| #80/AK3 | Doku (`docs/TESTS.md`, Kommentare in den Workflows) nennt nur noch den verbleibenden Workflow. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (Durchsicht) |
-
-### #85 Zufällige Planungen über alle Renditequellen und Entnahmestrategien, mit Verkleinerung
-
-[Issue #85](https://github.com/ingen63/VivaPlan/issues/85) · offen · Umsetzung: siehe Kommentar im Issue
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #85/AK1 | Der Generator ist eine proptest-Strategie; ein Fehlschlag wird verkleinert und als Regression gespeichert. | ☑ | **gilt** | [proptest_plans.rs](../crates/engine/tests/proptest_plans.rs) | 15.11.2026 ok (Test grün) |
-| #85/AK2 | Erzeugt werden alle Renditequellen und alle sechs Strategien sowie Planungen mit Partner. | ☑ | **gilt** | [proptest_plans.rs](../crates/engine/tests/proptest_plans.rs) | 15.11.2026 ok (Test grün) |
-| #85/AK3 | Laufzeit im Standard unter 5 s; Monte-Carlo-Fälle mit wenigen Pfaden (ca. 20); schwere Fälle nicht im Profil `mutants`. | ☐ | **gilt** | [proptest_plans.rs](../crates/engine/tests/proptest_plans.rs) | 15.11.2026 teilweise: Hauptlauf 1.8 s, Monte-Carlo-Lauf 11.9 s; nachverfolgt in #102 |
-
-### #86 Fuzz-Ziel für die ganze Rechnung
-
-[Issue #86](https://github.com/ingen63/VivaPlan/issues/86) · offen · Umsetzung: siehe Kommentar im Issue
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #86/AK1 | Neues Ziel verändert eine gültige Planung strukturiert und ruft `api::run` auf. | ☑ | **gilt** | kein Test (Fuzz-Ziel `fuzz/fuzz_targets/run_plan.rs`) | 15.11.2026 ok (clippy sauber) |
-| #86/AK2 | Ein Startkorpus liegt im Repo; der nächtliche Lauf speichert den Korpus zwischen (Cache). | ☐ | **gilt** | kein Test | 15.11.2026 teilweise: Korpus und Cache in der Datei; GitHub nicht gelaufen |
-| #86/AK3 | Ein Fund lässt den nächtlichen Lauf fehlschlagen und wird als Artefakt abgelegt (wie bisher). | ☐ | **gilt** | kein Test | 15.11.2026 teilweise: Konfiguration geprüft (Fuzz-Schritt schlägt fehl, Artefakt bei failure()); kein echter Fund erprobt |
-
-### #88 clippy im Workflow
-
-[Issue #88](https://github.com/ingen63/VivaPlan/issues/88) · offen · Umsetzung: siehe Kommentar im Issue
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #88/AK1 | `cargo clippy --workspace --all-targets -- -D warnings` läuft bei jedem Push und lässt ihn bei Warnungen fehlschlagen. | ☑ | **gilt** | kein Test (Datei geprüft: `test-quality.yml`) | 15.11.2026 ok (clippy-Job rot auf 7280069, grün auf 6bf8b21 und fb13872) |
-| #88/AK2 | Bestehende Warnungen sind behoben oder begründet erlaubt. | ☑ | **gilt** | kein Test | 15.11.2026 ok (clippy sauber) |
-
-### #89 Oberflächentests nächtlich auf GitHub
-
-[Issue #89](https://github.com/ingen63/VivaPlan/issues/89) · offen · Umsetzung: siehe Kommentar im Issue
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #89/AK1 | Ein nächtlicher Job führt `e2e/` aus (nur bei neuem Commit, wie die übrigen nächtlichen Jobs). | ☐ | **gilt** | kein Test (Datei geprüft: `test-quality.yml`) | 18.11.2026 offen: Job lief grün im [Lauf 44375155792](https://github.com/ingen63/VivaPlan/actions/runs/44375155792) (`nightly=true`), schedule-Lauf mit e2e fehlt; früher: 16.11.2026 teilweise: drei Läufe von Hand grün (43850404495, 43851543289, 43852527223, nach #111; beim Aufräumen der Runs gelöscht, Ergebnis im Issue); zweite Prüfung 16.11.2026: noch kein Nachtlauf mit e2e; 17.11.2026 offen: GitHub hat am 16.11. und 17.11. keinen Nachtlauf gestartet (letzter schedule-Lauf 15.11., vor e2e) |
-| #89/AK2 | Bei Fehlschlag sind Bericht und Traces als Artefakt abgelegt. | ☑ | **gilt** | kein Test (Datei geprüft: `test-quality.yml`) | 16.11.2026 ok: Artefakt e2e-failure mit Bericht und Traces vorhanden (Lauf 43746959803) |
-| #89/AK3 | `e2e/results.json` fliesst in die Übersichtsseite ein. | ☐ | **gilt** | [test_report.py](../tools/report/test_report.py) | 18.11.2026 offen: Übersichtsseite des Laufs zeigt «keine Daten» (Änderung 26f98d1 noch nicht gepusht); früher: 16.11.2026 teilweise: Bericht liest die Datei, Artefakt e2e-results liegt vor; die Übersicht auf GitHub holt es nur aus Nachtläufen, noch keiner mit e2e (zweite Prüfung 16.11.2026 unverändert); 17.11.2026 offen: test_report.py lokal grün (18 Tests), weiterhin kein Nachtlauf mit e2e |
+| #76/AK4 | Bestehende Planungen rechnen unverändert (Golden-Dateien ohne Änderung). | ☑ | **gilt** | kein Test | 17.12.2026 ok (Test: Golden grün; keine Zeile «Golden:» nennt #76) |
+| #76/AK5 | QUELLEN.md nennt Quelle, Abrufdatum und Lizenz der neuen Daten. | ☑ | **gilt** | kein Test (Datei geprüft: `crates/engine/data/QUELLEN.md`) | 17.12.2026 teilweise: QUELLEN.md nennt SNB, Würfel, Datei, Lizenz; Abrufdatum SARON fehlt weiterhin |
 
 ### #90 Pictet-Reihe aus App und Repository entfernen
 
@@ -733,105 +365,23 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #90/AK3 | Eine Planung mit `"strategy": {"stocks": "chPictet", …}` öffnet ohne Fehler und erhält für die Aktien «Schweiz (JST)» (`chJst`); eine Planung mit `"bonds": "chPictet"` erhält «Eidgenossenschaft 10 Jahre» (`ch`). Ein Hinweis beim Öffnen nennt die Umstellung. | ☑ | **gilt** | [engine/tests/strategy.rs:475](../crates/engine/tests/strategy.rs#L475), [ui-start.spec.js:218](../e2e/ui-start.spec.js#L218) | 15.11.2026 ok (Test grün) |
 | #90/AK4 | Eine ältere Planung mit `"series": "library:Pictet CH.csv"` öffnet ohne Fehler, erhält `chJst` + `ch` und denselben Hinweis. | ☑ | **gilt** | [engine/tests/strategy.rs:185](../crates/engine/tests/strategy.rs#L185), [ui-start.spec.js:209](../e2e/ui-start.spec.js#L209) | 15.11.2026 ok (Test grün) |
 | #90/AK5 | Die App legt `Pictet CH.csv` nicht mehr im Datenordner an. Eine dort schon vorhandene Kopie wird weder gelöscht noch verändert und nicht mehr als mitgelieferte Reihe angeboten. | ☑ | **gilt** | [engine/tests/library.rs:140](../crates/engine/tests/library.rs#L140) | 15.11.2026 ok (Test grün) |
-| #90/AK6 | Hilfe (`20-renditen.md`, `10-editor.md`, `60-referenz.md`), `README.md`, `docs/BESCHREIBUNG.md`, `crates/engine/data/QUELLEN.md` und die Spezifikation #69 sind nachgeführt. Die Erwähnung von Pictet als Quelle der Schweizer JST-Aktienreihe darf bleiben. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: «Pictet» steht noch als Stichwort und als Quellenhinweis |
-| #90/AK7 | `make test` und die Oberflächentests (`e2e/`) laufen grün; die Abdeckung von Engine und App bleibt je mindestens 80 %; die Golden-Dateien (`crates/engine/tests/golden/`) bleiben unverändert. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: alle Tests heute grün; Abdeckung am 14.11.2026 |
+| #90/AK6 | Hilfe (`20-renditen.md`, `10-editor.md`, `60-referenz.md`), `README.md`, `docs/BESCHREIBUNG.md`, `crates/engine/data/QUELLEN.md` und die Spezifikation #69 sind nachgeführt. Die Erwähnung von Pictet als Quelle der Schweizer JST-Aktienreihe darf bleiben. | ☑ | **gilt** | kein Test | 17.12.2026 überholt durch #424: Pictet wieder mitgeliefert; Hilfe, README, BESCHREIBUNG, QUELLEN nennen es; README en/fr/it ohne Pictet (Fehler) |
+| #90/AK7 | `make test` und die Oberflächentests (`e2e/`) laufen grün; die Abdeckung von Engine und App bleibt je mindestens 80 %; die Golden-Dateien (`crates/engine/tests/golden/`) bleiben unverändert. | ☑ | **gilt** | kein Test | 17.12.2026 ok (Nachtlauf auf 8e44178 grün, Abdeckung ≥ 80 % je Paket) |
 
 ### #92 Test für eigene Konfigurationen ohne feste Dateinamen
 
-[Issue #92](https://github.com/ingen63/VivaPlan/issues/92) · offen · Umsetzung: `5158ee8` (altes Repository) · Tests zum Issue ohne Kriterium: [engine/tests/legacy_import.rs:48](../crates/engine/tests/legacy_import.rs#L48), [engine/tests/legacy_import.rs:84](../crates/engine/tests/legacy_import.rs#L84)
+[Issue #92](https://github.com/ingen63/VivaPlan/issues/92) · geschlossen · Umsetzung: `5158ee8` (altes Repository) · Tests zum Issue ohne Kriterium: [engine/tests/legacy_import.rs:48](../crates/engine/tests/legacy_import.rs#L48), [engine/tests/legacy_import.rs:84](../crates/engine/tests/legacy_import.rs#L84)
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #92/AK1 | Der Test liest alle Dateien mit der Endung `.json` im Ordner `local/eigene/` statt einer festen Liste von Dateinamen. | ☑ | **gilt** | [engine/tests/legacy_import.rs:61](../crates/engine/tests/legacy_import.rs#L61) | 15.11.2026 ok (Test grün) |
 | #92/AK2 | Fehlt der Ordner oder enthält er keine `.json`-Datei, wird der Test ohne Fehler übersprungen (wie heute). | ☑ | **gilt** | [engine/tests/legacy_import.rs:61](../crates/engine/tests/legacy_import.rs#L61) | 15.11.2026 ok (Test grün) |
 | #92/AK3 | Im aktuellen Stand findet `git grep -i <Name aus #92>` keine Stelle mehr. | ☑ | **gilt**: Der gesuchte Name ist hier weggelassen, damit die Suche diese Datei nicht findet; er steht im Issue. | kein Test | 15.11.2026 ok (`git grep -i` auf den Namen findet im aktuellen Stand keine Stelle) |
-| #92/AK4 | Mit den bisherigen Dateien in `local/eigene/` prüft der Test dieselben Konfigurationen wie vorher; `make test` läuft grün. | ☐ | **gilt** | kein Test | nicht geprüft: braucht die privaten Dateien in local/eigene/ |
-
-### #94 Shiller-Originaltabelle nicht im Repository, Bedingungen von SNB und BFS in den Quellen
-
-[Issue #94](https://github.com/ingen63/VivaPlan/issues/94) · geschlossen · Umsetzung: `49bbd62` (altes Repository) · Tests zum Issue ohne Kriterium: [app/src/main.rs:1339](../crates/app/src/main.rs#L1339), [app/src/main.rs:1345](../crates/app/src/main.rs#L1345) (+6)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #94/AK1 | `git ls-files` findet `shiller-index.ods` nicht mehr; der Pfad steht in `.gitignore`; eine lokal vorhandene Datei bleibt unverändert. | ☑ | **gilt** | kein Test | 15.11.2026 ok (shiller-index.ods nicht im Index, in .gitignore) |
-| #94/AK2 | Die Tests, die aus der Tabelle nachrechnen (`crates/engine/tests/library.rs`, `crates/engine/tests/data.rs`, `crates/cli/tests/cli.rs`, `crates/app/src/main.rs`), laufen mit vorhandener Datei wie bisher. Fehlt sie, werden sie ohne Fehler übersprungen und melden das. | ☑ | **gilt** | kein Test | nicht geprüft: Test mit vorhandener Datei nicht ausgeführt |
-| #94/AK3 | Die ausgelieferten Reihen `Shiller USD.csv`, `Shiller CHF.csv` und `Shiller CHF + CH-Obligationen.csv` und die Golden-Dateien bleiben unverändert. | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Golden-Dateien grün |
-| #94/AK4 | `crates/engine/data/QUELLEN.md` sagt, dass die Shiller-Tabelle nicht mitgeliefert wird und wo man sie herunterlädt; es nennt für die SNB-Daten die Bedingungen «nicht kommerziell», «Quellenangabe» und «nicht als Grundlage für Finanztransaktionen» und für die BFS-Daten die Quellenangabe mit Autor, Titel und Link. | ☑ | **gilt** | kein Test (Datei geprüft: `crates/engine/data/QUELLEN.md`) | 15.11.2026 ok |
-| #94/AK5 | Die Hilfe (Datenquellen) nennt den Download der Shiller-Tabelle bei shillerdata.com und den Import in der App. | ☑ | **gilt** | kein Test (Datei geprüft: `crates/app/ui/hilfe/20-renditen.md`) | 15.11.2026 ok |
-| #94/AK6 | `make test` und die Oberflächentests laufen grün; die Abdeckung von Engine und App bleibt je mindestens 80 %, auch ohne die Datei (wie auf GitHub). | ☑ | **gilt** | kein Test | 15.11.2026 teilweise: Tests heute grün (mit Datei, wenn vorhanden) |
-
-### #97 Abnahmeliste: Abnahmekriterien aller umgesetzten Issues auf den aktuellen Stand prüfen
-
-[Issue #97](https://github.com/ingen63/VivaPlan/issues/97) · offen · Umsetzung: siehe Kommentar im Issue
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #97/AK1 | Die Liste liegt als Datei im Repository (`docs/ABNAHME.md`) und nennt je Issue Nummer, ID, Titel, Status (offen/geschlossen) und, sofern bekannt, den Commit der Umsetzung. | ☑ | **gilt** | kein Test (Datei `docs/ABNAHME.md`) | 15.11.2026 ok |
-| #97/AK2 | Je Abnahmekriterium stehen Kennung (`#Nr/AKn`), Text wie im Issue, Häkchenstand im Issue und eine Einschätzung: «gilt», «überholt durch <Issue>» mit kurzer Begründung, oder «unklar». | ☑ | **gilt** | kein Test (Datei `docs/ABNAHME.md`) | 15.11.2026 ok |
-| #97/AK3 | Je Kriterium ist der belegende Test genannt, sofern einer mit der Kennung existiert (Rust oder `e2e/`), sonst «kein Test». | ☑ | **gilt** | kein Test (Datei `docs/ABNAHME.md`) | 15.11.2026 ok |
-| #97/AK4 | Je Kriterium gibt es eine Spalte «Geprüft» (Datum, Ergebnis), die Claude bei einer Einzelprüfung auf Anweisung nachführt. Auf Anweisung hakt Claude dabei auch die erfüllten Kriterien im Issue ab und schliesst das Issue, wenn alle erfüllt sind (geändert per Kommentar am 15.11.2026). | ☑ | **gilt** | kein Test | 15.11.2026 ok (nach geänderter Fassung) |
-| #97/AK5 | Überholte Kriterien werden in den Issues nicht geändert; die Liste schlägt vor, was zu tun ist (Kommentar im Issue oder neues Issue). | ☑ | **gilt** | kein Test (Datei `docs/ABNAHME.md`) | 15.11.2026 ok |
-| #97/AK6 | Die Auswahl der Issues ist reproduzierbar beschrieben (Abfrage mit `gh`), damit die Liste später nachgeführt werden kann. | ☑ | **gilt** | kein Test (Datei `docs/ABNAHME.md`) | 15.11.2026 ok |
-
-### #116 Mutationslauf bringt den Mac zum Absturz (endlose Schleife füllt den Speicher)
-
-[Issue #116](https://github.com/ingen63/VivaPlan/issues/116) · geschlossen · Umsetzung: 51395f5
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #116/AK1 | Speichergrenze 1,5 GB in allen Testprogrammen von Engine, App und Kommandozeile. | ☑ | **gilt** | kein Test (Durchsicht der `#[global_allocator]`-Stellen) | 16.11.2026 ok |
-| #116/AK2 | Grenze getestet: über der Grenze Fehler, normal gelingt, Zähler stimmt. | ☑ | **gilt** | [test_alloc.rs](../crates/engine/src/test_alloc.rs) «issue_116_ak2_allocations_above_the_limit_…», «issue_116_ak2_reserve_refuses_…» | 16.11.2026 ok |
-| #116/AK3 | Schleife in `Parametric::path` prüft den Fortschritt; Mutanten an 288 und 299 enden sofort. | ☑ | **gilt** | kein Test (Mutanten von Hand eingesetzt) | 16.11.2026 ok (beide Mutanten: Fehler nach höchstens 5 s, kein Speicherwachstum) |
-| #116/AK4 | Profil `mutants`: 4 Tests je Job, Mindestzeit 60 s. | ☑ | **gilt** | kein Test (Durchsicht der Konfiguration) | 16.11.2026 ok |
-| #116/AK5 | Mutanten von `montecarlo.rs` laufen ohne Speicherwachstum durch. | ☑ | **gilt** | kein Test (Lauf mit `cargo mutants -f …`) | 16.11.2026 ok (im Issue abgehakt, nicht wiederholt) |
-| #116/AK6 | `docs/TESTS.md` beschreibt Grenze und Einstellungen. | ☑ | **gilt** | kein Test (Durchsicht) | 16.11.2026 ok |
-
-### #119 Name eines Ergebnisses mit Abkürzung von Renditequelle und Strategie
-
-[Issue #119](https://github.com/ingen63/VivaPlan/issues/119) · geschlossen · Umsetzung: a48c37e, 7628f6f (Nacharbeit AK4)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #119/AK1 | Name «Planung · Quelle · Strategie · Datum, Zeit», Zahl der Läufe in der Zeile darunter. | ☑ | **gilt** | [ui-vergleich.spec.js](../e2e/ui-vergleich.spec.js) «#119/AK1, AK2, AK3: …» | 16.11.2026 ok |
-| #119/AK2 | Abkürzungen der Renditequelle, bei Szenarien «Szenarien». | ☑ | **gilt** | [ui-vergleich.spec.js](../e2e/ui-vergleich.spec.js) «#119/AK1, AK2, AK3: …» | 16.11.2026 ok |
-| #119/AK3 | Abkürzungen der Strategie. | ☑ | **gilt** | [ui-vergleich.spec.js](../e2e/ui-vergleich.spec.js) «#119/AK1, AK2, AK3: …», «#119/AK4: …» | 16.11.2026 ok |
-| #119/AK4 | Abkürzungen an einer Stelle, zusammen mit `SOURCES` bzw. `STRATS`; Test auf Vollständigkeit. | ☑ | **gilt** | [ui-vergleich.spec.js](../e2e/ui-vergleich.spec.js) «#119/AK4: …» | 16.11.2026 ok (nach Nacharbeit 7628f6f; vorher teilweise: bei `sourceName` statt bei `SOURCES`/`STRATS`) |
-| #119/AK5 | Gespeicherte Ergebnisse behalten ihren Namen. | ☑ | **gilt** | [ui-vergleich.spec.js](../e2e/ui-vergleich.spec.js) «#119/AK5: …» | 16.11.2026 ok |
-| #119/AK6 | Hilfe nennt Aufbau und Abkürzungen. | ☑ | **gilt** | kein Test (Hilfe durchgesehen) | 16.11.2026 ok |
-
-### #132 Monte Carlo parametrisch rechnet schneller
-
-[Issue #132](https://github.com/ingen63/VivaPlan/issues/132) · offen (`implemented`) · Umsetzung: 2f0d36a
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #132/AK1 | Referenzlauf: Musterplanung, Quelle «Monte Carlo parametrisch», 50'000 Pfade, Release-Build, Apple M1 Pro. Die Rechenzeit ist höchstens … | ☑ | **gilt** (Anforderung am 18.11.2026 von GPU auf Tempo umformuliert, Kommentar im Issue) | kein Test (Messung alt gegen neu, `batch::run_paths`) | 18.11.2026 ok (unter Last 2'954–2'997 gegen 1'445–1'511 ms, Verhältnis 0,50; ohne Last 0,46) |
-| #132/AK2 | Die Ergebnisse sind auf macOS, Windows und Linux gleich: Die Golden-Tests laufen auf allen drei Plattformen mit der heutigen Toleranz … | ☐ | **gilt** | [golden.rs](../crates/engine/tests/golden.rs) | 18.11.2026 nicht geprüft: nur macOS; Linux (Push) und Windows (`tests-os`) erst nach dem Push |
-| #132/AK3 | Gleiche Einstellungen und gleicher Zufallsstartwert ergeben weiterhin dieselben Ergebnisse, und die Detailansicht eines Perzentils zeigt … | ☑ | **gilt** | [rerun_paths.rs](../crates/engine/tests/rerun_paths.rs) «issue_132_ak3_…» | 18.11.2026 ok |
-| #132/AK4 | Die Verteilung der Renditen bleibt die des Modells (Mittelwert, Streuung, Fettschwänze `df`, Sprünge `jumpLambda`, `jumpMu`, `jumpSigma`); … | ☑ | **gilt** | [montecarlo.rs](../crates/engine/src/montecarlo.rs) «issue_132_ak4_…» (3 Tests) | 18.11.2026 ok |
-| #132/AK5 | Die übrigen Quellen (fix, historisch, alle Startzeitpunkte, Monte Carlo historisch) werden nicht langsamer (Messung im Issue). | ☑ | **gilt** | kein Test (Messung alt gegen neu) | 18.11.2026 ok (Ergebnisse bitgleich; Bootstrap +1 % im Rauschen) |
-| #132/AK6 | Die Golden-Dateien (`crates/engine/tests/golden/`) ändern sich nicht, oder die Änderung wird im Issue begründet. | ☑ | **gilt** | [golden.rs](../crates/engine/tests/golden.rs) | 18.11.2026 ok (nur `08-parametrisch.json`, begründet im Issue) |
-| #132/AK7 | Ändern sich die Zufallspfade, zeigt die App beim Öffnen einer älteren Planung mit «Monte Carlo parametrisch» einen Hinweis, dass sich das … | ☑ | **gilt** | [parametric_fit.rs](../crates/engine/tests/parametric_fit.rs) «issue_132_ak7_…», [ui-abnahme.spec.js](../e2e/ui-abnahme.spec.js) «AK7: …» | 18.11.2026 ok |
-| #132/AK8 | Keine Netzwerkzugriffe und keine Abhängigkeit von Grafiktreibern; `docs/ENTWICKLUNG.md` (Abschnitt Monte Carlo) beschreibt das Verfahren. | ☑ | **gilt** | kein Test (Durchsicht `Cargo.toml`, `docs/ENTWICKLUNG.md`) | 18.11.2026 ok |
-
-### #188 Release Notes in vier Sprachen
-
-[Issue #188](https://github.com/ingen63/VivaPlan/issues/188) · offen (`implemented`) · Umsetzung: c17f7ff, 5ebe461 (Titel)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #188/AK1 | Neben `CHANGELOG.md` gibt es `CHANGELOG.en.md`, `CHANGELOG.fr.md` und `CHANGELOG.it.md`, jede mit einem Eintrag für jede Version ab … | ☑ | **gilt** | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak1_…» (2 Tests) | 21.11.2026 ok |
-| #188/AK2 | Jeder Eintrag in jeder Sprache trennt die Abschnitte «Neu/Geändert/Behoben», «Kann Ergebnisse ändern» und «Tests und Entwicklung». … | ☑ | **gilt** (Reihenfolge: «Kann Ergebnisse ändern» zuerst) | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak2_…» (5 Tests) | 21.11.2026 ok |
-| #188/AK3 | Eine Prüfung meldet einen Fehler, wenn sich eine Übersetzung von der deutschen Fassung unterscheidet: in den Versionsüberschriften, … | ☑ | **gilt** | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak3_…» (9 Tests) | 21.11.2026 ok (Beispiel #185 in fr) |
-| #188/AK4 | Die Prüfung meldet in den Übersetzungen verbotene Varianten aus `docs/GLOSSAR.md`. Beispiel: «Liquidità» in `CHANGELOG.it.md` … | ☑ | **gilt** | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak4_…» (3 Tests) | 21.11.2026 ok |
-| #188/AK5 | Die Prüfung läuft in `make test-quiet` und im GitHub-Lauf (Job `english` oder ein eigener Job). | ☑ | **gilt** | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak5_…» | 21.11.2026 ok: `make test-quiet` lokal, Lauf [44922524561](https://github.com/ingen63/VivaPlan/actions/runs/44922524561) |
-| #188/AK6 | Ein Skript in `tools/` erzeugt aus den vier Dateien den Text für den Release einer Version: Englisch zuerst und offen; … | ☑ | **gilt** | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak6_…» (6 Tests) | 21.11.2026 ok (Entwurf v1.0.0-beta.2 trägt den Text) |
-| #188/AK7 | `pakete.yml` setzt diesen Text als Beschreibung des Release-Entwurfs. Der Paketbau bricht ab, wenn die Version des Tags in einer der … | ☐ | **gilt** (dazu der Titel, Kommentar im Issue) | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak7_…» | 21.11.2026 nicht geprüft: nur lokal nachgestellt; auf GitHub erst beim nächsten Tag |
-| #188/AK8 | `docs/ENTWICKLUNG.md` beschreibt den Ablauf pro Release: deutschen Eintrag schreiben, übersetzen, prüfen, taggen. | ☑ | **gilt** | [test_changelog.py](../tools/test_changelog.py) «issue_188_ak8_…» | 21.11.2026 ok |
+| #92/AK4 | Mit den bisherigen Dateien in `local/eigene/` prüft der Test dieselben Konfigurationen wie vorher; `make test` läuft grün. | ☐ | **gilt** | kein Test | 17.12.2026 überholt laut Kommentar im Issue («AK4 obsolet»); `local/eigene/` fehlt, Test überspringt |
 
 ### #208 Agent Skill «VivaPlan» mitliefern
 
-[Issue #208](https://github.com/ingen63/VivaPlan/issues/208) · offen (`implemented`) · Umsetzung: e6e2757
+[Issue #208](https://github.com/ingen63/VivaPlan/issues/208) · geschlossen · Umsetzung: e6e2757
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -839,11 +389,11 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #208/AK2 | Die Skill sagt, dass abgefragte Daten an den Anbieter der KI gehen. | ☑ | **gilt** | [skill.rs](../crates/cli/tests/skill.rs) `issue_208_ak1_ak2_format_and_contents` | 24.11.2026 ok (Regel 1: Hinweis vor dem ersten Lesen) |
 | #208/AK3 | Ein automatischer Test prüft, dass alle in der Skill genannten Befehle und Optionen in `vivaplan --help` vorkommen. | ☑ | **gilt** | [skill.rs](../crates/cli/tests/skill.rs) `issue_208_ak3_…` (3 Tests) | 24.11.2026 ok (`--help` neu als Option auf der Standardausgabe; Gegenprobe mit unbekanntem Befehl) |
 | #208/AK4 | Die Skill liegt dem Paket bei. Die Hilfe sagt, wo sie liegt und wie man sie in Claude Code oder Claude Desktop (Bereich «Code») einrichtet. | ☑ | **gilt** | kein Test (lokaler Paketbau, Durchsicht) | 24.11.2026 ok (macOS `Contents/Resources/vivaplan-skill/SKILL.md`; Hilfe §ref-skill de, en, fr, it); Windows- und Linux-Pfad nach Tauri-Regel, nicht gebaut |
-| #208/AK5 | Von Hand nach der Prüfliste in `docs/QA.md`: Eingerichtet beantwortet Claude an der Beispielplanung «Reicht mein Vermögen bis 95?» mit einem Aufruf von `vivaplan run`. | ☐ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: Agent Skill mit Claude» | offen (Prüfung von Hand) |
+| #208/AK5 | Von Hand nach der Prüfliste in `docs/QA.md`: Eingerichtet beantwortet Claude an der Beispielplanung «Reicht mein Vermögen bis 95?» mit einem Aufruf von `vivaplan run`. | ☑ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: Agent Skill mit Claude» | 17.12.2026 nicht geprüft: von Hand (Skill in Claude Code ohne KI-Server); im Issue ☑ ohne festgehaltenes Ergebnis |
 
 ### #210 MCP-Server vivaplan mcp: Grundgerüst, nur lesend
 
-[Issue #210](https://github.com/ingen63/VivaPlan/issues/210) · offen (`implemented`) · Umsetzung: 0fcba57 · Kriterien AK2, AK3, AK5, AK6 zu Arbeitsbeginn umformuliert (Kommentar im Issue)
+[Issue #210](https://github.com/ingen63/VivaPlan/issues/210) · geschlossen · Umsetzung: 0fcba57 · Kriterien AK2, AK3, AK5, AK6 zu Arbeitsbeginn umformuliert (Kommentar im Issue)
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -854,15 +404,15 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #210/AK5 | Kein Werkzeugergebnis überschreitet 20'000 Zeichen (gekürzt mit Hinweis); Namen und Bezeichnungen sind ersetzt (ausser `--names`), Antworten nennen nur Dateinamen. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_210_ak5_…` (2); Unit-Tests `issue_210_ak5_…` (4) | 24.11.2026 ok |
 | #210/AK6 | Jede Ergebnisantwort trägt den Haftungsausschluss. Der Datenschutzhinweis beim ersten Öffnen spricht von «Ihrer KI und deren Anbieter», nicht von einem bestimmten Anbieter. | ☑ | **gilt** | [mcp.rs](../crates/cli/tests/mcp.rs) `issue_210_ak6_privacy_note_and_disclaimer`; Unit-Test `issue_210_ak5_ak6_tool_results` | 24.11.2026 ok (Server englisch: «your AI … its provider») |
 | #210/AK7 | Die Kommandozeile hat keine Netzwerkabhängigkeit (Prüfung im Workflow). | ☑ | **gilt** | Job `network-free` (`tools/check-network-free.sh`); Unit-Test `issue_210_ak7_no_network_in_the_server` | 24.11.2026 ok (lokal ohne Treffer) |
-| #210/AK8 | Der Server läuft auch mit einem MCP-Programm, das nicht von Anthropic ist; geprüft von Hand mit LM Studio, Prüfliste in `docs/QA.md`. | ☐ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: MCP-Server mit LM Studio» | offen (Prüfung von Hand; am 01.12.2026 auf später verschoben, Entscheid des Menschen) |
+| #210/AK8 | Der Server läuft auch mit einem MCP-Programm, das nicht von Anthropic ist; geprüft von Hand mit LM Studio, Prüfliste in `docs/QA.md`. | ☑ | **gilt** | Prüfliste [QA.md](QA.md) «Prüfung von Hand: MCP-Server mit LM Studio» | 17.12.2026 nicht geprüft: von Hand (LM Studio); im Issue ☑ ohne festgehaltenes Ergebnis |
 
 ### #213 Einrichtung für mehrere KIs: Ein-Klick-Paket und Hilfe «Mit KI verbinden»
 
-[Issue #213](https://github.com/ingen63/VivaPlan/issues/213) · offen (`implemented`) · Umsetzung: 0abd169, 4f12fa6, ae6de51 · Entscheide und Unsicherheiten des Manifests im Kommentar des Issues
+[Issue #213](https://github.com/ingen63/VivaPlan/issues/213) · geschlossen · Umsetzung: 0abd169, 4f12fa6, ae6de51 · Entscheide und Unsicherheiten des Manifests im Kommentar des Issues
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #213/AK1 | Jede Version enthält für macOS ein `.mcpb`-Paket. Es lässt sich in Claude Desktop per Doppelklick installieren und startet `vivaplan mcp`. | ☐ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `issue_213_ak1_…` (4 Tests); Schritt «Ein-Klick-Paket für Claude Desktop» in `pakete.yml`; Prüfliste [QA.md](QA.md) «Prüfung von Hand: Mit KI verbinden» | 27.11.2026 teilweise (Manifest, Auspacken, Start von `vivaplan mcp`, Werkzeugliste; Lauf in GitHub Actions belegt: Beta 6, Lauf 45845798037, `mcpb.py check` «in order», `.mcpb` im Release); 28.11.2026: `.mcpb` auch im Release v1.0.0-beta.3; offen: Doppelklick in Claude Desktop (Prüfung von Hand) |
+| #213/AK1 | Jede Version enthält für macOS ein `.mcpb`-Paket. Es lässt sich in Claude Desktop per Doppelklick installieren und startet `vivaplan mcp`. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `issue_213_ak1_…` (4 Tests); Schritt «Ein-Klick-Paket für Claude Desktop» in `pakete.yml`; Prüfliste [QA.md](QA.md) «Prüfung von Hand: Mit KI verbinden» | 17.12.2026 teilweise: Paketbau, Manifest, Start belegt (27./28.11.); Installation in Claude Desktop von Hand nicht festgehalten |
 | #213/AK2 | «Hilfe → Mit KI verbinden» zeigt Anleitungen für Claude Desktop, Claude Code, die ChatGPT-Desktop-App und LM Studio, jeweils mit Programmpfad und Einrichtungszeile zum Kopieren. | ☑ | **gilt** (Programmpfad = Pfad von `vivaplan` aus der laufenden App, dazu Ort der Konfiguration je Programm) | `main.rs` `issue_213_ak2_…` (2), `dispatch.rs` `issue_213_ak2_…`, [ui-ki.spec.js](../e2e/ui-ki.spec.js) `AK2` (5 Tests), [ui-textfit.spec.js](../e2e/ui-textfit.spec.js) «dialogs» | 24.11.2026 ok (Kopieren, Pfad mit Leerzeichen, vier Sprachen; Einfügen in den echten Programmen nicht geprüft) |
 | #213/AK3 | Das Hilfekapitel zum Datenschutz erklärt den Unterschied: Mit einer Cloud-KI gehen Daten an deren Anbieter, mit einem lokalen Modell bleiben sie auf dem Rechner. | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) `AK3`, `Help.check()` | 24.11.2026 ok (de, en, fr, it) |
 | #213/AK4 | Die App richtet nichts selbst ein und greift nicht aufs Netzwerk zu. | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) `AK2` (nur `app_info`, keine Anfrage nach aussen), `tools/check-network-free.sh` | 24.11.2026 ok (keine neue Abhängigkeit) |
@@ -871,7 +421,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 ### #269 MCP-Server: neue Planung leer beginnen und fehlende Angaben erfragen
 
-[Issue #269](https://github.com/ingen63/VivaPlan/issues/269) · offen (`implemented`) · Umsetzung: 33864ab
+[Issue #269](https://github.com/ingen63/VivaPlan/issues/269) · geschlossen · Umsetzung: 33864ab
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -880,7 +430,7 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #269/AK3 | Anweisungen des Servers und Beschreibung von `plan_open`: mit `new: true` beginnen, Fehlendes erfragen, nichts erfinden, Beispielplan nur zum Vorführen. | ☑ | **gilt** | `mcp::tests::issue_269_ak3_…`, Werkzeugliste [mcp-tools.json](../crates/cli/tests/mcp-tools.json) | 25.11.2026 ok (Test) |
 | #269/AK4 | `plan_save` speichert eine neue Planung als neue Datei in einem freigegebenen Ordner. | ☑ | **gilt** (relativer Pfad im ersten freigegebenen Ordner; ohne `--allow-dir` Fehler mit Hinweis) | `mcp::edit::tests::issue_269_ak4_…`, MCP `issue_269_ak2_ak4_new_plan_over_stdio` | 25.11.2026 ok (Tests) |
 | #269/AK5 | `vivaplan-skill/SKILL.md`, Hilfe und `docs/BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** (dazu [QA.md](QA.md) «Neue Planung über die KI») | `make i18n-check`, Durchsicht 4 Sprachen | 25.11.2026 ok (Durchsicht) |
-| #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | offen: nur von Hand in Claude Desktop |
+| #269/AK6 | Von Hand: In Claude Desktop führt «Rechne meine Pension mit VivaPlan» zu einer leeren Planung und Rückfragen. | ☐ | **gilt** | [QA.md](QA.md) «Neue Planung über die KI (#269)» | 17.12.2026 nicht geprüft: von Hand in Claude Desktop («Rechne meine Pension mit VivaPlan» → `plan_open` mit `new: true`) |
 
 ### #327 Hinweise für die KI
 
@@ -888,11 +438,11 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
-| #327/AK1 | `describe`-Abschnitte `rules`, `assets`, `recipes` (eigene Regel, Regionen als Simplex, `cma` mit `holdout`); jedes Rezept besteht `evaluate`. | ☐ | **gilt** | [describe.rs](../crates/engine/tests/describe.rs) `issue_327_ak1_…` (5) | 12.12.2026 teilweise: `rules` und drei Rezepte ok (Tests); `assets` und «Regionen als Simplex» warten auf #324/#325 |
+| #327/AK1 | `describe`-Abschnitte `rules`, `assets`, `recipes` (eigene Regel, Regionen als Simplex, `cma` mit `holdout`); jedes Rezept besteht `evaluate`. | ☐ | **gilt** | [describe.rs](../crates/engine/tests/describe.rs) `issue_327_ak1_…` (5) | 17.12.2026 teilweise: `rules` und drei Rezepte ok (Test); `assets` und Rezept «Regionen» warten auf #324/#325 |
 | #327/AK2 | Jeder Abschnitt unter 20 000 Zeichen; Übersicht nennt jeden Abschnitt mit einem Satz zum Zweck. | ☑ | **gilt** | `issue_219_ak4_json_under_20000_characters`, `issue_327_ak2_overview_names_every_section_with_its_purpose` | 12.12.2026 ok (Tests; ganzer Katalog 19 762 Zeichen) |
 | #327/AK3 | `next` in `evaluate`: Gitter zu gross → `pattern`/`cma`; > 4 stetige Dimensionen mit `pattern` → `cma`; eigene Regel oder > 4 Dimensionen ohne `holdout` → Überanpassung. | ☑ | **gilt** | `experiment::next::tests::issue_327_ak3_…` (3), [experiment_search.rs](../crates/engine/tests/experiment_search.rs) `issue_327_ak3_answer_carries_next` | 12.12.2026 ok (Tests) |
-| #327/AK4 | `limits` nennt Überanpassung und Grenzen der parametrischen Regionen. | ☐ | **gilt** | `issue_327_ak4_limits_name_overfitting` | 12.12.2026 teilweise: Überanpassung ok (Test); Regionen warten auf #325 |
-| #327/AK5 | Anweisungen des MCP-Servers nennen eigene Regeln und Regionen, verweisen auf `describe rules`, `assets`, `recipes`. | ☐ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_327_ak5_…` | 12.12.2026 teilweise: eigene Regeln, `rules`, `recipes` ok (Test); Regionen und `assets` warten auf #324/#325 |
+| #327/AK4 | `limits` nennt Überanpassung und Grenzen der parametrischen Regionen. | ☐ | **gilt** | `issue_327_ak4_limits_name_overfitting` | 17.12.2026 teilweise: Überanpassung ok (Test); Grenzen der Regionen warten auf #325 |
+| #327/AK5 | Anweisungen des MCP-Servers nennen eigene Regeln und Regionen, verweisen auf `describe rules`, `assets`, `recipes`. | ☐ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_327_ak5_…` | 17.12.2026 teilweise: eigene Regel, `rules`, `recipes`, `holdout` ok (Test); Regionen und `assets` warten auf #324/#325 |
 
 ### #328 App und Hilfe
 
@@ -901,10 +451,10 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #328/AK1 | Strategie «Eigene Regel»: Editor zeigt den Baum als Formel und die Parameter als Tabelle, nur lesend. | ☑ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK1», [labels.rs](../crates/engine/tests/labels.rs) `issue_328_ak4_parameters_of_the_own_rule_have_a_label` | 12.12.2026 ok (e2e, Test); Variablen mit Namen der Hilfe (`planned`) |
-| #328/AK2 | Anlage «Regionen»: Editor zeigt die Gewichte, Grafik der Aktien je Region, Spalte je Region in den Jahreswerten. | ☐ | **gilt** | – | nicht geprüft: wartet auf #324/#325 (Haltepunkt) |
-| #328/AK3 | Ereignisse der eigenen Regel (ungültiger Wert, alle Gewichte 0) erscheinen mit Monat in den Ereignissen. | ☐ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK3» | 12.12.2026 teilweise: ungültiger Wert ok (e2e); «alle Gewichte 0» wartet auf #324/#325 |
+| #328/AK2 | Anlage «Regionen»: Editor zeigt die Gewichte, Grafik der Aktien je Region, Spalte je Region in den Jahreswerten. | ☐ | **gilt** | – | 17.12.2026 nicht geprüft: wartet auf #324/#325 |
+| #328/AK3 | Ereignisse der eigenen Regel (ungültiger Wert, alle Gewichte 0) erscheinen mit Monat in den Ereignissen. | ☐ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK3» | 17.12.2026 teilweise: ungültiger Wert ok (e2e); «alle Gewichte 0» wartet auf #324/#325 |
 | #328/AK4 | `plan_apply` einer Variante aus `cma` übernimmt alle Parameter; die App zeigt den geänderten Plan. | ☑ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_328_ak4_plan_apply_takes_over_every_parameter_of_a_cma_variant`, e2e «AK1» | 12.12.2026 ok (Test; App zeigt den Plan nach dem Öffnen der gespeicherten Datei) |
-| #328/AK5 | Hilfe zu «Eigene Regel», «Regionen» und «Optimieren mit KI»; BESCHREIBUNG, Spezifikation, `de.json`; e2e je AK1–AK3. | ☐ | **gilt** | e2e «AK1», «AK3»; `make ui-texts` | 12.12.2026 teilweise: Hilfe «Eigene Regel», «Optimieren mit KI» (4 Sprachen), Doku ok (Durchsicht); «Regionen» und e2e AK2 warten auf #324/#325 |
+| #328/AK5 | Hilfe zu «Eigene Regel», «Regionen» und «Optimieren mit KI»; BESCHREIBUNG, Spezifikation, `de.json`; e2e je AK1–AK3. | ☐ | **gilt** | e2e «AK1», «AK3»; `make ui-texts` | 17.12.2026 teilweise: Hilfe «Eigene Regel», «Optimieren mit KI» ok; Regionen warten auf #324/#325 |
 
 ### #458 Signierung der Pakete für 1.0
 
@@ -916,3 +466,19 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #458/AK2 | Bei «unsigniert»: vier README nennen Warnung und Weg zum Öffnen je System. | ☑ | **gilt** | README «Installation» | 17.12.2026 ok (Durchsicht, seit 0.8.0) |
 | #458/AK3 | Bei «unsigniert»: Changelog 1.0.0 nennt es, vier Sprachen. | ☐ | **gilt** | – | 17.12.2026 offen: Eintrag 1.0.0 folgt mit #459 |
 | #458/AK4 | Bei «signieren»: eigenes Issue. | ☑ | **entfällt** | – | 17.12.2026 entfällt (unsigniert; später #464) |
+
+### #467 Abnahme vor 1.0: Hilfe, README und Oberfläche nach #341, #52, #54, #424 nachführen
+
+[Issue #467](https://github.com/ingen63/VivaPlan/issues/467) · offen (AK9 von Hand) · umgesetzt in d66e06a
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #467/AK1 | Hilfe `10-editor.md:65/67` und `50-ergebnisse.md:167` nennen das Referenzalter (4 Sprachen); übrige Treffer begründet. | ☑ | **gilt** | Durchsicht Hilfe | 17.12.2026 ok (Durchsicht, Treffer im Issue begründet) |
+| #467/AK2 | `50-ergebnisse.md:148`: 3a sichtbar mit Guthaben; Beispiel der Reserve nur ab Pensionierung (4 Sprachen). | ☑ | **gilt** | Durchsicht Hilfe | 17.12.2026 ok (Durchsicht) |
+| #467/AK3 | Editor und Rechnung zeigen dieselben 3a-Monate (AHV aufgeschoben/vorgezogen, beide Personen, Erwerbseinkommen). | ☑ | **gilt** | e2e `ui-3a-ende.spec.js` AK3 (4 Tests) | 17.12.2026 ok (e2e) |
+| #467/AK4 | Texte der 3a nennen das Referenzalter in 4 Sprachen; Test ohne «AHV/AVS», auch Feldfehler. | ☑ | **gilt** | e2e `ui-3a-ende.spec.js` AK4, `make ui-texts` | 17.12.2026 ok (e2e, Prüfskript) |
+| #467/AK5 | Parameterkarte und Tooltip im Vergleich zeigen je Strategie die Parameter der Rechnung («Eigene Regel»: 3 Monate fest). | ☑ | **gilt** | e2e `ui-vergleich.spec.js` (#467) AK5 | 17.12.2026 ok (e2e) |
+| #467/AK6 | Vier READMEs: CHF ab 1922, USD ab 1872, Pictet bei den Quellen. | ☑ | **gilt** | – | 17.12.2026 ok (Durchsicht) |
+| #467/AK7 | SARON-Datum in `QUELLEN.md`, `#Nr/AKn` in `funktion.md`, Kommentar in `mutation-full.yml`. | ☑ | **gilt** | – | 17.12.2026 ok (Durchsicht) |
+| #467/AK8 | `BESCHREIBUNG.md` und Spezifikation nachgeführt oder geprüft; Golden-Dateien unverändert. | ☑ | **gilt** | `git diff` Golden leer | 17.12.2026 ok (geprüft, keine Änderung nötig) |
+| #467/AK9 | (Mensch) Zeilen zu #11, #42, #50, #52, #54, #69, #76, #90 erneut prüfen. | ☐ | **gilt** | – | offen: von Hand |
