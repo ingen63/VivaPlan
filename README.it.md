@@ -17,7 +17,7 @@
   <img src="docs/bilder/uebersicht-it.png" alt="VivaPlan: la pianificazione di Marco e Anna Rossi dei video con linea del tempo, dati e anteprima in tempo reale dell’andamento della sostanza" width="900">
 </p>
 
-https://github.com/user-attachments/assets/7bc21ce2-7876-4bde-9d43-688052311117
+https://github.com/user-attachments/assets/777948cb-fe9e-49bb-b20b-0621829cbed1
 
 <p align="center">
   ▶ <a href="https://archive.org/details/vivaplan-video-it/vivaplan-2min.mp4">VivaPlan in 2 minuti</a> ·

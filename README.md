@@ -17,7 +17,7 @@
   <img src="docs/bilder/uebersicht.png" alt="VivaPlan: Planung von Hans und Anna Meier aus den Videos mit Zeitleiste, Eingaben und Live-Vorschau des Vermögensverlaufs" width="900">
 </p>
 
-https://github.com/user-attachments/assets/2c82aa40-fb88-48e6-bda7-b20691c1ed8f
+https://github.com/user-attachments/assets/35609199-90c2-46b2-a8ea-29bfb481c637
 
 <p align="center">
   ▶ <a href="https://archive.org/details/vivaplan-video-de/vivaplan-2min.mp4">VivaPlan in 2 Minuten</a> ·

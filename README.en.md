@@ -17,7 +17,7 @@
   <img src="docs/bilder/uebersicht-en.png" alt="VivaPlan: the plan of Hans and Anna Meier from the videos with timeline, inputs and live preview of the wealth over time" width="900">
 </p>
 
-https://github.com/user-attachments/assets/125c07b8-5576-4c6a-bdcc-fdd3d03f1bf4
+https://github.com/user-attachments/assets/c8341d48-d5bf-45c3-ab83-f62d7224ca52
 
 <p align="center">
   ▶ <a href="https://archive.org/details/vivaplan-video-en/vivaplan-2min.mp4">VivaPlan in 2 minutes</a> ·
