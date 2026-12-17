@@ -22,15 +22,19 @@ function stratParams(plan) {
   const share = (label = tr("sweep.stockShare")) => [label, serTxt(ws.stockShare, pc)];
   const limit = v => v ? pc(v) : tr("results.none");
   const g = w.guardrails || {};
-  const guard = () => [[tr("guardrails.startRate"), pc(g.initialRate)], [tr("stratParams.upper"), pc(g.upper)], [tr("stratParams.lower"), pc(g.lower)], [tr("guardrails.adjust"), pc(g.adjust)], [tr("limits.lower"), limit(w.floor)], [tr("limits.upper"), limit(w.ceiling)]];
+  const guard = () => [[tr("guardrails.startRate"), pc(g.initialRate)], [tr("stratParams.upper"), pc(g.upper)], [tr("stratParams.lower"), pc(g.lower)], [tr("guardrails.adjust"), pc(g.adjust)], ...limits()];
+  const limits = () => [[tr("limits.lower"), limit(w.floor)], [tr("limits.upper"), limit(w.ceiling)]];
   switch (w.strategy) {
     case "three_buckets": { const b = w.buckets || {};
       return [[tr("withdrawal.bucket1"), yrs(b.cashYears)], [tr("withdrawal.bucket2"), yrs(b.bondYears)], [tr("withdrawal.sellRule"), pc(b.refillThreshold ?? 0)], ...(ws.stockShare != null ? [share(tr("stratParams.stockShareRest"))] : []),
         ...(bucketsGuardrails(w) ? guard() : [])]; }
     case "guardrails": return [...guard(), share()];
-    case "fixed_rate": return [[tr("withdrawal.rate"), pc((w.fixedRate || {}).rate)], share()];
-    case "vpw": { const v = w.vpw || {}; return [[tr("withdrawal.untilAge"), `${v.horizonAge} ${tr("unit.yearsShort")}`], [tr("withdrawal.realReturn"), pc(v.realReturn)], share()]; }
-    case "endowment": { const e = w.endowment || {}; return [[tr("withdrawal.targetRate"), pc(e.rate)], [tr("withdrawal.weight"), pc(e.smoothing)], share()]; }
+    case "fixed_rate": return [[tr("withdrawal.rate"), pc((w.fixedRate || {}).rate)], ...limits(), share()];
+    case "vpw": { const v = w.vpw || {}; return [[tr("withdrawal.untilAge"), `${v.horizonAge} ${tr("unit.yearsShort")}`], [tr("withdrawal.realReturn"), pc(v.realReturn)], ...limits(), share()]; }
+    case "endowment": { const e = w.endowment || {}; return [[tr("withdrawal.targetRate"), pc(e.rate)], [tr("withdrawal.weight"), pc(e.smoothing)], ...limits(), share()]; }
+    // #467: the own rule uses the limits and, as every strategy but «Standard», the fixed cash reserve
+    // (`FIXED_RESERVE_MONTHS`), not the reserve of the plan.
+    case "custom": return [...limits(), share(), [tr("withdrawal.reserve"), tr("params.monthsFixed", { x: FIXED_RESERVE_MONTHS })]];
     default: return [share(), [tr("withdrawal.reserve"), serTxt(ws.reserveMonths, v => tr("params.months", { x: v }))]];
   }
 }

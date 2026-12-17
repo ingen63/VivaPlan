@@ -92,12 +92,13 @@ Object.assign(ACTIONS, {
   },
   "p3a-add": d => { state.pillar3a.push(newAccount(d.person)); markDirty(); renderSection(); },
   "p3a-payout-add": d => {
-    // #55: one year after the last row (without a row: earliest allowed month), at most at the AHV payout; amount
-    // = balance according to the preview at that point in time after the earlier payouts, rounded down to 1'000.
-    const a = state.pillar3a[+d.k], pi = state.household.persons.findIndex(q => q.id === a.person), ahv = msMonth(pi === 1 ? "ahv2" : "ahv");
+    // #55, #467: one year after the last row (without a row: earliest allowed month, 5 years before the reference age),
+    // at most at the end of the pillar 3a; amount = balance according to the preview at that point in time after the
+    // earlier payouts, rounded down to 1'000.
+    const a = state.pillar3a[+d.k], earliest = p3aEarliest(a.person), end = p3aEnd(a.person);
     const s0 = startM(), months = a.payouts.map(x => payoutMonth(x, a.person)).filter(Number.isFinite);
-    let m = months.length ? Math.max(...months) + 12 : Math.max(s0, Number.isFinite(ahv) ? ahv - 60 : s0);
-    if (Number.isFinite(ahv)) m = Math.min(m, ahv);
+    let m = months.length ? Math.max(...months) + 12 : Math.max(s0, Number.isFinite(earliest) ? earliest : s0);
+    if (Number.isFinite(end)) m = Math.min(m, end);
     const last = a.payouts.at(-1), row = { use: "wealth" };
     if (last?.kind === "age") Object.assign(row, { kind: "age", years: Math.round(ageAt(m, a.person) * 100) / 100 }); else row.date = i2ym(m);
     const bal = p3aViewOf(a.person)?.balances?.[m - s0];

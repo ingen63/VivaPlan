@@ -411,7 +411,7 @@ function paramSections(plan, full = false) {
         ...(p.status === "rent" ? [[tr("params.rentFrom", { nm }), at(p.from)], [tr("params.rentIndexed", { nm }), tr(`infl.rentParam.${rentInflation(plan, p)}`)]]
           : [[tr("params.valueIndexed", { nm }), yn(indexedOf(plan, p.inflationValue, p.inflation))], [tr("params.costsIndexed", { nm }), yn(indexedOf(plan, p.inflationFixCosts, p.inflation))]]),
         ...(p.mortgage?.tranches || []).map(t => [`${nm}: ${t.name || tr("mortgage.tranche")}${tr("params.afterLast")}`, t.after === "repay" ? tr("mortgage.repay") : tr("params.extendLower")])]; })]);
-    add(tr("section.pillar3a"), (plan.pillar3a || []).map(x => [tr("params.restAtAhv", { v: (plan.household?.persons || []).find(q => q.id === x.person)?.name || x.person }), x.use === "repay" ? tr("mortgage.title") : tr("params.wealthShort")]));
+    add(tr("section.pillar3a"), (plan.pillar3a || []).map(x => [tr("params.restAtEnd", { v: (plan.household?.persons || []).find(q => q.id === x.person)?.name || x.person }), x.use === "repay" ? tr("mortgage.title") : tr("params.wealthShort")]));
     // Time-dependent values of the strategy as a list instead of «zeitabhängig», so that differences are visible
     const ws = plan.wealth || {}, strat = out.find(x => x[0] === tr("section.withdrawal"));
     if (strat) strat[1] = strat[1].map(([k, v]) => k === tr("withdrawal.reserve") ? [k, ser(ws.reserveMonths, x => tr("params.months", { x }))] : k.startsWith(tr("sweep.stockShare")) ? [k, ser(ws.stockShare, pc)] : [k, v]);

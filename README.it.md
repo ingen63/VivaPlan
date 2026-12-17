@@ -51,7 +51,7 @@ e non è locale: con un’IA nel cloud i dati della Sua pianificazione vanno al 
   configurazione tramite *Aiuto → Collegare a un’IA …*, per Claude Desktop con un clic
   ([maggiori informazioni](#usare-vivaplan-con-un-programma-di-ia))
 - 🧮 **Mese per mese:** redditi, previdenza, imposte, immobili e ipoteche in un unico calcolo
-- 📈 **120 anni di storia della borsa:** mondo (11 paesi, 1900–2020), Svizzera, S&P 500 dal 1872, tutto in CHF
+- 📈 **120 anni di storia della borsa:** mondo (11 paesi, 1900–2020), Svizzera, S&P 500 in CHF dal 1922 (in USD dal 1872)
 - 🎲 **Monte Carlo:** bootstrap da blocchi storici oppure un modello azionario con salti di corso; 50'000 percorsi in
   pochi secondi, le stesse impostazioni danno sempre gli stessi risultati
 - 🪜 **Sei strategie di prelievo:** Standard, 3 comparti (a scelta con guardrail), tasso di prelievo fisso, Guardrails
@@ -184,8 +184,9 @@ Suo denaro basterà.
 ## Dati e fonti
 
 I rendimenti provengono dalla Jordà-Schularick-Taylor Macrohistory Database (CC BY-NC-SA 4.0), dai dati di
-Robert J. Shiller, della Banca nazionale svizzera e dell’Ufficio federale di statistica. Non rientrano nella licenza
-del programma. Condizioni e citazioni si trovano in [QUELLEN.md](crates/engine/data/QUELLEN.md) (in tedesco). A causa
+Robert J. Shiller, della Banca nazionale svizzera, dell’Ufficio federale di statistica e, con autorizzazione, dalla
+tabella 3 dello studio di Pictet Wealth Management (indice «Svizzera (Pictet)»). Non rientrano nella licenza del
+programma. Condizioni e citazioni si trovano in [QUELLEN.md](crates/engine/data/QUELLEN.md) (in tedesco). A causa
 della licenza JST, VivaPlan resta gratuito.
 
 ## Sviluppo

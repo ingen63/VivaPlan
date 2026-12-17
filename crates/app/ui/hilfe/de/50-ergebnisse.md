@@ -145,7 +145,7 @@ Die Immobilien eines Laufs: **Marktwert**, **Hypothek** und **Eigenkapital** (Ma
 ## @r-pk Vorsorge
 Stichworte: Pensionskasse, Säule 3a, Guthaben
 
-Verlauf von **Pensionskasse** und **Säule 3a** eines Laufs. Die Pensionskasse wächst durch Beiträge und Verzinsung bis zum Bezug und fällt dann auf den Rentenanteil. Die 3a ist nur bei indirekter Amortisation sichtbar. Die Grafik erscheint nur, wenn Vorsorgeguthaben vorkommen.
+Verlauf von **Pensionskasse** und **Säule 3a** eines Laufs. Die Pensionskasse wächst durch Beiträge und Verzinsung bis zum Bezug und fällt dann auf den Rentenanteil. Die 3a ist sichtbar, solange ein Guthaben besteht. Die Grafik erscheint nur, wenn Vorsorgeguthaben vorkommen.
 
 ## @r-markets Aktien und Obligationen
 Stichworte: Index, Rendite, Verlauf, Marktverlauf, Preisindex, Teuerung, Inflation, logarithmisch, Prozent
@@ -164,7 +164,7 @@ Der Reiter **«Parameter»** zeigt **schreibgeschützt**, mit welchen Eingaben d
 ## @r-events Ereignisse
 Stichworte: Liste, Kauf, Verkauf, Notverkauf, Pensionierung, Erschöpfung
 
-Die Liste aller **Ereignisse** eines Laufs mit Datum und Alter: Pensionierung, AHV-Beginn, Kapitalbezug mit Kapitalsteuer, Käufe und Verkäufe von Immobilien (auch **Notverkäufe**), Hypothekarperioden, der **Wechsel von indirekter auf direkte Amortisation** im AHV-Bezug, die **Einmalrückzahlung** beim Kauf, wenn die Hypothek für die Tragbarkeit gekürzt werden muss, Auszahlung der 3a, einmalige Beträge und die **Erschöpfung** des Vermögens. Die **Buchungen der 3-Topf-Strategie** (Auffüllungen, Zuflüsse, Reservierungen von Verkaufserlösen) stehen nicht in dieser Liste, sondern aufklappbar in den [Jahreswerten](#r-table); die Meldungen der Defizitphase («alle Töpfe leer») bleiben hier.
+Die Liste aller **Ereignisse** eines Laufs mit Datum und Alter: Pensionierung, AHV-Beginn, Kapitalbezug mit Kapitalsteuer, Käufe und Verkäufe von Immobilien (auch **Notverkäufe**), Hypothekarperioden, der **Wechsel von indirekter auf direkte Amortisation** am Ende der Säule 3a, die **Einmalrückzahlung** beim Kauf, wenn die Hypothek für die Tragbarkeit gekürzt werden muss, Auszahlung der 3a, einmalige Beträge und die **Erschöpfung** des Vermögens. Die **Buchungen der 3-Topf-Strategie** (Auffüllungen, Zuflüsse, Reservierungen von Verkaufserlösen) stehen nicht in dieser Liste, sondern aufklappbar in den [Jahreswerten](#r-table); die Meldungen der Defizitphase («alle Töpfe leer») bleiben hier.
 
 Alle Beträge stehen **mit Währung** (Projektwährung).
 

@@ -145,7 +145,7 @@ Les biens immobiliers d’une simulation: **valeur vénale**, **hypothèque** et
 ## @r-pk Prévoyance
 Mots-clés: caisse de pension, pilier 3a, avoir
 
-Évolution de la **caisse de pension** et du **pilier 3a** d’une simulation. La caisse de pension croît par les cotisations et la rémunération jusqu’à la prestation, puis tombe à la part de rente. Le 3a n’est visible qu’en cas d’amortissement indirect. Le graphique n’apparaît que s’il y a des avoirs de prévoyance.
+Évolution de la **caisse de pension** et du **pilier 3a** d’une simulation. La caisse de pension croît par les cotisations et la rémunération jusqu’à la prestation, puis tombe à la part de rente. Le 3a est visible tant qu’il y a un avoir. Le graphique n’apparaît que s’il y a des avoirs de prévoyance.
 
 ## @r-markets Actions et obligations
 Mots-clés: indice, rendement, évolution, évolution du marché, indice des prix, renchérissement, inflation, logarithmique, pour cent
@@ -164,7 +164,7 @@ L’onglet **«Paramètres»** montre, **en lecture seule**, avec quelles saisie
 ## @r-events Événements
 Mots-clés: liste, achat, vente, vente forcée, retraite, épuisement
 
-La liste de tous les **événements** d’une simulation avec la date et l’âge: retraite, début de l’AVS, retrait en capital avec impôt sur les prestations en capital, achats et ventes de biens immobiliers (y compris les **ventes forcées**), périodes hypothécaires, le **passage de l’amortissement indirect à l’amortissement direct** au début de la rente AVS, le **remboursement unique** à l’achat lorsque l’hypothèque doit être réduite pour la capacité financière, retrait du 3a, montants uniques et l’**épuisement** de la fortune. Les **écritures de la stratégie à 3 compartiments** (réalimentations, entrées, réservations de produits de vente) ne figurent pas dans cette liste, mais de manière dépliable dans les [valeurs annuelles](#r-table); les messages de la phase de déficit («tous les compartiments vides») restent ici.
+La liste de tous les **événements** d’une simulation avec la date et l’âge: retraite, début de l’AVS, retrait en capital avec impôt sur les prestations en capital, achats et ventes de biens immobiliers (y compris les **ventes forcées**), périodes hypothécaires, le **passage de l’amortissement indirect à l’amortissement direct** à la fin du pilier 3a, le **remboursement unique** à l’achat lorsque l’hypothèque doit être réduite pour la capacité financière, retrait du 3a, montants uniques et l’**épuisement** de la fortune. Les **écritures de la stratégie à 3 compartiments** (réalimentations, entrées, réservations de produits de vente) ne figurent pas dans cette liste, mais de manière dépliable dans les [valeurs annuelles](#r-table); les messages de la phase de déficit («tous les compartiments vides») restent ici.
 
 Tous les montants figurent **avec la monnaie** (monnaie du projet).
 

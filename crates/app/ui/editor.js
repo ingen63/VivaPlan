@@ -107,13 +107,27 @@ function payoutMonth(x, pid) {
   return ym2i(x.date);
 }
 const p3aViewOf = pid => lastSim?.p3aView?.find(v => v.person === pid) ?? null;
-/** #300: Tranches when switched on first: first tranche at the earliest 5 years before the AHV payout (at least 60),
- * the last one at the latest in the month of the AHV payout (at most 6). */
+// #341, #467: Reference age and the window of 5 years around it, as in the engine (`ahv::REFERENCE_AGE_MONTHS`,
+// `PILLAR3A_WINDOW_MONTHS`).
+const P3A_REFERENCE_MONTHS = 65 * 12, P3A_WINDOW_MONTHS = 60;
+/** #467: Earliest ordinary 3a payout of a person: 5 years before the reference age (engine: `pillar3a_earliest`). */
+function p3aEarliest(pid) { const b = ym2i(person(pid).birth); return Number.isFinite(b) ? b + P3A_REFERENCE_MONTHS - P3A_WINDOW_MONTHS : NaN; }
+/** #467: End of the pillar 3a of a person as the engine computes it (preview: reference age, with earned income up to
+ * 5 years later); before the first preview the reference age. Kept within the window of the current birth date, as a
+ * preview may still be computed with an earlier one. */
+function p3aEnd(pid) {
+  const b = ym2i(person(pid).birth);
+  if (!Number.isFinite(b)) return NaN;
+  const ref = b + P3A_REFERENCE_MONTHS, e = ym2i(p3aViewOf(pid)?.end);
+  return Number.isFinite(e) ? Math.min(ref + P3A_WINDOW_MONTHS, Math.max(ref, e)) : ref;
+}
+/** #300, #467: Tranches when switched on first: first tranche at the earliest payout (age 60), the last one at the latest
+ * at the end of the pillar 3a (at most 6). */
 function tranchesDefault(pid) {
-  const pi = state.household.persons.findIndex(q => q.id === pid), ahv = msMonth(pi === 1 ? "ahv2" : "ahv"), b = ym2i(person(pid).birth);
-  if (!Number.isFinite(ahv) || !Number.isFinite(b)) return { enabled: true, fromAge: 60, count: 5 };
+  const b = ym2i(person(pid).birth), end = p3aEnd(pid);
+  if (!Number.isFinite(end) || !Number.isFinite(b)) return { enabled: true, fromAge: 60, count: 5 };
   const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-  const fromAge = clamp(Math.ceil((ahv - 60 - b) / 12), 60, 65), last = Math.floor((ahv - b) / 12);
+  const fromAge = clamp(Math.ceil((p3aEarliest(pid) - b) / 12), 60, 65), last = Math.floor((end - b) / 12);
   return { enabled: true, fromAge, count: clamp(last - fromAge + 1, 1, 6) };
 }
 /** #300: Months of the tranches (birth month from the age of the first one), or [] when off or incomplete. */
@@ -126,21 +140,21 @@ R.pillar3a = () => {
   const l = limits();
   const cards = state.household.persons.slice(0, 2).map((pp, pi) => {
     const k = state.pillar3a.findIndex(a => a.person === pp.id), who = state.household.persons.length > 1 ? ` · ${esc(pp.name || tr("pillar3a.person") + (pi + 1))}` : "";
-    const ahvId = pi ? "ahv2" : "ahv", ahv = msMonth(ahvId);
+    const end = p3aEnd(pp.id), endTxt = Number.isFinite(end) ? ymShow(i2ym(end)) : "?";
     if (k < 0) return `<div class="card"><h3>${tr("pillar3a.title", { who })}</h3><p class="hint">${tr("pillar3a.none")}</p><button class="btn small" data-action="p3a-add" data-person="${esc(pp.id)}">${tr("pillar3a.add")}</button></div>`;
     const A = `pillar3a.${k}`, acc = state.pillar3a[k];
     const uses = hasIndirectFor(pp.id) ? [["wealth", tr("pillar3a.toWealth")], ["repay", tr("pillar3a.repayMortgage")]] : [["wealth", tr("pillar3a.toWealth")]];
-    const earliest = Number.isFinite(ahv) ? ymShow(i2ym(ahv - 60)) : "?";
+    const earliest = Number.isFinite(p3aEarliest(pp.id)) ? ymShow(i2ym(p3aEarliest(pp.id))) : "?";
     const events = (lastSim?.p3a || []).filter(e => state.household.persons.length < 2 || e.text.includes(`(${pp.name})`));
     const tOn = !!acc.tranches?.enabled, tm = trancheMonths(acc);
     // #300: switch «In Tranchen beziehen»; while on the payout plan is locked (its rows stay; #301: early withdrawals
     // before the limit still apply).
     const tranches = `<div class="p3a-tranches" style="margin-top:12px">${Chk(A + ".tranches.enabled", tr("pillar3a.tranches"), { rerender: 1 })}${infoPop(`<p data-p3a="tranches-info">${tr("pillar3a.tranchesInfo")}</p>`)}
       ${tOn ? `<div class="grid2">${F(A + ".tranches.fromAge", tr("pillar3a.tranchesFromAge"), "years", { int: 1 })}${F(A + ".tranches.count", tr("pillar3a.tranchesCount"), "num", { int: 1 })}</div>
-      <p class="hint" data-p3a="tranches">${tm.length ? tr("pillar3a.tranchesHint", { first: ymShow(i2ym(tm[0])), last: ymShow(i2ym(tm[tm.length - 1])), ahv: Number.isFinite(ahv) ? ymShow(i2ym(ahv)) : "?" }) : ""}</p>` : ""}</div>`;
+      <p class="hint" data-p3a="tranches">${tm.length ? tr("pillar3a.tranchesHint", { first: ymShow(i2ym(tm[0])), last: ymShow(i2ym(tm[tm.length - 1])), end: endTxt }) : ""}</p>` : ""}</div>`;
     return `<div class="card"><h3>${tr("pillar3a.title", { who })}<button class="btn ghost small" style="float:right" data-action="list-del" data-path="pillar3a" data-i="${k}" title="${tr("pillar3a.remove")}">✕</button></h3>
       <div class="grid3">${F(A + ".balance", tr("pillar3a.balance", { startTxt: startTxt() }), "chf")}${F(A + ".rate", tr("pillar3a.interest"), "pct")}
-        ${F(A + ".contribution", tr("pillar3a.contribution"), "chf", { hint: tr(pp.noPensionFund ? "pillar3a.contributionHintLarge" : "pillar3a.contributionHint", { pillar3aMax: fmtInt(pp.noPensionFund ? l.pillar3aMaxLarge : l.pillar3aMax), ahv: Number.isFinite(ahv) ? ymShow(i2ym(ahv)) : "?" }) })}</div>
+        ${F(A + ".contribution", tr("pillar3a.contribution"), "chf", { hint: tr(pp.noPensionFund ? "pillar3a.contributionHintLarge" : "pillar3a.contributionHint", { pillar3aMax: fmtInt(pp.noPensionFund ? l.pillar3aMaxLarge : l.pillar3aMax), end: endTxt }) })}</div>
       ${tranches}
       <h4>${tr("pillar3a.payoutPlan")}</h4>${tOn ? `<p class="hint" data-p3a="locked">${tr("pillar3a.payoutPlanLocked", { earliest })}</p>` : ""}
       <fieldset class="locked-area" data-p3a="plan" ${tOn ? "disabled" : ""}><table class="tbl"><tr><th>${tr("pillar3a.when")}</th><th>${tr("pillar3a.result")}</th><th>${tr("pillar3a.amount")}</th><th>${tr("pillar3a.use")}</th><th title="${tr("pillar3a.fromPreview")}">${tr("pillar3a.balanceAfter")}</th><th></th></tr>
@@ -155,8 +169,8 @@ R.pillar3a = () => {
       }).join("")}</table>
       <div style="margin-top:10px"><button class="btn small" data-action="p3a-payout-add" data-k="${k}">${tr("pillar3a.addPayout")}</button></div></fieldset>
       <p class="hint">${C("p3arest", k)}</p>
-      <div class="grid2" style="margin-top:10px"><label class="field"><span>${tOn ? tr("pillar3a.useTranches") : tr("pillar3a.restAtAhv", { ahv: Number.isFinite(ahv) ? ymShow(i2ym(ahv)) : "?" })}</span>${Sel(A + ".use", uses)}</label></div>
-      <p class="hint">${tr("pillar3a.payoutHint", { earliest })}</p>
+      <div class="grid2" style="margin-top:10px"><label class="field"><span>${tOn ? tr("pillar3a.useTranches") : tr("pillar3a.restAtEnd", { end: endTxt })}</span>${Sel(A + ".use", uses)}</label></div>
+      <p class="hint">${tr("pillar3a.payoutHint", { earliest, end: endTxt })}</p>
       <p class="hint">${lastSim ? (events.length ? events.map(e => tr("pillar3a.preview", { ymShow: ymShow(i2ym(e.m)), text: esc(e.text) })).join("<br>") : tr("pillar3a.previewNone")) : ""}</p></div>`;
   }).join("");
   return `<h2>${tr("section.pillar3a")}</h2><p class="lead">${tr("pillar3a.intro")}</p>${cards}

@@ -1,8 +1,9 @@
 # Nur manuell starten (Actions → Mutation (full) → Run workflow): Ein voller Lauf braucht auf den
-# 2-Kern-Runnern eines privaten Repos viele Stunden und würde das Free-Kontingent (2000 Min./Monat) aufbrauchen.
+# 2-Kern-Runnern von GitHub viele Stunden (16 Shards zu höchstens 350 Minuten).
 # Regelmässig läuft nur der Diff-Lauf in test-quality.yml; der volle Lauf lokal mit `make mutants`.
 # #43: 16 Shards, Mutationsläufe mit dem nextest-Profil «mutants» ohne die schweren Tests (.cargo/mutants.toml)
-# und höchstens 2 Minuten je Mutant, damit jeder Shard mit Reserve unter der Zeitgrenze bleibt.
+# und einer Zeitgrenze je Mutant (dreifache Dauer des Basislaufs, mindestens 60 s; .cargo/mutants.toml), damit jeder
+# Shard mit Reserve unter der Zeitgrenze des Jobs (timeout-minutes: 350) bleibt.
 name: Mutation (full)
 on:
   workflow_dispatch:

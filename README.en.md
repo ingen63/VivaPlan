@@ -49,7 +49,7 @@ local: with a cloud AI your plan data goes to its provider ([what this means](#u
 - 🤖 **Plan with an AI:** the AI opens, changes, computes and compares plans and explains the results in words; set up
   via *Help → Connect to AI …*, for Claude Desktop with one click ([more](#using-vivaplan-with-an-ai))
 - 🧮 **Month by month:** income, pensions, taxes, real estate and mortgages in one calculation
-- 📈 **120 years of market history:** World (11 countries, 1900–2020), Switzerland, S&P 500 since 1872, all in CHF
+- 📈 **120 years of market history:** World (11 countries, 1900–2020), Switzerland, S&P 500 in CHF since 1922 (in USD since 1872)
 - 🎲 **Monte Carlo:** bootstrap from historical blocks or a stock model with price jumps; 50'000 paths in a few
   seconds, the same settings always give the same results
 - 🪜 **Six withdrawal strategies:** Standard, 3-bucket (optionally with guardrails), fixed withdrawal rate, Guardrails
@@ -173,8 +173,8 @@ last.
 ## Data and sources
 
 The returns come from the Jordà-Schularick-Taylor Macrohistory Database (CC BY-NC-SA 4.0), the data of
-Robert J. Shiller, the Swiss National Bank and the Federal Statistical Office. They are not covered by the license of
-the program. Terms and citations are in [QUELLEN.md](crates/engine/data/QUELLEN.md) (German). Because of the JST
+Robert J. Shiller, the Swiss National Bank, the Federal Statistical Office and, with permission, table 3 of the study
+by Pictet Wealth Management (index “Switzerland (Pictet)”). They are not covered by the license of the program. Terms and citations are in [QUELLEN.md](crates/engine/data/QUELLEN.md) (German). Because of the JST
 license, VivaPlan remains free of charge.
 
 ## Development

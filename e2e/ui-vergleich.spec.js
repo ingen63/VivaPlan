@@ -769,3 +769,44 @@ test.describe("Header row of the result with the name (#125)", () => {
     expect((await page.evaluate(() => window.__errors)).filter(e => !/Speicher voll/.test(String(e?.message ?? e)))).toEqual([]);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+test.describe("Comparison: parameters of every withdrawal strategy as the engine uses them (#467)", () => {
+  test("AK5: card and tooltip show the limits where they apply and the fixed reserve of the own rule", async ({ page }) => {
+    const errors = await open(page);
+    // Invented example: reserve of the plan 12 months, floor 80 %, ceiling 150 %.
+    const got = await page.evaluate(() => {
+      state.wealth.reserveMonths = { mode: "const", value: 12 };
+      Object.assign(state.withdrawal, { floor: 0.8, ceiling: 1.5 });
+      const out = {};
+      for (const [id] of STRATS) out[id] = Object.fromEntries(stratParams({ ...state, withdrawal: { ...state.withdrawal, strategy: id } }));
+      return out;
+    });
+    // every strategy of the editor is covered; a new one needs its line here
+    const limits = { Untergrenze: "80 %", Obergrenze: "150 %" };
+    const expected = {
+      standard: { "Cash-Reserve": "12 Monate" },
+      three_buckets: {},
+      guardrails: limits, fixed_rate: limits, vpw: limits, endowment: limits,
+      custom: { ...limits, "Cash-Reserve": "3 Monate (fest)" },
+    };
+    expect(Object.keys(got).sort()).toEqual(Object.keys(expected).sort());
+    for (const [id, want] of Object.entries(expected)) {
+      expect(got[id], id).toMatchObject(want);
+      if (!("Cash-Reserve" in want)) expect(got[id]["Cash-Reserve"], id).toBeUndefined();
+      if (!("Untergrenze" in want)) expect(got[id].Untergrenze, id).toBeUndefined();
+    }
+    // the parameter card of the result and the tooltip of the comparison take the same pairs
+    const shown = await page.evaluate(() => {
+      const plan = { ...state, withdrawal: { ...state.withdrawal, strategy: "custom" } };
+      const card = paramSections(plan).find(([title]) => title === tr("section.withdrawal"))[1].map(x => x.join(": "));
+      const tip = stratCell({ strategy: "custom", params: stratParams(plan) }).match(/data-tip="([^"]*)"/)[1].split("\n");
+      return { card, tip };
+    });
+    for (const k of ["card", "tip"]) {
+      expect(shown[k], k).toEqual(expect.arrayContaining(["Cash-Reserve: 3 Monate (fest)", "Untergrenze: 80 %", "Obergrenze: 150 %"]));
+      expect(shown[k].join("\n"), k).not.toContain("12 Monate");
+    }
+    await noErrors(page, errors);
+  });
+});

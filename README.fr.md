@@ -51,7 +51,7 @@ fournisseur ([ce que cela signifie](#utiliser-vivaplan-avec-une-ia)).
   en mots; configuration via *Aide → Connecter à une IA …*, pour Claude Desktop en un clic
   ([en savoir plus](#utiliser-vivaplan-avec-une-ia))
 - 🧮 **Mois par mois:** revenus, prévoyance, impôts, biens immobiliers et hypothèques dans un seul calcul
-- 📈 **120 ans d’histoire boursière:** monde (11 pays, 1900–2020), Suisse, S&P 500 depuis 1872, tout en CHF
+- 📈 **120 ans d’histoire boursière:** monde (11 pays, 1900–2020), Suisse, S&P 500 en CHF depuis 1922 (en USD depuis 1872)
 - 🎲 **Monte-Carlo:** bootstrap à partir de blocs historiques ou modèle d’actions avec sauts de cours; 50'000
   trajectoires en quelques secondes, les mêmes réglages donnent toujours les mêmes résultats
 - 🪜 **Six stratégies de prélèvement:** Standard, 3 compartiments (au choix avec garde-fous), taux de prélèvement fixe,
@@ -188,8 +188,9 @@ si votre argent suffira.
 ## Données et sources
 
 Les rendements proviennent de la Jordà-Schularick-Taylor Macrohistory Database (CC BY-NC-SA 4.0), des données de
-Robert J. Shiller, de la Banque nationale suisse et de l’Office fédéral de la statistique. Ils ne relèvent pas de la
-licence du programme. Les conditions et les citations figurent dans [QUELLEN.md](crates/engine/data/QUELLEN.md) (en
+Robert J. Shiller, de la Banque nationale suisse, de l’Office fédéral de la statistique et, avec autorisation, du
+tableau 3 de l’étude de Pictet Wealth Management (indice «Suisse (Pictet)»). Ils ne relèvent pas de la licence du
+programme. Les conditions et les citations figurent dans [QUELLEN.md](crates/engine/data/QUELLEN.md) (en
 allemand). En raison de la licence JST, VivaPlan reste gratuit.
 
 ## Développement

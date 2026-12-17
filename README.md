@@ -51,7 +51,7 @@ nicht lokal: Mit einer Cloud-KI gehen Ihre Planungsdaten an deren Anbieter
   Worten; Einrichtung über *Hilfe → Mit KI verbinden …*, für Claude Desktop mit einem Klick
   ([mehr dazu](#vivaplan-mit-einer-ki-nutzen))
 - 🧮 **Monat für Monat:** Einkommen, Vorsorge, Steuern, Immobilien und Hypotheken in einer Rechnung
-- 📈 **120 Jahre Börsengeschichte:** Welt (11 Länder, 1900–2020), Schweiz, S&P 500 seit 1872, alles in CHF
+- 📈 **120 Jahre Börsengeschichte:** Welt (11 Länder, 1900–2020), Schweiz, S&P 500 in CHF seit 1922 (in USD seit 1872)
 - 🎲 **Monte Carlo:** Bootstrap aus historischen Blöcken oder ein Aktienmodell mit Kurssprüngen; 50 000 Pfade in
   wenigen Sekunden, gleiche Einstellungen ergeben immer gleiche Ergebnisse
 - 🪜 **Sechs Entnahmestrategien:** Standard, 3-Topf (wahlweise mit Guardrails), fixe Entnahmerate, Guardrails

@@ -145,7 +145,7 @@ The real estate of a run: **market value**, **mortgage** and **equity** (market 
 ## @r-pk Pension assets
 Keywords: pension fund, pillar 3a, balance
 
-The course of the **pension fund** and **pillar 3a** of a run. The pension fund grows through contributions and interest until the payout and then drops to the pension share. Pillar 3a is only visible with indirect amortization. The chart only appears if there are pension assets.
+The course of the **pension fund** and **pillar 3a** of a run. The pension fund grows through contributions and interest until the payout and then drops to the pension share. Pillar 3a is visible as long as there is a balance. The chart only appears if there are pension assets.
 
 ## @r-markets Stocks and bonds
 Keywords: index, return, course, market course, price index, inflation, logarithmic, percent
@@ -164,7 +164,7 @@ The tab **“Parameters”** shows, **read-only**, which inputs the result was c
 ## @r-events Events
 Keywords: list, purchase, sale, emergency sale, retirement, depletion
 
-The list of all **events** of a run with date and age: retirement, AHV start, lump-sum withdrawal with lump-sum tax, purchases and sales of real estate (also **emergency sales**), mortgage periods, the **switch from indirect to direct amortization** at the AHV pension start, the **one-off repayment** at a purchase when the mortgage has to be reduced for affordability, payout of pillar 3a, one-off amounts and the **depletion** of wealth. The **transfers of the 3-bucket strategy** (refills, inflows, reservations of sale proceeds) are not in this list but can be expanded in the [yearly values](#r-table); the messages of the deficit phase (“all buckets empty”) remain here.
+The list of all **events** of a run with date and age: retirement, AHV start, lump-sum withdrawal with lump-sum tax, purchases and sales of real estate (also **emergency sales**), mortgage periods, the **switch from indirect to direct amortization** at the end of the pillar 3a, the **one-off repayment** at a purchase when the mortgage has to be reduced for affordability, payout of pillar 3a, one-off amounts and the **depletion** of wealth. The **transfers of the 3-bucket strategy** (refills, inflows, reservations of sale proceeds) are not in this list but can be expanded in the [yearly values](#r-table); the messages of the deficit phase (“all buckets empty”) remain here.
 
 All amounts are shown **with currency** (project currency).
 

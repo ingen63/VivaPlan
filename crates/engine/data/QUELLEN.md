@@ -43,7 +43,8 @@ Daraus folgt:
 
 Die Obligationen «Eidgenossenschaft kurzfristig» (#76) entstehen in der Strategie aus derselben Datenbank (Spalte
 `bill_rate`, Schweiz, 1900–2020, abgerufen 13.11.2026, Lizenz CC BY-NC-SA 4.0) und ab 2021 aus dem Jahresmittel des
-SARON (SNB, data.snb.ch, Würfel `zimoma`, Datei `quellen/snb-zimoma.csv`); der Auszug `quellen/jst-r6.csv` enthält dazu
+SARON (SNB, data.snb.ch, Würfel `zimoma`, Datei `quellen/snb-zimoma.csv`, Stand der SNB 02.11.2026 laut Kopf der
+Datei, abgerufen 14.11.2026, Monatswerte bis 10.2026); der Auszug `quellen/jst-r6.csv` enthält dazu
 die Spalte `bill_rate`.
 
 Die Schweizer Aktienreihe der JST-Daten beruht ab 1926 auf Pictet und Cie (1998). Diese Quelle gehört zu den

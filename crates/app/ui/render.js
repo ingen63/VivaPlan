@@ -36,9 +36,9 @@ const COMPUTED = {
     return `<span data-p3a="before">${pv ? fmtInt(pv.before) : "–"}</span> → <span data-p3a="after">${pv ? fmtInt(pv.after) : "–"}</span>`;
   },
   p3arest: k => {
-    const acc = state.pillar3a[+k], pi = state.household.persons.findIndex(q => q.id === acc?.person), ahv = msMonth(pi === 1 ? "ahv2" : "ahv");
+    const acc = state.pillar3a[+k], end = acc ? p3aEnd(acc.person) : NaN;
     const view = p3aViewOf(acc?.person);
-    return `${tr("computed.pillar3aRest", { ahv: Number.isFinite(ahv) ? ymShow(i2ym(ahv)) : "?" })} <b data-p3a="rest">${view ? fmtInt(view.rest?.amount ?? 0) + " " + cur() : "–"}</b>`;
+    return `${tr("computed.pillar3aRest", { end: Number.isFinite(end) ? ymShow(i2ym(end)) : "?" })} <b data-p3a="rest">${view ? fmtInt(view.rest?.amount ?? 0) + " " + cur() : "–"}</b>`;
   },
   housingshare: () => {
     if (!state.flows.spendingIncludesHousing) return "";

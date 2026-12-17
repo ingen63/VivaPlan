@@ -17,8 +17,8 @@ const rel = p => path.relative(ROOT, p);
 
 test("#54/AK6: «Liquidität» occurs in the user interface, help and documentation only as a search term", () => { // check-english: allow (searched term)
   // Allowed are the keyword lines of the help («Stichworte: …»): whoever still searches for «Liquidität» finds «Cash».
-  // Excluded are the lists that quote old titles and criteria (acceptance list, old issue IDs, #117).
-  const history = ["ABNAHME.md", "ISSUE-IDS.md"];
+  // Excluded are the lists that quote old titles and criteria (acceptance list and its archive, old issue IDs, #117).
+  const history = ["ABNAHME.md", "ABNAHME-ARCHIV.md", "ISSUE-IDS.md"];
   const files = [
     ...walk(path.join(ROOT, "crates/app/ui"), [".js", ".html", ".md", ".css", ".json"]), // #170: texts in i18n/*.json
     ...walk(path.join(ROOT, "docs"), [".md"]).filter(p => !history.includes(path.basename(p))),
