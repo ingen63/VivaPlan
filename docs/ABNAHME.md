@@ -905,3 +905,14 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #328/AK3 | Ereignisse der eigenen Regel (ungültiger Wert, alle Gewichte 0) erscheinen mit Monat in den Ereignissen. | ☐ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK3» | 12.12.2026 teilweise: ungültiger Wert ok (e2e); «alle Gewichte 0» wartet auf #324/#325 |
 | #328/AK4 | `plan_apply` einer Variante aus `cma` übernimmt alle Parameter; die App zeigt den geänderten Plan. | ☑ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_328_ak4_plan_apply_takes_over_every_parameter_of_a_cma_variant`, e2e «AK1» | 12.12.2026 ok (Test; App zeigt den Plan nach dem Öffnen der gespeicherten Datei) |
 | #328/AK5 | Hilfe zu «Eigene Regel», «Regionen» und «Optimieren mit KI»; BESCHREIBUNG, Spezifikation, `de.json`; e2e je AK1–AK3. | ☐ | **gilt** | e2e «AK1», «AK3»; `make ui-texts` | 12.12.2026 teilweise: Hilfe «Eigene Regel», «Optimieren mit KI» (4 Sprachen), Doku ok (Durchsicht); «Regionen» und e2e AK2 warten auf #324/#325 |
+
+### #458 Signierung der Pakete für 1.0
+
+[Issue #458](https://github.com/ingen63/VivaPlan/issues/458) · offen · Entscheid: unsigniert (16.12.2026), Signierung später #464
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #458/AK1 | Entscheid als Kommentar im Issue. | ☑ | **gilt** | Kommentar 16.12.2026 | 17.12.2026 ok (Durchsicht) |
+| #458/AK2 | Bei «unsigniert»: vier README nennen Warnung und Weg zum Öffnen je System. | ☑ | **gilt** | README «Installation» | 17.12.2026 ok (Durchsicht, seit 0.8.0) |
+| #458/AK3 | Bei «unsigniert»: Changelog 1.0.0 nennt es, vier Sprachen. | ☐ | **gilt** | – | 17.12.2026 offen: Eintrag 1.0.0 folgt mit #459 |
+| #458/AK4 | Bei «signieren»: eigenes Issue. | ☑ | **entfällt** | – | 17.12.2026 entfällt (unsigniert; später #464) |

@@ -3974,6 +3974,28 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #465 Abhängigkeiten mit bekannten Lücken aktualisieren (serde_json, url, calamine)
+
+[Issue #465](https://github.com/ingen63/VivaPlan/issues/465) · geschlossen · Umsetzung: 5676be5
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #465/AK1 | `make deny` ohne Lücke und zurückgezogene Version, keine neue Ausnahme. | ☑ | **gilt** | `make deny` | 17.12.2026 ok (Lauf, CI `Dependencies`) |
+| #465/AK2 | `calamine` ≥ 0.39; Import liefert dieselben Werte, Golden unverändert. | ☑ | **gilt** | Tests `import`, `jst`; Golden-Diff leer | 17.12.2026 ok (Test) |
+| #465/AK3 | Tests, Clippy, Netzwerkfreiheit grün; keine neue Abhängigkeit. | ☑ | **gilt** mit Entscheid 17.12.2026: indirektes `cfb` (via `calamine` 0.39) zugelassen, keine neue direkte Abhängigkeit | `make test-quiet`, `make clippy`, `make network-free` | 17.12.2026 ok (Läufe grün; `cfb` nach Entscheid zugelassen) |
+
+### #457 Abhängigkeiten auf bekannte Sicherheitslücken prüfen
+
+[Issue #457](https://github.com/ingen63/VivaPlan/issues/457) · geschlossen · Umsetzung: c771f57 (Updates in #465, 5676be5)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #457/AK1 | Lauf über `Cargo.lock` (Workspace und `fuzz/`) ohne bekannte Lücke, Ausnahmen mit Grund. | ☑ | **gilt** | `make deny` | 17.12.2026 ok (Lauf; 4 Ausnahmen «unmaintained» Linux mit Grund) |
+| #457/AK2 | Lizenzen der ausgelieferten Abhängigkeiten mit GPL-3.0 verträglich, Liste im Repository. | ☑ | **gilt** | `deny.toml` `[licenses]`, `make deny` | 17.12.2026 ok (Lauf, Durchsicht) |
+| #457/AK3 | CI wöchentlich und bei Änderung an `Cargo.lock`; neue Lücke macht den Lauf rot. | ☑ | **gilt** | `.github/workflows/deps.yml` | 17.12.2026 ok (CI grün auf c771f57; rot vor #465 belegt) |
+| #457/AK4 | Keine Netzwerkzugriffe in App, Rechenkern, `vivaplan mcp`; `check-network-free.sh` grün. | ☑ | **gilt** | `make network-free` | 17.12.2026 ok (Lauf) |
+| #457/AK5 | `docs/TESTS.md` beschreibt Prüfung und lokalen Start. | ☑ | **gilt** | Absatz «Abhängigkeiten (#457)» | 17.12.2026 ok (Doku) |
+
 ### #454 Tests laufen lokal mit englischer Systemsprache wie der macOS-Runner
 
 [Issue #454](https://github.com/ingen63/VivaPlan/issues/454) · geschlossen · Umsetzung: 371e6ed (dazu b23be4c)
@@ -3985,6 +4007,20 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #454/AK3 | Alle Tests grün; Tests mit Sprachprüfung setzen die Sprache selbst. | ☑ | **gilt** | `make test-quiet` (1940), Nachtlauf auf 371e6ed | 16.12.2026 ok (Test, CI) |
 | #454/AK4 | `docs/TESTS.md` nennt die Regel. | ☑ | **gilt** | Absatz «Systemsprache der Tests (#454)» | 16.12.2026 ok (Doku) |
 | #454/AK5 | Nächster Nachtlauf «Test quality» auf macOS grün. | ☑ | **gilt** | Nachtlauf 16.12.2026, `tests-os (macos-latest)` | 16.12.2026 ok (CI) |
+
+### #453 Neue Teaser in den Readmes und Untertitel auf archive.org
+
+[Issue #453](https://github.com/ingen63/VivaPlan/issues/453) · geschlossen · Umsetzung: 66a4181, 8e44178 · AK5 in der Fassung des Entscheids vom 16.12.2026
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #453/AK1 | Teaser in jedem Readme bitgleich (MD5) mit der lokalen Datei und dem Item auf archive.org. | ☑ | **gilt** | `local/video/pruefe-upload.py`, MD5 der GitHub-Adressen | 17.12.2026 ok (Lauf) |
+| #453/AK2 | Eingebettete Teaser je 40 s (±0,2 s), Sprache des Readme. | ☑ | **gilt** | ffprobe | 17.12.2026 ok (40,0–40,1 s) |
+| #453/AK3 | Player spielt den Teaser in allen vier Readmes ab. | ☑ | **gilt** | Browser, `readyState` 4 | 17.12.2026 ok (Browser) |
+| #453/AK4 | Je Item `vivaplan-2min.srt` und `vivaplan-10min.srt`, bitgleich mit lokal. | ☑ | **gilt** | `pruefe-upload.py` | 17.12.2026 ok (Lauf) |
+| #453/AK5 | Player bietet die Untertitel an (Beschriftung «2min»/«10min»), synchron am Anfang und Ende. | ☑ | **gilt** | Zeiten der SRT gegen Dauer der Videos | 17.12.2026 ok (Stichprobe über Zeiten, alle acht) |
+| #453/AK6 | Sonst Readmes und Items gleich; Links zu Videos und Downloads funktionieren; Videos unverändert. | ☑ | **gilt** | `git diff`, HTTP-Status, MD5 | 17.12.2026 ok (Lauf) |
+| #453/AK7 | `UPLOAD-268.md` berichtigt, `pruefe-upload.py` prüft Untertitel. | ☑ | **gilt** | Durchsicht | 17.12.2026 ok (Durchsicht) |
 
 ### #451 Nicht erkannte Mutanten «delete field» im Import alter Planungen und in market.rs
 
