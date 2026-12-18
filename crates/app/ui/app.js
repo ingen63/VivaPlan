@@ -374,8 +374,9 @@ async function updateSearch() {
 }
 /** #74: Setting «notice about the cash reserve shown»; the notice appears only when an affected plan is loaded for the first time. */
 const RESERVE_NOTICE_KEY = "reserveNoticeShown";
+let reserveFromOldFile = false;
 async function reserveNotice(p) {
-  if (!reserveDiffers(p) || Pref.get(RESERVE_NOTICE_KEY, false)) return;
+  if (!reserveFromOldFile || !reserveDiffers(p) || Pref.get(RESERVE_NOTICE_KEY, false)) return;
   Pref.set(RESERVE_NOTICE_KEY, true);
   await ask(tr("reserve.title"), `<p>${tr("reserve.text", { fixedReserveMonths: FIXED_RESERVE_MONTHS, fixedReserveMonths2: FIXED_RESERVE_MONTHS })}</p><p>${tr("reserve.note")}</p>`);
 }
@@ -443,6 +444,8 @@ async function adopt(plan, fromFile = true) {
   let notes = [];
   // #233/AK4: the affordability of an older file (before the upgrade, which leaves it as it is)
   const fileAfford = fromFile ? plan?.realestate?.affordability : null;
+  // #469: the cash-reserve notice is only for plans from before #74, i.e. files without `withdrawal.buckets.reserveMonths`
+  reserveFromOldFile = fromFile && plan?.withdrawal?.buckets?.reserveMonths === undefined;
   try { const r = await Engine.call("upgrade_plan", { plan }); plan = r.plan; notes = r.notes || []; hiddenFound = r.hidden || []; }
   catch { /* without the engine: take over unchanged */ }
   state = normalize(plan);

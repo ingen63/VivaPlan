@@ -123,7 +123,7 @@ test.describe("Optimization: ranges, withdrawal rate, progress", () => {
     await page.evaluate(() => { state.withdrawal.strategy = "guardrails"; goto("withdrawal"); });
     await expect(page.locator('#main input[data-path^="wealth.reserveMonths"]')).toHaveCount(0);
     // (3) plan with guardrails and reserve 6: notice on loading, once
-    const plan = await page.evaluate(() => { const s = JSON.parse(JSON.stringify(state)); s.withdrawal.strategy = "guardrails"; s.wealth.reserveMonths = { mode: "const", value: 6 }; return s; });
+    const plan = await page.evaluate(() => { const s = JSON.parse(JSON.stringify(state)); s.withdrawal.strategy = "guardrails"; s.wealth.reserveMonths = { mode: "const", value: 6 }; delete s.withdrawal.buckets.reserveMonths; return s; }); // #469: older file without the field
     const file = path.join(os.tmpdir(), `fea17-${process.pid}.vplan`);
     fs.writeFileSync(file, JSON.stringify(plan));
     await page.locator("#fileInput").setInputFiles(file);
@@ -222,7 +222,7 @@ test.describe("Optimization: ranges, withdrawal rate, progress", () => {
     });
 
     /** Plan with guardrails and a reserve of 6 months (affected by the notice on the cash reserve). */
-    const affected = async page => { const p = await plan(page); p.withdrawal.strategy = "guardrails"; p.wealth.reserveMonths = { mode: "const", value: 6 }; return p; };
+    const affected = async page => { const p = await plan(page); p.withdrawal.strategy = "guardrails"; p.wealth.reserveMonths = { mode: "const", value: 6 }; delete p.withdrawal.buckets.reserveMonths; return p; }; // #469: file from before #74 has no `buckets.reserveMonths`
 
     test("#74/AK1, AK5: first start with an affected plan shows the notice once and remembers it in the settings", async ({ page }) => {
       await openApp(page, { path: "/x/Alt.vplan", plan: await affected(page), notice: null });
@@ -246,7 +246,7 @@ test.describe("Optimization: ranges, withdrawal rate, progress", () => {
       await expect(page.locator("#ask")).toBeHidden();
       expect(await page.evaluate(() => Pref.get("reserveNoticeShown", false))).toBe(false);
       const p = await affected(page);
-      await page.evaluate(p => { reserveNotice(p); }, p);
+      await page.evaluate(p => { reserveFromOldFile = true; reserveNotice(p); }, p);
       await expect(page.locator("#askTitle")).toHaveText("Hinweis zur Cash-Reserve");
       await page.locator('#ask button[value="ok"]').click();
       await expect(page.locator("#ask")).toBeHidden();
@@ -254,6 +254,17 @@ test.describe("Optimization: ranges, withdrawal rate, progress", () => {
       await page.evaluate(p => { reserveNotice(p); }, p);
       await expect(page.locator("#ask")).toBeHidden();
     });
+
+    test("#469/AK1, AK2: a plan saved by the current version (field present) shows no notice despite guardrails and reserve 6", async ({ page }) => {
+      const p = await plan(page); p.withdrawal.strategy = "guardrails"; p.wealth.reserveMonths = { mode: "const", value: 6 };
+      expect(p.withdrawal.buckets.reserveMonths).toBeDefined();
+      await openApp(page, { path: "/x/Neu.vplan", plan: p, notice: null });
+      await expect(page.locator("#fileName")).toHaveText("Neu.vplan");
+      await expect(page.locator("#ask")).toBeHidden();
+      expect(await page.evaluate(() => Pref.get("reserveNoticeShown", false))).toBe(false);
+    });
+
+    // #469/AK3: the older plan without the field (reserve 6, guardrails) still shows the notice: see «#74/AK1, AK5» above
 
     test("file missing: example plan as new plan with notice and file name", async ({ page }) => {
       await openApp(page, { path: null, plan: await plan(page), notice: { key: "startup.notFound", file: "weg.vplan" } });
