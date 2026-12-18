@@ -1660,6 +1660,8 @@
   "runTip.withdrawal": "<b>{v}</b><br>Entnahme {money}<br>Liquides Vermögen zu Jahresbeginn {money2}<br><b>Entnahmerate {pctTxt}</b> (auf 12 Monate)",
   "runs.compare": "Vergleichen ({k})",
   "runs.compareMax": "Höchstens {cmpMax} Ergebnisse lassen sich vergleichen.",
+  "runs.compareNoOpt": "Optimierungs- und Strategievergleichs-Ergebnisse ({n} markiert) lassen sich nicht vergleichen; markieren Sie mindestens zwei Simulationen.",
+  "runs.compareMin": "Zum Vergleichen mindestens zwei Simulationen markieren.",
   "runs.compareTitle": "Zwei bis {cmpMax} Ergebnisse markieren",
   "runs.date": "Datum",
   "runs.delete": "Löschen",

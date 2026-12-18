@@ -98,9 +98,15 @@ let runsIds = [];
 const runsOpt = new Set();
 /** Marked simulations (without optimizations): only they are compared. */
 const cmpMarked = () => [...runsSel].filter(id => !runsOpt.has(id));
+/** #473: visible reason (not only a tooltip) why «Vergleichen» stays inactive although results are marked. */
+function cmpWhy(k, c) {
+  if (c > CMP_MAX || k < 1) return "";
+  const why = k > c ? tr("runs.compareNoOpt", { n: k - c }) : c === 1 ? tr("runs.compareMin") : "";
+  return why ? `<span class="cmpwhy hint" role="status">${why}</span>` : "";
+}
 function runsBar() {
   const k = runsSel.size, n = runsIds.length, c = cmpMarked().length, canCompare = c >= 2 && c <= CMP_MAX;
-  $("#resultsTabs").innerHTML = `<button class="btn small" data-action="runs-compare" ${canCompare ? "" : "disabled"} title="${tr("runs.compareTitle", { cmpMax: CMP_MAX })}">${tr("runs.compare", { k: c })}</button>${c > CMP_MAX ? `<span class="cmpmax hint" role="status">${tr("runs.compareMax", { cmpMax: CMP_MAX })}</span>` : ""}
+  $("#resultsTabs").innerHTML = `<button class="btn small" data-action="runs-compare" ${canCompare ? "" : "disabled"} title="${tr("runs.compareTitle", { cmpMax: CMP_MAX })}">${tr("runs.compare", { k: c })}</button>${c > CMP_MAX ? `<span class="cmpmax hint" role="status">${tr("runs.compareMax", { cmpMax: CMP_MAX })}</span>` : ""}${cmpWhy(k, c)}
     <button class="btn small" data-action="runs-delete" ${k < 1 ? "disabled" : ""}>${tr("runs.deleteMarked", { k })}</button>
     <button class="btn small" data-action="runs-delete-all" ${n < 1 ? "disabled" : ""}>${tr("runs.deleteAll")}</button>`;
   const all = document.querySelector('input[data-action="runs-all"]');

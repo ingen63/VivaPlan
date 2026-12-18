@@ -1670,6 +1670,8 @@
   "runTip.withdrawal": "<b>{v}</b><br>Prélèvement {money}<br>Fortune liquide en début d’année {money2}<br><b>Taux de prélèvement {pctTxt}</b> (sur 12 mois)",
   "runs.compare": "Comparer ({k})",
   "runs.compareMax": "Au plus {cmpMax} résultats peuvent être comparés.",
+  "runs.compareNoOpt": "Les résultats d'optimisation et de comparaison de stratégies ({n} marqués) ne peuvent pas être comparés ; marquez au moins deux simulations.",
+  "runs.compareMin": "Marquez au moins deux simulations pour les comparer.",
   "runs.compareTitle": "Marquer de deux à {cmpMax} résultats",
   "runs.date": "Date",
   "runs.delete": "Supprimer",

@@ -1670,6 +1670,8 @@
   "runTip.withdrawal": "<b>{v}</b><br>Withdrawal {money}<br>Liquid wealth at the start of the year {money2}<br><b>Withdrawal rate {pctTxt}</b> (over 12 months)",
   "runs.compare": "Compare ({k})",
   "runs.compareMax": "At most {cmpMax} results can be compared.",
+  "runs.compareNoOpt": "Optimization and strategy comparison results ({n} marked) cannot be compared; mark at least two simulations.",
+  "runs.compareMin": "Mark at least two simulations to compare them.",
   "runs.compareTitle": "Mark two to {cmpMax} results",
   "runs.date": "Date",
   "runs.delete": "Delete",
