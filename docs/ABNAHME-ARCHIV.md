@@ -4928,3 +4928,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #474/AK1 | Simulieren, Optimieren und Strategievergleich ändern die Markierung nicht. | ☑ | **gilt** | [ui-ungespeichert.spec.js](../e2e/ui-ungespeichert.spec.js) AK1, AK3 (Simulation, Optimierung, Vergleich) | 18.12.2026 ok (e2e) |
 | #474/AK2 | Eine echte Änderung setzt sie weiterhin; Rückgängig bis zum Speicherstand löscht sie. | ☑ | **gilt** | ui-ungespeichert.spec.js AK2 | 18.12.2026 ok (e2e) |
 | #474/AK3 | Test für Simulation und Optimierung. | ☑ | **gilt** | ui-ungespeichert.spec.js | 18.12.2026 ok (e2e) |
+
+### #475 Beschriftung «ab Simulationsstart» überlappt das Feld Gemeinde
+
+[Issue #475](https://github.com/ingen63/VivaPlan/issues/475) · geschlossen · Umsetzung: c3b6382
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #475/AK1 | Keine Überlappung in de, en, fr, it bei Fensterbreite 1100 und 1440. | ☑ | **gilt** | [ui-steuern-layout.spec.js](../e2e/ui-steuern-layout.spec.js) (8 Fälle); ohne die Korrektur schlagen 5 davon fehl, `ui-textfit`, `ui-steuern`, `ui-darstellung` grün | 18.12.2026 ok (e2e, gemessen; nicht mit blossem Auge in der App) |
+| #475/AK2 | Playwright-Test prüft, dass sich die Rechtecke nicht schneiden. | ☑ | **gilt** | ui-steuern-layout.spec.js (Zeilenrechtecke des Texts gegen das Feld «Gemeinde») | 18.12.2026 ok (e2e) |
