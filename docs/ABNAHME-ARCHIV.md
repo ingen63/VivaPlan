@@ -4918,3 +4918,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #473/AK1 | Ein sichtbarer Text (nicht nur Tooltip) nennt den Grund, wenn Ergebnisse gewählt sind, die sich nicht vergleichen lassen. | ☑ | **gilt** | [ui-vergleichen-grund.spec.js](../e2e/ui-vergleichen-grund.spec.js) | 18.12.2026 ok (e2e) |
 | #473/AK2 | Der Text steht in de, en, fr, it. | ☑ | **gilt** | ui-vergleichen-grund.spec.js (4 Sprachen), `make ui-texts` | 18.12.2026 ok (e2e) |
 | #473/AK3 | Test für Optimierung und Strategievergleich. | ☑ | **gilt** | ui-vergleichen-grund.spec.js; Strategievergleiche sind gespeicherte Optimierungen (kind optimization), daher gleiche Bedingung; ui-optimierung AK6 unverändert grün | 18.12.2026 ok (e2e; Markierung synthetisch gesetzt) |
+
+### #474 Datei gilt nach reiner Simulation als «ungespeichert»
+
+[Issue #474](https://github.com/ingen63/VivaPlan/issues/474) · geschlossen · Umsetzung: b17dc07
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #474/AK1 | Simulieren, Optimieren und Strategievergleich ändern die Markierung nicht. | ☑ | **gilt** | [ui-ungespeichert.spec.js](../e2e/ui-ungespeichert.spec.js) AK1, AK3 (Simulation, Optimierung, Vergleich) | 18.12.2026 ok (e2e) |
+| #474/AK2 | Eine echte Änderung setzt sie weiterhin; Rückgängig bis zum Speicherstand löscht sie. | ☑ | **gilt** | ui-ungespeichert.spec.js AK2 | 18.12.2026 ok (e2e) |
+| #474/AK3 | Test für Simulation und Optimierung. | ☑ | **gilt** | ui-ungespeichert.spec.js | 18.12.2026 ok (e2e) |
