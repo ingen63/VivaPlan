@@ -365,23 +365,42 @@ Object.assign(ACTIONS, {
       const o = savedOpt, x = o.opt.report.outcomes[+d.i]; if (!x) return;
       const same = optKey() === o.opt.planJson;
       if (!same && !await ask(tr("savedOpt.otherTitle"), tr("savedOpt.otherText"), null, tr("optResult.adopt"))) return;
-      optPatch(x.patch); markDirty();
+      if (!await confirmAdopt(x.patch)) return; // #472
+      History.commit(); optPatch(x.patch); markDirty(); History.commit();
       if (same) lastOpt = { ...o.opt, planJson: optKey() };
       showResults(false); goto("optimize");
       toast(o.opt.report.compare ? tr("optimize.appliedCompare", { strategy: msgText(x.strategy) }) : tr("optimize.applied", { strategy: msgText(x.strategy) }));
       return;
     }
     const x = lastOpt?.report.outcomes[+d.i]; if (!x) return;
-    optPatch(x.patch);
-    markDirty(); lastOpt.planJson = optKey(); renderSection();
+    if (!await confirmAdopt(x.patch)) return; // #472
+    History.commit(); optPatch(x.patch);
+    markDirty(); History.commit(); lastOpt.planJson = optKey(); renderSection();
     toast(lastOpt.report.compare ? tr("optimize.appliedCompare", { strategy: msgText(x.strategy) }) : tr("optimize.applied", { strategy: msgText(x.strategy) }));
   },
 });
 /** Takes the parameters of an optimization result over into the open plan. */
-function optPatch(pt) {
-  state.withdrawal = { ...state.withdrawal, ...pt.withdrawal };
-  state.wealth.stockShare = pt.wealth.stockShare;
-  state.wealth.reserveMonths = pt.wealth.reserveMonths;
+function optPatch(pt, plan = state) {
+  plan.withdrawal = { ...plan.withdrawal, ...pt.withdrawal };
+  plan.wealth.stockShare = pt.wealth.stockShare;
+  plan.wealth.reserveMonths = pt.wealth.reserveMonths;
   // #197: a result computed with «Immobilien nie verkaufen» switches it on in the plan
-  if (pt.neverSell) state.realestate.neverSell = true;
+  if (pt.neverSell) plan.realestate.neverSell = true;
+}
+/** #472: the changes `optPatch` would make, in the words of the app: [label, before, after]. */
+function optChanges(pt) {
+  const after = JSON.parse(JSON.stringify(state)); optPatch(pt, after);
+  const name = w => STRAT_SHORT[stratKey(w)] || w.strategy;
+  const rows = [[tr("optResult.strategy"), name(state.withdrawal), name(after.withdrawal)]];
+  const was = new Map(stratParams(state)), now = stratParams(after);
+  for (const [k, v] of now) rows.push([k, was.get(k) ?? "–", v]);
+  for (const [k, v] of was) if (!now.some(r => r[0] === k)) rows.push([k, v, "–"]);
+  if (after.realestate.neverSell && !state.realestate.neverSell) rows.push([tr("realestate.neverSell"), tr("optResult.off"), tr("optResult.on")]);
+  return rows.filter(r => r[1] !== r[2]);
+}
+/** #472: asks before the parameters of an optimization result change the plan; the list shows every change. */
+async function confirmAdopt(pt) {
+  const rows = optChanges(pt);
+  const list = rows.length ? `<ul>${rows.map(([k, a, b]) => `<li>${tr("optResult.adoptChange", { label: esc(k), before: esc(a), after: esc(b) })}</li>`).join("")}</ul>` : `<p>${tr("optResult.adoptNone")}</p>`;
+  return !!await ask(tr("optResult.adoptTitle"), `<p>${tr("optResult.adoptIntro")}</p>${list}`, null, tr("optResult.adopt"));
 }

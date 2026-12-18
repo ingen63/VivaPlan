@@ -298,7 +298,7 @@ gleich. Die Kommandozeile (`optimize`, auch `--compare`) zeigt dieselbe Kennzahl
 Jedes abgeschlossene Ergebnis einer Optimierung oder eines Strategievergleichs legt die App wie die Simulationen in
 «Gespeicherte Ergebnisse» ab, mit Bericht, Einstellungen und Planungsstand (lokal, nicht in der Planungsdatei). Der
 Eintrag nennt die beste Strategie, ihre Ruinwahrscheinlichkeit und das Ziel, öffnet sich in der breiten Ergebnisansicht
-mit derselben Tabelle und erlaubt «In Planung übernehmen» (mit Rückfrage, wenn er zu einem anderen Planungsstand gehört).
+mit derselben Tabelle und erlaubt «In Planung übernehmen» (immer mit Rückfrage und Liste der Änderungen, zusätzlich eine Warnung, wenn er zu einem anderen Planungsstand gehört).
 Beim Öffnen einer Planung zeigt der Abschnitt «Optimierung» das neueste dazu passende gespeicherte Ergebnis.
 
 ## Immobilien und Hypotheken

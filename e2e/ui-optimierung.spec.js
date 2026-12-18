@@ -583,7 +583,8 @@ test.describe("Compare strategies without optimization (#197)", () => {
     const i = await page.evaluate(() => lastOpt.report.outcomes.findIndex(o => o.neverSell));
     expect(await page.evaluate(() => !!state.realestate.neverSell)).toBe(false);
     await page.locator(`button[data-action="opt-apply"][data-i="${i}"]`).click();
-    expect(await page.evaluate(() => state.realestate.neverSell)).toBe(true);
+    await expect(page.locator("#askTitle")).toHaveText("In Planung übernehmen"); await page.locator('#ask button[value="ok"]').click(); // #472: confirmation
+    await expect.poll(() => page.evaluate(() => state.realestate.neverSell)).toBe(true); // #472: follows the confirmation
     // «nie verkaufen»: every strategy once, with the switch
     await page.evaluate(() => { state.realestate.neverSell = false; renderSection(); });
     await sel.selectOption("neverSell");
@@ -817,6 +818,7 @@ test.describe("Save and reopen the result of the optimization (#201)", () => {
     await page.evaluate(id => Runs.get(id).then(d => { state = normalize(JSON.parse(JSON.stringify(d.plan))); }), m.id);
     await view();
     await page.locator('#resultsBody button[data-action="opt-apply"][data-i="0"]').click();
+    await expect(page.locator("#askTitle")).toHaveText("In Planung übernehmen"); await page.locator('#ask button[value="ok"]').click(); // #472: confirmation
     await expect(page.locator("#results")).toBeHidden();
     await expect(page.locator("#ask")).not.toHaveAttribute("open", "");
     expect(await page.evaluate(() => [state.withdrawal.strategy, state.withdrawal.fixedRate.rate])).toEqual(["fixed_rate", rate]);
@@ -832,6 +834,7 @@ test.describe("Save and reopen the result of the optimization (#201)", () => {
     expect(await page.evaluate(() => state.withdrawal.strategy)).toBe("standard");
     await page.locator('#resultsBody button[data-action="opt-apply"][data-i="0"]').click();
     await page.locator('#ask button[value="ok"]').click();
+    await expect(page.locator("#askTitle")).toHaveText("In Planung übernehmen"); await page.locator('#ask button[value="ok"]').click(); // #472: confirmation
     await expect(page.locator("#results")).toBeHidden();
     expect(await page.evaluate(() => [state.withdrawal.strategy, state.withdrawal.fixedRate.rate, state.household.persons[0].name])).toEqual(["fixed_rate", rate, "Andere"]);
     await noErrors(page, errors);
@@ -947,7 +950,8 @@ test.describe("Limits of living expenses with VPW and endowment in comparison an
       const r = await run(page, [s], 0.8, 1.25);
       await page.evaluate(() => { state.withdrawal.strategy = "standard"; });
       await row(page, r, s).locator('button[data-action="opt-apply"]').click();
-      expect(await page.evaluate(() => [state.withdrawal.strategy, state.withdrawal.floor, state.withdrawal.ceiling])).toEqual([s, 0.8, 1.25]);
+      await expect(page.locator("#askTitle")).toHaveText("In Planung übernehmen"); await page.locator('#ask button[value="ok"]').click(); // #472: confirmation
+      await expect.poll(() => page.evaluate(() => [state.withdrawal.strategy, state.withdrawal.floor, state.withdrawal.ceiling])).toEqual([s, 0.8, 1.25]); // #472: the adoption follows the confirmation
     }
     await noErrors(page, errors);
   });

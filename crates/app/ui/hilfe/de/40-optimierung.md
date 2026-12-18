@@ -11,7 +11,7 @@ Sie nimmt Ihre Planung als gegeben und sucht für jede gewählte [Entnahmestrate
 2. Der **Konsum** ist möglichst hoch (Median und schlechtes Jahr, real).
 3. Der Konsum **schwankt** von Jahr zu Jahr möglichst wenig.
 
-Die Strategien werden danach verglichen. Die beste steht oben und trägt einen Stern ★. Mit einem Klick auf «In Planung übernehmen» übernehmen Sie Strategie und Parameter in Ihre Planung.
+Die Strategien werden danach verglichen. Die beste steht oben und trägt einen Stern ★. Mit einem Klick auf «In Planung übernehmen» übernehmen Sie Strategie und Parameter in Ihre Planung. Vorher zeigt die App die Änderungen (alt → neu) und fragt nach; mit «Abbrechen» bleibt alles unverändert, nach dem Übernehmen hilft «Rückgängig».
 
 **Voraussetzungen:**
 
