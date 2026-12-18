@@ -4967,3 +4967,14 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #478/AK2 | Gilt je Person und in Simulation, Optimierung, CLI und KI-Server; die Prüfung nennt die Kürzung. | ☑ | **gilt** | `issue_478_ak2_the_check_names_the_cut`; Rechenkern gemeinsam für App, Optimierung, CLI und KI-Server (je Konto der Person) | 18.12.2026 ok (Test Rechenkern; CLI und KI-Server nicht einzeln ausgeführt; Zweipersonen-Fall nicht eigens getestet) |
 | #478/AK3 | Regressionstest im Rechenkern; Golden nur mit Begründung (`Golden: #Nr …`). | ☑ | **gilt** | Tests oben; alle Golden-Dateien unverändert (1549 Rechenkern-Tests grün), daher keine `Golden:`-Zeile; Meldungsbeispiel `validate-messages.txt` +1 Zeile (`Test:`-Zeile im Commit) | 18.12.2026 ok (Test) |
 | #478/AK4 | Hilfe, BESCHREIBUNG und Spezifikation nachgeführt. | ☑ | **gilt** | `hilfe/de/10-editor.md`, `docs/BESCHREIBUNG.md`, `docs/ENTWICKLUNG.md`; Meldungstext in de, en, fr, it (`make ui-texts`) | 18.12.2026 ok (Durchsicht; Hilfe nur de) |
+
+### #479 Job english rot: deutsche Oberflächentexte und ${lang} in Testnamen
+
+[Issue #479](https://github.com/ingen63/VivaPlan/issues/479) · geschlossen · Umsetzung: f0fa7e6
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #479/AK1 | Platzhalter `${…}` in Testnamen von JS-Tests zählen bei der Sprachprüfung nicht als Text (Test in `tools/test_check_english.py`). | ☑ | **gilt** | `test_issue_479_ak1_template_placeholders_in_test_names` (tools/test_check_english.py) | 18.12.2026 ok (Test) |
+| #479/AK2 | Die drei Testnamen mit zitierten deutschen Oberflächentexten tragen die Markierung `check-english: allow (UI text)`. | ☑ | **gilt** | ui-parameter.spec.js:28, ui-steuern-layout.spec.js:5, ui-uebernahme.spec.js:44 | 18.12.2026 ok (Durchsicht) |
+| #479/AK3 | `./tools/check-english.sh --gate` ist lokal grün, der Job `english` auf `main` wieder grün. | ☑ | **gilt** | `./tools/check-english.sh --gate`; Lauf «Test quality» 50328987074 auf f0fa7e6, Job `english` grün | 18.12.2026 ok (Test lokal und GitHub) |
+| #479/AK4 | `python3 tools/check_i18n.py` und `python3 tools/check_mutants_excludes.py` sind ohne Befund (Kriterium aus Kommentar). | ☑ | **gilt** | beide Skripte, auch in `make test-quiet` | 18.12.2026 ok (Test lokal; Job `mutants-diff` auf GitHub übersprungen) |
