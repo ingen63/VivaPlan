@@ -4858,3 +4858,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #321/AK5 | «Mit KI verbinden» nennt das Paket der eigenen Plattform; ohne Paket kein Hinweis. | ☑ | **gilt** | [ui-ki.spec.js](../e2e/ui-ki.spec.js) «Package for Claude Desktop per platform (#321)» AK5 (3) | 12.12.2026 ok (e2e: Windows x64, macOS aarch64, Linux ohne Hinweis); Häkchen offen wie AK3 |
 | #321/AK6 | Unit-Tests: Plattform, Dateiname, Programmname je Plattform; falsche Plattform oder fehlendes Programm abgewiesen. | ☑ | **gilt** | `test_issue_321_ak6_…` (2), `crates/mcpb` `issue_321_ak1_windows_places` | 12.12.2026 ok (Tests); Häkchen offen wie AK3 |
 | #321/AK7 | Hilfe (`60-referenz.md`, 4 Sprachen), `BESCHREIBUNG.md` und `ai.claudeDesktop.mcpb` nennen die Pakete je Plattform. | ☑ | **gilt** | `make ui-texts`, `node --test e2e/unit/`, Durchsicht | 12.12.2026 ok (dazu `ENTWICKLUNG.md`, `QA.md`); Häkchen offen wie AK3 |
+
+### #468 Abnahme-App übernimmt Altdaten der alten Kennung
+
+[Issue #468](https://github.com/ingen63/VivaPlan/issues/468) · geschlossen · Umsetzung: d6d4dfc
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #468/AK1 | Übernahme nur bei `ch.vivaplan-app.desktop`; bei jeder anderen Kennung wird nichts kopiert und nichts in den Altordner geschrieben. | ☑ | **gilt** | `issue_468_ak1_ak3_other_identifier_copies_nothing` | 18.12.2026 ok (Test) |
+| #468/AK2 | Bei der Produktkennung wird weiter übernommen (Attrappen-Ordner); zweite Übernahme überschreibt nichts. | ☑ | **gilt** | `issue_468_ak2_product_identifier_takes_over_once`, `issue_468_product_identifier_matches_tauri_conf` | 18.12.2026 ok (Test) |
+| #468/AK3 | Datenordner der Abnahme-Kennung enthält nach dem Start keine kopierten Dateien. | ☑ | **gilt** | `issue_468_ak1_ak3_other_identifier_copies_nothing` | 18.12.2026 ok (Test; echter App-Start nicht geprüft) |
