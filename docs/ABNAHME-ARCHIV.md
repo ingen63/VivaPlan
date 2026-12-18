@@ -4956,3 +4956,14 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #477/AK1 | Jede Meilenstein-Zeile zeigt einen Namen (Ersatzname, wenn keiner da ist). | ☑ | **gilt** | [ui-parameter.spec.js](../e2e/ui-parameter.spec.js) AK1 | 18.12.2026 ok (e2e) |
 | #477/AK2 | Regel: Wert 0 heisst «0 %», fehlender Wert «keine»; gilt für alle Strategien in Tooltip und Parametervergleich; Test je Strategie. | ☑ | **gilt** | ui-parameter.spec.js AK2 (Guardrails, 3-Topf mit Guardrails, Fixe Rate, VPW, Endowment, Eigene Regel); `ui-vergleich`, `ui-ergebnisse`, `ui-planung`, `ui-optimierung` grün | 18.12.2026 ok (e2e; ohne die Korrektur schlagen die Fälle fehl) |
+
+### #478 Säule-3a-Einzahlung läuft über das Ende des Erwerbseinkommens hinaus
+
+[Issue #478](https://github.com/ingen63/VivaPlan/issues/478) · geschlossen · Umsetzung: 2894c09
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #478/AK1 | Einzahlungen enden mit dem Erwerbseinkommen der Person (letzter Monat mit Einkommen); danach keine mehr. Regel für das Teiljahr wird im Issue-Kommentar festgehalten. | ☑ | **gilt** | `issue_478_ak1_contributions_end_with_the_earned_income`, `issue_478_ak1_income_until_the_end_of_the_pillar_3a_keeps_the_contributions`, `issue_478_ak1_plan_without_earned_income_is_unchanged` (crates/engine/tests/pillar3a_contribution_end.rs) | 18.12.2026 ok (Test); Regel im Issue-Kommentar |
+| #478/AK2 | Gilt je Person und in Simulation, Optimierung, CLI und KI-Server; die Prüfung nennt die Kürzung. | ☑ | **gilt** | `issue_478_ak2_the_check_names_the_cut`; Rechenkern gemeinsam für App, Optimierung, CLI und KI-Server (je Konto der Person) | 18.12.2026 ok (Test Rechenkern; CLI und KI-Server nicht einzeln ausgeführt; Zweipersonen-Fall nicht eigens getestet) |
+| #478/AK3 | Regressionstest im Rechenkern; Golden nur mit Begründung (`Golden: #Nr …`). | ☑ | **gilt** | Tests oben; alle Golden-Dateien unverändert (1549 Rechenkern-Tests grün), daher keine `Golden:`-Zeile; Meldungsbeispiel `validate-messages.txt` +1 Zeile (`Test:`-Zeile im Commit) | 18.12.2026 ok (Test) |
+| #478/AK4 | Hilfe, BESCHREIBUNG und Spezifikation nachgeführt. | ☑ | **gilt** | `hilfe/de/10-editor.md`, `docs/BESCHREIBUNG.md`, `docs/ENTWICKLUNG.md`; Meldungstext in de, en, fr, it (`make ui-texts`) | 18.12.2026 ok (Durchsicht; Hilfe nur de) |
