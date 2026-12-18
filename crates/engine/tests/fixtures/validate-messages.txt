@@ -351,6 +351,7 @@ example /pillar3a/0/contribution = -1
 example /pillar3a/0/contribution = 1000000000000.0
   {"code":"pillar3a_contribution_range","field":"pillar3a.0.contribution","params":{"max":7258.0,"who":{"code":"pillar3a","params":{},"text":"Pillar 3a"}},"section":"pillar3a","severity":"error"}
   {"code":"pillar3a_over_max","params":{"contribution":1000000000000.0,"indirect":6000.0,"max":7258.0,"who":{"code":"pillar3a","params":{},"text":"Pillar 3a"}},"section":"pillar3a","severity":"warning"}
+  {"code":"pillar3a_contribution_ends","params":{"date":"2028-06","end":"2035-06","who":{"code":"pillar3a","params":{},"text":"Pillar 3a"}},"section":"pillar3a","severity":"warning"}
 
 example /pillar3a/0/payouts/0/date = ""
   (not readable)

@@ -235,6 +235,7 @@ codes! {
     pillar3a_contribution_range => "{who}: the contribution must be between 0 and the maximum amount of {max:int} per year (settings).",
     pillar3a_over_max => "{who}: contribution ({contribution:int}) and indirect amortization ({indirect:int}) together exceed the maximum amount of {max:int} per year.",
     pillar3a_over_income => "{who}: contribution ({contribution:int}) and indirect amortization ({indirect:int}) together exceed 20 % of the earned income ({limit:int} per year from {from:ym}); only this share is deductible.",
+    pillar3a_contribution_ends => "{who}: the contributions end with the earned income in {date:ym} (the pillar 3a runs until {end:ym}); there are none afterwards.",
     pillar3a_repay_without_indirect => "{who}: “Repay mortgage” requires a tranche with indirect amortization; the remainder goes to liquid wealth.",
     pillar3a_payout_date_invalid => "{who}: the date of payout no. {n} is missing or invalid.",
     pillar3a_payout_age_invalid => "{who}: the age (0 to 150 years) of payout no. {n} is missing or invalid.",

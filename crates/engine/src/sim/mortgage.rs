@@ -87,8 +87,11 @@ impl<'a> Run<'a> {
     pub(super) fn p3a_contribution(&self, a: usize, m: YearMonth) -> Option<f64> {
         let s = self.s;
         let c = &s.accounts[a];
-        (!self.p3a_done[a] && c.contribution_m > 0.0 && c.end.is_none_or(|h| m < h))
-            .then(|| s.account_contribution(c, self.infl_idx, self.infl_idx_jan))
+        (!self.p3a_done[a]
+            && c.contribution_m > 0.0
+            && c.end.is_none_or(|h| m < h)
+            && c.contribution_end.is_none_or(|h| m < h))
+        .then(|| s.account_contribution(c, self.infl_idx, self.infl_idx_jan))
     }
 
     /// #369: Rate p.a. of tranche `tr` in month `m` (`None` without periods): the running period, after the last one

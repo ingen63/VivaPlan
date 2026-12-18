@@ -562,6 +562,7 @@
   "engine.pillar3a_of": "Pilastro 3a {name}",
   "engine.pillar3a_over_max": "{who}: versamento ({contribution:int}) e ammortamento indiretto ({indirect:int}) superano insieme l’importo massimo di {max:int} all’anno.",
   "engine.pillar3a_over_income": "{who}: versamento ({contribution:int}) e ammortamento indiretto ({indirect:int}) superano insieme il 20 % del reddito da attività lucrativa ({limit:int} all’anno da {from:ym}); è deducibile solo questa quota.",
+  "engine.pillar3a_contribution_ends": "{who}: i versamenti terminano con il reddito da attività lucrativa ({date:ym}); in seguito non ce ne sono più (il pilastro 3a dura fino a {end:ym}).",
   "engine.pillar3a_payout_after_ahv": "{who}: la riscossione a {date:ym} è successiva alla fine del pilastro 3a ({end:ym}: età di riferimento, con reddito da attività lucrativa al massimo 5 anni dopo); l’avere è allora già stato riscosso.",
   "engine.pillar3a_payout_age_invalid": "{who}: l’età (da 0 a 150 anni) della riscossione n. {n} manca o non è valida.",
   "engine.pillar3a_payout_amount": "{who}: l’importo della riscossione a {date:ym} deve essere maggiore di 0.",

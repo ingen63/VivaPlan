@@ -562,6 +562,7 @@
   "engine.pillar3a_of": "Säule 3a {name}",
   "engine.pillar3a_over_max": "{who}: Einzahlung ({contribution:int}) und indirekte Amortisation ({indirect:int}) übersteigen zusammen den Maximalbetrag von {max:int} pro Jahr.",
   "engine.pillar3a_over_income": "{who}: Einzahlung ({contribution:int}) und indirekte Amortisation ({indirect:int}) übersteigen zusammen 20 % des Erwerbseinkommens ({limit:int} pro Jahr ab {from:ym}); abziehbar ist nur dieser Anteil.",
+  "engine.pillar3a_contribution_ends": "{who}: Die Einzahlungen enden mit dem Erwerbseinkommen ({date:ym}); danach gibt es keine mehr (die Säule 3a läuft bis {end:ym}).",
   "engine.pillar3a_payout_after_ahv": "{who}: Die Auszahlung im {date:ym} liegt nach dem Ende der Säule 3a ({end:ym}: Referenzalter, mit Erwerbseinkommen höchstens 5 Jahre später); das Guthaben ist dann schon ausbezahlt.",
   "engine.pillar3a_payout_age_invalid": "{who}: Das Alter (0 bis 150 Jahre) der {n}. Auszahlung fehlt oder ist ungültig.",
   "engine.pillar3a_payout_amount": "{who}: Der Betrag der Auszahlung im {date:ym} muss grösser als 0 sein.",

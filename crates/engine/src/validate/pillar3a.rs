@@ -74,6 +74,24 @@ pub(super) fn pillar3a_end_of(plan: &Plan, r: &Resolver, i: usize) -> Option<Yea
     }))
 }
 
+/// #478: First month in which the contributions of person `i` stop because the earned income ends (before `end`).
+fn pillar3a_contribution_end_of(
+    plan: &Plan,
+    r: &Resolver,
+    i: usize,
+    from: YearMonth,
+    end: YearMonth,
+) -> Option<YearMonth> {
+    let input = plan.person_inputs(i)?;
+    let curve = Curve::compile(input.income, r).ok()?;
+    let stop = if input.income_ends_at_retirement {
+        r.milestone(person_milestones(i).0).ok()
+    } else {
+        None
+    };
+    crate::model::pillar3a_contribution_end(from, end, |m| !stop.is_some_and(|e| m >= e) && curve.at(m) > 0.0)
+}
+
 /// «Säule 3a» or «Säule 3a von <name>» with two persons.
 fn who_of(plan: &Plan, i: usize) -> Message {
     if plan.household.persons.len() > 1 {
@@ -174,6 +192,17 @@ fn check_account(cx: &Ctx, v: &mut Issues, a: &Account) {
         let over = large_pillar3a_over_income(plan, &cx.r, a.i, cx.start, until, acc.contribution, a.indirect, who);
         if let Some(text) = over {
             v.warn("pillar3a", text);
+        }
+    }
+    // #478: contributions need earned income; they stop when it ends (the simulation cuts them, the check names it)
+    if acc.contribution > 0.0 {
+        if let Some(until) = a.pillar3a_end {
+            if let Some(stop) = pillar3a_contribution_end_of(plan, &cx.r, a.i, cx.start, until) {
+                v.warn(
+                    "pillar3a",
+                    msg!(pillar3a_contribution_ends, who = who, date = stop, end = until),
+                );
+            }
         }
     }
     if acc.usage == PayoutUse::Repay && !a.repay_possible() {

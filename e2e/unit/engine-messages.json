@@ -2216,6 +2216,22 @@
     "text": "Person 2: contribution (12'346) and indirect amortization (12'346) together exceed 20 % of the earned income (12'346 per year from 07.2031); only this share is deductible."
   },
   {
+    "code": "pillar3a_contribution_ends",
+    "params": {
+      "date": "2031-07",
+      "end": "2031-07",
+      "who": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{who}: the contributions end with the earned income in {date:ym} (the pillar 3a runs until {end:ym}); there are none afterwards.",
+    "text": "Person 2: the contributions end with the earned income in 07.2031 (the pillar 3a runs until 07.2031); there are none afterwards."
+  },
+  {
     "code": "pillar3a_repay_without_indirect",
     "params": {
       "who": {

@@ -562,6 +562,7 @@
   "engine.pillar3a_of": "Pillar 3a {name}",
   "engine.pillar3a_over_max": "{who}: contribution ({contribution:int}) and indirect amortization ({indirect:int}) together exceed the maximum amount of {max:int} per year.",
   "engine.pillar3a_over_income": "{who}: contribution ({contribution:int}) and indirect amortization ({indirect:int}) together exceed 20 % of the earned income ({limit:int} per year from {from:ym}); only this share is deductible.",
+  "engine.pillar3a_contribution_ends": "{who}: the contributions end with the earned income in {date:ym} (the pillar 3a runs until {end:ym}); there are none afterwards.",
   "engine.pillar3a_payout_after_ahv": "{who}: the payout in {date:ym} is after the end of the pillar 3a ({end:ym}: reference age, with earned income at most 5 years later); the balance will already have been paid out by then.",
   "engine.pillar3a_payout_age_invalid": "{who}: the age (0 to 150 years) of payout no. {n} is missing or invalid.",
   "engine.pillar3a_payout_amount": "{who}: the amount of the payout in {date:ym} must be greater than 0.",

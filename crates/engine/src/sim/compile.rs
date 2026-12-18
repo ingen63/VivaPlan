@@ -461,6 +461,8 @@ fn compile_accounts(plan: &Plan, people: &[PersonCfg], ix: &Indexation, start: Y
                 !p.income_end.is_some_and(|e| m >= e) && p.income.at(m) > 0.0
             };
             let end = Some(crate::model::pillar3a_end(person.birth, earning));
+            // #478: contributions need earned income: they stop with it (the end of the pillar 3a stays)
+            let contribution_end = end.and_then(|e| crate::model::pillar3a_contribution_end(start, e, earning));
             let max = if person.no_pension_fund {
                 plan.limits.pillar3a_max_large
             } else {
@@ -470,6 +472,7 @@ fn compile_accounts(plan: &Plan, people: &[PersonCfg], ix: &Indexation, start: Y
                 None => CAccount {
                     who,
                     end,
+                    contribution_end,
                     max,
                     person: person.id.clone(),
                     ..Default::default()
@@ -484,6 +487,7 @@ fn compile_accounts(plan: &Plan, people: &[PersonCfg], ix: &Indexation, start: Y
                     max,
                     payouts: vec![],
                     end,
+                    contribution_end,
                     rest_repay: a.usage == PayoutUse::Repay,
                     tranches: vec![],
                 }

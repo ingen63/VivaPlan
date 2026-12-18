@@ -262,6 +262,8 @@ struct CAccount {
     /// #341: End of the pillar 3a (reference age, with earned income up to 5 years later): end of contributions and of
     /// indirect amortization, payout of the remainder.
     end: Option<YearMonth>,
+    /// #478: The contributions stop with the earned income (first month without it after the last with it).
+    contribution_end: Option<YearMonth>,
     rest_repay: bool,
     /// #300: Payout in tranches instead of the payout plan: months of all tranches (the last one gets the remainder).
     tranches: Vec<YearMonth>,
@@ -587,7 +589,7 @@ impl Simulator {
     fn pillar3a_contribution_of(&self, i: usize, m: YearMonth, infl: f64, infl_jan: f64) -> f64 {
         self.accounts
             .get(i)
-            .filter(|a| a.end.is_none_or(|h| m < h))
+            .filter(|a| a.end.is_none_or(|h| m < h) && a.contribution_end.is_none_or(|h| m < h))
             .map_or(0.0, |a| self.account_contribution(a, infl, infl_jan))
     }
 

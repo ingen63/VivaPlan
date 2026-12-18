@@ -81,7 +81,7 @@ Der Editor führt durch zwölf Abschnitte:
   weist die Prüfung darauf hin.
 - **Säule 3a:** ein Konto je Person mit Guthaben, Verzinsung, Einzahlung pro Jahr (bis zum Maximalbetrag; für eine
   Person «Ohne Pensionskasse (grosse Säule 3a)» bis 20 % des Erwerbseinkommens, höchstens der Maximalbetrag der grossen
-  Säule 3a, #152; zählt zu den Ausgaben, bis vor dem Ende der Säule 3a) und Auszahlungsplan (frühestens 5 Jahre vor
+  Säule 3a, #152; zählt zu den Ausgaben, bis vor dem Ende der Säule 3a, höchstens bis der Erwerb der Person endet, #478) und Auszahlungsplan (frühestens 5 Jahre vor
   dem Referenzalter, ausser Vorbezug für Wohneigentum); der Rest wird spätestens am Ende der Säule 3a ausbezahlt. Das
   Ende ist das Referenzalter (65), unabhängig vom AHV-Bezug; mit Erwerbseinkommen der erste Monat ohne
   Erwerbseinkommen, höchstens 5 Jahre später (BVV 3 Art. 3, #341). Der Zeitpunkt einer Auszahlung ist ein Datum oder ein Alter der Kontoinhaberin bzw. des

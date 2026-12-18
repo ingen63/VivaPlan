@@ -45,6 +45,28 @@ pub fn pillar3a_end(birth: YearMonth, earning: impl Fn(YearMonth) -> bool) -> Ye
         .unwrap_or(reference.plus(PILLAR3A_WINDOW_MONTHS))
 }
 
+/// #478: End of the contributions to the pillar 3a: they need earned income, so they stop with it. Returns the first
+/// month in `[from, end)` without earned income after a month with earned income (the last month with income is the
+/// last one with a contribution; the month in which the income ends gets none). `None`: the income lasts until `end`
+/// or there is no earned income at all in the period (plans without income keep their contributions).
+pub fn pillar3a_contribution_end(
+    from: YearMonth,
+    end: YearMonth,
+    earning: impl Fn(YearMonth) -> bool,
+) -> Option<YearMonth> {
+    let mut m = from;
+    let mut earned = false;
+    while m < end {
+        if earning(m) {
+            earned = true;
+        } else if earned {
+            return Some(m);
+        }
+        m = m.plus(1);
+    }
+    None
+}
+
 /// Deprecated pillar 3a on the mortgage (before #52); only for loading older files.
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]

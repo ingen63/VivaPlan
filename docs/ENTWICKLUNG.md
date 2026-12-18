@@ -1243,6 +1243,15 @@ ein (`BUILTIN`).
   `pillar3a_over_max`; sonst ohne Pensionskasse Warnung `pillar3a_over_income` für den ersten Monat vom Start bis vor
   dem AHV-Bezug, in dem 20 % × 12 × Monatseinkommen darunter liegt. Ohne das Feld rechnen bestehende
   Planungen unverändert (Golden-Dateien unverändert).
+- **Einzahlungen enden mit dem Erwerbseinkommen (#478):** Einzahlung setzt Erwerbseinkommen voraus.
+  `model::pillar3a_contribution_end(from, end, earning)` liefert den ersten Monat ohne Erwerbseinkommen nach einem Monat
+  mit Erwerbseinkommen (Einkommenskurve der Person, bei «endet mit der Pensionierung» bis vor dem Meilenstein); der letzte
+  Monat mit Einkommen ist die letzte Einzahlung, der Monat des Endes bekommt keine (ganze Monate, keine Teilbeträge).
+  Der erste Unterbruch beendet die Einzahlungen; eine spätere Wiederaufnahme zählt nicht. Ohne Erwerbseinkommen im ganzen
+  Zeitraum bleiben die Einzahlungen wie bisher (nichts zum Vergleichen). `CAccount::contribution_end` wirkt in
+  `Simulator::pillar3a_contribution_of` (Bedarf, Steuerabzug) und in `p3a_contribution` (Konto), je Person. Das Ende
+  der Säule 3a und die indirekte Amortisation bleiben unverändert. Die Prüfung meldet die Kürzung als Warnung
+  `pillar3a_contribution_ends` (Monat und Ende der Säule 3a); gleicher Rechenkern in CLI und KI-Server.
 - **Ohne Pensionskasse rechnet die Pensionskasse mit 0 (#253):** Ist `noPensionFund` gesetzt, setzt `Simulator::new`
   (`person_cfg`) für diese Person Guthaben, Beiträge (Kurve 0), Kapitalbezugsanteil und Umwandlungssatz auf 0: kein
   Guthaben, keine Beiträge, keine Rente, kein Kapitalbezug und keine Kapitalbezugssteuer. Der Bezugszeitpunkt bleibt

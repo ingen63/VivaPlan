@@ -68,6 +68,7 @@ mod path_reuse;
 mod person_inputs;
 mod pictet;
 mod pillar3a;
+mod pillar3a_contribution_end;
 mod pillar3a_home;
 mod pillar3a_plan;
 mod pillar3a_reference_age;
