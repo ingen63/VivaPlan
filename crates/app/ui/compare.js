@@ -20,7 +20,8 @@ const serTxt = (v, f) => v && typeof v === "object" ? (v.mode === "const" ? f(v.
 function stratParams(plan) {
   const w = plan.withdrawal || {}, ws = plan.wealth || {}, pc = v => `${fmtPct(v)} %`, yrs = v => `${v} ${tr("unit.yearsShort")}`;
   const share = (label = tr("sweep.stockShare")) => [label, serTxt(ws.stockShare, pc)];
-  const limit = v => v ? pc(v) : tr("results.none");
+  // #477: 0 is «0 %», a missing value is «none» (the same for every strategy)
+  const limit = v => v == null ? tr("results.none") : pc(v);
   const g = w.guardrails || {};
   const guard = () => [[tr("guardrails.startRate"), pc(g.initialRate)], [tr("stratParams.upper"), pc(g.upper)], [tr("stratParams.lower"), pc(g.lower)], [tr("guardrails.adjust"), pc(g.adjust)], ...limits()];
   const limits = () => [[tr("limits.lower"), limit(w.floor)], [tr("limits.upper"), limit(w.ceiling)]];

@@ -1270,6 +1270,7 @@
   "params.affRate": "Affordability: imputed interest rate",
   "params.afterLast": ": after the last period",
   "params.ageOfPerson": "Age {years} yrs (person {max})",
+  "params.milestoneUnnamed": "Milestone {n}",
   "params.ahvFrom": "{pre}AHV from",
   "params.ahvIndexed": "{pre}AHV by the mixed index",
   "params.ahvMonth": "{pre}AHV per month",

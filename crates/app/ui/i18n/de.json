@@ -1260,6 +1260,7 @@
   "params.affRate": "Tragbarkeit: Kalkulatorischer Zins",
   "params.afterLast": ": nach der letzten Periode",
   "params.ageOfPerson": "Alter {years} J. (Person {max})",
+  "params.milestoneUnnamed": "Meilenstein {n}",
   "params.ahvFrom": "{pre}AHV ab",
   "params.ahvIndexed": "{pre}AHV nach dem Mischindex",
   "params.ahvMonth": "{pre}AHV pro Monat",

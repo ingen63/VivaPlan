@@ -1270,6 +1270,7 @@
   "params.affRate": "Capacité financière: taux d’intérêt théorique",
   "params.afterLast": ": après la dernière période",
   "params.ageOfPerson": "âge {years} ans (personne {max})",
+  "params.milestoneUnnamed": "Jalon {n}",
   "params.ahvFrom": "{pre}AVS dès",
   "params.ahvIndexed": "{pre}AVS selon l’indice mixte",
   "params.ahvMonth": "{pre}AVS par mois",
