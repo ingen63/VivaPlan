@@ -4908,3 +4908,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #472/AK1 | Vor der Übernahme erscheint eine Rückfrage mit der Liste der Änderungen in den Texten der App. | ☑ | **gilt** | [ui-uebernahme.spec.js](../e2e/ui-uebernahme.spec.js) AK1; angepasste Tests in `ui-optimierung.spec.js` | 18.12.2026 ok (e2e) |
 | #472/AK2 | «Abbrechen» ändert nichts und setzt keine Markierung «ungespeichert». | ☑ | **gilt** | ui-uebernahme.spec.js AK2 | 18.12.2026 ok (e2e) |
 | #472/AK3 | «Übernehmen» lässt sich mit Rückgängig zurücknehmen. | ☑ | **gilt** | ui-uebernahme.spec.js AK3 | 18.12.2026 ok (e2e; Ergebnis synthetisch, keine echte Optimierung) |
+
+### #473 «Vergleichen» bleibt ohne Erklärung inaktiv
+
+[Issue #473](https://github.com/ingen63/VivaPlan/issues/473) · geschlossen · Umsetzung: f62f407
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #473/AK1 | Ein sichtbarer Text (nicht nur Tooltip) nennt den Grund, wenn Ergebnisse gewählt sind, die sich nicht vergleichen lassen. | ☑ | **gilt** | [ui-vergleichen-grund.spec.js](../e2e/ui-vergleichen-grund.spec.js) | 18.12.2026 ok (e2e) |
+| #473/AK2 | Der Text steht in de, en, fr, it. | ☑ | **gilt** | ui-vergleichen-grund.spec.js (4 Sprachen), `make ui-texts` | 18.12.2026 ok (e2e) |
+| #473/AK3 | Test für Optimierung und Strategievergleich. | ☑ | **gilt** | ui-vergleichen-grund.spec.js; Strategievergleiche sind gespeicherte Optimierungen (kind optimization), daher gleiche Bedingung; ui-optimierung AK6 unverändert grün | 18.12.2026 ok (e2e; Markierung synthetisch gesetzt) |
