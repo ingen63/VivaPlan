@@ -4947,3 +4947,12 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #476/AK1 | Die Quote wird nie als 100 % angezeigt, solange mindestens ein Lauf scheitert (stattdessen «>99.9 %»), und nie als 0 %, solange ein Lauf gelingt. | ☑ | **gilt** | `e2e/unit/util.test.js` AK1, AK3 (`runShareTxt`) | 18.12.2026 ok (Unit) |
 | #476/AK2 | Die Regel gilt in Übersicht, Vergleich, Optimierung und Strategievergleich. | ☑ | **gilt** | `e2e/unit/util.test.js` AK2 (kein `pctTxt` mehr auf Quote, Ruin, Notverkauf-Anteil); e2e `ui-vergleich`, `ui-ergebnisse`, `ui-gespeichert`, `ui-optimierung` grün | 18.12.2026 ok (Unit, e2e; Anzeige nicht von Hand mit 9'999 von 10'000 Läufen geprüft) |
 | #476/AK3 | Test mit 9'999 von 10'000 Läufen und mit 100 Läufen (99 % bleibt «99 %»). | ☑ | **gilt** | `e2e/unit/util.test.js` AK1, AK3 | 18.12.2026 ok (Unit) |
+
+### #477 Parameter-Reiter: Meilensteine ohne Namen, uneinheitliche Grenzen-Texte
+
+[Issue #477](https://github.com/ingen63/VivaPlan/issues/477) · geschlossen · Umsetzung: 9db7297
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #477/AK1 | Jede Meilenstein-Zeile zeigt einen Namen (Ersatzname, wenn keiner da ist). | ☑ | **gilt** | [ui-parameter.spec.js](../e2e/ui-parameter.spec.js) AK1 | 18.12.2026 ok (e2e) |
+| #477/AK2 | Regel: Wert 0 heisst «0 %», fehlender Wert «keine»; gilt für alle Strategien in Tooltip und Parametervergleich; Test je Strategie. | ☑ | **gilt** | ui-parameter.spec.js AK2 (Guardrails, 3-Topf mit Guardrails, Fixe Rate, VPW, Endowment, Eigene Regel); `ui-vergleich`, `ui-ergebnisse`, `ui-planung`, `ui-optimierung` grün | 18.12.2026 ok (e2e; ohne die Korrektur schlagen die Fälle fehl) |
