@@ -72,7 +72,7 @@ function showVal(type, v, path) {
   if (type === "chfopt") return v == null ? "" : fmtInt(v);
   if (type === "pct") return fmtPct(v ?? 0);
   if (type === "pctopt") return v == null ? "" : fmtPct(v); // #307: empty = suggested value
-  if (type === "month") return ymShow(v);
+  if (type === "month") return v == null || v === "" ? "" : ymShow(v); // #471: no date = empty field with placeholder, not «—»
   return v ?? "";
 }
 // ---------- Required inputs (#14; list in docs/Pflichteingaben.md) ----------

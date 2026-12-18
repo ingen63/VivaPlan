@@ -281,6 +281,8 @@ function readInput(el) {
   if (t === "nominal") return el.checked ? false : undefined;
   if (t === "rentinfl") return el.value === "always" ? true : el.value === "nominal" ? false : undefined;
   if (t === "select" || t === "radio" || t === "text") return el.value;
+  // #471: the date of purchase of an owned property is optional: empty = no date (not invalid)
+  if (t === "month" && el.value.trim() === "" && /^realestate\.properties\.\d+\.bought$/.test(el.dataset.path)) return undefined;
   if (t === "month") return parseShow(el.value);
   if ((t === "chfopt" || t === "pctopt") && el.value.trim() === "") return undefined;
   // #140: Amounts and integers do not take «1.234» as 1.234
