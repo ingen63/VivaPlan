@@ -96,3 +96,45 @@ fn several_pairs_are_taken_over() {
     assert_eq!(take_over_all(&pairs), vec![new]);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// #468/AK1, #468/AK3: other identifiers (acceptance, development) take nothing over and write nothing to the old folder.
+#[test]
+fn issue_468_ak1_ak3_other_identifier_copies_nothing() {
+    let (_tmp, root) = tmp("468-other");
+    let old = root.join(LEGACY_IDENTIFIER);
+    std::fs::create_dir_all(old.join("Zeitreihen")).unwrap();
+    std::fs::write(old.join("einstellungen.json"), "{}").unwrap();
+    let new = root.join("ch.vivaplan-abnahme.desktop");
+    for id in ["ch.vivaplan-abnahme.desktop", "ch.vivaplan-dev.desktop", ""] {
+        let pairs = pairs_for(id, std::slice::from_ref(&new));
+        assert!(pairs.is_empty());
+        assert!(take_over_all(&pairs).is_empty());
+    }
+    assert!(!new.exists());
+    assert_eq!(std::fs::read_dir(&old).unwrap().count(), 2);
+    assert_eq!(std::fs::read_to_string(old.join("einstellungen.json")).unwrap(), "{}");
+}
+
+/// #468/AK2: the product identifier still takes over; a second takeover does not overwrite.
+#[test]
+fn issue_468_ak2_product_identifier_takes_over_once() {
+    let (_tmp, root) = tmp("468-product");
+    let old = root.join(LEGACY_IDENTIFIER);
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::write(old.join("einstellungen.json"), "alt").unwrap();
+    let new = root.join(PRODUCT_IDENTIFIER);
+    let pairs = pairs_for(PRODUCT_IDENTIFIER, std::slice::from_ref(&new));
+    assert_eq!(take_over_all(&pairs), vec![new.clone()]);
+    assert_eq!(std::fs::read_to_string(new.join("einstellungen.json")).unwrap(), "alt");
+    std::fs::write(new.join("einstellungen.json"), "neu").unwrap();
+    std::fs::write(old.join("einstellungen.json"), "alt2").unwrap();
+    assert!(take_over_all(&pairs).is_empty());
+    assert_eq!(std::fs::read_to_string(new.join("einstellungen.json")).unwrap(), "neu");
+}
+
+/// #468: the product constant matches the configured bundle identifier.
+#[test]
+fn issue_468_product_identifier_matches_tauri_conf() {
+    let conf = include_str!("../../tauri.conf.json");
+    assert!(conf.contains(&format!("\"identifier\": \"{PRODUCT_IDENTIFIER}\"")));
+}

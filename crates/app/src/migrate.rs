@@ -3,13 +3,27 @@
 //! The new bundle identifier yields new data folders. If a new folder is empty or missing and the old one exists,
 //! the first start copies the old content over: settings with the file last opened and the
 //! confirmations, the time series and (in the data folder of the web view) the saved results. The old folder
-//! stays unchanged and is never deleted.
+//! stays unchanged and is never deleted. #468: only the product identifier `ch.vivaplan-app.desktop` takes over;
+//! acceptance and development builds start empty.
 
 use std::io;
 use std::path::{Path, PathBuf};
 
 /// legacy: RetirementPlanner – previous bundle identifier, only for taking over the app data.
 pub const LEGACY_IDENTIFIER: &str = "ch.speckhofer.pensionsplaner";
+
+/// #468: the only identifier that takes over old app data (product build); acceptance and development
+/// builds carry other identifiers and start empty.
+pub const PRODUCT_IDENTIFIER: &str = "ch.vivaplan-app.desktop";
+
+/// #468: pairs to take over for the app with `identifier`; empty for every identifier except the product one.
+pub fn pairs_for(identifier: &str, dirs: &[PathBuf]) -> Vec<(PathBuf, PathBuf)> {
+    if identifier == PRODUCT_IDENTIFIER {
+        legacy_pairs(dirs)
+    } else {
+        vec![]
+    }
+}
 
 /// Pairs (old folder, new folder). `dirs` are the new folders whose last part is the new identifier
 /// (data folder, local data folder and on macOS the folder of the web view in `~/Library/WebKit`).

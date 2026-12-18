@@ -301,7 +301,8 @@ fn create_windows<R: Runtime>(app: &tauri::App<R>) -> tauri::Result<()> {
 
 /// Setup at the start of the real application: take over old app data (#44), windows, file dialogs and menu.
 fn setup_app<R: Runtime>(app: &mut tauri::App<R>) -> Result<(), Box<dyn std::error::Error>> {
-    migrate::take_over_all(&migrate::legacy_pairs(&data_dirs(app.handle())));
+    // #468: only the product identifier takes over old data
+    migrate::take_over_all(&migrate::pairs_for(&app.config().identifier, &data_dirs(app.handle())));
     create_windows(app)?;
     install_dialogs(app);
     // #309: the updater only in the real app; it reaches the network only with consent (`update`)
