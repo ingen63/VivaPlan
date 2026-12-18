@@ -4878,3 +4878,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #469/AK1 | Der Dialog erscheint nur bei Planungen aus der Zeit vor #74 (ohne das Feld `withdrawal.buckets.reserveMonths` in der Datei). | ☑ | **gilt** | [ui-optimierung.spec.js](../e2e/ui-optimierung.spec.js) «#469/AK1, AK2» (Feld vorhanden: kein Dialog), «#74/AK1, AK5» (Feld fehlt: Dialog) | 18.12.2026 ok (e2e) |
 | #469/AK2 | Eine neu erstellte Planung mit Guardrails, gespeichert und wieder geöffnet, zeigt keinen Dialog. | ☑ | **gilt** | «#469/AK1, AK2» (Plan aus dem Editorzustand, der `normalize` durchlaufen hat) | 18.12.2026 ok (e2e; echtes Speichern über die App nicht bedient) |
 | #469/AK3 | Eine ältere Planung ohne das Feld und mit Reserve ungleich 3 Monaten zeigt ihn weiterhin einmal. | ☑ | **gilt** | «#74/AK1, AK5», «#74/AK2», «#74/AK4», «#18 … notice on loading» (Datei ohne Feld) | 18.12.2026 ok (e2e) |
+
+### #470 Deutsche Reste in en, fr, it (Säule-3a-Vorschau, Steuer-Quellen)
+
+[Issue #470](https://github.com/ingen63/VivaPlan/issues/470) · geschlossen · Umsetzung: 89507aa
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #470/AK1 | Vorschauzeile Säule 3a (alle Varianten) und Quellenzeile Steuern sind in en, fr, it übersetzt. | ☑ | **gilt** | [ui-sprache-reste.spec.js](../e2e/ui-sprache-reste.spec.js) AK1, AK2 (en, fr, it) | 18.12.2026 ok (e2e) |
+| #470/AK2 | Ein Test prüft die zur Laufzeit zusammengesetzten Texte in en/fr/it auf deutsche Wörter. | ☑ | **gilt** | ui-sprache-reste.spec.js (Säule, Steuer, Auszahlung, Hypothek, Gemeinde, Verordnung) | 18.12.2026 ok (e2e) |
+| #470/AK3 | `make ui-texts` bleibt grün. | ☑ | **gilt** | `make ui-texts` | 18.12.2026 ok |
