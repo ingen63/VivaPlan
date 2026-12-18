@@ -148,7 +148,7 @@ function scenarioTable(sc) {
     if (r.error) return `<tr>${vals}<td class="l" colspan="6" style="color:var(--err)">${esc(errText(r.error))}</td></tr>`;
     const ok = r.successRate, cls = ok >= 0.95 ? "good" : ok < 0.8 ? "bad" : "";
     return `<tr class="${r.successRate === best ? "best" : ""}">${vals}
-      <td class="${cls}">${single ? (ok ? "✓" : "✗") : pctTxt(ok)}</td>
+      <td class="${cls}">${single ? (ok ? "✓" : "✗") : runShareTxt(ok)}</td>
       <td>${r.atRetirement != null ? fmtInt(r.atRetirement) : "–"}</td>
       ${single ? `<td colspan="3">${shortfallCell(realView ? r.p50Real : r.p50, fmtInt)}</td>` : `<td>${shortfallCell(r.p5, fmtInt)}</td><td><b>${shortfallCell(realView ? r.p50Real : r.p50, fmtInt)}</b></td><td>${shortfallCell(r.p95, fmtInt)}</td>`}
       <td>${r.earliestDepletion ? tr("kpi.ageAt", { minLiquidM: ageStr(ym2i(r.earliestDepletion)) }) : "–"}</td></tr>`;
@@ -169,7 +169,7 @@ function scenarioChartsHtml(sc) {
       + card(tr("scen.endPerVariant"), `${tr("scen.variationLabelSep", { esc: esc(sweepLabel(sc.params[0])) })} ${realView ? tr("scen.medianToday") : tr("scen.nominalBand")}`, chartBox("sc-end", 280))
       + card(tr("scen.retirePerVariant"), tr("scen.variationMedian", { esc: esc(sweepLabel(sc.params[0])) }), chartBox("sc-ret", 220));
   }
-  if (sc.params.length === 2) return variation + card(tr("scen.successRate"), tr("scen.variationsLabel", { sc: sweepNames(sc) }), heat(sc, r => r.successRate, pctTxt, "high"))
+  if (sc.params.length === 2) return variation + card(tr("scen.successRate"), tr("scen.variationsLabel", { sc: sweepNames(sc) }), heat(sc, r => r.successRate, runShareTxt, "high"))
     + card(tr("scen.endMedianTitle"), tr("scen.variationsReal", { sc: sweepNames(sc), realNote: realNote() }), heat(sc, r => realView ? r.p50Real : r.p50, shortfallFmt(fmtMio), "high"));
   return card(tr("scen.charts"), "", `<p class="hint" style="margin:0">${tr("scen.chartsLimit", { length: sc.params.length })}</p>`);
 }
@@ -186,7 +186,7 @@ function drawScenarioCharts(sc) {
   const ok = sc.results.filter(r => !r.error), xs = ok.map(r => SWEEP_SHOW[sweepType(sc.params[0])](r.values[0]));
   const head = i => `<b>${esc(sweepLabel(sc.params[0]))}: ${xs[i]}</b><br>`;
   Charts.category($("#sc-succ"), $("#sc-succ-tip"), { xs, yFmt: v => `${v} %`, range: [Math.max(0, Math.min(90, Math.floor((Math.min(...ok.map(r => r.successRate * 100)) - 2) / 5) * 5)), 100],
-    lines: [{ color: "--ok", values: ok.map(r => r.successRate * 100) }], tip: i => head(i) + tr("scen.successTip", { pctTxt: pctTxt(ok[i].successRate) }) });
+    lines: [{ color: "--ok", values: ok.map(r => r.successRate * 100) }], tip: i => head(i) + tr("scen.successTip", { pctTxt: runShareTxt(ok[i].successRate) }) });
   Charts.category($("#sc-end"), $("#sc-end-tip"), { xs, yFmt: fmtMio,
     bands: realView ? [] : [{ lo: ok.map(r => r.p5), hi: ok.map(r => r.p95), color: "--c1", opacity: 0.18 }],
     lines: [{ color: "--c1", values: ok.map(r => realView ? r.p50Real : r.p50) }],
@@ -213,7 +213,7 @@ function verdictHtml(r, sg) {
       : `${tr("verdict.lasts", { money: fmtMoney(realView ? end.real : end.nominal) })}${realView ? tr("verdict.real") : ""}.`);
   } else {
     const end = endM();
-    lines.push(`${tr("verdict.successPre")} <b>${pctTxt(d.successRate)}</b> (${helpLink("r-overview", tr(`verdict.rate_${RATE_WORD[d.verdict]}`), tr("verdict.enoughQuestion"))}${tr("verdict.successTail", { ymShow: ymShow(i2ym(end)), end: ageStr(end) })}`);
+    lines.push(`${tr("verdict.successPre")} <b>${runShareTxt(d.successRate)}</b> (${helpLink("r-overview", tr(`verdict.rate_${RATE_WORD[d.verdict]}`), tr("verdict.enoughQuestion"))}${tr("verdict.successTail", { ymShow: ymShow(i2ym(end)), end: ageStr(end) })}`);
     if (d.depleted) lines.push(tr("verdict.worstDepleted", { ageStr: ageStr(ym2i(d.depleted)) }));
   }
   const next = d.next === "optimize"
@@ -256,7 +256,7 @@ function renderResults(r) {
       const b = r.batch, s = b.summary, pcts = pctsOf(b), pc = q => pcts.find(x => x.percent === q), ed = s.earliestDepletion;
       const end = q => pctEnd(b, pc(q));
       body.innerHTML = verdictHtml(r, null) + `<div class="rkpis">
-        ${kpi(tr("scen.successRate"), pctTxt(s.successRate), tr("results.lastsToEnd"), s.successRate >= 0.95 ? "good" : s.successRate < 0.8 ? "bad" : "")}
+        ${kpi(tr("scen.successRate"), runShareTxt(s.successRate), tr("results.lastsToEnd"), s.successRate >= 0.95 ? "good" : s.successRate < 0.8 ? "bad" : "")}
         ${kpi(shortfallLabel(tr("results.endMedian"), end(50)), fmtMio(Math.abs(end(50))), esc(percentInfo(r, 50, pc(50).label)), end(50) < 0 ? "bad" : "")}
         ${kpi(shortfallLabel(tr("results.endP5"), end(5)), fmtMio(Math.abs(end(5))), esc(percentInfo(r, 5, pc(5).label)), end(5) > 0 ? "" : "bad")}
         ${kpi(shortfallLabel(tr("results.endP1"), end(1)), fmtMio(Math.abs(end(1))), esc(percentInfo(r, 1, pc(1).label)), end(1) > 0 ? "" : "bad")}

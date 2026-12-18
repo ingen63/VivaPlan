@@ -11,7 +11,7 @@ Nach «Simulation starten» zeigt die App einen **Fortschrittsbalken** mit verga
 
 **Bei mehreren Läufen** (Monte Carlo, alle Startzeitpunkte) zeigt die Übersicht:
 
-- **Erfolgsquote:** Anteil der Läufe, in denen das Vermögen bis zum Ende reicht. Grün ab 95 %, rot unter 80 %.
+- **Erfolgsquote:** Anteil der Läufe, in denen das Vermögen bis zum Ende reicht. Grün ab 95 %, rot unter 80 %. Die App zeigt nie «100 %», solange ein Lauf scheitert (dann «>99.9 %»), und nie «0 %», solange ein Lauf gelingt («<0.1 %»).
 - **Endvermögen** am Median, am 5., 1., 95. und 99. Perzentil und im **schlechtesten Lauf**.
 - **Früheste Erschöpfung:** Das früheste Alter, in dem in irgendeinem Lauf das Geld aufgebraucht war.
 - die [Bandbreite des Gesamtvermögens](#r-fan) und die [Perzentil-Tabelle](#r-percentiles).

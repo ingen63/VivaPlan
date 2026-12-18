@@ -240,3 +240,26 @@ test("#143/AK2: taxes are shown rounded to 100 francs, the values stay exact", (
   assert.equal(u.engineText(r, k => en[k]), "Pension fund payout: lump sum 250'123 CHF (tax 18'800 CHF), pension 1'235 CHF / month");
   for (const x of [null, "text", { code: "cancelled", params: {} }, { code: "x", params: { tax: "n/a" } }]) assert.equal(u.taxRounded(x), x);
 });
+
+test("#476/AK1, AK3: rate never shows 100 % while a run fails and never 0 % while a run succeeds", () => {
+  assert.equal(u.runShareTxt(9999 / 10000), ">99.9 %"); // 9'999 of 10'000 runs
+  assert.equal(u.runShareTxt(99 / 100), "99 %"); // 99 of 100 runs stays «99 %»
+  assert.equal(u.runShareTxt(9996 / 10000), ">99.9 %");
+  assert.equal(u.runShareTxt(1), "100 %");
+  assert.equal(u.runShareTxt(0), "0 %");
+  assert.equal(u.runShareTxt(1 / 10000), "<0.1 %"); // 1 of 10'000 runs succeeds
+  assert.equal(u.runShareTxt(0.5), "50 %");
+  assert.equal(u.runShareTxt(0.9987), "99.9 %");
+});
+
+test("#476/AK2: overview, comparison, optimization and scenarios show success rate and ruin with runShareTxt, never with pctTxt", () => {
+  const fs = require("fs"), path = require("path");
+  const dir = path.resolve(__dirname, "../../crates/app/ui");
+  const bad = [];
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith(".js"))) {
+    fs.readFileSync(path.join(dir, f), "utf8").split("\n").forEach((l, i) => {
+      if (/pctTxt\([^)]*(successRate|\.ruin\b|emergencyShare)/.test(l) || /heat\(sc, r => r\.successRate, pctTxt/.test(l)) bad.push(`${f}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(bad, []);
+});

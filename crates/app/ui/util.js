@@ -106,6 +106,15 @@ const shortfallFmt = (fmt, key = "shortfall.value") => v => v < 0 ? tr(key, { mo
 const fmtPct = v => fmtNum(v * 100, 3);
 /** Share as a percentage with at most one decimal place and the sign (0.05 → «5 %»). */
 const pctTxt = v => `${fmtNum(v * 100, 1)} %`;
+/** #476: Share of simulation runs (success rate, ruin): never «100 %» while a run fails («>99.9 %») and never «0 %»
+ *  while a run succeeds or fails the other way round («<0.1 %»); otherwise like `pctTxt`. */
+const runShareTxt = v => {
+  if (v > 0 && v < 1) {
+    if (fmtNum(v * 100, 1) === fmtNum(0, 1)) return `<${fmtNum(0.1, 1)} %`;
+    if (fmtNum(v * 100, 1) === fmtNum(100, 1)) return `>${fmtNum(99.9, 1)} %`;
+  }
+  return pctTxt(v);
+};
 /** Number from a field of the optimization; otherwise the default `d`. */
 const optNum = (v, d) => { const x = parseNum(v); return x === null ? d : x; }; // #140: like parseNum (no «1e5», «0x10»)
 const optRound = x => Math.round(x * 1e6) / 1e6;
@@ -270,7 +279,7 @@ function localizeExample(plan, lookup) {
 if (typeof module !== "undefined") {
   module.exports = {
     localizeExample,
-    esc, clamp, isYM, ym2i, seriesValueAt, i2ym, ymShow, parseShow, parseNum, fmtInt, roundTax, fmtTax, taxRounded, fmtMio, fmtPct, fmtNum, fmtDateTime, pctTxt, optNum, optRound,
+    esc, clamp, isYM, ym2i, seriesValueAt, i2ym, ymShow, parseShow, parseNum, fmtInt, roundTax, fmtTax, taxRounded, fmtMio, fmtPct, fmtNum, fmtDateTime, pctTxt, runShareTxt, optNum, optRound,
     rateAt, round2, taxAt, getPath, setPath, baseName, seriesShort, fmtShort, fmtEstimate, optSecondsFor, sweepSteps, sortBy,
     KNOWN_FORMATS, unknownFormatText, ambiguousThousands, parseAmount, ambiguousText, engineText, groupInt, fixedEven, incomeYearly,
   };

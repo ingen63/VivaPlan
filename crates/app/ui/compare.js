@@ -122,7 +122,7 @@ async function openRuns() {
   runsOpt.clear(); list.forEach(m => { if (m.kind === "optimization") runsOpt.add(m.id); });
   $("#resultsInfo").textContent = `${list.length} ${list.length === 1 ? tr("runs.entry") : tr("runs.entries")} ${tr("runs.localOnly")}`;
   runsBar();
-  const cell = m => m.kind === "optimization" ? optCell(m) : (m.kind === "batch" ? `<span title="${tr("runs.medianTitle", { end50: shortfallFmt(fmtMio)(m.end50) })}">${pctTxt(m.successRate)} · 5 %: ${shortfallCell(m.end5, fmtMio)}</span>` : m.kind === "single" ? (m.endTotal < 0 ? tr("runs.endShortfall", { endTotal: fmtMio(-m.endTotal) }) : tr("runs.endWealth", { endTotal: fmtMio(m.endTotal) })) : "–") + emergencyMark(m);
+  const cell = m => m.kind === "optimization" ? optCell(m) : (m.kind === "batch" ? `<span title="${tr("runs.medianTitle", { end50: shortfallFmt(fmtMio)(m.end50) })}">${runShareTxt(m.successRate)} · 5 %: ${shortfallCell(m.end5, fmtMio)}</span>` : m.kind === "single" ? (m.endTotal < 0 ? tr("runs.endShortfall", { endTotal: fmtMio(-m.endTotal) }) : tr("runs.endWealth", { endTotal: fmtMio(m.endTotal) })) : "–") + emergencyMark(m);
   $("#resultsBody").innerHTML = list.length ? `<div class="card"><table class="tbl" id="runsTbl">
     <tr><th><input type="checkbox" data-action="runs-all" title="${tr("runs.markAllTitle")}"></th><th>${tr("runs.name")}</th><th>${tr("runs.note")}</th><th>${tr("runs.date")}</th><th>${tr("runs.series")}</th><th>${tr("runs.strategy")}</th><th>${tr("runs.result")}</th><th></th></tr>
     ${list.map(m => `<tr><td><input type="checkbox" data-action="run-sel" data-id="${m.id}" ${runsSel.has(m.id) ? "checked" : ""} title="${m.kind === "optimization" ? tr("savedOpt.markTitle") : tr("runs.markTitle", { cmpMax: CMP_MAX })}"></td>
@@ -135,8 +135,8 @@ async function openRuns() {
   document.documentElement.dataset.rendered = "runs";
 }
 /** #201: Result column of a saved optimization: ruin of the best strategy, with goal 2 the share of unplanned sales. */
-const optCell = m => [m.goal === "keepProperty" && m.emergencyShare != null ? `${tr("optResult.unplanned")} ${pctTxt(m.emergencyShare)}` : null,
-  m.ruin != null ? `${tr("optResult.ruin")} ${pctTxt(m.ruin)}` : null].filter(Boolean).join(" · ") || "–";
+const optCell = m => [m.goal === "keepProperty" && m.emergencyShare != null ? `${tr("optResult.unplanned")} ${runShareTxt(m.emergencyShare)}` : null,
+  m.ruin != null ? `${tr("optResult.ruin")} ${runShareTxt(m.ruin)}` : null].filter(Boolean).join(" · ") || "–";
 /** #201: A saved optimization in the wide results view, with the table of the section «Optimierung» (#200). */
 function viewOpt(meta, data) {
   showResults(true); lastRun = null; savedView = null; compareOpen = false;
@@ -280,7 +280,7 @@ function cmpOverview(body, items, cmp) {
   const head = cols.map(([k, t, al]) => { const on = sc && sc[0] === k, dir = on ? cmpSort.dir : 0;
     return `<th class="${al} sorth" aria-sort="${dir > 0 ? "ascending" : dir < 0 ? "descending" : "none"}"><button class="sortbtn" data-action="cmp-sort" data-col="${k}" title="${tr("cmp.sortTitle", { v: esc(t), v2: on ? (dir > 0 ? tr("cmp.descending") : tr("cmp.ascending")) : "" })}">${t}<span class="sorti${on ? " on" : ""}" aria-hidden="true">${dir > 0 ? "▲" : dir < 0 ? "▼" : "↕"}</span></button></th>`; }).join("");
   const rows = sorted.map(it => { const m = it.m; return `<tr><td class="l">${cmpSw(it)}${esc(m.name)}<br><small class="muted">${esc(runKind(m))}</small></td><td class="l">${seriesCell(m)}</td>${stratCell(m, " l")}
-    <td class="r">${kf(it).digest?.successRate != null ? pctTxt(kf(it).digest.successRate) : "–"}</td>
+    <td class="r">${kf(it).digest?.successRate != null ? runShareTxt(kf(it).digest.successRate) : "–"}</td>
     <td class="r">${num(endAt(it, 50))}</td><td class="r">${num(endAt(it, 5))}</td><td class="r">${num(endAt(it, 1))}</td><td class="r">${num(endAt(it, 0))}</td>
     <td class="r">${depMonth(it) === undefined ? "–" : depMonth(it) ? ymShow(depMonth(it)) : tr("results.none")}</td></tr>`; }).join("");
   const scen = items.filter(it => it.scenariosOnly);
@@ -383,7 +383,7 @@ function cmpTable(body, items) {
   const runs = items.filter(it => it.run);
   const yrs = cmpYears(runs, it => yearValues(it.run));
   const key = cmpYearKey, label = CMP_YEAR.find(([k]) => k === key)?.[1] || "";
-  const cell = (v, y) => `<td title="${esc(String(y))}">${key === "rate" ? rateTxt(v) : !Number.isFinite(v) ? "–" : key === "taxTotal" ? fmtTax(v) : fmtInt(v)}</td>`; // #143/AK2
+  const cell = (v, y) => `<td title="${esc(String(y))}">${key === "rate" ? runShareTxt(v) : !Number.isFinite(v) ? "–" : key === "taxTotal" ? fmtTax(v) : fmtInt(v)}</td>`; // #143/AK2
   const notes = cmpRunNotes(items);
   const rows = Array.from({ length: yrs.n }, (_, k) => `<tr><td>${yrs.label(k)}</td>${yrs.per.map(v => v[k] ? cell(v[k][key], v[k].y) : "<td>–</td>").join("")}</tr>`).join("");
   body.innerHTML = cmpPicker(items) + cmpNote(notes) + card(tr("results.yearValues"), `${tr("cmp.tableSub", { label, cmpReal: cmpReal(), cur: cur() })}${runs.some(it => it.batch) ? ` · ${pName(cmpP)}` : ""}`,
