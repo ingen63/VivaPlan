@@ -26,9 +26,12 @@ const sortedKeys = v => Array.isArray(v) ? v.map(sortedKeys) : v && typeof v ===
 /** Key of the plan without the optimization settings: they do not change the result of an earlier optimization. */
 // limits come from the settings, not the plan; #233: the affordability from the settings counts (as in the plan before)
 const optKey = () => JSON.stringify(sortedKeys({ ...state, optimization: undefined, limits: undefined, realestate: { ...state.realestate, affordability: affordability() } }));
-function saveOptCfg() {
+/** `quiet` (#474): starting an optimization stores its settings in the plan without marking the file as changed. */
+function saveOptCfg(quiet = false) {
   const next = optToPlan(readOptCfg());
-  if (JSON.stringify(next) !== JSON.stringify(state.optimization)) { state.optimization = next; markDirty(); }
+  if (JSON.stringify(next) === JSON.stringify(state.optimization)) return;
+  if (quiet) History.quiet(o => { o.optimization = next; });
+  else { state.optimization = next; markDirty(); }
 }
 document.addEventListener("change", e => {
   if (e.target?.id && /^opt(S)?-/.test(e.target.id) && e.target.closest("#main")) saveOptCfg();
@@ -296,7 +299,7 @@ async function optStart(compare) {
   const req = { goal: c.goal, minConsumption: c.minConsumption / 100, strategies: c.strategies, maxRuin: c.maxRuin / 100, ruinAge: c.ruinAge === "" ? null : optNum(c.ruinAge, null), weightMedian: clamp(c.weightMedian / 100, 0, 1),
     volWeight: c.volWeight, maxVol: c.maxVol === "" ? null : optNum(c.maxVol, 0) / 100, paths: c.paths, checkPaths: c.checkPaths, samples: c.samples, seed: 1, ranges: c.ranges,
     compare, property: hasProperties() ? c.property : "planned" };
-  saveOptCfg();
+  saveOptCfg(true);
   optBusy = true; optError = null; renderSection();
   const planJson = optKey(), plan = withAffordability(state), path = currentPath;
   let done = null;

@@ -10,7 +10,16 @@ function markDirty() { dirty = true; $("#dirty").textContent = tr("file.unsaved"
 /** History of the plan as JSON snapshots; quick inputs are merged. */
 const History = {
   stack: [], pos: -1, timer: 0,
-  reset() { clearTimeout(this.timer); this.stack = [JSON.stringify(state)]; this.pos = 0; invalidFields.clear(); },
+  /** #474: snapshot of the saved state (null: unsaved); undoing back to it clears the mark «ungespeichert». */
+  saved: null,
+  reset() { clearTimeout(this.timer); this.stack = [JSON.stringify(state)]; this.pos = 0; invalidFields.clear(); this.saved = dirty ? null : this.stack[0]; },
+  markSaved() { this.commit(); this.saved = this.stack[this.pos]; },
+  /** #474: change that does not count as an edit of the plan (e.g. the settings an optimization ran with): in the current and the saved snapshot. */
+  quiet(f) {
+    f(state);
+    this.patch(f);
+    if (this.saved !== null) { const o = JSON.parse(this.saved); f(o); this.saved = JSON.stringify(o); }
+  },
   note() { clearTimeout(this.timer); this.timer = setTimeout(() => this.commit(), 400); },
   commit() {
     clearTimeout(this.timer);
@@ -28,7 +37,8 @@ const History = {
   undo() { this.commit(); if (this.pos <= 0) return toast(tr("history.nothingUndo")); this.pos--; this.apply(); },
   redo() { this.commit(); if (this.pos >= this.stack.length - 1) return toast(tr("history.nothingRedo")); this.pos++; this.apply(); },
   apply() {
-    state = JSON.parse(this.stack[this.pos]); invalidFields.clear(); dirty = true; $("#dirty").textContent = tr("file.unsaved"); pushDirty();
+    state = JSON.parse(this.stack[this.pos]); invalidFields.clear();
+    dirty = this.saved === null || this.stack[this.pos] !== this.saved; $("#dirty").textContent = dirty ? tr("file.unsaved") : ""; pushDirty();
     if (!$("#results").hidden) showResults(false);
     renderSection(); refreshSeriesInfo();
   }

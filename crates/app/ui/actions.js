@@ -342,6 +342,7 @@ function redrawTexts() {
 I18n.onChange(redrawTexts);
 function setFile(path, isDirty = false) {
   currentPath = path; dirty = isDirty;
+  if (!isDirty && typeof History !== "undefined" && state) History.markSaved(); // #474
   showTitle(path ? baseName(path) : null);
   showFileName(path ? baseName(path) : null);
   $("#dirty").textContent = isDirty ? tr("file.unsaved") : "";
