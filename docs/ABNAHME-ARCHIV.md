@@ -4888,3 +4888,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #470/AK1 | Vorschauzeile Säule 3a (alle Varianten) und Quellenzeile Steuern sind in en, fr, it übersetzt. | ☑ | **gilt** | [ui-sprache-reste.spec.js](../e2e/ui-sprache-reste.spec.js) AK1, AK2 (en, fr, it) | 18.12.2026 ok (e2e) |
 | #470/AK2 | Ein Test prüft die zur Laufzeit zusammengesetzten Texte in en/fr/it auf deutsche Wörter. | ☑ | **gilt** | ui-sprache-reste.spec.js (Säule, Steuer, Auszahlung, Hypothek, Gemeinde, Verordnung) | 18.12.2026 ok (e2e) |
 | #470/AK3 | `make ui-texts` bleibt grün. | ☑ | **gilt** | `make ui-texts` | 18.12.2026 ok |
+
+### #471 Kaufdatum einer neuen Immobilie enthält «—» als Wert
+
+[Issue #471](https://github.com/ingen63/VivaPlan/issues/471) · geschlossen · Umsetzung: 971788d
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #471/AK1 | Das Feld ist leer und zeigt einen Platzhalter (MM.JJJJ); Tippen von «06.2010» ergibt «06.2010». | ☑ | **gilt** | [ui-kaufdatum.spec.js](../e2e/ui-kaufdatum.spec.js) AK1 | 18.12.2026 ok (e2e) |
+| #471/AK2 | Leer gilt als «kein Kaufdatum», nicht als ungültig, und bleibt nach Speichern und Öffnen leer. | ☑ | **gilt** | ui-kaufdatum.spec.js AK2 | 18.12.2026 ok (e2e) |
+| #471/AK3 | Bestehende Planungen laden unverändert. | ☑ | **gilt** | ui-kaufdatum.spec.js AK3, `ui-gespeichert.spec.js`, `ui-eingaben.spec.js`, `ui-planung.spec.js` | 18.12.2026 ok (e2e) |
