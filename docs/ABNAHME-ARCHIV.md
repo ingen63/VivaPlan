@@ -4898,3 +4898,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #471/AK1 | Das Feld ist leer und zeigt einen Platzhalter (MM.JJJJ); Tippen von «06.2010» ergibt «06.2010». | ☑ | **gilt** | [ui-kaufdatum.spec.js](../e2e/ui-kaufdatum.spec.js) AK1 | 18.12.2026 ok (e2e) |
 | #471/AK2 | Leer gilt als «kein Kaufdatum», nicht als ungültig, und bleibt nach Speichern und Öffnen leer. | ☑ | **gilt** | ui-kaufdatum.spec.js AK2 | 18.12.2026 ok (e2e) |
 | #471/AK3 | Bestehende Planungen laden unverändert. | ☑ | **gilt** | ui-kaufdatum.spec.js AK3, `ui-gespeichert.spec.js`, `ui-eingaben.spec.js`, `ui-planung.spec.js` | 18.12.2026 ok (e2e) |
+
+### #472 «In Planung übernehmen» fragt vor der Übernahme nach
+
+[Issue #472](https://github.com/ingen63/VivaPlan/issues/472) · geschlossen · Umsetzung: 32a9f9d
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #472/AK1 | Vor der Übernahme erscheint eine Rückfrage mit der Liste der Änderungen in den Texten der App. | ☑ | **gilt** | [ui-uebernahme.spec.js](../e2e/ui-uebernahme.spec.js) AK1; angepasste Tests in `ui-optimierung.spec.js` | 18.12.2026 ok (e2e) |
+| #472/AK2 | «Abbrechen» ändert nichts und setzt keine Markierung «ungespeichert». | ☑ | **gilt** | ui-uebernahme.spec.js AK2 | 18.12.2026 ok (e2e) |
+| #472/AK3 | «Übernehmen» lässt sich mit Rückgängig zurücknehmen. | ☑ | **gilt** | ui-uebernahme.spec.js AK3 | 18.12.2026 ok (e2e; Ergebnis synthetisch, keine echte Optimierung) |
