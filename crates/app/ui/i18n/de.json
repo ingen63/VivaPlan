@@ -2105,6 +2105,7 @@
   "taxes.byHandHint": "Ein eingegebener Steuerfuss ersetzt den Wert der Steuerdaten für Einkommen und Vermögen; ein leeres Feld lässt den Wert der Steuerdaten stehen. Die Kirchensteuer zählt nur mit einer Konfession.",
   "taxes.earnedApprox": "Berufskosten: Für diesen Kanton ist nur ein fester Betrag von {max} Franken erfasst; die tatsächlichen Kosten können höher sein.",
   "taxes.locationSource": "Steuerdaten {year}, Quelle: {source}.",
+  "taxes.dataSourceText": "Steuergesetze und Verordnungen von Bund und Kantonen; Steuerfüsse: Veröffentlichungen der Kantone, Gemeinden: Amtliches Gemeindeverzeichnis des BFS",
   "taxes.locationAdd": "Wohnort hinzufügen",
   "taxes.locationRule": "Einkommens- und Vermögenssteuer eines Jahres rechnen mit dem Wohnort am 31. Dezember, für das ganze Jahr. Die Kapitalbezugssteuer rechnet mit dem Wohnort im Monat des Bezugs, die Grundstückgewinnsteuer einer Immobilie ohne eigenen Kanton mit dem Wohnkanton im Monat des Verkaufs.",
   "taxes.multiplierLocation": "Steuerfuss für die Grundstückgewinnsteuer",

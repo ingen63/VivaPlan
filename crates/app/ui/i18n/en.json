@@ -2105,6 +2105,7 @@
   "taxes.byHandHint": "A tax multiplier entered replaces the value of the tax data for income and wealth; an empty field keeps the value of the tax data. The church tax only counts with a denomination.",
   "taxes.earnedApprox": "Professional expenses: for this canton only a fixed amount of {max} francs is recorded; the actual costs can be higher.",
   "taxes.locationSource": "Tax data {year}, source: {source}.",
+  "taxes.dataSourceText": "Tax laws and ordinances of the Confederation and the cantons; tax multipliers: publications of the cantons; municipalities: Official Register of Municipalities of the FSO",
   "taxes.locationAdd": "Add place of residence",
   "taxes.locationRule": "Income and wealth tax of a year are computed with the place of residence on 31 December, for the whole year. The lump-sum tax uses the place of residence in the month of the payout, the property gains tax of a property without its own canton the canton of residence in the month of the sale.",
   "taxes.multiplierLocation": "Tax multiplier for the property gains tax",

@@ -145,7 +145,6 @@ R.pillar3a = () => {
     const A = `pillar3a.${k}`, acc = state.pillar3a[k];
     const uses = hasIndirectFor(pp.id) ? [["wealth", tr("pillar3a.toWealth")], ["repay", tr("pillar3a.repayMortgage")]] : [["wealth", tr("pillar3a.toWealth")]];
     const earliest = Number.isFinite(p3aEarliest(pp.id)) ? ymShow(i2ym(p3aEarliest(pp.id))) : "?";
-    const events = (lastSim?.p3a || []).filter(e => state.household.persons.length < 2 || e.text.includes(`(${pp.name})`));
     const tOn = !!acc.tranches?.enabled, tm = trancheMonths(acc);
     // #300: switch «In Tranchen beziehen»; while on the payout plan is locked (its rows stay; #301: early withdrawals
     // before the limit still apply).
@@ -171,7 +170,7 @@ R.pillar3a = () => {
       <p class="hint">${C("p3arest", k)}</p>
       <div class="grid2" style="margin-top:10px"><label class="field"><span>${tOn ? tr("pillar3a.useTranches") : tr("pillar3a.restAtEnd", { end: endTxt })}</span>${Sel(A + ".use", uses)}</label></div>
       <p class="hint">${tr("pillar3a.payoutHint", { earliest, end: endTxt })}</p>
-      <p class="hint">${lastSim ? (events.length ? events.map(e => tr("pillar3a.preview", { ymShow: ymShow(i2ym(e.m)), text: esc(e.text) })).join("<br>") : tr("pillar3a.previewNone")) : ""}</p></div>`;
+      <p class="hint">${C("p3aprev", k)}</p></div>`;
   }).join("");
   return `<h2>${tr("section.pillar3a")}</h2><p class="lead">${tr("pillar3a.intro")}</p>${cards}
     <p class="hint">${tr("pillar3a.maxHint", { pillar3aMax: fmtInt(l.pillar3aMax), pillar3aMaxLarge: fmtInt(l.pillar3aMaxLarge) })}</p>`;

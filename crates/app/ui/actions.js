@@ -332,6 +332,7 @@ function redrawTexts() {
   $("#nav").innerHTML = ""; // built again with the section titles by renderSection → refresh
   renderSection();
   Steps.render();
+  requestPreview(); // #470: the texts of the preview (engine events) are fixed in the language of the computation
   if (!$("#results").hidden) {
     if (compareOpen) compareRuns();
     else if (lastRun) renderResults(lastRun);

@@ -2105,6 +2105,7 @@
   "taxes.byHandHint": "Un coefficient d’impôt saisi remplace la valeur des données fiscales pour le revenu et la fortune; un champ vide garde la valeur des données fiscales. L’impôt ecclésiastique ne compte qu’avec une confession.",
   "taxes.earnedApprox": "Frais professionnels: pour ce canton, seul un montant fixe de {max} francs est saisi; les frais effectifs peuvent être plus élevés.",
   "taxes.locationSource": "Données fiscales {year}, source: {source}.",
+  "taxes.dataSourceText": "Lois et ordonnances fiscales de la Confédération et des cantons ; coefficients d'impôt : publications des cantons ; communes : Répertoire officiel des communes de l'OFS",
   "taxes.locationAdd": "Ajouter un domicile",
   "taxes.locationRule": "L’impôt sur le revenu et sur la fortune d’une année se calcule selon le domicile au 31 décembre, pour toute l’année. L’impôt sur les prestations en capital se calcule selon le domicile du mois du versement, l’impôt sur les gains immobiliers d’un bien sans canton propre selon le canton de domicile du mois de la vente.",
   "taxes.multiplierLocation": "Coefficient d’impôt pour l’impôt sur les gains immobiliers",

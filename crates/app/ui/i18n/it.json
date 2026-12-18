@@ -2105,6 +2105,7 @@
   "taxes.byHandHint": "Un moltiplicatore d’imposta inserito sostituisce il valore dei dati fiscali per reddito e sostanza; un campo vuoto mantiene il valore dei dati fiscali. L’imposta di culto conta solo con una confessione.",
   "taxes.earnedApprox": "Spese professionali: per questo cantone è registrato solo un importo fisso di {max} franchi; le spese effettive possono essere più elevate.",
   "taxes.locationSource": "Dati fiscali {year}, fonte: {source}.",
+  "taxes.dataSourceText": "Leggi e ordinanze fiscali della Confederazione e dei Cantoni; moltiplicatori d'imposta: pubblicazioni dei Cantoni; Comuni: Elenco ufficiale dei Comuni dell'UST",
   "taxes.locationAdd": "Aggiungi domicilio",
   "taxes.locationRule": "L’imposta sul reddito e sulla sostanza di un anno si calcola con il domicilio al 31 dicembre, per tutto l’anno. L’imposta sulle prestazioni in capitale si calcola con il domicilio nel mese del prelievo, l’imposta sugli utili immobiliari di un immobile senza cantone proprio con il cantone di domicilio nel mese della vendita.",
   "taxes.multiplierLocation": "Moltiplicatore d’imposta per l’imposta sugli utili immobiliari",

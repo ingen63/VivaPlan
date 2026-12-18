@@ -40,6 +40,13 @@ const COMPUTED = {
     const view = p3aViewOf(acc?.person);
     return `${tr("computed.pillar3aRest", { end: Number.isFinite(end) ? ymShow(i2ym(end)) : "?" })} <b data-p3a="rest">${view ? fmtInt(view.rest?.amount ?? 0) + " " + cur() : "–"}</b>`;
   },
+  // #470: preview of the payouts (engine events); computed so that it follows the language and every new preview
+  p3aprev: k => {
+    const pp = state.household.persons.find(q => q.id === state.pillar3a[+k]?.person);
+    const events = (lastSim?.p3a || []).filter(e => state.household.persons.length < 2 || e.text.includes(`(${pp?.name})`));
+    if (!lastSim) return "";
+    return events.length ? events.map(e => tr("pillar3a.preview", { ymShow: ymShow(i2ym(e.m)), text: esc(e.text) })).join("<br>") : tr("pillar3a.previewNone");
+  },
   housingshare: () => {
     if (!state.flows.spendingIncludesHousing) return "";
     const w = lastSim?.housingShare;

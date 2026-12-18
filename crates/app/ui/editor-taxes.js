@@ -66,7 +66,8 @@ const isLocation = plan => plan?.taxes?.mode === "location";
 /** #65/AK5: the own rules of the property gains tax apply in the mode «Eigene Tabellen» or with the check box. */
 const gainOwn = (plan = state) => !isLocation(plan) || !!plan.taxes.propertyGainOwn;
 /** #143/AK3, AK4: source of the tax data as the file names it (`source`), without the references to issues. */
-const taxDataSource = () => (taxLoc?.source ?? "").replace(/\s*\(#[^)]*\)/g, "");
+// #470: the bundled data file names its source in German; the interface shows the text of the table instead
+const taxDataSource = () => taxLoc?.source ? tr("taxes.dataSourceText") : "";
 /** #143/AK4: origin of the deductions from income of a plan in the mode «Wohnort»: «canton» (also without rows: the
  *  proposal of the canton throughout), «own» (only own values, also taken over from a tax bill) or «mixed». */
 function deductionOrigin(plan) {
