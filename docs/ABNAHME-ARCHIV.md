@@ -4868,3 +4868,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #468/AK1 | Übernahme nur bei `ch.vivaplan-app.desktop`; bei jeder anderen Kennung wird nichts kopiert und nichts in den Altordner geschrieben. | ☑ | **gilt** | `issue_468_ak1_ak3_other_identifier_copies_nothing` | 18.12.2026 ok (Test) |
 | #468/AK2 | Bei der Produktkennung wird weiter übernommen (Attrappen-Ordner); zweite Übernahme überschreibt nichts. | ☑ | **gilt** | `issue_468_ak2_product_identifier_takes_over_once`, `issue_468_product_identifier_matches_tauri_conf` | 18.12.2026 ok (Test) |
 | #468/AK3 | Datenordner der Abnahme-Kennung enthält nach dem Start keine kopierten Dateien. | ☑ | **gilt** | `issue_468_ak1_ak3_other_identifier_copies_nothing` | 18.12.2026 ok (Test; echter App-Start nicht geprüft) |
+
+### #469 Hinweis zur Cash-Reserve erscheint bei selbst gespeicherter Planung
+
+[Issue #469](https://github.com/ingen63/VivaPlan/issues/469) · geschlossen · Umsetzung: 9443f26
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #469/AK1 | Der Dialog erscheint nur bei Planungen aus der Zeit vor #74 (ohne das Feld `withdrawal.buckets.reserveMonths` in der Datei). | ☑ | **gilt** | [ui-optimierung.spec.js](../e2e/ui-optimierung.spec.js) «#469/AK1, AK2» (Feld vorhanden: kein Dialog), «#74/AK1, AK5» (Feld fehlt: Dialog) | 18.12.2026 ok (e2e) |
+| #469/AK2 | Eine neu erstellte Planung mit Guardrails, gespeichert und wieder geöffnet, zeigt keinen Dialog. | ☑ | **gilt** | «#469/AK1, AK2» (Plan aus dem Editorzustand, der `normalize` durchlaufen hat) | 18.12.2026 ok (e2e; echtes Speichern über die App nicht bedient) |
+| #469/AK3 | Eine ältere Planung ohne das Feld und mit Reserve ungleich 3 Monaten zeigt ihn weiterhin einmal. | ☑ | **gilt** | «#74/AK1, AK5», «#74/AK2», «#74/AK4», «#18 … notice on loading» (Datei ohne Feld) | 18.12.2026 ok (e2e) |
