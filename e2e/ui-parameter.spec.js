@@ -25,7 +25,7 @@ test.describe("Parameters of a result: names and limits (#477)", () => {
     ["custom", p => { p.withdrawal.strategy = "custom"; }],
   ];
   for (const [name, set] of strategies) {
-    test(`AK2: ${name}: 0 is «0 %», missing is «keine», a value is shown`, async ({ page }) => {
+    test(`AK2: ${name}: 0 is «0 %», missing is «keine», a value is shown`, async ({ page }) => { // check-english: allow (UI text)
       const errors = await open(page);
       const rows = await page.evaluate(([setSrc]) => {
         const plan = JSON.parse(JSON.stringify(state)); eval(`(${setSrc})`)(plan);

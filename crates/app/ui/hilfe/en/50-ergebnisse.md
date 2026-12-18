@@ -11,7 +11,7 @@ After “Start simulation”, the app shows a **progress bar** with the elapsed 
 
 **With several runs** (Monte Carlo, all start dates), the overview shows:
 
-- **Success rate:** share of the runs in which wealth lasts until the end. Green from 95 %, red below 80 %.
+- **Success rate:** share of the runs in which wealth lasts until the end. Green from 95 %, red below 80 %. The app never shows «100 %» as long as one run fails (then «>99.9 %»), and never «0 %» as long as one run succeeds («<0.1 %»).
 - **Final wealth** at the median, at the 5th, 1st, 95th and 99th percentile and in the **worst run**.
 - **Earliest depletion:** the earliest age at which the money was used up in any run.
 - the [range of total wealth](#r-fan) and the [percentile table](#r-percentiles).

@@ -1271,7 +1271,7 @@
   "params.affRate": "Sostenibilità: tasso d’interesse teorico",
   "params.afterLast": ": dopo l’ultimo periodo",
   "params.ageOfPerson": "Età {years} anni (persona {max})",
-  "params.milestoneUnnamed": "Traguardo {n}",
+  "params.milestoneUnnamed": "Tappa {n}",
   "params.ahvFrom": "{pre}AVS da",
   "params.ahvIndexed": "{pre}AVS secondo l’indice misto",
   "params.ahvMonth": "{pre}AVS al mese",

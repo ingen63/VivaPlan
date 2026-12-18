@@ -11,7 +11,7 @@ Dopo «Avviare la simulazione» l’app mostra una **barra di avanzamento** con 
 
 **Con più simulazioni** (Monte Carlo, tutti i momenti d’inizio) la panoramica mostra:
 
-- **Tasso di successo:** quota delle simulazioni in cui la sostanza basta fino alla fine. Verde dal 95 %, rosso sotto l’80 %.
+- **Tasso di successo:** quota delle simulazioni in cui la sostanza basta fino alla fine. Verde dal 95 %, rosso sotto l’80 %. L’app non mostra mai ‹100 %› finché una simulazione fallisce (allora ‹>99.9 %›), né ‹0 %› finché una simulazione riesce (‹<0.1 %›).
 - **Sostanza finale** alla mediana, al 5°, 1°, 95° e 99° percentile e nella **simulazione peggiore**.
 - **Esaurimento più precoce:** l’età più precoce in cui in una qualsiasi simulazione il denaro era esaurito.
 - la [fascia della sostanza totale](#r-fan) e la [tabella dei percentili](#r-percentiles).

@@ -115,7 +115,7 @@ exclude_re = [
     # --- #124 (voller Lauf vom 16.11.2026), gleichwertig ---
     # Säule 3a: Eine Einzahlung von 0 erhöht das Guthaben um 0. #419: Die Bedingung steht seit #365 in
     # p3a_contribution (sim/mortgage.rs); auch die Notfallprüfung zählt dann 0 dazu.
-    "sim/mortgage\\.rs:\\d+:48: replace > with >= in Run<'a>::p3a_contribution",
+    "sim/mortgage\\.rs:\\d+:33: replace > with >= in Run<'a>::p3a_contribution",
     # Korrelation: Die Abweichungen vom Mittelwert summieren sich zu 0; (x + mx)·(y − my) und (x − mx)·(y + my) ergeben
     # dieselbe Kovarianz.
     "calibrate\\.rs:\\d+:(52|63): replace - with \\+ in corr",

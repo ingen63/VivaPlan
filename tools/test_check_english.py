@@ -152,6 +152,18 @@ class GermanTextTest(unittest.TestCase):
             ],
         )
 
+    # #479/AK1: placeholders ${…} in JavaScript test names are code, not text.
+    def test_issue_479_ak1_template_placeholders_in_test_names(self):
+        r = check({
+            "e2e/x.spec.js": """
+                for (const lang of ["de", "en"]) {
+                  test(`AK1: visible reason in ${lang}`, async () => {});
+                  test(`AK2: ${lang}: Grund bleibt sichtbar`, async () => {});
+                }
+                """,
+        }, "--all")
+        self.assertEqual(hits(r), ["e2e/x.spec.js:3: test name: AK2: ${lang}: Grund bleibt sichtbar"])
+
 
 class ExemptionsTest(unittest.TestCase):
     # #165/AK3: User interface texts in string literals are exempt, including text that looks like a comment.

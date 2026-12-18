@@ -11,7 +11,7 @@ Après «Lancer la simulation», l’application affiche une **barre de progress
 
 **Avec plusieurs simulations** (Monte Carlo, toutes les dates de départ), la vue d’ensemble affiche:
 
-- **Taux de réussite:** part des simulations dans lesquelles la fortune suffit jusqu’à la fin. Vert dès 95 %, rouge au-dessous de 80 %.
+- **Taux de réussite:** part des simulations dans lesquelles la fortune suffit jusqu’à la fin. Vert dès 95 %, rouge au-dessous de 80 %. L’application n’affiche jamais ‹100 %› tant qu’une simulation échoue (alors ‹>99.9 %›), ni ‹0 %› tant qu’une simulation réussit (‹<0.1 %›).
 - **Fortune finale** à la médiane, aux 5e, 1er, 95e et 99e percentiles et dans la **pire simulation**.
 - **Épuisement le plus précoce:** l’âge le plus précoce auquel l’argent était épuisé dans une simulation quelconque.
 - la [fourchette de la fortune totale](#r-fan) et le [tableau des percentiles](#r-percentiles).

@@ -77,6 +77,8 @@ IGNORED_IN_COMMENTS = [
     re.compile(r"\b[a-z][a-z0-9+.-]*://\S+"),  # URLs
 ]
 
+TEMPLATE_PLACEHOLDER = re.compile(r"\$\{[^}]*\}")  # `${lang}` in JS template strings is code, not text (#479)
+
 LANGUAGES = {".rs": "rust", ".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js", ".py": "python", ".sh": "shell"}
 
 
@@ -383,7 +385,7 @@ def check_file(path, rel):
         if is_german(comment):
             hits.append((line, "comment", comment.strip()))
     for line, name, ident in test_names(lang, text, scan):
-        if identifier_is_german(name) if ident else is_german(name, comment=False):
+        if identifier_is_german(name) if ident else is_german(TEMPLATE_PLACEHOLDER.sub(" ", name), comment=False):
             hits.append((line, "test name", name))
     result = []
     for line, kind, snippet in sorted(set(hits)):

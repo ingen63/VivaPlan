@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const { open, noErrors } = require("./helpers");
 
-test.describe("Place of residence: no overlap of «ab …» and «Gemeinde» (#475)", () => {
+test.describe("Place of residence: no overlap of «ab …» and «Gemeinde» (#475)", () => { // check-english: allow (UI text)
   for (const width of [1100, 1440]) for (const lang of ["de", "en", "fr", "it"]) {
     test(`AK1, AK2: ${lang}, window width ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

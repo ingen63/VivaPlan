@@ -41,7 +41,7 @@ test.describe("Adopting an optimized strategy asks first (#472)", () => {
     await noErrors(page, errors);
   });
 
-  test("AK3: «Übernehmen» can be undone", async ({ page }) => {
+  test("AK3: «Übernehmen» can be undone", async ({ page }) => { // check-english: allow (UI text)
     const errors = await open(page);
     await withResult(page);
     await page.evaluate(() => { window.__p = ACTIONS["opt-apply"]({ i: "0" }); });
