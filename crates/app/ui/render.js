@@ -64,6 +64,15 @@ const COMPUTED = {
   ms: id => { const m = msMonth(id); return Number.isFinite(m) ? tr("computed.msAge", { ymShow: ymShow(i2ym(m)), m: ageStr(m) }) : tr("computed.invalid"); },
   age1: () => { const s = startM(); return Number.isFinite(s) && state.household.persons[1] ? tr("computed.ageAtStart", { s: fmtNum(ageAt(s, state.household.persons[1].id), 1, 1) }) : ""; },
   wdinit: () => { const e = lastSim?.events.find(x => x.kind === "withdrawal"); return e ? tr("computed.preview", { label: esc(e.label), ymShow: ymShow(i2ym(e.m)) }) : tr("computed.previewNone"); },
+  // #485: retirement (end of employment) of a person from her fixed milestone, with a link to it
+  retire: arg => {
+    const i = Number(arg), id = i ? "retire2" : "retire", p = state.household.persons[i], m = msMonth(id);
+    if (!p || !Number.isFinite(m)) return "";
+    const after = m > endM() ? tr("computed.retireAfterEnd", { end: ymShow(i2ym(endM())) }) : "";
+    const goesOn = !getP(i ? "partner.incomeEndsAtRetirement" : "flows.incomeEndsAtRetirement") ? tr("computed.retireIncomeGoesOn") : "";
+    const link = `<a href="#" data-action="ms-goto" data-id="${id}">${tr("computed.retireLink", { name: esc(msName(id)) })}</a>`;
+    return `${tr("computed.retireLine", { ym: ymShow(i2ym(m)), age: fmtNum(ageAt(m, p.id), 1) })}${after}${goesOn} · ${link}`;
+  },
   age0: () => { const s = startM(); return Number.isFinite(s) ? tr("computed.ageAtStart", { s: ageStr(s) }) : ""; },
   pkresult: () => lastSim ? `${state.partner ? tr("computed.householdAtRetire") : tr("computed.atRetire")}${tr("computed.pkAtRetire", { lumpNet: fmtMoney(lastSim.lumpNet), lumpTax: `${fmtTax(lastSim.lumpTax)} ${cur()}`, pkPension: fmtMoney(lastSim.pkPension) })} ${tr("taxes.checkBeforeDecision")}` : "", // #143/AK2, AK6
   // #73: Share of stocks or bonds in the portfolio (without cash), integer; without a portfolio no value.

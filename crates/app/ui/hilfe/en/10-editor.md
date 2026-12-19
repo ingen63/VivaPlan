@@ -1,7 +1,7 @@
 # Editor: sections and fields
 
 ## @s-general Household & project
-Keywords: name, currency, persons, birth, second person, double income, simulation period
+Keywords: name, currency, persons, birth, second person, double income, simulation period, retirement, end of employment
 
 Here you set the basic data.
 
@@ -9,6 +9,7 @@ Here you set the basic data.
 - **Person 1:** Name and month of birth (format MM.YYYY). From the month of birth, the app calculates the age for milestones (‘at 65’) and for the labels of the charts.
 - **+ Second person:** Adds a second person with their own income, their own pension fund and their own AHV (double income). Taxes, wealth and spending apply to the household. See [Second person and rules for couples](#f-couple).
 - **Without pension fund (large pillar 3a):** The switch is in the section [Pensions](#s-pension) for each person, at the top of the card [Pension fund](#f-pk).
+- **Retirement (end of employment):** Below the age of each person a line shows the month and age of their retirement. It comes from the person’s milestone **pension fund payout**; the link jumps to it. There is no separate field “retirement”: to find out whether you can stop working at 62, set this milestone to 62 years, see [Milestones](#s-milestones). If it lies after the simulation end, the line says so. If the switch “Earned income ends with the pension fund payout” under [Income](#s-flows) is off, the line points out that earned income does not end with it.
 - **Simulation period:** Start and end are milestones and are changed under [Milestones](#s-milestones).
 
 All dates have the format **MM.YYYY** (for example 05.2027).
@@ -16,9 +17,9 @@ All dates have the format **MM.YYYY** (for example 05.2027).
 You enter **numbers** with or without thousands separators: apostrophe or space (1'234 or 1 234), and point or comma as the decimal separator (12.5 or 12,5). For **amounts** and **whole numbers** (for example the number of paths), a point followed by exactly three digits is ambiguous (‘12.500’): the field reports “Ambiguous number” and keeps the previous value; write 12500 or 12'500. Percentage and year fields accept ‘1.25’ as before. Notations such as ‘1e5’ or ‘0x10’ are not allowed anywhere.
 
 ## @s-milestones Milestones
-Keywords: pension fund payout, retirement, start, end, AHV pension start, AHV start, date, age, point in time, limits
+Keywords: pension fund payout, retirement, early retirement, retire earlier, stop working, end of employment, start, end, AHV pension start, AHV start, date, age, point in time, limits
 
-A milestone is a named point in time to which all other inputs can refer (‘from pension fund payout’). If you move the pension fund payout, everything that depends on it moves along. This is the most important lever for playing through scenarios of ‘retiring earlier or later’.
+A milestone is a named point in time to which all other inputs can refer (‘from pension fund payout’). If you move the pension fund payout, everything that depends on it moves along. This is the most important lever for playing through scenarios of ‘retiring earlier or later’. **Retirement and end of employment:** When a person stops working is set by their milestone **pension fund payout**; for early retirement at 62, set it to 62 years. With two persons, each has their own milestone. Under [Household & project](#s-general) the line “Retirement (end of employment)” shows the result for each person.
 
 **Simulation start** and **simulation end** are predefined. In addition, **every person** has two fixed milestones that always exist:
 

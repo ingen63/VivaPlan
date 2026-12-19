@@ -1,7 +1,7 @@
 # Éditeur: sections et champs
 
 ## @s-general Ménage et projet
-Mots-clés: nom, monnaie, personnes, naissance, deuxième personne, double revenu, période de simulation
+Mots-clés: nom, monnaie, personnes, naissance, deuxième personne, double revenu, période de simulation, retraite, fin de l’activité lucrative
 
 Vous définissez ici les données de base.
 
@@ -9,6 +9,7 @@ Vous définissez ici les données de base.
 - **Personne 1:** nom et mois de naissance (format MM.AAAA). À partir du mois de naissance, l’application calcule l’âge pour les jalons (‹à 65 ans›) et pour la légende des graphiques.
 - **+ Deuxième personne:** ajoute une deuxième personne avec son propre revenu, sa propre caisse de pension et sa propre AVS (double revenu). Les impôts, la fortune et les dépenses s’appliquent au ménage. Voir [Deuxième personne et règles pour couples mariés](#f-couple).
 - **Sans caisse de pension (grand pilier 3a):** l’option se trouve pour chaque personne dans la section [Prévoyance](#s-pension), tout en haut de la carte [Caisse de pension](#f-pk).
+- **Retraite (fin de l’activité lucrative):** sous l’âge de chaque personne, une ligne indique le mois et l’âge de sa retraite. Elle provient du jalon **Prestation de la caisse de pension** de la personne; le lien y mène. Il n’existe pas de champ «retraite» distinct: pour savoir si vous pouvez arrêter de travailler à 62 ans, fixez ce jalon à 62 ans, voir [Jalons](#s-milestones). S’il est postérieur à la fin de la simulation, la ligne le signale. Si l’option «Le revenu de l’activité lucrative prend fin avec la prestation de la caisse de pension» est désactivée sous [Revenus](#s-flows), la ligne indique que le revenu ne prend pas fin à cette date.
 - **Période de simulation:** le début et la fin sont des jalons et sont modifiés sous [Jalons](#s-milestones).
 
 Toutes les indications de temps ont le format **MM.AAAA** (par exemple 05.2027).
@@ -16,9 +17,9 @@ Toutes les indications de temps ont le format **MM.AAAA** (par exemple 05.2027).
 **Les nombres** se saisissent avec ou sans séparateur de milliers: apostrophe ou espace (1'234 ou 1 234), point ou virgule comme séparateur décimal (12.5 ou 12,5). Pour les **montants** et les **nombres entiers** (par exemple le nombre de trajectoires), un point suivi d’exactement trois chiffres est ambigu (‹12.500›): le champ signale «Nombre ambigu» et conserve la valeur précédente; écrivez 12500 ou 12'500. Les champs de pour cent et d’années acceptent ‹1.25› comme jusqu’ici. Des notations comme ‹1e5› ou ‹0x10› ne sont admises nulle part.
 
 ## @s-milestones Jalons
-Mots-clés: prestation de la caisse de pension, retraite, début, fin, début de la rente AVS, AVS, date, âge, moment, limites
+Mots-clés: prestation de la caisse de pension, retraite, retraite anticipée, partir plus tôt à la retraite, arrêter de travailler, fin de l’activité lucrative, début, fin, début de la rente AVS, AVS, date, âge, moment, limites
 
-Un jalon est une date nommée à laquelle toutes les autres saisies peuvent se référer («dès la prestation de la caisse de pension»). Si vous déplacez la prestation de la caisse de pension, tout ce qui en dépend se déplace aussi. C’est le levier le plus important pour jouer des scénarios ‹retraite plus tôt ou plus tard›.
+Un jalon est une date nommée à laquelle toutes les autres saisies peuvent se référer («dès la prestation de la caisse de pension»). Si vous déplacez la prestation de la caisse de pension, tout ce qui en dépend se déplace aussi. C’est le levier le plus important pour jouer des scénarios ‹retraite plus tôt ou plus tard›. **Retraite et fin de l’activité lucrative:** le moment où une personne arrête de travailler est fixé par son jalon **Prestation de la caisse de pension**; pour une retraite anticipée à 62 ans, fixez-le à 62 ans. Avec deux personnes, chacune a son propre jalon. Sous [Ménage et projet](#s-general), la ligne «Retraite (fin de l’activité lucrative)» montre le résultat pour chaque personne.
 
 Le **début de la simulation** et la **fin de la simulation** sont prédéfinis. En outre, **chaque personne** a deux jalons fixes, toujours présents:
 

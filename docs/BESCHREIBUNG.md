@@ -47,6 +47,9 @@ Der Editor führt durch zwölf Abschnitte:
   eigene Steuertabellen für Verheiratete, Kapitalbezüge eines Jahres zusammen besteuert); bei unverheirateten Paaren
   zahlt jede Person die Kapitalbezugssteuer auf ihre eigenen Bezüge. «Verheiratet» gibt es auch für eine Person
   allein (Ehepartner ohne Einkommen und Rente): Dann gelten die Steuertarife und Abzüge für Verheiratete (#250).
+  Je Person zeigt eine Zeile «Pensionierung (Erwerbsende)» Monat und Alter aus ihrem Meilenstein «Bezug
+  Pensionskasse», mit Link dorthin; sie meldet einen Meilenstein nach dem Simulationsende und einen ausgeschalteten
+  Schalter «Erwerbseinkommen endet mit dem Bezug der Pensionskasse». Ein eigenes Feld gibt es nicht (#485).
 - **Meilensteine:** Zeitpunkte als Datum oder als Alter einer Person («mit 63»). Jede Person hat zwei feste,
   nicht löschbare Meilensteine: **Bezug Pensionskasse** (58 bis 65 Jahre) und **AHV-Bezug** (63 bis 70 Jahre), beide
   standardmässig 65. Alle anderen Angaben können sich auf Meilensteine beziehen; verschiebt man den Bezug der

@@ -1,7 +1,7 @@
 # Editor: Abschnitte und Felder
 
 ## @s-general Haushalt & Projekt
-Stichworte: Name, Währung, Personen, Geburt, zweite Person, Double Income, Simulationszeitraum
+Stichworte: Name, Währung, Personen, Geburt, zweite Person, Double Income, Simulationszeitraum, Pensionierung, Erwerbsende
 
 Hier legen Sie die Grunddaten fest.
 
@@ -9,6 +9,7 @@ Hier legen Sie die Grunddaten fest.
 - **Person 1:** Name und Geburtsmonat (Format MM.JJJJ). Aus dem Geburtsmonat berechnet die App das Alter für Meilensteine («mit 65») und für die Beschriftung der Grafiken.
 - **+ Zweite Person:** Fügt eine zweite Person mit eigenem Einkommen, eigener Pensionskasse und eigener AHV hinzu (Double Income). Steuern, Vermögen und Ausgaben gelten für den Haushalt. Siehe [Zweite Person und Ehepaar-Regeln](#f-couple).
 - **Ohne Pensionskasse (grosse Säule 3a):** Der Schalter steht je Person im Abschnitt [Vorsorge](#s-pension), zuoberst in der Karte [Pensionskasse](#f-pk).
+- **Pensionierung (Erwerbsende):** Unter dem Alter jeder Person zeigt eine Zeile Monat und Alter ihrer Pensionierung. Sie kommt aus dem Meilenstein **Bezug Pensionskasse** der Person; der Link springt zu ihm. Ein eigenes Feld «Pensionierung» gibt es nicht: Wer wissen will, ob er mit 62 aufhören kann, setzt diesen Meilenstein auf 62 Jahre, siehe [Meilensteine](#s-milestones). Liegt er nach dem Simulationsende, sagt die Zeile das. Ist im [Einkommen](#s-flows) der Schalter «Erwerbseinkommen endet mit dem Bezug der Pensionskasse» aus, weist die Zeile darauf hin, dass das Erwerbseinkommen nicht damit endet.
 - **Simulationszeitraum:** Start und Ende sind Meilensteine und werden unter [Meilensteine](#s-milestones) geändert.
 
 Alle Zeitangaben haben das Format **MM.JJJJ** (zum Beispiel 05.2027).
@@ -16,9 +17,9 @@ Alle Zeitangaben haben das Format **MM.JJJJ** (zum Beispiel 05.2027).
 **Zahlen** geben Sie mit oder ohne Tausendertrennzeichen ein: Apostroph oder Leerzeichen (1'234 oder 1 234), als Dezimaltrennzeichen Punkt oder Komma (12.5 oder 12,5). Bei **Beträgen** und **ganzen Zahlen** (zum Beispiel Anzahl Pfade) ist ein Punkt mit genau drei Ziffern danach mehrdeutig («12.500»): Das Feld meldet «Mehrdeutige Zahl» und behält den bisherigen Wert; schreiben Sie 12500 oder 12'500. Prozent- und Jahresfelder nehmen «1.25» wie bisher an. Schreibweisen wie «1e5» oder «0x10» sind nirgends erlaubt.
 
 ## @s-milestones Meilensteine
-Stichworte: Bezug Pensionskasse, Pensionierung, Start, Ende, AHV-Bezug, AHV-Beginn, Datum, Alter, Zeitpunkt, Grenzen
+Stichworte: Bezug Pensionskasse, Pensionierung, Frühpensionierung, früher in Pension, aufhören, Erwerbsende, Ende der Erwerbstätigkeit, Start, Ende, AHV-Bezug, AHV-Beginn, Datum, Alter, Zeitpunkt, Grenzen
 
-Ein Meilenstein ist ein benannter Zeitpunkt, auf den sich alle anderen Eingaben beziehen können («ab Bezug Pensionskasse»). Verschieben Sie den Bezug der Pensionskasse, verschiebt sich alles mit, was daran hängt. Das ist der wichtigste Hebel, um Szenarien «früher oder später in Pension» durchzuspielen.
+Ein Meilenstein ist ein benannter Zeitpunkt, auf den sich alle anderen Eingaben beziehen können («ab Bezug Pensionskasse»). Verschieben Sie den Bezug der Pensionskasse, verschiebt sich alles mit, was daran hängt. Das ist der wichtigste Hebel, um Szenarien «früher oder später in Pension» durchzuspielen. **Pensionierung und Erwerbsende:** Wann eine Person aufhört zu arbeiten, legt ihr Meilenstein **Bezug Pensionskasse** fest; für eine Frühpensionierung mit 62 setzen Sie ihn auf 62 Jahre. Bei zwei Personen gilt für jede ihr eigener Meilenstein. Unter [Haushalt & Projekt](#s-general) zeigt die Zeile «Pensionierung (Erwerbsende)» das Ergebnis je Person.
 
 Fest vorgegeben sind **Simulationsstart** und **Simulationsende**. Dazu hat **jede Person** zwei feste Meilensteine, die immer vorhanden sind:
 

@@ -1,7 +1,7 @@
 # Editor: sezioni e campi
 
 ## @s-general Economia domestica e progetto
-Parole chiave: nome, valuta, persone, nascita, seconda persona, doppio reddito, periodo di simulazione
+Parole chiave: nome, valuta, persone, nascita, seconda persona, doppio reddito, periodo di simulazione, pensionamento, fine dell’attività lucrativa
 
 Qui stabilisce i dati di base.
 
@@ -9,6 +9,7 @@ Qui stabilisce i dati di base.
 - **Persona 1:** nome e mese di nascita (formato MM.AAAA). Dal mese di nascita l’app calcola l’età per le tappe (‹a 65 anni›) e per le didascalie dei grafici.
 - **+ Seconda persona:** aggiunge una seconda persona con reddito proprio, cassa pensione propria e AVS propria (doppio reddito). Imposte, sostanza e spese valgono per l’economia domestica. Vedi [Seconda persona e regole per coppie sposate](#f-couple).
 - **Senza cassa pensione (grande pilastro 3a):** l’opzione si trova per ogni persona nella sezione [Previdenza](#s-pension), in cima alla scheda [Cassa pensione](#f-pk).
+- **Pensionamento (fine dell’attività lucrativa):** sotto l’età di ogni persona una riga mostra il mese e l’età del suo pensionamento. Deriva dalla tappa **Prestazione della cassa pensione** della persona; il link porta a essa. Non esiste un campo «pensionamento» a sé: per sapere se può smettere di lavorare a 62 anni, imposti questa tappa a 62 anni, vedi [Tappe](#s-milestones). Se cade dopo la fine della simulazione, la riga lo indica. Se l’opzione «Il reddito da attività lucrativa termina con la prestazione della cassa pensione» in [Entrate](#s-flows) è disattivata, la riga avverte che il reddito non termina con essa.
 - **Periodo di simulazione:** inizio e fine sono tappe e si modificano sotto [Tappe](#s-milestones).
 
 Tutte le indicazioni temporali hanno il formato **MM.AAAA** (ad esempio 05.2027).
@@ -16,9 +17,9 @@ Tutte le indicazioni temporali hanno il formato **MM.AAAA** (ad esempio 05.2027)
 I **numeri** si inseriscono con o senza separatore delle migliaia: apostrofo o spazio (1'234 o 1 234), come separatore decimale punto o virgola (12.5 o 12,5). Negli **importi** e nei **numeri interi** (ad esempio numero di percorsi) un punto seguito da esattamente tre cifre è ambiguo (‹12.500›): il campo segnala «Numero ambiguo» e mantiene il valore precedente; scriva 12500 o 12'500. I campi percentuali e degli anni accettano ‹1.25› come finora. Scritture come ‹1e5› o ‹0x10› non sono ammesse da nessuna parte.
 
 ## @s-milestones Tappe
-Parole chiave: prestazione della cassa pensione, pensionamento, inizio, fine, inizio della rendita AVS, AVS, data, età, momento, limiti
+Parole chiave: prestazione della cassa pensione, pensionamento, pensionamento anticipato, andare prima in pensione, smettere di lavorare, fine dell’attività lucrativa, inizio, fine, inizio della rendita AVS, AVS, data, età, momento, limiti
 
-Una tappa è un momento con un nome a cui possono riferirsi tutti gli altri dati (‹da prestazione della cassa pensione›). Se sposta la prestazione della cassa pensione, si sposta tutto ciò che ne dipende. È la leva più importante per provare scenari ‹andare in pensione prima o dopo›.
+Una tappa è un momento con un nome a cui possono riferirsi tutti gli altri dati (‹da prestazione della cassa pensione›). Se sposta la prestazione della cassa pensione, si sposta tutto ciò che ne dipende. È la leva più importante per provare scenari ‹andare in pensione prima o dopo›. **Pensionamento e fine dell’attività lucrativa:** il momento in cui una persona smette di lavorare è fissato dalla sua tappa **Prestazione della cassa pensione**; per un pensionamento anticipato a 62 anni, la imposti a 62 anni. Con due persone, ognuna ha la propria tappa. Sotto [Economia domestica e progetto](#s-general) la riga «Pensionamento (fine dell’attività lucrativa)» mostra il risultato per ogni persona.
 
 Fissi sono l’**inizio della simulazione** e la **fine della simulazione**. Inoltre **ogni persona** ha due tappe fisse sempre presenti:
 
