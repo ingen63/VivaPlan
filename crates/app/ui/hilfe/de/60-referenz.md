@@ -116,7 +116,7 @@ Jede Ausgabe beginnt mit `format` und der Version. Beträge sind auf ganze Einhe
 
 **`scenarios`** (Variationen): `params` und je Kombination `values`, `successRate`, `p5`, `p50`, `p95`, `p50Real`, `atRetirement`, `earliestDepletion`.
 
-Für die Beispielplanung umfasst die Ausgabe von `run --json` weniger als 20 000 Zeichen.
+Für die Beispielplanung umfasst die Ausgabe von `run --json` weniger als 20'000 Zeichen.
 
 ## @ref-set Werte per Feldpfad ändern
 Stichworte: set, diff, Feldpfad, ändern, Variante, KI, vergleichen

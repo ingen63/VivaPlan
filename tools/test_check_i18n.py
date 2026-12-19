@@ -91,7 +91,7 @@ L’aliquota di conversione è 6.8 % e vale dal 2027. Vedi [Imposte](#s-taxes).
 | Aliquota | 6.8 % |
 
 ## @s-taxes Imposte
-L’imposta sulle prestazioni in capitale su CHF 100 000. Le serie temporali si trovano nella cartella.
+L’imposta sulle prestazioni in capitale su CHF 100'000. Le serie temporali si trovano nella cartella.
 """,
 }
 
@@ -174,7 +174,9 @@ class CheckI18n(unittest.TestCase):
         # Swiss number formats count as equal: 100'000, 100 000, 6,8 and 6.8
         code, out = run(tables={"de": {"n": "CHF 100 000 und 6,8"}, "en": {"n": "CHF 100'000 and 6.8"},
                                 "fr": {"n": "CHF 100’000 et 6.8"}, "it": {"n": "CHF 100'000 e 6,8"}})
-        self.assertEqual((code, findings(out)), (0, []), out)
+        # #483: the values are equal; the space itself is a finding of its own (format)
+        self.assertEqual((code, findings(out)), (1, ["crates/app/ui/i18n/de.json: [format] n: space as thousands "
+                                                     "separator «100 000» (Swiss format: «100'000»)"]), out)
 
     def test_issue_180_ak3_help_numbers_of_a_section_must_appear_in_the_target_section(self):
         en = HELP["en"].replace("CHF 100'000", "CHF 10'000")
@@ -200,7 +202,7 @@ class CheckI18n(unittest.TestCase):
 
     def test_issue_180_ak4_help_line_copied_from_german(self):
         german = HELP["de"].splitlines()[10]
-        it = HELP["it"].replace("L’imposta sulle prestazioni in capitale su CHF 100 000. Le serie temporali si "
+        it = HELP["it"].replace("L’imposta sulle prestazioni in capitale su CHF 100'000. Le serie temporali si "
                                 "trovano nella cartella.", german)
         code, out = run(help_files={"it": it})
         self.assertIn("hilfe/it/10-editor.md:11: [leftover] §s-taxes: line identical to German", out)
@@ -226,6 +228,47 @@ class CheckI18n(unittest.TestCase):
         self.assertIn("de.json: [address] help: German quotation mark „", out)
         # «tutto», «tutela» are no informal address
         code, out = run(tables={"it": {"help": "Vedi «Aiuto» per tutto e la tutela"}})
+        self.assertNotIn("[address]", out)
+
+    def test_issue_483_ak2_space_as_thousands_separator_is_a_finding_in_every_language(self):
+        code, out = run(tables={"de": {"help": "Höchstens 7 258 Franken"}, "en": {"help": "At most 50\u00a0000"},
+                                "fr": {"help": "Au plus 1\u202f000\u202f000"}})
+        self.assertEqual(code, 1)
+        self.assertIn("de.json: [format] help: space as thousands separator «7 258» (Swiss format: «7'258»)", out)
+        self.assertIn("en.json: [format] help: space as thousands separator «50\u00a0000»", out)
+        self.assertIn("fr.json: [format] help: space as thousands separator «1\u202f000\u202f000»", out)
+        # the Swiss format, years in a row, a year before an amount, percentages and decimals pass
+        ok = "Je 7'258 und 1'000'000, Jahre 2025 2038, 2041 50'000, 5 % 100 % und 12.5 300"
+        code, out = run(tables={lang: {"help": f"{lang}: {ok}"} for lang in ("de", "en", "fr", "it")})
+        self.assertNotIn("[format]", out)
+        self.assertEqual([s for s, _ in check_i18n.check_format("2041 50 000 und 2042 50 000")], ["50 000", "50 000"])
+        # #180/AK3 stays: the comparison of the values still reads a space as thousands separator (the base help of
+        # Italian used «100 000» for this until #483)
+        self.assertEqual(list(check_i18n.check_values("CHF 100'000", "CHF 100\u00a0000", exact=True)), [])
+        self.assertEqual(list(check_i18n.check_values("CHF 100'000", "CHF 100\u202f000", exact=True)), [])
+        # in the help with file and line
+        code, out = run(help_files={"it": HELP["it"] + "\nPer esempio 120 000 all’anno.\n"})
+        self.assertRegex(out, r"hilfe/it/10-editor\.md:\d+: \[format\] line \d+: space as thousands separator «120 000»")
+
+    def test_issue_483_ak1_ak2_the_explanation_of_the_number_input_is_the_named_exception(self):
+        line = "Apostroph oder Leerzeichen (1'234 oder 1 234), sonst 5 000"
+        allowed = check_i18n.SPACED_THOUSANDS_ALLOWED
+        self.assertEqual(allowed[0], "10-editor.md")
+        self.assertEqual([s for s, _ in check_i18n.check_format(line, allowed[1])], ["5 000"])
+        self.assertEqual([s for s, _ in check_i18n.check_format(line)], ["1 234", "5 000"])
+        for spelling in ("1'234 or 1 234", "1'234 ou 1 234", "1'234 o 1 234"):
+            self.assertEqual(list(check_i18n.check_format(spelling, allowed[1])), [], spelling)
+        code, out = run(help_files={"de": HELP["de"] + "\n(1'234 oder 1 234)\n"})
+        self.assertNotIn("[format]", out)
+
+    def test_issue_483_ak5_no_guillemets_in_english_and_no_zuerich_in_en_fr(self):
+        code, out = run(tables={"en": {"help": "See «Help»."}, "fr": {"help": "Voir «Aide» à Zürich"},
+                                "it": {"help": "Vedi «Aiuto» a Zürich"}})
+        self.assertIn("en.json: [address] help: quotation marks «» (English: “…”)", out)
+        self.assertIn("fr.json: [address] help: «Zürich» (here: «Zurich»)", out)
+        self.assertNotIn("fr.json: [address] help: quotation marks", out)
+        self.assertNotIn("it.json: [address]", out)
+        code, out = run(tables={"en": {"help": "See “Help” in Zurich."}})
         self.assertNotIn("[address]", out)
 
     def test_issue_180_ak7_long_text_is_a_hint_not_a_finding(self):

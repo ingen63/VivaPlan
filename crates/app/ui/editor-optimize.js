@@ -322,7 +322,7 @@ function textHash(s) {
 /** #201: Header data of a saved optimization: best strategy (first outcome) with its ruin and goal value. */
 function optMeta(o, plan) {
   const r = o.report, best = r.outcomes[0], v = best?.validated || {};
-  return { kind: "optimization", compare: !!r.compare, goal: o.req.goal, source: plan.returns.source, seriesName: seriesLabel(),
+  return { kind: "optimization", compare: !!r.compare, goal: o.req.goal, source: plan.returns.source, seriesName: seriesLabel(), seriesTitle: seriesTitle(),
     strategy: best ? stratKey(best.patch?.withdrawal) : null, neverSell: !!best?.neverSell, feasible: !!best?.feasible,
     ruin: v.ruin ?? null, emergencyShare: v.emergencyShare ?? null, runs: r.checkPaths, planHash: textHash(o.planJson),
     params: best ? [...(best.params || []), ...(best.fixed || [])].map(p => [msgText(p[1]), optVal(p)]) : null };

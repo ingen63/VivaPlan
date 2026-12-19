@@ -20,7 +20,7 @@ Les stratégies sont ensuite comparées. La meilleure figure en haut et porte un
 
 **Combien de temps cela dure-t-il?** Sous le bouton «Lancer l’optimisation» figure une **estimation de la durée**, qui s’adapte à chaque modification des réglages. Elle repose sur une mesure: l’application calcule brièvement quelques milliers de simulations de votre planification et extrapole le nombre de simulations dont l’optimisation a besoin (trajectoires de la recherche, points de départ et stratégies, plus les trajectoires de vérification). L’indication est **approximative**: le nombre d’étapes de recherche dépend du cas, c’est pourquoi une fourchette est indiquée (‹généralement 7 s à 20 s›). Exemples sur un Mac actuel à 10 cœurs: les réglages standard avec les six stratégies durent environ 15 s avec le bootstrap, autant avec le modèle paramétrique, et 2 à 3 s avec «Toutes les dates de départ historiques». Deux fois plus de trajectoires signifient environ deux fois plus de temps. Le calcul s’effectue localement et utilise tous les cœurs du processeur.
 
-**Pendant l’optimisation**, une barre de progression indique l’avancement (le pourcentage est une estimation, car le nombre d’étapes de recherche dépend du cas). Avec **Interrompre**, vous arrêtez le calcul; aucun résultat partiel ne subsiste.
+**Pendant l’optimisation**, une barre de progression indique l’avancement (le pourcentage est une estimation, car le nombre d’étapes de recherche dépend du cas). Avec **Annuler**, vous arrêtez le calcul; aucun résultat partiel ne subsiste.
 
 **Quels paramètres varient**, vous le décidez vous-même pour chaque stratégie, voir [Paramètres fixes ou variables](#o-ranges).
 
@@ -150,8 +150,8 @@ Sans bien immobilier en propriété, le choix est masqué. Le choix est enregist
 ## @o-advanced Réglages avancés
 Mots-clés: trajectoires, vérification, points de départ, précision, temps de calcul
 
-- **Trajectoires pour la recherche** (standard 5 000): nombre de trajectoires aléatoires que la recherche évalue pour chaque candidat. **Plus de trajectoires** rendent le résultat plus précis, mais plus lent. Règle empirique: au-dessous de 2 000 trajectoires, l’évaluation devient instable; au-dessus de 20 000, l’effort n’en vaut généralement plus la peine.
-- **Trajectoires pour la vérification** (standard 10 000): nombre de trajectoires **différentes** avec lesquelles les paramètres trouvés sont recalculés à la fin. Ce sont ces valeurs que vous voyez dans le résultat.
+- **Trajectoires pour la recherche** (standard 5'000): nombre de trajectoires aléatoires que la recherche évalue pour chaque candidat. **Plus de trajectoires** rendent le résultat plus précis, mais plus lent. Règle empirique: au-dessous de 2'000 trajectoires, l’évaluation devient instable; au-dessus de 20'000, l’effort n’en vaut généralement plus la peine.
+- **Trajectoires pour la vérification** (standard 10'000): nombre de trajectoires **différentes** avec lesquelles les paramètres trouvés sont recalculés à la fin. Ce sont ces valeurs que vous voyez dans le résultat.
 - **Points de départ aléatoires par stratégie** (standard 30): la recherche commence à la planification, au milieu de la plage de recherche et en autant de points aléatoires. Davantage de points de départ aident à ne pas rester bloqué dans un mauvais optimum local, mais coûtent du temps, surtout pour les stratégies avec de nombreux paramètres (Guardrails).
 
 Les trajectoires proviennent de la source de rendements de la planification (bootstrap ou paramétrique). Les trajectoires de vérification ont une **autre valeur initiale aléatoire**. Avec «Toutes les dates de départ historiques», il n’y a pas de trajectoires aléatoires. La recherche et la vérification calculent alors les mêmes segments historiques; **la vérification n’y est pas indépendante**.
@@ -164,7 +164,7 @@ Mots-clés: algorithme, recherche aléatoire, recherche par motifs, marge de sé
 1. **Trajectoires communes:** tous les candidats sont évalués avec les **mêmes** trajectoires de rendement. Les différences proviennent ainsi des paramètres, et non du hasard.
 2. **Recherche aléatoire:** l’application évalue des points de départ (la planification actuelle, le milieu de la plage et des points aléatoires) et prend le meilleur.
 3. **Recherche par motifs (recherche par coordonnées):** à partir du meilleur point, chaque paramètre est augmenté et diminué individuellement. Si une modification apporte une amélioration, elle est retenue. Si aucune n’est trouvée, le pas est réduit de moitié, jusqu’à devenir très petit.
-4. **Marge de sécurité:** sinon, la recherche exploiterait la limite de ruine jusqu’au bout et se retrouverait juste au-dessus sur de nouvelles trajectoires (erreur aléatoire de l’estimation). C’est pourquoi elle recherche avec une limite **plus stricte de 1.5 erreur type**. Avec une limite de 5 % et 5 000 trajectoires, cela représente environ 0.5 point de pourcentage.
+4. **Marge de sécurité:** sinon, la recherche exploiterait la limite de ruine jusqu’au bout et se retrouverait juste au-dessus sur de nouvelles trajectoires (erreur aléatoire de l’estimation). C’est pourquoi elle recherche avec une limite **plus stricte de 1.5 erreur type**. Avec une limite de 5 % et 5'000 trajectoires, cela représente environ 0.5 point de pourcentage.
 5. **Vérification indépendante:** le résultat est recalculé sur des trajectoires **différentes** (autre valeur initiale aléatoire, plus de trajectoires). Seule cette vérification décide si une stratégie est admissible.
 
 La vérification protège contre le **surajustement**: une stratégie qui n’a l’air bonne que sur les trajectoires de recherche échoue à la vérification.
@@ -251,15 +251,15 @@ Les chiffres sont inventés et servent uniquement à s’exercer à la lecture.
 
 | Stratégie | Ruine | Médiane | P10 | Volatilité | Objectif |
 |---|---|---|---|---|---|
-| Situation initiale (Standard) | 7.8 % | 72 000 | 72 000 | 0 % | 72 000 |
-| Guardrails ★ | 3.9 % | 78 500 | 66 000 | 6 % | 68 000 |
-| Taux fixe | 1.1 % | 84 000 | 51 000 | 21 % | 53 000 |
+| Situation initiale (Standard) | 7.8 % | 72'000 | 72'000 | 0 % | 72'000 |
+| Guardrails ★ | 3.9 % | 78'500 | 66'000 | 6 % | 68'000 |
+| Taux fixe | 1.1 % | 84'000 | 51'000 | 21 % | 53'000 |
 
 - La situation initiale ne respecte **pas** la limite de ruine de 5 % (7.8 %).
-- Guardrails atteint **3.9 %** et fournit en même temps **plus** de consommation en médiane. En contrepartie, la consommation baisse à 66 000 dans le mauvais cas et fluctue de 6 % par année. C’est le prix de la sécurité.
+- Guardrails atteint **3.9 %** et fournit en même temps **plus** de consommation en médiane. En contrepartie, la consommation baisse à 66'000 dans le mauvais cas et fluctue de 6 % par année. C’est le prix de la sécurité.
 - Le taux fixe serait encore plus sûr, mais fluctue si fortement (21 %) que l’objectif est inférieur à celui de Guardrails.
 
-**Ce que vous en faites:** vérifiez si vous pourriez vivre avec 66 000 dans le mauvais cas (logement, santé, coût de la vie minimal). Si oui, Guardrails est un bon candidat. Recalculez-le ensuite avec une deuxième source de rendements.
+**Ce que vous en faites:** vérifiez si vous pourriez vivre avec 66'000 dans le mauvais cas (logement, santé, coût de la vie minimal). Si oui, Guardrails est un bon candidat. Recalculez-le ensuite avec une deuxième source de rendements.
 
 ## @o-cli Optimisation en ligne de commande
 Mots-clés: terminal, optimize, commande, options, script

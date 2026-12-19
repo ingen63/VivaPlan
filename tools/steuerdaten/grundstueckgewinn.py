@@ -78,13 +78,13 @@ def rules():
     r["UR"] = dict(
         model="aargau", allowance=10000,
         durationRates=[[y, round(0.31 - 0.01 * y, 4)] for y in range(21)],
-        text="Satz nach Besitzdauer 31 % bis 11 %, Freibetrag 10 000 Franken",
+        text="Satz nach Besitzdauer 31 % bis 11 %, Freibetrag 10'000 Franken",
         source="StG UR Art. 142 (RB 3.2211, Stand 1.1.2026)")
     r["SZ"] = dict(
         model="zurich", allowance=2000,
         brackets=[[3000, 0.08], [5000, 0.12], [7000, 0.16], [10000, 0.20], [15000, 0.25], [BIG, 0.30]],
         duration=[[0, 0.4], [1, 0.3], [2, 0.2], [3, 0.1], [4, 0.0]] + steps(5, -0.10, -0.03, -0.70),
-        text="Stufentarif 8 % bis 30 %, Freibetrag 2 000 Franken, Zuschlag unter 4 Jahren, Ermässigung bis 70 %",
+        text="Stufentarif 8 % bis 30 %, Freibetrag 2'000 Franken, Zuschlag unter 4 Jahren, Ermässigung bis 70 %",
         source="StG SZ § 120 (SRSZ 172.200, Stand 1.2.2026)")
     r["OW"] = dict(
         model="zurich", useMultiplier=True, exemptBelow=5000, brackets=[[BIG, 0.02]],
@@ -113,7 +113,7 @@ def rules():
     r["FR"] = dict(
         model="aargau", exemptBelow=6000, shortSurcharge=[400000, 0.40, 5],
         durationRates=[[0, 0.22], [2, 0.20], [4, 0.18], [6, 0.16], [8, 0.14], [10, 0.12], [15, 0.10]],
-        text="Satz nach Besitzdauer 22 % bis 10 %, Zuschlag von 40 % auf dem Gewinn über 400 000 Franken bei weniger "
+        text="Satz nach Besitzdauer 22 % bis 10 %, Zuschlag von 40 % auf dem Gewinn über 400'000 Franken bei weniger "
              "als 5 Jahren (je Immobilie gerechnet)",
         source="LICD FR Art. 51 (RSF 631.1, Stand 1.1.2025)")
     # #289: income tax tariff 2026 of SO (tax law § 44 para. 1, tax ordinance no. 20); § 57 reduces the gain, not the
@@ -169,7 +169,7 @@ def rules():
         duration=sg_short + steps(16, -0.015, -0.015, -0.405),
         durationAbove=[500000, sg_short + steps(16, -0.01, -0.01, -0.20)],
         text="einfache Steuer 0 % bis 11 % mit Zuschlag des Kantons von 220 %, Zuschlag unter 5 Jahren, Ermässigung "
-             "ab 16 Jahren bei Selbstnutzung 1.5 % je Jahr bis 40.5 % (Gewinnanteil bis 500 000 Franken), sonst 1 % "
+             "ab 16 Jahren bei Selbstnutzung 1.5 % je Jahr bis 40.5 % (Gewinnanteil bis 500'000 Franken), sonst 1 % "
              "je Jahr bis 20 %",
         approx="Angenommen ist Selbstnutzung während mindestens 15 Jahren; sonst gilt 1 % je Jahr, höchstens 20 %.",
         source="StG SG Art. 140 und 141 (sGS 811.1, Stand 1.1.2026)")
@@ -177,7 +177,7 @@ def rules():
         model="zurich", exemptBelow=4600,
         brackets=[[9919, round(0.05 + 0.01 * i, 4)] for i in range(21)], uniformAbove=[208299, 0.15],
         duration=monthly_surcharge(24, 0.02) + steps(11, -0.015, -0.015, -0.51),
-        text="Stufentarif 5 % bis 25 %, ab 208 299 Franken 15 %, Zuschlag unter 2 Jahren, Ermässigung bis 51 %",
+        text="Stufentarif 5 % bis 25 %, ab 208'299 Franken 15 %, Zuschlag unter 2 Jahren, Ermässigung bis 51 %",
         source="StG GR Art. 52 und 53 mit Art. 4 Abs. 1 (Indexstufe 109 %) (BR 720.000, Stand 1.1.2026)")
     r["AG"] = dict(
         model="aargau",
@@ -219,7 +219,7 @@ def rules():
                   [BIG, 0.40]],
         uniformAbove=[135000, 0.33],
         duration=[[0, 0.6], [1, 0.45], [2, 0.3], [3, 0.15], [4, 0.0]] + steps(5, -0.06, -0.06, -0.60),
-        text="Stufentarif 10 % bis 40 %, ab 135 000 Franken 33 %, Zuschlag unter 4 Jahren, Ermässigung bis 60 %",
+        text="Stufentarif 10 % bis 40 %, ab 135'000 Franken 33 %, Zuschlag unter 4 Jahren, Ermässigung bis 60 %",
         source="LCdir NE Art. 71–73 (RSN 631.0, Stand 1.1.2026)")
     r["GE"] = dict(
         model="aargau",

@@ -150,8 +150,8 @@ Without a property of your own the selection is hidden. The selection is saved w
 ## @o-advanced Advanced settings
 Keywords: paths, checking, start points, accuracy, calculation time
 
-- **Paths for the search** (default 5 000): The search evaluates this many random paths for every candidate. **More paths** make the result more accurate, but slower. Rule of thumb: below 2 000 paths the evaluation becomes unsteady, above 20 000 the effort is rarely worth it.
-- **Paths for checking** (default 10 000): This many **other** paths recalculate the parameters found at the end. You see these values in the result.
+- **Paths for the search** (default 5'000): The search evaluates this many random paths for every candidate. **More paths** make the result more accurate, but slower. Rule of thumb: below 2'000 paths the evaluation becomes unsteady, above 20'000 the effort is rarely worth it.
+- **Paths for checking** (default 10'000): This many **other** paths recalculate the parameters found at the end. You see these values in the result.
 - **Random start points per strategy** (default 30): The search starts at the plan, at the middle of the search range and at this many random points. More start points help to avoid getting stuck in a poor local optimum, but cost time, especially for strategies with many parameters (guardrails).
 
 The paths come from the return source of the plan (bootstrap or parametric). The paths for checking have a **different random seed**. With “All historical start dates”, there are no random paths. Search and checking then calculate the same historical periods, so **the checking is not independent there**.
@@ -164,7 +164,7 @@ Keywords: algorithm, random search, pattern search, safety margin, checking, ind
 1. **Common paths:** All candidates are evaluated with **the same** return paths. Differences thus come from the parameters, not from chance.
 2. **Random search:** The app evaluates start points (the current plan, the middle of the range and random points) and takes the best one.
 3. **Pattern search (coordinate search):** From the best point, every parameter is increased and decreased individually. If a change brings an improvement, it is adopted. If none is found, the step size is halved until it is very small.
-4. **Safety margin:** Otherwise, the search would exploit the ruin limit to the full and end up just above it on new paths (random error of the estimate). It therefore searches with a limit that is **stricter by 1.5 standard errors**. With a 5 % limit and 5 000 paths, that is about 0.5 percentage points.
+4. **Safety margin:** Otherwise, the search would exploit the ruin limit to the full and end up just above it on new paths (random error of the estimate). It therefore searches with a limit that is **stricter by 1.5 standard errors**. With a 5 % limit and 5'000 paths, that is about 0.5 percentage points.
 5. **Independent checking:** The result is recalculated on **other** paths (different random seed, more paths). Only this check decides whether a strategy is admissible.
 
 The check protects against **overfitting**: a strategy that only looks good on the search paths fails the check.
@@ -251,15 +251,15 @@ The numbers are invented and only serve to practice reading.
 
 | Strategy | Ruin | Median | P10 | Volatility | Goal |
 |---|---|---|---|---|---|
-| Baseline (Standard) | 7.8 % | 72 000 | 72 000 | 0 % | 72 000 |
-| Guardrails ★ | 3.9 % | 78 500 | 66 000 | 6 % | 68 000 |
-| Fixed rate | 1.1 % | 84 000 | 51 000 | 21 % | 53 000 |
+| Baseline (Standard) | 7.8 % | 72'000 | 72'000 | 0 % | 72'000 |
+| Guardrails ★ | 3.9 % | 78'500 | 66'000 | 6 % | 68'000 |
+| Fixed rate | 1.1 % | 84'000 | 51'000 | 21 % | 53'000 |
 
 - The baseline does **not** meet the ruin limit of 5 % (7.8 %).
-- Guardrails reaches **3.9 %** and delivers **more** consumption in the median. In return, consumption in the poor case drops to 66 000 and fluctuates by 6 % per year. That is the price of security.
+- Guardrails reaches **3.9 %** and delivers **more** consumption in the median. In return, consumption in the poor case drops to 66'000 and fluctuates by 6 % per year. That is the price of security.
 - The fixed rate would be even safer, but fluctuates so strongly (21 %) that its goal is below Guardrails.
 
-**What you make of it:** Check whether you could live with 66 000 in the poor case (housing, health, minimum living expenses). If so, Guardrails is a good candidate. Then recalculate it with a second return source.
+**What you make of it:** Check whether you could live with 66'000 in the poor case (housing, health, minimum living expenses). If so, Guardrails is a good candidate. Then recalculate it with a second return source.
 
 ## @o-cli Optimization on the command line
 Keywords: terminal, optimize, command, options, script

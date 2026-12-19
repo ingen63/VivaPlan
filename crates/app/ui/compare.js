@@ -45,8 +45,18 @@ function seriesLabel() {
   if (r.source === "fixed" || r.source === "parametric" || !seriesRef()) return null;
   return (seriesInfo && !seriesInfo.error && (msgText(seriesInfo.title) || seriesInfo.name)) || (r.series ? seriesShort(r.series) : null);
 }
+/** #483/AK3: Name of the time series as message of the engine, so that the list shows it in the current language;
+ *  `null` as with `seriesLabel()`. */
+function seriesTitle() {
+  const r = state.returns;
+  if (r.source === "fixed" || r.source === "parametric" || !seriesRef()) return null;
+  return (seriesInfo && !seriesInfo.error && seriesInfo.title) || null;
+}
+/** #483/AK3: Name of the time series of a saved result in the current language; older entries without the message
+ *  keep the text of the language at the time of the computation. */
+const seriesText = m => (m.seriesTitle && msgText(m.seriesTitle)) || m.seriesName;
 /** Display of the column «Zeitreihe» (header data without a value: «–»). */
-const seriesCell = m => m.seriesName === undefined ? "–" : m.seriesName ? esc(m.seriesName)
+const seriesCell = m => m.seriesName === undefined ? "–" : seriesText(m) ? esc(seriesText(m))
   : m.source === "fixed" ? `<span class="muted">${tr("runs.fixedReturns")}</span>` : m.source === "parametric" ? `<span class="muted">${tr("runs.parametric")}</span>` : "–";
 /** Share of runs with an emergency sale from which the warning icon appears (configurable later, #25). */
 const EMERGENCY_WARN_SHARE = 0.05;
@@ -65,7 +75,7 @@ const stratCell = (m, cls = "") => {
   return `<td class="ptip${cls}" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(stratName(m.strategy) + ": " + tip.replace(/\n/g, ", "))}">${esc(stratName(m.strategy))}</td>`;
 };
 function runMeta(r) {
-  const base = { source: state.returns.source, strategy: stratKey(state.withdrawal), seriesName: seriesLabel(), params: stratParams(state) };
+  const base = { source: state.returns.source, strategy: stratKey(state.withdrawal), seriesName: seriesLabel(), seriesTitle: seriesTitle(), params: stratParams(state) };
   if (r.single) return { ...base, kind: "single", runs: 1, endTotal: r.single.summary.endTotal, depleted: r.single.summary.depleted || null, emergencySaleRuns: r.single.summary.emergencySales > 0 ? 1 : 0 };
   if (r.batch) {
     const s = r.batch.summary, pc = q => s.percentiles.find(x => x.percent === q)?.endTotal;
@@ -272,7 +282,7 @@ function cmpOverview(body, items, cmp) {
   const notes = [];
   // #118: Key figures sortable by column; colors and order of the other cards stay
   const depAt = it => depMonth(it) === undefined ? null : depMonth(it) ? ym2i(depMonth(it)) : Infinity;
-  const cols = [["name", tr("runs.result"), "l", it => it.name], ["series", tr("runs.series"), "l", it => it.m.seriesName || (it.m.source === "fixed" ? tr("runs.fixedReturns") : it.m.source === "parametric" ? tr("runs.parametric") : null)],
+  const cols = [["name", tr("runs.result"), "l", it => it.name], ["series", tr("runs.series"), "l", it => seriesText(it.m) || (it.m.source === "fixed" ? tr("runs.fixedReturns") : it.m.source === "parametric" ? tr("runs.parametric") : null)],
     ["strat", tr("runs.strategy"), "l", it => stratName(it.m.strategy)], ["succ", tr("scen.successRate"), "r", it => kf(it).digest?.successRate ?? null],
     ["p50", tr("cmp.medianOrEnd"), "r", it => endAt(it, 50)], ["p5", tr("cmp.p5"), "r", it => endAt(it, 5)], ["p1", tr("cmp.p1"), "r", it => endAt(it, 1)],
     ["p0", tr("fan.worstRun"), "r", it => endAt(it, 0)], ["dep", tr("scen.earliestDepletion"), "r", depAt]];

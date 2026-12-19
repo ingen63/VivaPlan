@@ -14,8 +14,8 @@ Il existe cinq méthodes. La vue n’affiche que les saisies qui s’appliquent 
 | [Rendements fixes](#f-ret-fixed) | 1 | estimation rapide, aperçu, contrôle de plausibilité |
 | [Historique dès la date de départ](#f-ret-historical) | 1 | ‹Que se serait-il passé si j’avais pris ma retraite en 1973?› |
 | [Toutes les dates de départ historiques](#f-ret-rolling) | env. 400 à 900 | comment chaque départ réel se serait déroulé |
-| [Monte Carlo · historique (bootstrap)](#f-ret-bootstrap) | libre, p. ex. 50 000 | large dispersion à partir de vraies données mensuelles |
-| [Monte Carlo · paramétrique](#f-ret-parametric) | libre, p. ex. 50 000 | modèle avec valeurs proposées par indice ou hypothèses propres |
+| [Monte Carlo · historique (bootstrap)](#f-ret-bootstrap) | libre, p. ex. 50'000 | large dispersion à partir de vraies données mensuelles |
+| [Monte Carlo · paramétrique](#f-ret-parametric) | libre, p. ex. 50'000 | modèle avec valeurs proposées par indice ou hypothèses propres |
 
 Si vous ne savez pas par quoi commencer: lisez [Quelle source convient?](#ret-which).
 
@@ -64,9 +64,9 @@ Mots-clés: renchérissement, inflation, nominal, prix actuels, exception, exper
 
 L’application fait évoluer chaque montant comme il se comporte dans la réalité. Vous saisissez les montants qui augmentent avec le renchérissement aux **prix actuels** (prix au début de la simulation); l’application les projette dans l’avenir avec le renchérissement de chaque trajectoire, donc différemment pour chaque trajectoire avec Monte Carlo.
 
-- **Toujours avec le renchérissement:** coût de la vie, EMS, revenu de l’activité lucrative, cotisations à la caisse de pension, versement et montant maximal du pilier 3a, rente AVS (selon l’indice mixte des prix et des salaires tous les deux ans, aussi avant la perception, voir [AVS](#f-ahv)), barèmes fiscaux et déductions courantes, montants uniques (entrées et dépenses), déductions uniques du revenu et de la fortune, valeur et frais accessoires des biens immobiliers. Exemple: une dépense de 40 000 dans cinq ans coûte alors environ 44 163 avec 2 % de renchérissement.
+- **Toujours avec le renchérissement:** coût de la vie, EMS, revenu de l’activité lucrative, cotisations à la caisse de pension, versement et montant maximal du pilier 3a, rente AVS (selon l’indice mixte des prix et des salaires tous les deux ans, aussi avant la perception, voir [AVS](#f-ahv)), barèmes fiscaux et déductions courantes, montants uniques (entrées et dépenses), déductions uniques du revenu et de la fortune, valeur et frais accessoires des biens immobiliers. Exemple: une dépense de 40'000 dans cinq ans coûte alors environ 44'163 avec 2 % de renchérissement.
 - **Toujours nominal:** rente de la caisse de pension, hypothèque (dette, intérêt, amortissement), avoirs de la caisse de pension et du pilier 3a avec leurs intérêts.
-- **Loyer:** Le montant s’entend aux prix actuels et augmente avec le renchérissement jusqu’au mois de l’emménagement («Loyer dès»), ensuite il reste nominal. Un loyer qui court déjà au début de la simulation est nominal dès le départ. Exemple: 2 500 aujourd’hui, emménagement dans 5 ans, 2 % de renchérissement donne environ 2 760 à l’emménagement, ensuite 2 760 constants. Dans la réalité, une adaptation est possible après l’emménagement (taux de référence, 40 % du renchérissement); l’application simplifie ici.
+- **Loyer:** Le montant s’entend aux prix actuels et augmente avec le renchérissement jusqu’au mois de l’emménagement («Loyer dès»), ensuite il reste nominal. Un loyer qui court déjà au début de la simulation est nominal dès le départ. Exemple: 2'500 aujourd’hui, emménagement dans 5 ans, 2 % de renchérissement donne environ 2'760 à l’emménagement, ensuite 2'760 constants. Dans la réalité, une adaptation est possible après l’emménagement (taux de référence, 40 % du renchérissement); l’application simplifie ici.
 - **Pilier 3a:** Le versement augmente au plus jusqu’au montant maximal de l’année. La vérification le compare au montant maximal aux prix actuels.
 
 **Exceptions pour des tests de résistance:** Sous «Simulation» › **«Expert»**, chaque montant de la première liste peut être calculé comme exception **«nominal, sans renchérissement»**; il reste alors à la valeur saisie sur toute la planification. Pour chaque loyer, on choisit entre «avec le renchérissement jusqu’à l’emménagement, ensuite nominal», «toujours avec le renchérissement» ou «nominal, sans renchérissement». La ligne «Hypothèses» au-dessus de la zone indique les exceptions définies, de même que les paramètres d’un calcul. Les nouvelles planifications n’ont pas d’exception; la zone s’ouvre d’elle-même dès qu’il y en a une.
@@ -142,7 +142,7 @@ Le bootstrap génère **des milliers de nouvelles trajectoires de rendement** en
 
 **Saisies:**
 
-- **Nombre de trajectoires:** plus de trajectoires donnent des chiffres plus lisses, mais un temps de calcul plus long. 10 000 suffisent pour une première réponse, 50 000 pour les percentiles extrêmes (1er percentile, pire simulation). Le taux de réussite est un résultat aléatoire: avec 10 000 trajectoires, il est précis à environ ±0.4 point de pourcentage, avec 50 000 à environ ±0.2 (environ deux erreurs types pour un taux de réussite d’environ 95 %). **Limite supérieure:** trajectoires × mois de la planification au plus 50 mio, afin que la mémoire vive suffise (sur 30 ans environ 138 000 trajectoires, sur 100 ans 41 666). Au-delà, le contrôle signale une erreur au champ avec le nombre maximal possible.
+- **Nombre de trajectoires:** plus de trajectoires donnent des chiffres plus lisses, mais un temps de calcul plus long. 10'000 suffisent pour une première réponse, 50'000 pour les percentiles extrêmes (1er percentile, pire simulation). Le taux de réussite est un résultat aléatoire: avec 10'000 trajectoires, il est précis à environ ±0.4 point de pourcentage, avec 50'000 à environ ±0.2 (environ deux erreurs types pour un taux de réussite d’environ 95 %). **Limite supérieure:** trajectoires × mois de la planification au plus 50 mio, afin que la mémoire vive suffise (sur 30 ans environ 138'000 trajectoires, sur 100 ans 41'666). Au-delà, le contrôle signale une erreur au champ avec le nombre maximal possible.
 - **Longueur moyenne des blocs (mois):** durée moyenne des segments contigus.
   - **Courte (1 à 6):** les mois sont mélangés de façon presque indépendante. Cela détruit la propriété selon laquelle de mauvaises années sont souvent suivies d’autres (**momentum et reprise**) et rend les trajectoires **trop lisses**.
   - **Longue (24 et plus):** les trajectoires restent proches de l’histoire, la diversité diminue.
@@ -162,7 +162,7 @@ Un **modèle des actions avec des hypothèses propres ou proposées**. Les cours
 
 | Saisie | Proposition (exemple Monde (JST)) | Signification |
 |---|---|---|
-| Nombre de trajectoires | 50 000 | comme pour le bootstrap |
+| Nombre de trajectoires | 50'000 | comme pour le bootstrap |
 | Rendement attendu (dérive μ) | 12.15 % | dérive du rendement logarithmique plus σ²/2; le rendement annuel moyen (arithmétique) sans les sauts |
 | Volatilité σ | 12.25 % | fluctuation des rendements annuels sans les sauts |
 | Degrés de liberté | 6 | épaisseur des queues (‹fat tails›), 0 = loi normale |

@@ -16,7 +16,11 @@ Checks (the name in brackets appears in each finding and in the exceptions file)
                number of the German section appears in the target section;
 - [leftover]   a target text identical to the German one (AK4); in the help, a line of letters copied verbatim;
 - [structure]  per help file: headings (level and anchor), links and table rows in the same number and order (AK5);
-- [address]    no informal address in French and Italian (tu, ti, ...) and no German quotes „…“ (AK6);
+- [address]    no informal address in French and Italian (tu, ti, ...) and no German quotes „…“ (AK6); in English
+               no «…» and in English and French no «Zürich» (#483/AK5);
+- [format]     in every language (German too): no space as thousands separator (also U+00A0, U+202F), the Swiss
+               format writes 7'258 (#483/AK2); the only exception is the explanation of the number input in
+               10-editor.md, which names the space as an allowed spelling («1'234 or 1 234»);
 - [length]     a text more than 40 % longer than the German one is a hint, not a finding (AK7; --hints lists them).
 
 Glossary comparison (docs/GLOSSAR.md, «Übersetzungen»): terms case-insensitive as substring, abbreviations
@@ -42,7 +46,7 @@ I18N = "crates/app/ui/i18n"
 HELP = "crates/app/ui/hilfe"
 GLOSSARY = "docs/GLOSSAR.md"
 EXCEPTIONS = "tools/i18n_check_exceptions.json"
-CHECKS = {"keys", "terms", "values", "leftover", "structure", "address", "length"}
+CHECKS = {"keys", "terms", "values", "leftover", "structure", "address", "format", "length"}
 LENGTH_FACTOR = 1.4
 LENGTH_MIN = 20  # German texts shorter than this are not compared by length (one word against one word)
 
@@ -63,6 +67,13 @@ INFORMAL = {
     "it": re.compile(r"\b(?:tu|ti|tuo|tua|tuoi|tue)\b", re.IGNORECASE),
 }
 GERMAN_QUOTE = "„"
+# #483/AK5: «…» are not English quotation marks; the city is «Zurich» in English and French running text
+GUILLEMETS = {"en": re.compile(r"[«»]")}
+ZURICH = {"en": "Zürich", "fr": "Zürich"}
+# #483/AK2: a number whose groups of three digits are separated by a space (also no-break and narrow no-break space)
+SPACED_THOUSANDS = re.compile(r"(?<![\d'’.,])\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?!\d)")
+# #483/AK1: the only exception: the help on the number input names the space as an allowed spelling
+SPACED_THOUSANDS_ALLOWED = ("10-editor.md", re.compile(r"1'234 (?:oder|or|ou|o) 1 234"))
 
 
 class Finding:
@@ -199,6 +210,23 @@ def check_address(target, lang):
     if pattern:
         for m in pattern.finditer(text):
             yield m.group(0).lower(), f"informal address «{m.group(0)}»"
+    if lang in GUILLEMETS and GUILLEMETS[lang].search(text):
+        yield "«»", "quotation marks «» (English: “…”)"
+    if lang in ZURICH and ZURICH[lang] in text:
+        yield "Zürich", "«Zürich» (here: «Zurich»)"
+
+
+def check_format(text, allowed=None):
+    """#483/AK2: numbers with a space as thousands separator; `allowed` matches the spans that may keep it."""
+    text = visible(text)
+    keep = [m.span() for m in allowed.finditer(text)] if allowed else []
+    for m in SPACED_THOUSANDS.finditer(text):
+        if not any(a <= m.start() < b for a, b in keep):
+            yield m.group(0), f"space as thousands separator «{m.group(0)}» (Swiss format: «{norm_spaced(m.group(0))}»)"
+
+
+def norm_spaced(number):
+    return re.sub("[ \u00a0\u202f]", "'", number)
 
 
 def words(text, abbreviations):
@@ -367,6 +395,24 @@ def matches(entry, finding):
             and entry.get("subject", finding.subject) == finding.subject)
 
 
+def check_number_format(root):
+    """#483/AK2: thousands separators in the text tables and the help of every language."""
+    findings = []
+    for lang in ["de"] + TARGETS:
+        rel = f"{I18N}/{lang}.json"
+        table = json.loads((root / rel).read_text(encoding="utf-8"))
+        for key, text in table.items():
+            if isinstance(text, str):
+                findings += [Finding(rel, key, "format", s, reason) for s, reason in check_format(text)]
+        for path in sorted((root / HELP / lang).glob("*.md")):
+            rel = f"{HELP}/{lang}/{path.name}"
+            allowed = SPACED_THOUSANDS_ALLOWED[1] if path.name == SPACED_THOUSANDS_ALLOWED[0] else None
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                findings += [Finding(rel, f"line {number}", "format", s, reason, number)
+                             for s, reason in check_format(line, allowed)]
+    return findings
+
+
 def run_checks(root):
     terms = Glossary(glossary.parse((root / GLOSSARY).read_text(encoding="utf-8")))
     findings, hints = [], []
@@ -380,6 +426,7 @@ def run_checks(root):
     for key, text in de.items():
         if isinstance(text, str) and GERMAN_QUOTE in visible(text):
             findings.append(Finding(f"{I18N}/de.json", key, "address", "„", "German quotation mark „"))
+    findings += check_number_format(root)
     de_help = root / HELP / "de"
     for de_file in sorted(de_help.glob("*.md")):
         if GERMAN_QUOTE in de_file.read_text(encoding="utf-8"):

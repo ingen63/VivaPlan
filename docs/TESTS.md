@@ -103,7 +103,9 @@ Variante; gelesen mit `tools/glossary.py`), `values` (Platzhalter, Zahlen, CHF, 
 1'000, 1 000, 6,8 und 6.8 gelten als gleich; in der Hilfe muss jede Zahl des deutschen Abschnitts vorkommen),
 `leftover` (Text gleich dem deutschen; in der Hilfe eine wörtlich übernommene Zeile), `structure` (Überschriften mit
 Anker, Links und Tabellenzeilen je Hilfedatei), `address` (keine Du-Form in FR/IT, keine Anführungszeichen „…“ in
-allen Sprachen) und `length` (mehr als 40 % länger als ein deutscher Text ab 20 Zeichen: nur Hinweis, `--hints`
+allen Sprachen, keine «…» in EN, «Zurich» statt «Zürich» in EN/FR; #483), `format` (in allen vier Sprachen, auch
+Deutsch: kein Leerzeichen als Tausendertrenner, auch U+00A0 und U+202F; Schweizer Format 7'258; einzige Ausnahme
+die Erklärung der Zahleneingabe «1'234 oder 1 234» in `10-editor.md`; #483) und `length` (mehr als 40 % länger als ein deutscher Text ab 20 Zeichen: nur Hinweis, `--hints`
 listet sie). Jeder Befund nennt Datei, Schlüssel oder Zeile mit Abschnitt, Prüfung und Grund. Unklare Befunde stehen
 mit Begründung in `tools/i18n_check_exceptions.json` (`findings`: Datei, Ort, Prüfung, Gegenstand, Grund;
 `identical`: Wörter, die gleich wie im Deutschen bleiben dürfen, z. B. Eigennamen); eine nicht mehr gebrauchte

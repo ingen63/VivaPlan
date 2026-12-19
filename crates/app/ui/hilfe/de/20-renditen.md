@@ -14,8 +14,8 @@ Es gibt fünf Methoden. Die Ansicht zeigt nur die Eingaben, die für die gewähl
 | [Fixe Renditen](#f-ret-fixed) | 1 | Schnelle Abschätzung, Vorschau, Plausibilitätsprüfung |
 | [Historisch ab Startzeitpunkt](#f-ret-historical) | 1 | «Was wäre gewesen, wenn ich 1973 in Pension gegangen wäre?» |
 | [Alle historischen Startzeitpunkte](#f-ret-rolling) | ca. 400 bis 900 | Wie sich jeder reale Start ausgewirkt hätte |
-| [Monte Carlo · historisch (Bootstrap)](#f-ret-bootstrap) | frei, z. B. 50 000 | Breite Streuung aus echten Monatsdaten |
-| [Monte Carlo · parametrisch](#f-ret-parametric) | frei, z. B. 50 000 | Modell mit Vorschlagswerten je Index oder eigenen Annahmen |
+| [Monte Carlo · historisch (Bootstrap)](#f-ret-bootstrap) | frei, z. B. 50'000 | Breite Streuung aus echten Monatsdaten |
+| [Monte Carlo · parametrisch](#f-ret-parametric) | frei, z. B. 50'000 | Modell mit Vorschlagswerten je Index oder eigenen Annahmen |
 
 Wenn Sie nicht wissen, womit beginnen: lesen Sie [Welche Quelle passt?](#ret-which).
 
@@ -64,9 +64,9 @@ Stichworte: Teuerung, Inflation, nominal, heutige Preise, Ausnahme, Experte, Str
 
 Die App schreibt jeden Betrag so fort, wie er sich in der Realität verhält. Beträge, die mit der Teuerung wachsen, erfassen Sie in **heutigen Preisen** (Preise beim Simulationsstart); die App rechnet sie mit der Teuerung des jeweiligen Pfades in die Zukunft, bei Monte Carlo also je Pfad anders.
 
-- **Immer mit der Teuerung:** Lebenshaltung, Pflegeheim, Erwerbseinkommen, Beiträge an die Pensionskasse, Einzahlung und Höchstbetrag der Säule 3a, AHV-Rente (nach dem Mischindex aus Preisen und Löhnen alle zwei Jahre, auch vor dem Bezug, siehe [AHV](#f-ahv)), Steuertarife und laufende Abzüge, einmalige Beträge (Zuflüsse und Ausgaben), einmalige Abzüge vom Einkommen und vom Vermögen, Wert und Nebenkosten der Immobilien. Beispiel: eine Ausgabe von 40 000 in fünf Jahren bei 2 % Teuerung kostet dann rund 44 163.
+- **Immer mit der Teuerung:** Lebenshaltung, Pflegeheim, Erwerbseinkommen, Beiträge an die Pensionskasse, Einzahlung und Höchstbetrag der Säule 3a, AHV-Rente (nach dem Mischindex aus Preisen und Löhnen alle zwei Jahre, auch vor dem Bezug, siehe [AHV](#f-ahv)), Steuertarife und laufende Abzüge, einmalige Beträge (Zuflüsse und Ausgaben), einmalige Abzüge vom Einkommen und vom Vermögen, Wert und Nebenkosten der Immobilien. Beispiel: eine Ausgabe von 40'000 in fünf Jahren bei 2 % Teuerung kostet dann rund 44'163.
 - **Immer nominal:** Rente der Pensionskasse, Hypothek (Schuld, Zins, Amortisation), Guthaben der Pensionskasse und der Säule 3a samt Verzinsung.
-- **Miete:** Der Betrag gilt in heutigen Preisen und wächst bis zum Monat des Einzugs («Miete ab») mit der Teuerung, danach bleibt er nominal. Eine Miete, die beim Simulationsstart schon läuft, ist von Anfang an nominal. Beispiel: 2 500 heute, Einzug in 5 Jahren, 2 % Teuerung ergibt beim Einzug rund 2 760, danach gleichbleibend 2 760. In der Realität ist nach dem Einzug eine Anpassung möglich (Referenzzins, 40 % der Teuerung); die App vereinfacht hier.
+- **Miete:** Der Betrag gilt in heutigen Preisen und wächst bis zum Monat des Einzugs («Miete ab») mit der Teuerung, danach bleibt er nominal. Eine Miete, die beim Simulationsstart schon läuft, ist von Anfang an nominal. Beispiel: 2'500 heute, Einzug in 5 Jahren, 2 % Teuerung ergibt beim Einzug rund 2'760, danach gleichbleibend 2'760. In der Realität ist nach dem Einzug eine Anpassung möglich (Referenzzins, 40 % der Teuerung); die App vereinfacht hier.
 - **Säule 3a:** Die Einzahlung wächst höchstens bis zum Höchstbetrag des Jahres. Die Prüfung vergleicht sie in heutigen Preisen mit dem Höchstbetrag.
 
 **Ausnahmen für Stresstests:** Unter «Simulation» › **«Experte»** lässt sich jeder Betrag der ersten Liste als Ausnahme **«nominal, ohne Teuerung»** rechnen; er bleibt dann über die ganze Planung beim erfassten Wert. Für jede Miete gibt es die Wahl «bis zum Einzug mit der Teuerung, danach nominal», «immer mit der Teuerung» oder «nominal, ohne Teuerung». Die Zeile «Annahmen» über dem Bereich nennt die gesetzten Ausnahmen, ebenso die Parameter eines Laufs. Neue Planungen haben keine Ausnahme; der Bereich öffnet sich von selbst, sobald es eine gibt.
@@ -142,7 +142,7 @@ Der Bootstrap erzeugt **tausende neue Renditepfade**, indem er zufällige Abschn
 
 **Eingaben:**
 
-- **Anzahl Pfade:** Mehr Pfade geben glattere Zahlen, aber längere Rechenzeit. 10 000 genügen für eine erste Antwort, 50 000 für Perzentile am Rand (1. Perzentil, schlechtester Lauf). Die Erfolgsquote ist ein Zufallsergebnis: Bei 10 000 Pfaden ist sie auf etwa ±0.4 Prozentpunkte genau, bei 50 000 auf etwa ±0.2 (ungefähr zwei Standardfehler bei einer Erfolgsquote um 95 %). **Obergrenze:** Pfade × Monate der Planung höchstens 50 Mio., damit der Arbeitsspeicher reicht (bei 30 Jahren rund 138 000 Pfade, bei 100 Jahren 41 666). Darüber meldet die Prüfung einen Fehler am Feld mit der höchsten möglichen Zahl.
+- **Anzahl Pfade:** Mehr Pfade geben glattere Zahlen, aber längere Rechenzeit. 10'000 genügen für eine erste Antwort, 50'000 für Perzentile am Rand (1. Perzentil, schlechtester Lauf). Die Erfolgsquote ist ein Zufallsergebnis: Bei 10'000 Pfaden ist sie auf etwa ±0.4 Prozentpunkte genau, bei 50'000 auf etwa ±0.2 (ungefähr zwei Standardfehler bei einer Erfolgsquote um 95 %). **Obergrenze:** Pfade × Monate der Planung höchstens 50 Mio., damit der Arbeitsspeicher reicht (bei 30 Jahren rund 138'000 Pfade, bei 100 Jahren 41'666). Darüber meldet die Prüfung einen Fehler am Feld mit der höchsten möglichen Zahl.
 - **Mittlere Blocklänge (Monate):** Wie lange zusammenhängende Abschnitte im Mittel sind.
   - **Kurz (1 bis 6):** Die Monate werden fast unabhängig gemischt. Das zerstört die Eigenschaft, dass auf schlechte Jahre oft weitere folgen (**Momentum und Erholung**), und macht die Pfade **zu glatt**.
   - **Lang (24 und mehr):** Die Pfade bleiben nah an der Geschichte, die Vielfalt sinkt.
@@ -162,7 +162,7 @@ Ein **Aktienmodell mit eigenen oder vorgeschlagenen Annahmen**. Die Aktienkurse 
 
 | Eingabe | Vorschlag (Beispiel Welt (JST)) | Bedeutung |
 |---|---|---|
-| Anzahl Pfade | 50 000 | wie beim Bootstrap |
+| Anzahl Pfade | 50'000 | wie beim Bootstrap |
 | Erwartete Rendite (Drift μ) | 12.15 % | Drift der Log-Rendite plus σ²/2; die mittlere (arithmetische) Jahresrendite ohne Sprünge |
 | Volatilität σ | 12.25 % | Schwankung der Jahresrenditen ohne die Sprünge |
 | Freiheitsgrade | 6 | Dicke der Ränder («Fat Tails»), 0 = Normalverteilung |

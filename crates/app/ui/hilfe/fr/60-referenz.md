@@ -116,7 +116,7 @@ Chaque sortie commence par `format` et la version. Les montants sont arrondis à
 
 **`scenarios`** (variations): `params` et par combinaison `values`, `successRate`, `p5`, `p50`, `p95`, `p50Real`, `atRetirement`, `earliestDepletion`.
 
-Pour la planification d’exemple, la sortie de `run --json` compte moins de 20 000 caractères.
+Pour la planification d’exemple, la sortie de `run --json` compte moins de 20'000 caractères.
 
 ## @ref-set Modifier des valeurs par chemin de champ
 Mots-clés: set, diff, chemin de champ, modifier, variante, IA, comparer

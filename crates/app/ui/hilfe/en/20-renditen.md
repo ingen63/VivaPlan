@@ -14,8 +14,8 @@ There are five methods. The view only shows the inputs that apply to the chosen 
 | [Fixed returns](#f-ret-fixed) | 1 | Quick estimate, preview, plausibility check |
 | [Historical from start date](#f-ret-historical) | 1 | ‘What if I had retired in 1973?’ |
 | [All historical start dates](#f-ret-rolling) | approx. 400 to 900 | How every real start would have turned out |
-| [Monte Carlo · historical (bootstrap)](#f-ret-bootstrap) | free, e.g. 50 000 | Wide dispersion from real monthly data |
-| [Monte Carlo · parametric](#f-ret-parametric) | free, e.g. 50 000 | Model with suggested values per index or your own assumptions |
+| [Monte Carlo · historical (bootstrap)](#f-ret-bootstrap) | free, e.g. 50'000 | Wide dispersion from real monthly data |
+| [Monte Carlo · parametric](#f-ret-parametric) | free, e.g. 50'000 | Model with suggested values per index or your own assumptions |
 
 If you do not know where to start, read [Which source suits you?](#ret-which).
 
@@ -64,9 +64,9 @@ Keywords: inflation, nominal, today's prices, exception, expert, stress test, re
 
 The app carries every amount forward the way it behaves in reality. You enter amounts that grow with inflation in **today's prices** (prices at the simulation start); the app projects them into the future with the inflation of each path, so with Monte Carlo differently for every path.
 
-- **Always with inflation:** living expenses, care home, earned income, pension fund contributions, pillar 3a contribution and maximum, AHV pension (by the mixed index of prices and wages every two years, also before the payout, see [AHV](#f-ahv)), tax tariffs and ongoing deductions, one-off amounts (inflows and spending), one-off deductions from income and from wealth, value and fixed costs of the properties. Example: spending of 40 000 in five years at 2 % inflation then costs about 44 163.
+- **Always with inflation:** living expenses, care home, earned income, pension fund contributions, pillar 3a contribution and maximum, AHV pension (by the mixed index of prices and wages every two years, also before the payout, see [AHV](#f-ahv)), tax tariffs and ongoing deductions, one-off amounts (inflows and spending), one-off deductions from income and from wealth, value and fixed costs of the properties. Example: spending of 40'000 in five years at 2 % inflation then costs about 44'163.
 - **Always nominal:** pension fund pension, mortgage (debt, interest, amortization), pension fund and pillar 3a balances including their interest.
-- **Rent:** The amount is in today's prices and grows with inflation until the month of moving in (“Rent from”), after which it stays nominal. A rent already running at the simulation start is nominal from the beginning. Example: 2 500 today, moving in after 5 years, 2 % inflation gives about 2 760 when moving in, then a constant 2 760. In reality an adjustment is possible after moving in (reference interest rate, 40 % of inflation); the app simplifies here.
+- **Rent:** The amount is in today's prices and grows with inflation until the month of moving in (“Rent from”), after which it stays nominal. A rent already running at the simulation start is nominal from the beginning. Example: 2'500 today, moving in after 5 years, 2 % inflation gives about 2'760 when moving in, then a constant 2'760. In reality an adjustment is possible after moving in (reference interest rate, 40 % of inflation); the app simplifies here.
 - **Pillar 3a:** The contribution grows at most up to the maximum of the year. The check compares it with the maximum in today's prices.
 
 **Exceptions for stress tests:** Under “Simulation” › **“Expert”** every amount of the first list can be calculated as the exception **“nominal, without inflation”**; it then stays at the entered value over the whole plan. For every rent there is the choice “with inflation until moving in, then nominal”, “always with inflation” or “nominal, without inflation”. The line “Assumptions” above the area names the exceptions set, as do the parameters of a run. New plans have no exception; the area opens by itself as soon as there is one.
@@ -142,7 +142,7 @@ The bootstrap creates **thousands of new return paths** by joining random sectio
 
 **Inputs:**
 
-- **Number of paths:** More paths give smoother numbers, but longer calculation time. 10 000 are enough for a first answer, 50 000 for percentiles at the edge (1st percentile, worst run). The success rate is a random result: with 10 000 paths, it is accurate to about ±0.4 percentage points, with 50 000 to about ±0.2 (roughly two standard errors at a success rate around 95 %). **Upper limit:** paths × months of the plan at most 50 million, so that the memory is sufficient (with 30 years about 138 000 paths, with 100 years 41 666). Above that, the validation reports an error at the field with the highest possible number.
+- **Number of paths:** More paths give smoother numbers, but longer calculation time. 10'000 are enough for a first answer, 50'000 for percentiles at the edge (1st percentile, worst run). The success rate is a random result: with 10'000 paths, it is accurate to about ±0.4 percentage points, with 50'000 to about ±0.2 (roughly two standard errors at a success rate around 95 %). **Upper limit:** paths × months of the plan at most 50 million, so that the memory is sufficient (with 30 years about 138'000 paths, with 100 years 41'666). Above that, the validation reports an error at the field with the highest possible number.
 - **Mean block length (months):** How long connected sections are on average.
   - **Short (1 to 6):** The months are mixed almost independently. This destroys the property that bad years are often followed by more bad years (**momentum and recovery**) and makes the paths **too smooth**.
   - **Long (24 and more):** The paths stay close to history, and the variety drops.
@@ -162,7 +162,7 @@ A **stock model with your own or suggested assumptions**. Stock prices follow a 
 
 | Input | Suggestion (example World (JST)) | Meaning |
 |---|---|---|
-| Number of paths | 50 000 | as with the bootstrap |
+| Number of paths | 50'000 | as with the bootstrap |
 | Expected return (drift μ) | 12.15 % | drift of the log return plus σ²/2; the mean (arithmetic) annual return without jumps |
 | Volatility σ | 12.25 % | fluctuation of the annual returns without the jumps |
 | Degrees of freedom | 6 | thickness of the tails (fat tails), 0 = normal distribution |

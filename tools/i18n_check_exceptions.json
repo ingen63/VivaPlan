@@ -462,6 +462,20 @@
       "check": "leftover",
       "subject": "text",
       "reason": "Deutscher Titel der Studie von Pictet Wealth Management, so wie sie veröffentlicht ist und wie ihn die Erlaubnis verlangt (#424); nicht übersetzt"
+    },
+    {
+      "file": "crates/app/ui/hilfe/en/10-editor.md",
+      "where": "§f-tax-location",
+      "check": "address",
+      "subject": "Zürich",
+      "reason": "Beispiel der Anzeige «Zürich (ZH), …»: Gemeindename aus den Steuerdaten, bleibt wie in der App (#483/AK5)"
+    },
+    {
+      "file": "crates/app/ui/hilfe/fr/10-editor.md",
+      "where": "§f-tax-location",
+      "check": "address",
+      "subject": "Zürich",
+      "reason": "Beispiel der Anzeige «Zürich (ZH), …»: Gemeindename aus den Steuerdaten, bleibt wie in der App (#483/AK5)"
     }
   ]
 }

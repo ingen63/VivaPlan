@@ -150,8 +150,8 @@ Ohne eigene Immobilie ist die Auswahl ausgeblendet. Die Auswahl wird mit der Pla
 ## @o-advanced Erweiterte Einstellungen
 Stichworte: Pfade, Prüfung, Startpunkte, Genauigkeit, Rechenzeit
 
-- **Pfade für die Suche** (Standard 5 000): So viele Zufallspfade bewertet die Suche für jeden Kandidaten. **Mehr Pfade** machen das Ergebnis genauer, aber langsamer. Faustregel: Unter 2 000 Pfaden wird die Bewertung unruhig, über 20 000 lohnt der Aufwand meist kaum.
-- **Pfade für die Prüfung** (Standard 10 000): So viele **andere** Pfade rechnen die gefundenen Parameter am Schluss nach. Diese Werte sehen Sie im Ergebnis.
+- **Pfade für die Suche** (Standard 5'000): So viele Zufallspfade bewertet die Suche für jeden Kandidaten. **Mehr Pfade** machen das Ergebnis genauer, aber langsamer. Faustregel: Unter 2'000 Pfaden wird die Bewertung unruhig, über 20'000 lohnt der Aufwand meist kaum.
+- **Pfade für die Prüfung** (Standard 10'000): So viele **andere** Pfade rechnen die gefundenen Parameter am Schluss nach. Diese Werte sehen Sie im Ergebnis.
 - **Zufällige Startpunkte pro Strategie** (Standard 30): Die Suche beginnt an der Planung, an der Mitte des Suchbereichs und an so vielen Zufallspunkten. Mehr Startpunkte helfen, nicht in einem schlechten lokalen Optimum hängen zu bleiben, kosten aber Zeit, vor allem bei Strategien mit vielen Parametern (Guardrails).
 
 Die Pfade stammen aus der Renditequelle der Planung (Bootstrap oder parametrisch). Die Prüfpfade haben einen **anderen Zufallsstartwert**. Bei «Alle historischen Startzeitpunkte» gibt es keine Zufallspfade. Suche und Prüfung rechnen dann dieselben historischen Abschnitte, die **Prüfung ist dort nicht unabhängig**.
@@ -164,7 +164,7 @@ Stichworte: Algorithmus, Zufallssuche, Mustersuche, Sicherheitsabstand, Prüfung
 1. **Gemeinsame Pfade:** Alle Kandidaten werden mit **denselben** Renditepfaden bewertet. Unterschiede kommen so von den Parametern, nicht vom Zufall.
 2. **Zufallssuche:** Die App bewertet Startpunkte (die aktuelle Planung, die Mitte des Bereichs und zufällige Punkte) und nimmt den besten.
 3. **Mustersuche (Koordinatensuche):** Vom besten Punkt aus wird jeder Parameter einzeln erhöht und verringert. Bringt eine Änderung Verbesserung, wird sie übernommen. Findet sich keine, wird die Schrittweite halbiert, bis sie sehr klein ist.
-4. **Sicherheitsabstand:** Die Suche würde die Ruingrenze sonst bis zum Anschlag ausnutzen und auf neuen Pfaden knapp darüber landen (Zufallsfehler der Schätzung). Darum sucht sie mit einer **um 1.5 Standardfehler strengeren** Grenze. Bei 5 % Grenze und 5 000 Pfaden sind das rund 0.5 Prozentpunkte.
+4. **Sicherheitsabstand:** Die Suche würde die Ruingrenze sonst bis zum Anschlag ausnutzen und auf neuen Pfaden knapp darüber landen (Zufallsfehler der Schätzung). Darum sucht sie mit einer **um 1.5 Standardfehler strengeren** Grenze. Bei 5 % Grenze und 5'000 Pfaden sind das rund 0.5 Prozentpunkte.
 5. **Unabhängige Prüfung:** Das Ergebnis wird auf **anderen** Pfaden (anderer Zufallsstartwert, mehr Pfade) nachgerechnet. Erst diese Prüfung entscheidet, ob eine Strategie zulässig ist.
 
 Die Prüfung schützt vor **Überanpassung**: Eine Strategie, die nur auf den Suchpfaden gut aussieht, fällt in der Prüfung durch.
@@ -251,15 +251,15 @@ Die Zahlen sind erfunden und dienen nur dazu, das Lesen zu üben.
 
 | Strategie | Ruin | Median | P10 | Schwankung | Ziel |
 |---|---|---|---|---|---|
-| Ausgangslage (Standard) | 7.8 % | 72 000 | 72 000 | 0 % | 72 000 |
-| Guardrails ★ | 3.9 % | 78 500 | 66 000 | 6 % | 68 000 |
-| Fixe Rate | 1.1 % | 84 000 | 51 000 | 21 % | 53 000 |
+| Ausgangslage (Standard) | 7.8 % | 72'000 | 72'000 | 0 % | 72'000 |
+| Guardrails ★ | 3.9 % | 78'500 | 66'000 | 6 % | 68'000 |
+| Fixe Rate | 1.1 % | 84'000 | 51'000 | 21 % | 53'000 |
 
 - Die Ausgangslage hält die Ruingrenze von 5 % **nicht** ein (7.8 %).
-- Guardrails erreicht **3.9 %** und liefert dabei im Median **mehr** Konsum. Dafür sinkt der Konsum im schlechten Fall auf 66 000 und schwankt um 6 % pro Jahr. Das ist der Preis der Sicherheit.
+- Guardrails erreicht **3.9 %** und liefert dabei im Median **mehr** Konsum. Dafür sinkt der Konsum im schlechten Fall auf 66'000 und schwankt um 6 % pro Jahr. Das ist der Preis der Sicherheit.
 - Die fixe Rate wäre noch sicherer, schwankt aber so stark (21 %), dass das Ziel unter Guardrails liegt.
 
-**Was Sie daraus machen:** Prüfen Sie, ob Sie mit 66 000 im schlechten Fall leben könnten (Wohnen, Gesundheit, Mindestlebenshaltung). Wenn ja, ist Guardrails ein guter Kandidat. Rechnen Sie es danach mit einer zweiten Renditequelle nach.
+**Was Sie daraus machen:** Prüfen Sie, ob Sie mit 66'000 im schlechten Fall leben könnten (Wohnen, Gesundheit, Mindestlebenshaltung). Wenn ja, ist Guardrails ein guter Kandidat. Rechnen Sie es danach mit einer zweiten Renditequelle nach.
 
 ## @o-cli Optimierung auf der Kommandozeile
 Stichworte: Terminal, optimize, Befehl, Optionen, Skript

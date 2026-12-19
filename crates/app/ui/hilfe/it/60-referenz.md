@@ -116,7 +116,7 @@ Ogni output inizia con `format` e la versione. Gli importi sono arrotondati a un
 
 **`scenarios`** (variazioni): `params` e per ogni combinazione `values`, `successRate`, `p5`, `p50`, `p95`, `p50Real`, `atRetirement`, `earliestDepletion`.
 
-Per la pianificazione d’esempio l’output di `run --json` conta meno di 20 000 caratteri.
+Per la pianificazione d’esempio l’output di `run --json` conta meno di 20'000 caratteri.
 
 ## @ref-set Modificare valori per percorso di campo
 Parole chiave: set, diff, percorso di campo, modificare, variante, IA, confrontare
