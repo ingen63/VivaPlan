@@ -67,7 +67,7 @@ function command(id) {
   if ($("#disclaimer").open) return;
   if (id === "undo") return History.undo();
   if (id === "redo") return History.redo();
-  if (id === "help") return ask(tr("shortcuts.title"), `<div class="kbd">${SHORTCUTS.map(([k, t]) => `<kbd>${esc(k)}</kbd><span>${esc(t)}</span>`).join("")}</div>`);
+  if (id === "help") return inform(tr("shortcuts.title"), `<div class="kbd">${SHORTCUTS.map(([k, t]) => `<kbd>${esc(k)}</kbd><span>${esc(t)}</span>`).join("")}</div>`);
   if (id === "about") return showAbout();
   if (id === "welcome") return showWelcome();
   if (id === "steps") return Steps.show();
@@ -99,7 +99,7 @@ const videoLink = len => `video-${len}-${I18n.language()}`;
 function showVideos() {
   const row = (len, min, key) => `<li><a href="#" data-action="video" data-video="${len}"><b>${tr(`videos.${key}`)}</b></a>
     · ${tr("videos.length", { min })}<br><span class="hint">${tr(`videos.${key}Text`)}</span></li>`;
-  ask(tr("videos.title"), `<ul id="videoList" style="margin:0;padding-left:18px;line-height:1.6">${row("2min", 2, "short")}${row("10min", 10, "long")}</ul>
+  inform(tr("videos.title"), `<ul id="videoList" style="margin:0;padding-left:18px;line-height:1.6">${row("2min", 2, "short")}${row("10min", 10, "long")}</ul>
     <p class="hint">${tr("videos.browser")}</p>`);
 }
 // #213: «Mit KI verbinden»: one instruction per AI program with the place of its configuration and a setup line to
@@ -163,7 +163,7 @@ async function showConnectAi() {
     ${p.extra ? `<p class="hint">${p.extra}</p>` : ""}
     <p class="hint">${tr(`ai.${p.id}.steps`, { config: `<code>${esc(p.config)}</code>` })}</p>${code(i + 1)}</section>`;
   const pick = Engine.inApp ? `<button type="button" class="btn aipick" data-action="ai-folder">${tr("ai.chooseFolder")}</button>` : "";
-  ask(tr("ai.title"), `<div id="connectAi"><p style="margin-top:0">${tr("ai.intro")}</p>
+  inform(tr("ai.title"), `<div id="connectAi"><p style="margin-top:0">${tr("ai.intro")}</p>
     <p class="hint">${tr("ai.path")}</p>${code(0)}
     <p class="hint">${tr("ai.folder")}</p><div class="aidir"><pre id="aiDir">${esc(aiSetup.dir)}</pre>${pick}</div>
     <label class="aiopt"><input type="checkbox" id="aiReadOnly"> ${tr("ai.readOnly")}</label>
@@ -232,7 +232,7 @@ async function showAbout() {
   try { info = await Engine.call("app_info"); } catch { /* without the engine no details */ }
   try { donate = (await linkUrl("donate"))?.replace(/^https:\/\//, ""); } catch { /* without the list no link */ }
   const built = info?.buildEpoch ? fmtDateTime(new Date(info.buildEpoch * 1000), "medium", "medium") : tr("about.unknownBuild");
-  ask(tr("about.title"), `<p style="margin-top:0">${tr("about.tagline")}</p>
+  inform(tr("about.title"), `<p style="margin-top:0">${tr("about.tagline")}</p>
     <table class="tbl" id="aboutTbl"><tr><td class="l">${tr("about.version")}</td><td class="l"><b>${esc(info?.version ?? tr("about.unknownVersion"))}</b></td></tr>
     <tr><td class="l">${tr("about.built")}</td><td class="l"><b>${esc(built)}</b></td></tr>
     <tr><td class="l">${tr("about.website")}</td><td class="l">vivaplan-app.ch</td></tr>
@@ -277,7 +277,7 @@ async function importData(cmd, title, help) {
   try {
     const r = await Engine.call(cmd); if (!r) return;
     const lines = r.written.map(([f, i]) => `<p><b>${esc(f)}</b>: ${ymShow(i.first)} – ${ymShow(i.last)}${i.saronRange ? tr("import.saronUntil", { ymShow: ymShow(i.saronRange[1]) }) : ""}</p>`);
-    await ask(tr("import.done"), [...lines, ...r.notes.map(n => `<p>${esc(msgText(n))}</p>`)].join("") || tr("import.nothingChanged"));
+    await inform(tr("import.done"), [...lines, ...r.notes.map(n => `<p>${esc(msgText(n))}</p>`)].join("") || tr("import.nothingChanged"));
     await refreshLibrary(); refreshSeriesInfo();
   } catch (e) { toast(errText(e)); }
 }

@@ -361,7 +361,7 @@ function showUpdateOffer(offer) {
     catch (x) {
       d.close();
       const key = x?.key === "update.badSignature" ? x.key : "update.failed";
-      ask(tr("update.failedTitle"), `<p>${esc(tr(key, { reason: x?.reason ?? errText(x) }))}</p>`);
+      inform(tr("update.failedTitle"), `<p>${esc(tr(key, { reason: x?.reason ?? errText(x) }))}</p>`);
     }
   };
   d.showModal();
@@ -378,7 +378,7 @@ let reserveFromOldFile = false;
 async function reserveNotice(p) {
   if (!reserveFromOldFile || !reserveDiffers(p) || Pref.get(RESERVE_NOTICE_KEY, false)) return;
   Pref.set(RESERVE_NOTICE_KEY, true);
-  await ask(tr("reserve.title"), `<p>${tr("reserve.text", { fixedReserveMonths: FIXED_RESERVE_MONTHS, fixedReserveMonths2: FIXED_RESERVE_MONTHS })}</p><p>${tr("reserve.note")}</p>`);
+  await inform(tr("reserve.title"), `<p>${tr("reserve.text", { fixedReserveMonths: FIXED_RESERVE_MONTHS, fixedReserveMonths2: FIXED_RESERVE_MONTHS })}</p><p>${tr("reserve.note")}</p>`);
 }
 function normalize(p) {
   delete p.conventions;
@@ -458,7 +458,7 @@ async function adopt(plan, fromFile = true) {
   return notes;
 }
 async function showNotes(notes) {
-  if (notes?.length) await ask(tr("notes.title"), `<p>${tr("notes.intro")}</p><ul>${notes.map(n => `<li>${esc(msgText(n))}</li>`).join("")}</ul>`);
+  if (notes?.length) await inform(tr("notes.title"), `<p>${tr("notes.intro")}</p><ul>${notes.map(n => `<li>${esc(msgText(n))}</li>`).join("")}</ul>`);
   await offerHiddenReset();
 }
 /** #333/AK6: fields of the opened plan without an input in the app whose value is not neutral (from `upgrade_plan`). */

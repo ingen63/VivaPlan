@@ -154,7 +154,7 @@ Object.assign(ACTIONS, {
   // does not come back even if the app is quit without a choice.
   if (startup?.first || initial[0] === "welcome") { Pref.set("welcomeShown", true); showWelcome(); }
   // #170: the app reports the notice as key of the text table with the file name
-  if (startup?.notice) ask(tr("boot.startupTitle"), `<p>${esc(tr(startup.notice.key, { file: startup.notice.file }))}</p>`);
+  if (startup?.notice) inform(tr("boot.startupTitle"), `<p>${esc(tr(startup.notice.key, { file: startup.notice.file }))}</p>`);
   else if (startup?.path) { await showNotes(startNotes); reserveNotice(state); }
   // Test access: change a setting and check that it ends up in the plan
   if (initial.includes("optedit")) {

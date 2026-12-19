@@ -64,7 +64,7 @@ Keywords: menu, keyboard, shortcuts, save, open, undo, F1, language, open recent
 - **Connect to AI:** *Help → Connect to AI …* shows how to set up VivaPlan in Claude Desktop, Claude Code, the ChatGPT desktop app or LM Studio, each with the place of the setup and a line to copy ([connect AI programs](#ref-mcp)). VivaPlan sets up nothing itself.
 - **Support VivaPlan:** VivaPlan is free. If you would like to support the author voluntarily with a coffee: *Help → Support VivaPlan…*, the line “☕ Support VivaPlan” at the bottom of the navigation or the link in the window “About VivaPlan” open the page buymeacoffee.com/vivaplan in your browser. The app itself loads nothing from the internet.
 
-The complete list of keyboard shortcuts is in the menu *Help → Keyboard shortcuts* and in the [reference chapter](#ref-shortcuts).
+The complete list of keyboard shortcuts is in the menu *Help → Keyboard shortcuts* and in the [reference chapter](#ref-shortcuts). Windows that only inform (for example «About VivaPlan» and the keyboard shortcuts) have a single button «OK»; Esc and Return close them.
 
 ## @privacy Privacy and local data
 Keywords: internet, cloud, storage location, security, network, data protection, updates

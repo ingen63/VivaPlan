@@ -517,7 +517,8 @@ unterscheiden, mit den Bezeichnungen des Editors; nominal oder in heutiger Kaufk
 Eine **kontextabhängige Hilfe** öffnet auf **F1** rechts neben dem Editor und zeigt das Thema des Felds, des Abschnitts
 oder der Grafik, an der man gerade arbeitet. Das Handbuch mit Suche erklärt jeden Abschnitt, vor allem die Renditen und die
 Optimierung ausführlich. Menüs und die üblichen Tastenkürzel (neu, öffnen, speichern, Simulation starten, Rückgängig,
-Wiederholen, Wechsel der Abschnitte) sind vorhanden, ebenso ein «Über»-Fenster mit Version und Buildzeit.
+Wiederholen, Wechsel der Abschnitte) sind vorhanden, ebenso ein «Über»-Fenster mit Version und Buildzeit. Reine Info-Fenster («Über», Tastenkürzel, Videos, Hinweise) haben nur
+den Knopf «OK» (#484); Rückfragen behalten «Abbrechen».
 
 **VivaPlan unterstützen (#237):** Wer VivaPlan nützlich findet, kann den Autor freiwillig über «Buy me a coffee»
 unterstützen: Menü *Hilfe → VivaPlan unterstützen…*, eine unauffällige graue Zeile «☕ VivaPlan unterstützen» unten in der

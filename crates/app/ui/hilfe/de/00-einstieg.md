@@ -64,7 +64,7 @@ Stichworte: Menü, Tastatur, speichern, öffnen, rückgängig, F1, Sprache, zule
 - **Mit KI verbinden:** *Hilfe → Mit KI verbinden …* zeigt, wie Sie VivaPlan in Claude Desktop, Claude Code, der ChatGPT-Desktop-App oder LM Studio einrichten, je mit dem Ort der Einrichtung und einer Zeile zum Kopieren ([KI-Programme verbinden](#ref-mcp)). VivaPlan richtet dabei nichts selbst ein.
 - **VivaPlan unterstützen:** VivaPlan ist kostenlos. Wenn Sie den Autor freiwillig mit einem Kaffee unterstützen möchten: *Hilfe → VivaPlan unterstützen…*, die Zeile «☕ VivaPlan unterstützen» unten in der Navigation oder der Link im Fenster «Über VivaPlan» öffnen die Seite buymeacoffee.com/vivaplan in Ihrem Browser. Die App selbst lädt dabei nichts aus dem Internet.
 
-Die vollständige Liste der Tastenkürzel steht im Menü *Hilfe → Tastenkürzel* und im [Referenzkapitel](#ref-shortcuts).
+Die vollständige Liste der Tastenkürzel steht im Menü *Hilfe → Tastenkürzel* und im [Referenzkapitel](#ref-shortcuts). Fenster, die nur informieren (zum Beispiel «Über VivaPlan» und die Tastenkürzel), haben einen einzigen Knopf «OK»; Esc und Return schliessen sie.
 
 ## @privacy Datenschutz und lokale Daten
 Stichworte: Internet, Cloud, Speicherort, Sicherheit, Netzwerk, Updates

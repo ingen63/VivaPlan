@@ -64,7 +64,7 @@ Parole chiave: menu, tastiera, scorciatoie, salvare, aprire, annullare, F1, ling
 - **Collegare a un’IA:** *Aiuto → Collegare a un’IA …* mostra come configurare VivaPlan in Claude Desktop, Claude Code, l’app desktop di ChatGPT o LM Studio, ogni volta con il luogo della configurazione e una riga da copiare ([collegare programmi di IA](#ref-mcp)). VivaPlan non configura nulla da sé.
 - **Sostenere VivaPlan:** VivaPlan è gratuito. Se desidera sostenere liberamente l’autore offrendogli un caffè: *Aiuto → Sostenere VivaPlan…*, la riga «☕ Sostenere VivaPlan» in fondo alla navigazione o il link nella finestra «Informazioni su VivaPlan» aprono la pagina buymeacoffee.com/vivaplan nel Suo browser. L’app stessa non carica nulla da Internet.
 
-L’elenco completo delle scelte rapide da tastiera si trova nel menu *Aiuto → Scelte rapide da tastiera* e nel [capitolo di riferimento](#ref-shortcuts).
+L’elenco completo delle scelte rapide da tastiera si trova nel menu *Aiuto → Scelte rapide da tastiera* e nel [capitolo di riferimento](#ref-shortcuts). Le finestre che si limitano a informare (per esempio «Informazioni su VivaPlan» e le scelte rapide da tastiera) hanno un solo pulsante «OK»; Esc e Invio le chiudono.
 
 ## @privacy Protezione dei dati e dati locali
 Parole chiave: Internet, cloud, luogo di salvataggio, sicurezza, rete, protezione dei dati, aggiornamenti

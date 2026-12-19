@@ -64,7 +64,7 @@ Mots-clés: menu, clavier, raccourcis, enregistrer, ouvrir, annuler, F1, langue,
 - **Connecter à une IA:** *Aide → Connecter à une IA …* montre comment configurer VivaPlan dans Claude Desktop, Claude Code, l’application de bureau ChatGPT ou LM Studio, chaque fois avec l’emplacement de la configuration et une ligne à copier ([connecter des programmes d’IA](#ref-mcp)). VivaPlan ne configure rien lui-même.
 - **Soutenir VivaPlan:** VivaPlan est gratuit. Si vous souhaitez soutenir librement l’auteur en lui offrant un café: *Aide → Soutenir VivaPlan…*, la ligne «☕ Soutenir VivaPlan» en bas de la navigation ou le lien dans la fenêtre «À propos de VivaPlan» ouvrent la page buymeacoffee.com/vivaplan dans votre navigateur. L’application elle-même ne charge rien depuis Internet.
 
-La liste complète des raccourcis clavier figure dans le menu *Aide → Raccourcis clavier* et dans le [chapitre de référence](#ref-shortcuts).
+La liste complète des raccourcis clavier figure dans le menu *Aide → Raccourcis clavier* et dans le [chapitre de référence](#ref-shortcuts). Les fenêtres qui ne font qu’informer (par exemple «À propos de VivaPlan» et les raccourcis clavier) n’ont qu’un bouton «OK»; Échap et Retour les ferment.
 
 ## @privacy Protection des données et données locales
 Mots-clés: Internet, cloud, emplacement, sécurité, réseau, protection des données, mises à jour

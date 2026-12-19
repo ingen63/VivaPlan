@@ -241,7 +241,7 @@ Object.assign(ACTIONS, {
     try {
       const r = await Engine.call("import_legacy", { startYear: +y }); if (!r) return;
       const notes = [...r.notes, ...await adopt(r.plan)]; setFile(null, true); History.reset(); goto("general"); refreshSeriesInfo();
-      if (notes.length) await ask(tr("actions.importNotes"), notes.map(n => `<p>${esc(msgText(n))}</p>`).join(""));
+      if (notes.length) await inform(tr("actions.importNotes"), notes.map(n => `<p>${esc(msgText(n))}</p>`).join(""));
     } catch (e) { toast(errText(e)); }
   },
   "import-shiller": () => importData("import_shiller", tr("actions.shiller"),
@@ -365,17 +365,21 @@ async function save(as) {
     setFile(p); toast(tr("file.saved", { p: baseName(p) }));
   } catch (e) { toast(errText(e)); }
 }
-/** Own dialog (instead of prompt/confirm). With `value` there is an input field. */
-async function ask(title, html, value = null, okLabel = "OK", discardLabel = null) {
-  const d = $("#ask"), inp = $("#askInput"), dis = d.querySelector('button[value="discard"]');
+/** Own dialog (instead of prompt/confirm). With `value` there is an input field; `info` shows only «OK» (#484). */
+async function ask(title, html, value = null, okLabel = "OK", discardLabel = null, info = false) {
+  const d = $("#ask"), inp = $("#askInput"), dis = d.querySelector('button[value="discard"]'), ok = d.querySelector('button[value="ok"]');
   dis.hidden = !discardLabel; if (discardLabel) dis.textContent = discardLabel;
-  d.querySelector('button[value="ok"]').textContent = okLabel;
+  d.querySelector('button[value="cancel"]').hidden = info;
+  ok.textContent = okLabel;
   $("#askTitle").textContent = title; $("#askText").innerHTML = html;
   inp.hidden = value === null; inp.value = value ?? "";
-  const closed = dialogClosed(d); if (value !== null) inp.select();
+  const closed = dialogClosed(d);
+  if (value !== null) inp.select(); else if (info) ok.focus(); // #484/AK1: Return closes, even with a link in the text
   const v = await closed;
   return v === "discard" ? "discard" : v === "ok" ? (value === null ? true : inp.value.trim()) : null;
 }
+/** #484: pure information without a decision: a single button «OK»; Esc and Return close. */
+function inform(title, html) { return ask(title, html, null, tr("page.ok"), null, true); }
 function download() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(planForFile(state), null, 2)], { type: "application/json" }));
