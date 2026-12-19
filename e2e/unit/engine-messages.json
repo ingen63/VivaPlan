@@ -792,6 +792,20 @@
     "text": "Person 2: 12'346 is above the AHV maximum pension of 12'346 per month (cap for married couples divided by 1.5). Please check the input, e.g. whether an annual pension was entered."
   },
   {
+    "code": "ahv_zero",
+    "params": {
+      "what": {
+        "code": "person_n",
+        "params": {
+          "n": 2
+        },
+        "text": "Person 2"
+      }
+    },
+    "template": "{what}: 0 although the AHV pension starts within the simulation. Please enter the expected pension (pension forecast from the compensation office), otherwise the plan computes without AHV.",
+    "text": "Person 2: 0 although the AHV pension starts within the simulation. Please enter the expected pension (pension forecast from the compensation office), otherwise the plan computes without AHV."
+  },
+  {
     "code": "settings_problem",
     "params": {
       "problem": {

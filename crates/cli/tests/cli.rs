@@ -1363,3 +1363,20 @@ fn issue_442_ak3_run_percentiles_with_ordinals() {
     }
     assert!(!t.contains("1th") && !t.contains(" 1 runs"), "{t}");
 }
+
+/// #488/AK2: `vivaplan validate` names the hint «AHV pension of 0» as a note; the plan stays valid.
+#[test]
+fn issue_488_ak2_validate_names_the_zero_ahv_pension() {
+    let (_tmp, d) = tmp("488-ahv-zero");
+    let p = plan_file(&d, "fixed", |v| v["pension"]["ahv"]["monthly"] = serde_json::json!(0));
+    let o = run(&["validate", &p]);
+    let t = text(&o);
+    assert!(o.status.success(), "{t}");
+    assert!(
+        t.contains("Note    [pension] AHV pension per month: 0 although the AHV pension starts within the simulation."),
+        "{t}"
+    );
+    assert_eq!(t.matches("AHV pension per month: 0").count(), 1, "{t}");
+    let p = plan_file(&d, "fixed", |_| {});
+    assert!(!text(&run(&["validate", &p])).contains("AHV pension per month: 0"));
+}

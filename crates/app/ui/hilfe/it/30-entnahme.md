@@ -164,6 +164,7 @@ Ogni gennaio viene prelevata la quota della sostanza liquida che, con un **rendi
 **Dati:**
 
 - **Età di pianificazione** (età della persona principale, standard 100): fino ad allora la sostanza deve bastare. La scelga abbastanza alta da mantenere la sicurezza. Deve essere superiore all’età al pensionamento, altrimenti la verifica segnala un errore (la strategia preleverebbe altrimenti tutta la sostanza liquida nel primo anno).
+- L’**età di pianificazione: la sostanza deve bastare fino all’età** può trovarsi dopo la fine della simulazione; lo standard 100 di solito vi si trova. Non è un errore: VPW preleva allora un po’ meno ogni anno, e alla fine della simulazione resta della sostanza. L’[ottimizzazione](#o-strategies) cerca l’età di pianificazione tra 85 e 105 e trova quindi anche valori come 95.7 dopo la fine della simulazione (95.0).
 - **Rendimento reale** (standard 2 %): il rendimento annuo reale della sostanza ipotizzato dalla strategia. Un’ipotesi troppo alta porta a prelievi che consumano la sostanza più rapidamente.
 
 **Caratteristiche:**

@@ -41,7 +41,12 @@ fn set_end(v: &mut Value, date: &str) {
 // #40: Limit values of the checks (the limit value itself is allowed in each case).
 #[test]
 fn period_birth_and_milestones() {
-    assert!(messages(&base()).is_empty(), "{:?}", messages(&base()));
+    // #488: with an AHV pension entered the new plan has no message; with 0 only the hint about it
+    let filled = with(|v| v["pension"]["ahv"]["monthly"] = json!(2_000));
+    assert!(messages(&filled).is_empty(), "{:?}", messages(&filled));
+    let empty = messages(&base());
+    assert_eq!(empty.len(), 1, "{empty:?}");
+    assert!(empty[0].starts_with("AHV pension per month: 0 although"), "{empty:?}");
     const LONG: &str = "longer than 100 years";
     assert!(!has(&with(|v| set_end(v, "2126-11")), LONG));
     assert!(has(&with(|v| set_end(v, "2126-12")), LONG));
@@ -102,6 +107,8 @@ fn return_sources() {
             v["returns"]["source"] = json!("bootstrap");
             v["returns"]["series"] = json!("x.csv");
             v["returns"]["bootstrap"] = json!({"paths": paths, "block": block, "seed": 1});
+            // #488: without the hint about an AHV pension of 0
+            v["pension"]["ahv"]["monthly"] = json!(2_000);
         })
     };
     // The range 1 to 1'000'000 applies; that 1'000'000 paths need too much memory for this plan duration
@@ -708,3 +715,4 @@ fn review_messages_name_person_without_name() {
 /// #422/AK3: cases of the mutation test of 6.12.2026 in the checks.
 mod issue_422;
 mod issue_431;
+mod issue_488;

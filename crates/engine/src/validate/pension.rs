@@ -73,7 +73,7 @@ fn check_person(cx: &Ctx, v: &mut Issues, i: usize, k: &PersonKeys) -> Option<Ye
     let input = cx.plan.person_inputs(i)?;
     let (pk, ahv) = (input.pk, input.ahv);
     let retire = cx.resolve(v, "pension", term(bare(k.pk_payout)), &pk.at);
-    cx.resolve(v, "pension", term(bare(k.ahv_payout)), &ahv.at);
+    let ahv_at = cx.resolve(v, "pension", term(bare(k.ahv_payout)), &ahv.at);
     if !(0.0..=1.0).contains(&pk.lumpsum) {
         v.err("pension", bare(k.lumpsum_range));
     }
@@ -92,6 +92,7 @@ fn check_person(cx: &Ctx, v: &mut Issues, i: usize, k: &PersonKeys) -> Option<Ye
     );
     negative(v, "pension", &field("ahv.monthly"), bare(k.ahv_monthly), ahv.monthly);
     check_ahv_max(cx.plan, v, &field("ahv.monthly"), k.ahv_monthly, ahv.monthly);
+    check_ahv_zero(cx, v, &field("ahv.monthly"), k.ahv_monthly, ahv.monthly, ahv_at);
     (k.after_amounts)(cx.plan, v);
     cx.series(v, "pension", term(bare(k.pk_contribution)), &pk.contribution, None);
     cx.series(v, "pension", term(bare(k.pk_interest)), &pk.interest, Some((-0.5, 1.0)));
@@ -108,6 +109,14 @@ fn check_ahv_max(plan: &Plan, v: &mut Issues, field: &str, what: Code, monthly: 
     if max > 0.0 && monthly > max {
         let msg = msg!(ahv_above_max, what = term(bare(what)), amount = monthly, max = max);
         v.warn_at("pension", field, msg);
+    }
+}
+
+/// #488: An AHV pension of 0 whose payout starts within the simulation (start and end included): a hint at the field,
+/// the computation stays the same. Early payout and deferral are not told apart.
+fn check_ahv_zero(cx: &Ctx, v: &mut Issues, field: &str, what: Code, monthly: f64, at: Option<YearMonth>) {
+    if monthly == 0.0 && at.is_some_and(|m| (cx.start..=cx.end).contains(&m)) {
+        v.warn_at("pension", field, msg!(ahv_zero, what = term(bare(what))));
     }
 }
 

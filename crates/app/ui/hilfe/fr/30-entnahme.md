@@ -164,6 +164,7 @@ Chaque janvier, on prélève la part de la fortune liquide qui, à un **rendemen
 **Saisies:**
 
 - **Âge de planification** (âge de la personne principale, standard 100): la fortune doit suffire jusque-là. Choisissez-le suffisamment élevé pour que la sécurité demeure. Il doit être supérieur à l’âge à la retraite, sinon la vérification signale une erreur (la stratégie retirerait sinon toute la fortune liquide la première année).
+- L’**âge de planification: la fortune doit suffire jusqu’à l’âge de** peut se situer après la fin de la simulation; le standard 100 s’y trouve le plus souvent. Ce n’est pas une erreur: VPW retire alors un peu moins chaque année, et il reste de la fortune à la fin de la simulation. L’[optimisation](#o-strategies) cherche l’âge de planification entre 85 et 105 et trouve donc aussi des valeurs comme 95.7 après la fin de la simulation (95.0).
 - **Rendement réel** (standard 2 %): le rendement annuel réel de la fortune que la stratégie suppose. Une hypothèse trop élevée conduit à des prélèvements qui épuisent la fortune plus rapidement.
 
 **Caractéristiques:**

@@ -164,6 +164,7 @@ Jeden Januar wird der Anteil des liquiden Vermögens entnommen, der es bei einer
 **Eingaben:**
 
 - **Planungsalter** (Alter der Hauptperson, Standard 100): Bis dahin soll das Vermögen reichen. Wählen Sie es hoch genug, damit die Sicherheit bleibt. Es muss über dem Alter bei der Pensionierung liegen, sonst meldet die Prüfung einen Fehler (die Strategie würde sonst das ganze liquide Vermögen im ersten Jahr entnehmen).
+- Das **Planungsalter: Vermögen soll reichen bis Alter** darf nach dem Ende der Simulation liegen; der Standard 100 liegt meist danach. Das ist kein Fehler: VPW entnimmt dann jedes Jahr etwas weniger, und am Ende der Simulation bleibt Vermögen übrig. Die [Optimierung](#o-strategies) sucht das Planungsalter zwischen 85 und 105 und findet darum auch Werte wie 95.7 nach dem Simulationsende (95.0).
 - **Realrendite** (Standard 2 %): Die reale Jahresrendite des Vermögens, die die Strategie annimmt. Eine zu hohe Annahme führt zu Entnahmen, die das Vermögen schneller aufbrauchen.
 
 **Eigenschaften:**

@@ -1917,3 +1917,25 @@ test.describe("AHV pension above the maximum pension (#431)", () => {
     await noErrors(page, errors);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+test.describe("AHV pension of 0 (#488)", () => {
+  test("AK1, AK2: one hint (no error) in the app for a pension of 0 with the payout in the simulation", async ({ page }) => {
+    const errors = await open(page, "pension");
+    const warn = page.locator("#val li.warn", { hasText: "obwohl der AHV-Bezug in der Simulation beginnt" });
+    await expect(warn).toHaveCount(0);
+    await field(page, "pension.ahv.monthly").fill("0");
+    await field(page, "pension.ahv.monthly").press("Tab");
+    await expect(warn).toHaveCount(1);
+    await expect(warn).toContainText("AHV-Rente pro Monat: 0, obwohl der AHV-Bezug in der Simulation beginnt.");
+    await expect(warn).toHaveAttribute("data-sec", "pension");
+    // no error of the check (the preview may still report the depletion without AHV)
+    expect(await page.evaluate(() => lastIssues.filter(i => i.severity === "error").length)).toBe(0);
+    const fields = await page.evaluate(() => lastIssues.filter(i => i.code === "ahv_zero").map(i => [i.severity, i.field]));
+    expect(fields).toEqual([["warning", "pension.ahv.monthly"]]);
+    await field(page, "pension.ahv.monthly").fill("1500");
+    await field(page, "pension.ahv.monthly").press("Tab");
+    await expect(warn).toHaveCount(0);
+    await noErrors(page, errors);
+  });
+});

@@ -280,6 +280,9 @@ example /pension/ahv/at = "x"
 example /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
 
+example /pension/ahv/monthly = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 example /pension/ahv/monthly = 1000000000000.0
   {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
@@ -1446,6 +1449,10 @@ example /withdrawal/strategy = "x"
   (not readable)
 
 new
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /flows/amortExcluded = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /flows/income/mode = ""
   (not readable)
@@ -1454,9 +1461,14 @@ new /flows/income/mode = "x"
   (not readable)
 
 new /flows/income/value = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"amount_negative","params":{"what":{"code":"term_income","params":{},"text":"Income"}},"section":"flows","severity":"error"}
 
+new /flows/income/value = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /flows/income/value = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"income_after_pk_indexed","params":{"amount":1000000000000.0,"at":"2031-11"},"section":"flows","severity":"warning"}
 
 new /flows/spending/mode = ""
@@ -1466,13 +1478,40 @@ new /flows/spending/mode = "x"
   (not readable)
 
 new /flows/spending/value = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"spending_below_housing","field":"flows.spending.value","params":{"housing":0.0,"spending":-1.0},"section":"flows","severity":"error"}
+
+new /flows/spending/value = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /flows/spending/value = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /flows/spendingIncludesHousing = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /format = ""
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /format = "x"
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /household/ahvCoupleCap = -1
   {"code":"ahv_cap_not_positive","params":{},"section":"pension","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /household/ahvCoupleCap = 0
   {"code":"ahv_cap_not_positive","params":{},"section":"pension","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /household/ahvCoupleCap = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /household/married = true
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /household/marriedNoted = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /household/persons = []
   {"code":"persons_none","params":{},"section":"general","severity":"error"}
@@ -1491,6 +1530,13 @@ new /household/persons/0/id = "x"
 
 new /household/persons/0/name = ""
   {"code":"person_name_missing","field":"household.persons.0.name","params":{"n":1},"section":"general","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /household/persons/0/name = "x"
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /indexedByDefault = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /milestones = []
   {"code":"milestones_start_end_missing","params":{},"section":"milestones","severity":"error"}
@@ -1500,6 +1546,9 @@ new /milestones/0/date = ""
 
 new /milestones/0/date = "x"
   (not readable)
+
+new /milestones/0/fixed = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /milestones/0/id = ""
   {"code":"milestones_start_end_missing","params":{},"section":"milestones","severity":"error"}
@@ -1512,6 +1561,12 @@ new /milestones/0/kind = ""
 
 new /milestones/0/kind = "x"
   (not readable)
+
+new /milestones/1/id = ""
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /milestones/1/id = "x"
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /milestones/1/kind = ""
   (not readable)
@@ -1528,16 +1583,25 @@ new /milestones/1/person = "x"
 new /milestones/1/years = -1
   {"code":"milestone_age_invalid","params":{"name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"},"years":-1.0},"section":"milestones","severity":"error"}
   {"code":"milestone_before_start","params":{"month":"1965-11","name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"warning"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"milestone_age_limits","field":"milestones.1.years","params":{"age":-1.0,"hi":65.0,"lo":58.0,"name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"error"}
 
 new /milestones/1/years = 0
   {"code":"milestone_before_start","params":{"month":"1966-11","name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"warning"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"milestone_age_limits","field":"milestones.1.years","params":{"age":0.0,"hi":65.0,"lo":58.0,"name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"error"}
 
 new /milestones/1/years = 1000000000000.0
   {"code":"milestone_age_invalid","params":{"name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"},"years":1000000000000.0},"section":"milestones","severity":"error"}
   {"code":"milestone_after_end","params":{"month":"178956970-08","name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"warning"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"milestone_age_limits","field":"milestones.1.years","params":{"age":178955003.8,"hi":65.0,"lo":58.0,"name":{"code":"milestone_retire","params":{},"text":"Pension fund payout"}},"section":"milestones","severity":"error"}
+
+new /milestones/2/id = ""
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /milestones/2/id = "x"
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /milestones/2/kind = ""
   (not readable)
@@ -1568,6 +1632,9 @@ new /milestones/2/years = 1000000000000.0
   {"code":"milestone_age_limits","field":"milestones.2.years","params":{"age":178955003.8,"hi":70.0,"lo":63.0,"name":{"code":"milestone_ahv","params":{},"text":"AHV pension start"}},"section":"milestones","severity":"error"}
   {"code":"ahv_payout_age_law","params":{"age":178955003.8,"who":null},"section":"pension","severity":"warning"}
 
+new /milestones/3/fixed = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /milestones/3/id = ""
   {"code":"milestones_start_end_missing","params":{},"section":"milestones","severity":"error"}
 
@@ -1596,6 +1663,7 @@ new /milestones/3/years = 1000000000000.0
   {"code":"period_too_long","params":{},"section":"milestones","severity":"error"}
   {"code":"person_too_old","field":"household.persons.0.birth","params":{"max":120,"who":"Muster"},"section":"general","severity":"error"}
   {"code":"milestone_age_invalid","params":{"name":{"code":"milestone_end","params":{},"text":"Simulation end"},"years":1000000000000.0},"section":"milestones","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /pension/ahv/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_ahv_payout","params":{},"text":"AHV pension start"}},"section":"pension","severity":"error"}
@@ -1606,17 +1674,35 @@ new /pension/ahv/at = "x"
 new /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
 
+new /pension/ahv/monthly = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /pension/ahv/monthly = 1000000000000.0
   {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
+new /pension/ahv/referenceAge = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /pension/ahv/thirteenthNoted = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /pension/pk/at = ""
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /pension/pk/at = "x"
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":"x"},"text":"Unknown time reference “x”"},"what":{"code":"term_pk_payout","params":{},"text":"Pension fund payout"}},"section":"pension","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /pension/pk/capital = -1
   {"code":"amount_negative","field":"pension.pk.capital","params":{"what":{"code":"term_pk_capital","params":{},"text":"Retirement savings"}},"section":"pension","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /pension/pk/capital = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /pension/pk/capital = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /pension/pk/contribution/mode = ""
   (not readable)
@@ -1624,14 +1710,26 @@ new /pension/pk/contribution/mode = ""
 new /pension/pk/contribution/mode = "x"
   (not readable)
 
+new /pension/pk/contribution/value = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /pension/pk/contribution/value = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /pension/pk/contribution/value = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"pk_contribution_after_pk_indexed","params":{"amount":1000000000000.0,"at":"2031-11"},"section":"pension","severity":"warning"}
 
 new /pension/pk/conversion = -1
   {"code":"amount_negative","field":"pension.pk.conversion","params":{"what":{"code":"term_pk_conversion","params":{},"text":"Conversion rate"}},"section":"pension","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /pension/pk/conversion = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /pension/pk/conversion = 1000000000000.0
   {"code":"pk_conversion_high","params":{"rate":1000000000000.0},"section":"pension","severity":"warning"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /pension/pk/interest/mode = ""
   (not readable)
@@ -1640,16 +1738,83 @@ new /pension/pk/interest/mode = "x"
   (not readable)
 
 new /pension/pk/interest/value = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":1.0,"lo":-0.5,"what":{"code":"term_pk_interest","params":{},"text":"Pension fund interest"}},"section":"pension","severity":"error"}
 
+new /pension/pk/interest/value = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /pension/pk/interest/value = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":1.0,"lo":-0.5,"what":{"code":"term_pk_interest","params":{},"text":"Pension fund interest"}},"section":"pension","severity":"error"}
 
 new /pension/pk/lumpsum = -1
   {"code":"pk_lumpsum_range","params":{},"section":"pension","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /pension/pk/lumpsum = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /pension/pk/lumpsum = 1000000000000.0
   {"code":"pk_lumpsum_range","params":{},"section":"pension","severity":"error"}
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /project/currency = ""
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /project/currency = "x"
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /project/name = ""
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /project/name = "x"
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/fixCosts = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/fixCosts = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/fixCosts = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/imputedRate = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/imputedRate = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/imputedRate = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/maxLoanToValue = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/maxLoanToValue = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/maxLoanToValue = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/sustainability = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/sustainability = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/sustainability = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/wealthContribution = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/wealthContribution = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/affordability/wealthContribution = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /realestate/emergencyMonths/mode = ""
   (not readable)
@@ -1657,14 +1822,38 @@ new /realestate/emergencyMonths/mode = ""
 new /realestate/emergencyMonths/mode = "x"
   (not readable)
 
+new /realestate/emergencyMonths/value = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/emergencyMonths/value = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /realestate/emergencyMonths/value = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/bootstrap/block = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/bootstrap/block = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/bootstrap/block = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /returns/bootstrap/paths = -1
   (not readable)
+
+new /returns/bootstrap/paths = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /returns/bootstrap/paths = 1000000000000.0
   (not readable)
 
 new /returns/bootstrap/seed = -1
   (not readable)
+
+new /returns/bootstrap/seed = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /returns/bootstrap/seed = 1000000000000.0
   (not readable)
@@ -1678,35 +1867,109 @@ new /returns/extrapolation/method = "x"
 new /returns/extrapolation/range = -1
   (not readable)
 
+new /returns/extrapolation/range = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /returns/extrapolation/range = 1000000000000.0
   (not readable)
 
 new /returns/fixed/bonds = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":10.0,"lo":-0.99,"what":{"code":"term_bond_return","params":{},"text":"Bond return"}},"section":"returns","severity":"error"}
 
+new /returns/fixed/bonds = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /returns/fixed/bonds = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":10.0,"lo":-0.99,"what":{"code":"term_bond_return","params":{},"text":"Bond return"}},"section":"returns","severity":"error"}
 
 new /returns/fixed/inflation = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":10.0,"lo":-0.99,"what":{"code":"term_inflation","params":{},"text":"Inflation"}},"section":"returns","severity":"error"}
 
+new /returns/fixed/inflation = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /returns/fixed/inflation = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":10.0,"lo":-0.99,"what":{"code":"term_inflation","params":{},"text":"Inflation"}},"section":"returns","severity":"error"}
 
 new /returns/fixed/saron = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":10.0,"lo":-0.99,"what":{"code":"term_saron","params":{},"text":"SARON"}},"section":"returns","severity":"error"}
 
+new /returns/fixed/saron = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /returns/fixed/saron = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":10.0,"lo":-0.99,"what":{"code":"term_saron","params":{},"text":"SARON"}},"section":"returns","severity":"error"}
 
 new /returns/fixed/stocks = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":10.0,"lo":-0.99,"what":{"code":"term_stock_return","params":{},"text":"Stock return"}},"section":"returns","severity":"error"}
 
+new /returns/fixed/stocks = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /returns/fixed/stocks = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":10.0,"lo":-0.99,"what":{"code":"term_stock_return","params":{},"text":"Stock return"}},"section":"returns","severity":"error"}
+
+new /returns/parametric/auto = false
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/df = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/df = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/df = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpLambda = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpLambda = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpLambda = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpMu = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpMu = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpMu = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpSigma = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpSigma = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/jumpSigma = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/mu = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/mu = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/mu = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /returns/parametric/paths = -1
   (not readable)
+
+new /returns/parametric/paths = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /returns/parametric/paths = 1000000000000.0
   (not readable)
@@ -1714,14 +1977,29 @@ new /returns/parametric/paths = 1000000000000.0
 new /returns/parametric/sampler = -1
   (not readable)
 
+new /returns/parametric/sampler = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /returns/parametric/sampler = 1000000000000.0
   (not readable)
 
 new /returns/parametric/seed = -1
   (not readable)
 
+new /returns/parametric/seed = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /returns/parametric/seed = 1000000000000.0
   (not readable)
+
+new /returns/parametric/sigma = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/sigma = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /returns/parametric/sigma = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /returns/source = ""
   (not readable)
@@ -1747,251 +2025,403 @@ new /returns/strategy/stocks = ""
 new /returns/strategy/stocks = "x"
   (not readable)
 
+new /taxes/capital = []
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/capital/0 = []
   (not readable)
 
 new /taxes/capital/0/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.capital.0.0","params":{"row":1,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/capital/0/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/capital/0/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.capital.0.1","params":{"row":1,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/capital/0/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.capital.0.1","params":{"row":1,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/capital/0/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/capital/0/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.capital.0.1","params":{"row":1,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/capital/1 = []
   (not readable)
 
 new /taxes/capital/1/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.capital.1.0","params":{"row":2,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/capital/1/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/capital/1/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.capital.1.1","params":{"row":2,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/capital/1/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.capital.1.1","params":{"row":2,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/capital/1/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.capital.1.1","params":{"row":2,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/capital/1/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.capital.1.1","params":{"row":2,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/capital/2 = []
   (not readable)
 
 new /taxes/capital/2/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.capital.2.0","params":{"row":3,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/capital/2/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /taxes/capital/2/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/capital/2/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.capital.2.1","params":{"row":3,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/capital/2/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.capital.2.1","params":{"row":3,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/capital/2/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.capital.2.1","params":{"row":3,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/capital/3 = []
   (not readable)
 
 new /taxes/capital/3/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.capital.3.0","params":{"row":4,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/capital/3/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.capital.1.1","params":{"row":2,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"warning"}
 
+new /taxes/capital/3/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/capital/3/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.capital.3.1","params":{"row":4,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/capital/3/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.capital.3.1","params":{"row":4,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/capital/3/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.capital.3.1","params":{"row":4,"table":{"code":"term_capital_tax","params":{},"text":"Lump-sum tax"}},"section":"taxes","severity":"error"}
+
+new /taxes/income = []
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /taxes/income/0 = []
   (not readable)
 
 new /taxes/income/0/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.income.0.0","params":{"row":1,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/income/0/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/income/0/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.income.0.1","params":{"row":1,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/income/0/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.0.1","params":{"row":1,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/income/0/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/income/0/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.0.1","params":{"row":1,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/1 = []
   (not readable)
 
 new /taxes/income/1/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.income.1.0","params":{"row":2,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/income/1/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/income/1/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.income.1.1","params":{"row":2,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/income/1/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.1.1","params":{"row":2,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/income/1/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/income/1/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.1.1","params":{"row":2,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/2 = []
   (not readable)
 
 new /taxes/income/2/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.income.2.0","params":{"row":3,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/income/2/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /taxes/income/2/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/income/2/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.2.1","params":{"row":3,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/2/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.income.2.1","params":{"row":3,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/income/2/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.2.1","params":{"row":3,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/3 = []
   (not readable)
 
 new /taxes/income/3/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.income.3.0","params":{"row":4,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/3/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.income.1.1","params":{"row":2,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"warning"}
 
+new /taxes/income/3/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/income/3/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.3.1","params":{"row":4,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/3/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.income.3.1","params":{"row":4,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/income/3/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.3.1","params":{"row":4,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/4 = []
   (not readable)
 
 new /taxes/income/4/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.income.4.0","params":{"row":5,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/4/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.income.1.1","params":{"row":2,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"warning"}
 
+new /taxes/income/4/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/income/4/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.4.1","params":{"row":5,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/income/4/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.income.4.1","params":{"row":5,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/income/4/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.income.4.1","params":{"row":5,"table":{"code":"term_income_tax","params":{},"text":"Income tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/multiplier = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_multiplier_range","field":"taxes.multiplier","params":{},"section":"taxes","severity":"error"}
 
+new /taxes/multiplier = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/multiplier = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_multiplier_range","field":"taxes.multiplier","params":{},"section":"taxes","severity":"error"}
+
+new /taxes/wealth = []
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /taxes/wealth/0 = []
   (not readable)
 
 new /taxes/wealth/0/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.wealth.0.0","params":{"row":1,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/wealth/0/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/wealth/0/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.0.1","params":{"row":1,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/wealth/0/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.0.1","params":{"row":1,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/wealth/0/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/wealth/0/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.0.1","params":{"row":1,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/1 = []
   (not readable)
 
 new /taxes/wealth/1/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.wealth.1.0","params":{"row":2,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/wealth/1/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/wealth/1/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.1.1","params":{"row":2,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/wealth/1/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.1.1","params":{"row":2,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
+new /taxes/wealth/1/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/wealth/1/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.1.1","params":{"row":2,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/2 = []
   (not readable)
 
 new /taxes/wealth/2/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.wealth.2.0","params":{"row":3,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/2/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.1.1","params":{"row":2,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/wealth/2/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.2.1","params":{"row":3,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/wealth/2/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.2.1","params":{"row":3,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/2/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.2.1","params":{"row":3,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/wealth/2/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.2.1","params":{"row":3,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/3 = []
   (not readable)
 
 new /taxes/wealth/3/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.wealth.3.0","params":{"row":4,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/3/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.1.1","params":{"row":2,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
+new /taxes/wealth/3/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/wealth/3/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.3.1","params":{"row":4,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/3/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.3.1","params":{"row":4,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/wealth/3/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.3.1","params":{"row":4,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/4 = []
   (not readable)
 
 new /taxes/wealth/4/0 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_amount_negative","field":"taxes.wealth.4.0","params":{"row":5,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/4/0 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.1.1","params":{"row":2,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
+new /taxes/wealth/4/0 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /taxes/wealth/4/1 = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.4.1","params":{"row":5,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /taxes/wealth/4/1 = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_falling","field":"taxes.wealth.4.1","params":{"row":5,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"warning"}
 
 new /taxes/wealth/4/1 = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"tax_rate_range","field":"taxes.wealth.4.1","params":{"row":5,"table":{"code":"term_wealth_tax","params":{},"text":"Wealth tax"}},"section":"taxes","severity":"error"}
 
 new /wealth/bonds = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"amount_negative","field":"wealth.bonds","params":{"what":{"code":"term_bonds","params":{},"text":"Bonds"}},"section":"wealth","severity":"error"}
 
+new /wealth/bonds = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /wealth/bonds = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /wealth/cash = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"amount_negative","field":"wealth.cash","params":{"what":{"code":"term_cash","params":{},"text":"Cash"}},"section":"wealth","severity":"error"}
+
+new /wealth/cash = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /wealth/cash = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /wealth/reserveMonths/mode = ""
   (not readable)
@@ -2000,32 +2430,47 @@ new /wealth/reserveMonths/mode = "x"
   (not readable)
 
 new /wealth/reserveMonths/rows = []
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_empty","params":{"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
 
 new /wealth/reserveMonths/rows/0/from = ""
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
   {"code":"series_late_start","params":{"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"warning"}
 
 new /wealth/reserveMonths/rows/0/from = "x"
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":"x"},"text":"Unknown time reference “x”"},"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
   {"code":"series_late_start","params":{"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"warning"}
 
 new /wealth/reserveMonths/rows/0/value = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":1200.0,"lo":0.0,"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
 
+new /wealth/reserveMonths/rows/0/value = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /wealth/reserveMonths/rows/0/value = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":1200.0,"lo":0.0,"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
 
 new /wealth/reserveMonths/rows/1/from = ""
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":""},"text":"Unknown time reference “”"},"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
 
 new /wealth/reserveMonths/rows/1/from = "x"
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"labeled","params":{"problem":{"code":"time_ref_unknown","params":{"reference":"x"},"text":"Unknown time reference “x”"},"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
 
 new /wealth/reserveMonths/rows/1/value = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":1200.0,"lo":0.0,"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
 
+new /wealth/reserveMonths/rows/1/value = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /wealth/reserveMonths/rows/1/value = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":1200.0,"lo":0.0,"what":{"code":"term_reserve","params":{},"text":"Cash reserve"}},"section":"wealth","severity":"error"}
 
 new /wealth/stockShare/mode = ""
@@ -2035,19 +2480,166 @@ new /wealth/stockShare/mode = "x"
   (not readable)
 
 new /wealth/stockShare/value = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":1.0,"lo":0.0,"what":{"code":"term_stock_share","params":{},"text":"Stock allocation"}},"section":"wealth","severity":"error"}
 
+new /wealth/stockShare/value = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 new /wealth/stockShare/value = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"series_out_of_range","params":{"hi":1.0,"lo":0.0,"what":{"code":"term_stock_share","params":{},"text":"Stock allocation"}},"section":"wealth","severity":"error"}
 
 new /wealth/stocks = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"amount_negative","field":"wealth.stocks","params":{"what":{"code":"term_stocks","params":{},"text":"Stocks"}},"section":"wealth","severity":"error"}
+
+new /wealth/stocks = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /wealth/stocks = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/bondYears = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/bondYears = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/bondYears = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/cashYears = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/cashYears = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/cashYears = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/refillThreshold = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/refillThreshold = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/refillThreshold = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/reserveMonths = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/reserveMonths = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/buckets/reserveMonths = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/ceiling = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/ceiling = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/ceiling = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/endowment/rate = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/endowment/rate = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/endowment/rate = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/endowment/smoothing = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/endowment/smoothing = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/endowment/smoothing = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/fixedRate/rate = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/fixedRate/rate = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/fixedRate/rate = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/floor = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/floor = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/floor = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/adjust = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/adjust = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/adjust = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/initialRate = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/initialRate = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/initialRate = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/lower = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/lower = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/lower = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/upper = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/upper = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/guardrails/upper = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 new /withdrawal/strategy = ""
   (not readable)
 
 new /withdrawal/strategy = "x"
   (not readable)
+
+new /withdrawal/vpw/horizonAge = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/vpw/horizonAge = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/vpw/horizonAge = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/vpw/realReturn = -1
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/vpw/realReturn = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
+new /withdrawal/vpw/realReturn = 1000000000000.0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 01-einzelperson
 
@@ -2630,6 +3222,7 @@ new /withdrawal/strategy = "x"
   {"code":"labeled","params":{"problem":{"code":"income_after_pk","params":{"amount":2500.0,"at":"2032-06"},"text":"After the pension fund payout (06.2032), earned income is still 2'500 per month."},"what":"B"},"section":"flows","severity":"warning"}
 
 02-ehepaar /partner/ahv/monthly = 0
+  {"code":"ahv_zero","field":"partner.ahv.monthly","params":{"what":{"code":"term_ahv_monthly_2","params":{},"text":"AHV pension per month (person 2)"}},"section":"pension","severity":"warning"}
   {"code":"labeled","params":{"problem":{"code":"income_after_pk","params":{"amount":2500.0,"at":"2032-06"},"text":"After the pension fund payout (06.2032), earned income is still 2'500 per month."},"what":"B"},"section":"flows","severity":"warning"}
 
 02-ehepaar /partner/ahv/monthly = 1000000000000.0
@@ -2698,6 +3291,7 @@ new /withdrawal/strategy = "x"
   {"code":"labeled","params":{"problem":{"code":"income_after_pk","params":{"amount":2500.0,"at":"2032-06"},"text":"After the pension fund payout (06.2032), earned income is still 2'500 per month."},"what":"B"},"section":"flows","severity":"warning"}
 
 02-ehepaar /pension/ahv/monthly = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
   {"code":"labeled","params":{"problem":{"code":"income_after_pk","params":{"amount":2500.0,"at":"2032-06"},"text":"After the pension fund payout (06.2032), earned income is still 2'500 per month."},"what":"B"},"section":"flows","severity":"warning"}
 
 02-ehepaar /pension/ahv/monthly = 1000000000000.0
@@ -3216,6 +3810,9 @@ new /withdrawal/strategy = "x"
 03-pk-rente /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
 
+03-pk-rente /pension/ahv/monthly = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
+
 03-pk-rente /pension/ahv/monthly = 1000000000000.0
   {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
@@ -3525,6 +4122,9 @@ new /withdrawal/strategy = "x"
 
 04-pk-kapitalbezug /pension/ahv/monthly = -1
   {"code":"amount_negative","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"error"}
+
+04-pk-kapitalbezug /pension/ahv/monthly = 0
+  {"code":"ahv_zero","field":"pension.ahv.monthly","params":{"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}
 
 04-pk-kapitalbezug /pension/ahv/monthly = 1000000000000.0
   {"code":"ahv_above_max","field":"pension.ahv.monthly","params":{"amount":1000000000000.0,"max":2520.0,"what":{"code":"term_ahv_monthly","params":{},"text":"AHV pension per month"}},"section":"pension","severity":"warning"}

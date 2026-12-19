@@ -1219,3 +1219,29 @@ test.describe("Sale events name their trigger (#407)", () => {
     await noErrors(page, errors);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+test.describe("Emergency sales explained in the overview (#488)", () => {
+  test("AK3: tooltip of the key figure for emergency sales explains the emergency sale and the success rate", async ({ page }) => {
+    const errors = await open(page, "results/bootstrap");
+    await expect(page.locator("html")).toHaveAttribute("data-rendered", "overview");
+    const card = page.locator("#resultsBody .kpi:has(.k:text-is('Notverkäufe'))");
+    await expect(card).toHaveCount(1);
+    const tip = await card.getAttribute("title");
+    expect(tip).toContain("Notverkauf: Eine Immobilie wird ungeplant verkauft");
+    expect(tip).toContain("Notverkaufsschwelle");
+    expect(tip).toContain("Die Erfolgsquote zählt nur, ob das Vermögen bis zum Ende reicht");
+    // the other key figures keep no tooltip
+    await expect(page.locator("#resultsBody .kpi:has(.k:text-is('Erfolgsquote'))")).not.toHaveAttribute("title", /.+/);
+    // in the other languages the same explanation
+    for (const [lang, k, start] of [["en", "Emergency sales", "Emergency sale: a property is sold unplanned"],
+      ["fr", "Ventes forcées", "Vente forcée: un bien immobilier est vendu hors plan"],
+      ["it", "Vendite forzate", "Vendita forzata: un immobile viene venduto fuori piano"]]) {
+      await page.evaluate(l => I18n.use(l), lang);
+      await expect(page.locator("html")).toHaveAttribute("data-language", lang);
+      await expect(page.locator(`#resultsBody .kpi:has(.k:text-is('${k}'))`)).toHaveAttribute("title", new RegExp(`^${start}`));
+    }
+    await page.evaluate(() => I18n.use("de"));
+    await noErrors(page, errors);
+  });
+});

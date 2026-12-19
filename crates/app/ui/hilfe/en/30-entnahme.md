@@ -164,6 +164,7 @@ Every January, the share of liquid wealth is withdrawn that **uses it up evenly 
 **Inputs:**
 
 - **Planning age** (age of the main person, default 100): Wealth should last until then. Choose it high enough to keep a safety margin. It must be above the age at retirement, otherwise the check reports an error (the strategy would otherwise withdraw the whole liquid wealth in the first year).
+- The **Planning age: wealth should last until age** may lie after the end of the simulation; the default 100 usually does. This is not an error: VPW then withdraws a little less each year, and wealth is left at the end of the simulation. The [optimization](#o-strategies) searches the planning age between 85 and 105 and therefore also finds values such as 95.7 after the end of the simulation (95.0).
 - **Real return** (default 2 %): The real annual return on wealth that the strategy assumes. An assumption that is too high leads to withdrawals that use up wealth faster.
 
 **Properties:**

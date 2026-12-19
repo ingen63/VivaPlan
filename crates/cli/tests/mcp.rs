@@ -1615,3 +1615,36 @@ fn issue_443_ak3_cli_and_plan_schema_alike() {
         assert_eq!(data(&text)["schema"], schema["definitions"][d], "{d}");
     }
 }
+
+/// #488/AK2: `plan_validate` names the hint «AHV pension of 0» with the same code and text as the app and `vivaplan
+/// validate`, as a warning, without a field path.
+#[test]
+fn issue_488_ak2_plan_validate_names_the_zero_ahv_pension() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut plan: Value =
+        serde_json::from_str(&std::fs::read_to_string(root().join("crates/engine/assets/example.vplan")).unwrap())
+            .unwrap();
+    plan["pension"]["ahv"]["monthly"] = json!(0);
+    let file = tmp.path().join("p.vplan");
+    std::fs::write(&file, plan.to_string()).unwrap();
+    let mut s = Server::start(tmp.path(), &[]);
+    s.initialize();
+    s.tool("plan_open", json!({ "path": file }));
+    let (text, _) = s.tool("plan_validate", json!({ "plan": "p1" }));
+    s.close();
+    let v = data(&text);
+    let found: Vec<&Value> = v["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|m| m["code"] == "ahv_zero")
+        .collect();
+    assert_eq!(found.len(), 1, "{v}");
+    let t = found[0]["text"].as_str().unwrap();
+    assert!(
+        t.starts_with("AHV pension per month: 0 although the AHV pension starts within the simulation."),
+        "{t}"
+    );
+    assert!(!t.contains("pension.ahv"), "{t}");
+    assert_eq!(found[0]["severity"], "warning", "{v}");
+}
