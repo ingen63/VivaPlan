@@ -8,7 +8,7 @@ const examplePlan = async () => localExample(await Engine.call("example_plan"));
 /** Loads the example plan as a new, unsaved plan (after asking if there are unsaved changes). */
 async function loadExample() {
   if (!await confirmDiscard()) return false;
-  await adopt(await examplePlan(), false); setFile(null); History.reset(); goto("general"); refreshSeriesInfo();
+  await adopt(await examplePlan(), false); setFile(null, false, true); History.reset(); goto("general"); refreshSeriesInfo();
   return true;
 }
 /**
@@ -118,7 +118,7 @@ Object.assign(ACTIONS, {
   // #111: Results in test access with 500 paths and a fixed random seed: fast and the same in every run. The tests
   // check display and flow; 50 000 paths made them depend on the computer's load.
   if (initial[0] === "results") for (const k of ["bootstrap", "parametric"]) Object.assign(state.returns[k], { paths: 500, seed: 42 });
-  setFile(startup?.path ?? null); History.reset();
+  setFile(startup?.path ?? null, false, !startup?.path); History.reset(); // #481: without a path the example plan is loaded
   if (initial.includes("partner")) { ACTIONS["partner-add"](); state.partner.income = { mode: "const", value: 3000 }; History.reset(); }
   if (initial.includes("nosweep")) state.scenarios.sweeps = [];
   if (initial.includes("gainzh")) { ACTIONS["gain-zh"](); History.reset(); }

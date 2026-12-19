@@ -313,21 +313,26 @@ async function openRecent(index) {
     if (r?.opened) await showOpened(r.opened);
   } catch (e) { toast(errText(e)); }
 }
-/** #44: Window title «VivaPlan - ‹file name›», without a file just «VivaPlan». */
+/** #481: Text key of the plan without a file: «Beispielplanung» while the example plan is loaded, otherwise «Neue Planung». */
+const unnamedKey = () => exampleOpen ? "example.name" : "shortcuts.new";
+/** #44: Window title «VivaPlan - ‹file name›»; without a file «VivaPlan - Beispielplanung» or «VivaPlan - Neue Planung» (#481). */
 function showTitle(name) {
-  document.title = name ? `VivaPlan - ${name}` : "VivaPlan";
-  if (Engine.inApp) Engine.call("set_window_title", { path: currentPath }).catch(() => {});
+  const label = name || tr(unnamedKey());
+  document.title = `VivaPlan - ${label}`;
+  if (Engine.inApp) Engine.call("set_window_title", { path: currentPath, name: label }).catch(() => {});
 }
-/** File name in the header; without a file «Neue Planung» in the current language (#170). */
+/** File name in the header; without a file «Beispielplanung» or «Neue Planung» in the current language (#170, #481). */
 function showFileName(name) {
   const el = $("#fileName");
-  if (name) { delete el.dataset.i18n; el.textContent = name; } else { el.dataset.i18n = "shortcuts.new"; el.textContent = tr("shortcuts.new"); }
+  if (name) { delete el.dataset.i18n; el.textContent = name; } else { el.dataset.i18n = unnamedKey(); el.textContent = tr(unnamedKey()); }
 }
 /** #170: After a change of language everything is drawn again in the new language; plan, unsaved changes and the
  *  view (section, results tab, time range) stay as they are. */
 function redrawTexts() {
   if (!state) return;
   $("#dirty").textContent = dirty ? tr("file.unsaved") : "";
+  // #481: window title in the new language; a file opened in the browser keeps its name (header without data-i18n)
+  showTitle(currentPath ? baseName(currentPath) : $("#fileName").dataset.i18n ? null : $("#fileName").textContent);
   $("#disclaimerText").textContent = DISCLAIMER_SHORT;
   $("#nav").innerHTML = ""; // built again with the section titles by renderSection → refresh
   renderSection();
@@ -340,8 +345,9 @@ function redrawTexts() {
   }
 }
 I18n.onChange(redrawTexts);
-function setFile(path, isDirty = false) {
-  currentPath = path; dirty = isDirty;
+/** `example`: the plan without a file is the example plan (#481); any other plan ends that state. */
+function setFile(path, isDirty = false, example = false) {
+  currentPath = path; dirty = isDirty; exampleOpen = !path && example;
   if (!isDirty && typeof History !== "undefined" && state) History.markSaved(); // #474
   showTitle(path ? baseName(path) : null);
   showFileName(path ? baseName(path) : null);
@@ -352,7 +358,7 @@ async function confirmDiscard() {
   return !dirty || !!await ask(tr("quit.title"), tr("file.discardText"));
 }
 async function save(as) {
-  if (!Engine.inApp) { download(); setFile(currentPath); return; }
+  if (!Engine.inApp) { download(); setFile(currentPath, false, exampleOpen); return; }
   try {
     const p = await Engine.call("save_plan", { plan: planForFile(state), path: as ? null : currentPath });
     if (!p) return;

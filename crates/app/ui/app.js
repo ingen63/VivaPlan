@@ -30,7 +30,7 @@ onLanguage(() => SECTIONS = [
 ]);
 
 let previewBasis = null;
-let state = null, currentPath = null, dirty = false, seriesInfo = null, lastRun = null, library = null;
+let state = null, currentPath = null, exampleOpen = false, dirty = false, seriesInfo = null, lastRun = null, library = null;
 /** Plan with which `lastRun` was calculated (state of the run, not of the editor); `null`: not known. */
 let lastRunPlan = null;
 /**

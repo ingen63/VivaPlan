@@ -8,7 +8,7 @@ const { MOD, SECTIONS, open, noErrors, field, previewIdle, nav, kpiValue, result
 test.describe("Start and navigation", () => {
   test("page starts without errors, preview and check appear", async ({ page }) => {
     const errors = await open(page);
-    await expect(page).toHaveTitle("VivaPlan");
+    await expect(page).toHaveTitle("VivaPlan - Beispielplanung"); // #481: the example plan is named in the window title
     // #246/AK2: only the section links count, not the support line in the navigation foot (#237)
     await expect(page.locator("#nav a[data-sec]")).toHaveCount(SECTIONS.length);
     await expect(page.locator("#kpis .kpi")).toHaveCount(4);

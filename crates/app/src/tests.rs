@@ -1373,6 +1373,27 @@ fn window_title_with_and_without_file() {
     assert_eq!(call(&w, "set_window_title", json!({})).unwrap(), "VivaPlan");
 }
 
+/// #481/AK1, AK2: without a file the window title carries the name the user interface shows; a path takes precedence.
+#[test]
+fn issue_481_ak1_window_title_names_plan_without_file() {
+    assert_eq!(
+        window_title_named(None, Some("Beispielplanung")),
+        "VivaPlan - Beispielplanung"
+    );
+    assert_eq!(
+        window_title_named(Some(""), Some("Neue Planung")),
+        "VivaPlan - Neue Planung"
+    );
+    assert_eq!(
+        window_title_named(Some("/a/Plan.vplan"), Some("Beispielplanung")),
+        "VivaPlan - Plan.vplan"
+    );
+    assert_eq!(window_title_named(None, Some("")), "VivaPlan");
+    let (_app, w, _g) = setup();
+    let t = call(&w, "set_window_title", json!({"path": null, "name": "Exemple"})).unwrap();
+    assert_eq!(t, "VivaPlan - Exemple");
+}
+
 /// #44/AK5: A plan passed at startup (double-click, file association) is opened and remembered.
 #[test]
 fn file_passed_at_startup_is_opened() {

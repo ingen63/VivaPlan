@@ -156,13 +156,23 @@ pub(crate) fn window_title(path: Option<&str>) -> String {
     }
 }
 
+/// #481: Window title with the name the user interface shows for a plan without a file (example plan or new plan, in
+/// its language); a path takes precedence.
+pub(crate) fn window_title_named(path: Option<&str>, name: Option<&str>) -> String {
+    match (path.filter(|p| !p.is_empty()), name.filter(|n| !n.is_empty())) {
+        (None, Some(n)) => format!("{PRODUCT} - {n}"),
+        _ => window_title(path),
+    }
+}
+
 /// Sets the window title after the file was opened or saved.
 #[tauri::command]
 pub(crate) fn set_window_title<R: Runtime>(
     window: tauri::WebviewWindow<R>,
     path: Option<String>,
+    name: Option<String>,
 ) -> Result<String, String> {
-    let title = window_title(path.as_deref());
+    let title = window_title_named(path.as_deref(), name.as_deref());
     window.set_title(&title).map_err(|e| e.to_string())?;
     Ok(title)
 }
