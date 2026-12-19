@@ -384,7 +384,7 @@ function cmpTable(body, items) {
   const runs = items.filter(it => it.run);
   const yrs = cmpYears(runs, it => yearValues(it.run));
   const key = cmpYearKey, label = CMP_YEAR.find(([k]) => k === key)?.[1] || "";
-  const cell = (v, y) => `<td title="${esc(String(y))}">${key === "rate" ? runShareTxt(v) : !Number.isFinite(v) ? "–" : key === "taxTotal" ? fmtTax(v) : fmtInt(v)}</td>`; // #143/AK2
+  const cell = (v, y) => `<td title="${esc(String(y))}">${key === "rate" ? rateTxt(v) : !Number.isFinite(v) ? "–" : key === "taxTotal" ? fmtTax(v) : fmtInt(v)}</td>`; // #143/AK2; #480: a withdrawal rate, not a share of runs
   const notes = cmpRunNotes(items);
   const rows = Array.from({ length: yrs.n }, (_, k) => `<tr><td>${yrs.label(k)}</td>${yrs.per.map(v => v[k] ? cell(v[k][key], v[k].y) : "<td>–</td>").join("")}</tr>`).join("");
   body.innerHTML = cmpPicker(items) + cmpNote(notes) + card(tr("results.yearValues"), `${tr("cmp.tableSub", { label, cmpReal: cmpReal(), cur: cur() })}${runs.some(it => it.batch) ? ` · ${pName(cmpP)}` : ""}`,
