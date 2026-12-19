@@ -4988,3 +4988,95 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #480/AK1 | Die Zeile Entnahmerate im Vergleich der Jahreswerte zeigt wieder dieselbe Form wie die Jahreswerte eines Laufs (eine Nachkommastelle, leer ohne Rate). | ☑ | **gilt** | `compare.js:387` mit `rateTxt`; [ui-kurzfassung.spec.js:77](../e2e/ui-kurzfassung.spec.js#L77) (#209/AK3) | 19.12.2026 ok (Durchsicht und Test) |
 | #480/AK2 | `e2e/ui-kurzfassung.spec.js` #209/AK3 ist mit unveränderter Referenz `e2e/fixtures/issue-209-display.json` grün, lokal und im Lauf «Test quality». | ☑ | **gilt** | [ui-kurzfassung.spec.js:77](../e2e/ui-kurzfassung.spec.js#L77); Lauf «Test quality» von Hand 50482768537 auf f49c8ee (e2e 585 grün) | 19.12.2026 ok (Test lokal und GitHub) |
 | #480/AK3 | Erfolgsquote und Ruin im Vergleich behalten die Regel aus #476 (`runShareTxt`). | ☑ | **gilt** | `compare.js:126, 139–140, 284`; `e2e/unit/util.test.js` (#476) | 19.12.2026 ok (Durchsicht und Test) |
+
+### #481 Kopf zeigt «Neue Planung», obwohl die Beispielplanung geladen ist
+
+[Issue #481](https://github.com/ingen63/VivaPlan/issues/481) · geschlossen · Umsetzung: e2e5d34, 31fb066
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #481/AK1 | Beispielplanung nach Start ohne Datei, erstem Start und «Datei nicht gefunden» in Kopf und Fenstertitel, nach Sprachwechsel übersetzt. | ☑ | **gilt** | `e2e/ui-beispielplanung.spec.js` AK1; `issue_481_ak1_window_title_names_plan_without_file` | 19.12.2026 ok (Test grün) |
+| #481/AK2 | Nach «Neu» weiter «Neue Planung». | ☑ | **gilt** | `ui-beispielplanung.spec.js` AK2 | 19.12.2026 ok (Test grün) |
+| #481/AK3 | Geänderte Beispielplanung bleibt benannt und ungespeichert; «Speichern» fragt nach Pfad. | ☑ | **gilt** | `ui-beispielplanung.spec.js` AK3 | 19.12.2026 ok (Test grün) |
+| #481/AK4 | Nach «Öffnen» Dateiname, nach «Neu» «Neue Planung»; passt bei 1000 × 680 in fr und it. | ☑ | **gilt** | `ui-beispielplanung.spec.js` AK4, AK4 fr/it | 19.12.2026 ok (Test grün) |
+| #481/AK5 | e2e-Test für AK1–AK4. | ☑ | **gilt** | `ui-beispielplanung.spec.js` | 19.12.2026 ok (Test grün) |
+
+### #483 Schweizer Zahlenformat und Übersetzungsreste in Hilfe und Oberfläche
+
+[Issue #483](https://github.com/ingen63/VivaPlan/issues/483) · geschlossen · Umsetzung: 4076f5a
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #483/AK1 | Hilfe aller vier Sprachen schreibt Zahlen ab 1'000 mit «'»; Ausnahme Erklärung der Zahleneingabe. | ☑ | **gilt** | `make i18n-check` Prüfung `format` (0 Befunde) | 19.12.2026 ok (Test grün) |
+| #483/AK2 | Test über `hilfe/*/` und `i18n/*.json` findet keine Leerzeichen-Tausender (auch U+00A0, U+202F). | ☑ | **gilt** | `tools/check_i18n.py` `format`; `test_issue_483_*` | 19.12.2026 ok (Test grün) |
+| #483/AK3 | Indexnamen der Zeitreihen in vier Sprachen, Ergebnisliste übersetzt. | ☑ | **gilt** | `e2e/ui-zahlenformat.spec.js` AK3 | 19.12.2026 ok (Test grün) |
+| #483/AK4 | `job.cancel` in fr und it wie die übrigen Abbrechen-Knöpfe. | ☑ | **gilt** | `ui-zahlenformat.spec.js` AK4 | 19.12.2026 ok (Test grün) |
+| #483/AK5 | Keine «» in en; «Zurich» in en/fr-Fliesstext, Gemeindenamen aus Steuerdaten bleiben. | ☑ | **gilt** | `make i18n-check` Prüfung `address`; Durchsicht | 19.12.2026 ok (Test und Durchsicht) |
+| #483/AK6 | `make ui-texts`, `make i18n-check` grün; Hilfe-Suche findet «7'258». | ☑ | **gilt** | `ui-zahlenformat.spec.js` AK6 | 19.12.2026 ok (Test grün) |
+
+### #484 Info-Dialoge «Über VivaPlan» und «Tastenkürzel» mit «OK» und «Abbrechen»
+
+[Issue #484](https://github.com/ingen63/VivaPlan/issues/484) · geschlossen · Umsetzung: 952c015
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #484/AK1 | «Über VivaPlan» und «Tastenkürzel» nur mit «OK» (vier Sprachen); Esc und Return schliessen; Plan unverändert. | ☑ | **gilt** | `e2e/ui-infodialoge.spec.js` «AK1, AK3» | 19.12.2026 ok (Test grün) |
+| #484/AK2 | Übrige Info-Dialoge im Issue aufgezählt, nur «OK»; Rückfragen behalten ihre Knöpfe. | ☑ | **gilt** | `ui-infodialoge.spec.js` «AK2, AK3»; Liste im Issue-Kommentar | 19.12.2026 ok (Test grün) |
+| #484/AK3 | e2e-Test für AK1 und AK2. | ☑ | **gilt** | `ui-infodialoge.spec.js` | 19.12.2026 ok (Test grün) |
+
+### #485 Pensionierung im Editor und in der Hilfe auffindbar
+
+[Issue #485](https://github.com/ingen63/VivaPlan/issues/485) · geschlossen · Umsetzung: 4037b2d
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #485/AK1 | Zeile «Pensionierung (Erwerbsende)» je Person mit Monat, Alter und Link zum Meilenstein; Hinweis nach Simulationsende. | ☑ | **gilt** | `e2e/ui-pensionierung.spec.js` AK1 | 19.12.2026 ok (Test grün) |
+| #485/AK2 | Zwei Personen mit eigenen Werten; eine Person genau eine Zeile. | ☑ | **gilt** | `ui-pensionierung.spec.js` AK2 | 19.12.2026 ok (Test grün) |
+| #485/AK3 | Hilfe-Suche findet Pensionierungs-Begriffe in vier Sprachen. | ☑ | **gilt** | `ui-pensionierung.spec.js` AK3 | 19.12.2026 ok (Test grün) |
+| #485/AK4 | Meilenstein-Tabelle der Hilfe bei 1000 × 680 ohne waagrechtes Scrollen. | ☑ | **gilt** | `ui-pensionierung.spec.js` AK4 de/en/fr/it | 19.12.2026 ok (Test grün) |
+| #485/AK5 | Neue Texte in vier Sprachen, kein Abschneiden in fr/it; Hilfe und `BESCHREIBUNG.md` nachgeführt. | ☑ | **gilt** | `ui-pensionierung.spec.js` AK5 de/en/fr/it | 19.12.2026 ok (Test grün) |
+
+### #486 Prüfmeldungen bei eingeklappter Vorschau lesbar
+
+[Issue #486](https://github.com/ingen63/VivaPlan/issues/486) · geschlossen · Umsetzung: f880c4c
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #486/AK1 | Tooltip am Zähler mit höchstens fünf Meldungen, dann «… und N weitere»; Tastatur, Esc. | ☑ | **gilt** | `e2e/ui-zaehler.spec.js` AK1 | 19.12.2026 ok (Test grün) |
+| #486/AK2 | Klick öffnet den Abschnitt am ersten betroffenen Feld, ohne Feld die Vorschau. | ☑ | **gilt** | `ui-zaehler.spec.js` AK2 | 19.12.2026 ok (Test grün) |
+| #486/AK3 | Zähler und Tooltip folgen jeder Eingabe; Tooltip im Fenster bei 1000 × 680. | ☑ | **gilt** | `ui-zaehler.spec.js` AK3 | 19.12.2026 ok (Test grün) |
+| #486/AK4 | e2e-Test für AK1–AK3. | ☑ | **gilt** | `ui-zaehler.spec.js` | 19.12.2026 ok (Test grün) |
+
+### #487 Strategievergleich, Optimierung und Ergebnisliste klarer
+
+[Issue #487](https://github.com/ingen63/VivaPlan/issues/487) · geschlossen · Umsetzung: 9f3e186
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #487/AK1 | Ausgegraute Strategie nennt ihren Grund am Eintrag. | ☑ | **gilt** | `e2e/ui-strategievergleich.spec.js` AK1 | 19.12.2026 ok (Test grün) |
+| #487/AK2 | Spaltenüberschriften bei 1000 × 680 in vier Sprachen nicht abgeschnitten. | ☑ | **gilt** | `ui-strategievergleich.spec.js` AK2 | 19.12.2026 ok (Test grün) |
+| #487/AK3 | Parameter heissen überall gleich; Tabelle im Issue; Test für «Gewicht des aktuellen Vermögens». | ☑ | **gilt** | `ui-strategievergleich.spec.js` AK3; Tabelle im Issue-Kommentar | 19.12.2026 ok (Test grün) |
+| #487/AK4 | Erstes Markieren verschiebt die Liste um höchstens 1 px. | ☑ | **gilt** | `ui-strategievergleich.spec.js` AK4 | 19.12.2026 ok (Test grün) |
+| #487/AK5 | Gespeicherter Vergleich nennt alle Strategien; ältere Einträge lesbar. | ☑ | **gilt** | `ui-strategievergleich.spec.js` AK5 | 19.12.2026 ok (Test grün) |
+| #487/AK6 | e2e-Tests für AK1, AK2, AK4, AK5. | ☑ | **gilt** | `ui-strategievergleich.spec.js` | 19.12.2026 ok (Test grün) |
+
+### #488 Prüfung «AHV-Rente 0», Erklärung der Notverkäufe, Planungsalter der VPW
+
+[Issue #488](https://github.com/ingen63/VivaPlan/issues/488) · geschlossen · Umsetzung: e8f4e7d
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #488/AK1 | Ein Hinweis bei AHV-Rente 0 mit Bezug in der Simulation, nur für die betroffene Person. | ☑ | **gilt** | `issue_488_ak1_*` (5 Rust-Tests) | 19.12.2026 ok (Test grün) |
+| #488/AK2 | Hinweis gleich in App, `vivaplan validate` und `plan_validate`. | ☑ | **gilt** | `ui-planung.spec.js` «AHV pension of 0 (#488)»; `issue_488_ak2_*` (cli, mcp) | 19.12.2026 ok (Test grün) |
+| #488/AK3 | Notverkäufe per Tooltip und in der Hilfe erklärt (vier Sprachen). | ☑ | **gilt** | `e2e/ui-ergebnisse.spec.js` AK3; Hilfe `50-ergebnisse.md` Durchsicht | 19.12.2026 ok (Test und Durchsicht) |
+| #488/AK4 | Planungsalter der VPW nach Simulationsende ist kein Fehler; Hilfe erklärt es. | ☑ | **gilt** | Hilfe `30-entnahme.md`, `40-optimierung.md` (vier Sprachen) | 19.12.2026 ok (Durchsicht) |
+
+### #489 Hilfe: Meilensteine je nach Rechenart und 3a-Grafik
+
+[Issue #489](https://github.com/ingen63/VivaPlan/issues/489) · geschlossen · Umsetzung: ab89e11
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #489/AK1 | Hilfe erklärt, dass errechnete Meilensteine je nach Rechenart auf andere Monate fallen; vier Sprachen. | ☑ | **gilt** | `e2e/unit/docs.test.js` «#489/AK1» | 19.12.2026 ok (Test grün) |
+| #489/AK2 | `50-ergebnisse.md` nennt 3a solange Guthaben, auch bei direkter Amortisation; vier Sprachen. | ☑ | **gilt** | `e2e/unit/docs.test.js` «#489/AK2, #467/AK2» | 19.12.2026 ok (Test grün) |
+| #489/AK3 | Verschieben ist gewollt, sonst Fehler-Issue. | ☑ | **gilt** | Begründung im Issue-Kommentar | 19.12.2026 ok (Durchsicht) |
