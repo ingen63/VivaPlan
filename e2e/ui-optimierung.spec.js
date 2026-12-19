@@ -268,7 +268,7 @@ test.describe("Optimization: ranges, withdrawal rate, progress", () => {
 
     test("file missing: example plan as new plan with notice and file name", async ({ page }) => {
       await openApp(page, { path: null, plan: await plan(page), notice: { key: "startup.notFound", file: "weg.vplan" } });
-      await expect(page.locator("#fileName")).toHaveText("Neue Planung");
+      await expect(page.locator("#fileName")).toHaveText("Beispielplanung"); // #481: the example plan is named as such
       await expect(page.locator("#ask")).toBeVisible();
       await expect(page.locator("#askText")).toContainText("Zuletzt geöffnete Datei nicht gefunden");
       await expect(page.locator("#askText")).toContainText("weg.vplan");
