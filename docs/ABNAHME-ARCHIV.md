@@ -4978,3 +4978,13 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #479/AK2 | Die drei Testnamen mit zitierten deutschen Oberflächentexten tragen die Markierung `check-english: allow (UI text)`. | ☑ | **gilt** | ui-parameter.spec.js:28, ui-steuern-layout.spec.js:5, ui-uebernahme.spec.js:44 | 18.12.2026 ok (Durchsicht) |
 | #479/AK3 | `./tools/check-english.sh --gate` ist lokal grün, der Job `english` auf `main` wieder grün. | ☑ | **gilt** | `./tools/check-english.sh --gate`; Lauf «Test quality» 50328987074 auf f0fa7e6, Job `english` grün | 18.12.2026 ok (Test lokal und GitHub) |
 | #479/AK4 | `python3 tools/check_i18n.py` und `python3 tools/check_mutants_excludes.py` sind ohne Befund (Kriterium aus Kommentar). | ☑ | **gilt** | beide Skripte, auch in `make test-quiet` | 18.12.2026 ok (Test lokal; Job `mutants-diff` auf GitHub übersprungen) |
+
+### #480 Vergleich: Entnahmerate der Jahreswerte als Anteil der Läufe formatiert
+
+[Issue #480](https://github.com/ingen63/VivaPlan/issues/480) · geschlossen · Umsetzung: f49c8ee
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #480/AK1 | Die Zeile Entnahmerate im Vergleich der Jahreswerte zeigt wieder dieselbe Form wie die Jahreswerte eines Laufs (eine Nachkommastelle, leer ohne Rate). | ☑ | **gilt** | `compare.js:387` mit `rateTxt`; [ui-kurzfassung.spec.js:77](../e2e/ui-kurzfassung.spec.js#L77) (#209/AK3) | 19.12.2026 ok (Durchsicht und Test) |
+| #480/AK2 | `e2e/ui-kurzfassung.spec.js` #209/AK3 ist mit unveränderter Referenz `e2e/fixtures/issue-209-display.json` grün, lokal und im Lauf «Test quality». | ☑ | **gilt** | [ui-kurzfassung.spec.js:77](../e2e/ui-kurzfassung.spec.js#L77); Lauf «Test quality» von Hand 50482768537 auf f49c8ee (e2e 585 grün) | 19.12.2026 ok (Test lokal und GitHub) |
+| #480/AK3 | Erfolgsquote und Ruin im Vergleich behalten die Regel aus #476 (`runShareTxt`). | ☑ | **gilt** | `compare.js:126, 139–140, 284`; `e2e/unit/util.test.js` (#476) | 19.12.2026 ok (Durchsicht und Test) |
