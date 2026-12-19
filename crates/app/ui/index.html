@@ -219,6 +219,18 @@ table.tbl tr.flash td{animation:flash 1.6s ease}
 table.opttbl tr.optmain td{border-bottom:0;padding-bottom:2px}
 table.opttbl tr.optsub td{padding:0 6px 8px 18px;border-bottom:1px solid var(--border)}
 table.opttbl tbody.off td{opacity:.55}
+table.opttbl .optwhy{color:var(--err)}
+/* #487/AK2: group heading over the percentile columns left-aligned and wrapped to the width of the first one: it
+   shows whole as soon as that column does, also where the table scrolls sideways */
+table.opttbl th.optendh{text-align:left}
+table.opttbl th.optendh span{display:inline-block;max-width:6.5em}
+.optrunwhy{flex-basis:100%;margin:0}
+/* #487/AK4: the reason next to «Vergleichen» sits in space kept free below the bar: marking shifts nothing */
+.rbar{position:relative}
+.rtabs .cmpwhy,.rtabs .cmpmax{position:absolute;top:100%;right:0;margin:3px 0 0;width:max-content;max-width:100%;text-align:right}
+.rbar:has(.rtabs [data-action="runs-compare"]){margin-bottom:34px}
+#resultsBody table.opttbl th{position:static;box-shadow:none}
+#resultsBody table.opttbl thead{position:sticky;top:0;z-index:2;background:var(--panel);box-shadow:0 1px 0 var(--border)}
 .optsubin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;border-left:2px solid var(--grid);padding-left:8px}
 .optsubin .optact{white-space:nowrap}
 .choice.off{opacity:.5;cursor:not-allowed}

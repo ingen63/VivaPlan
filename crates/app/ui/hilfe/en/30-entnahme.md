@@ -173,20 +173,20 @@ Every January, the share of liquid wealth is withdrawn that **uses it up evenly 
 - Spending follows wealth and fluctuates accordingly. A floor limits this.
 
 ## @f-wd-endowment Endowment rule (Yale/Tobin)
-Keywords: smoothing, target rate, Yale, Tobin, smoothed
+Keywords: weight of current wealth, smoothing, target rate, Yale, Tobin, smoothed
 
 The withdrawal is a **weighted average** of the previous year (with inflation) and a rate on the current wealth:
 
-> Withdrawal in January = (1 − smoothing) × previous year's withdrawal with inflation + smoothing × target rate × current wealth
+> Withdrawal in January = (1 − weight) × previous year's withdrawal with inflation + weight × target rate × current wealth
 
 In the first January after retirement the previous year's withdrawal is the initial withdrawal with the inflation since the month of retirement.
 
 **Inputs:**
 
 - **Target rate** (default 4 %): The rate the withdrawal approaches in the long run.
-- **Smoothing** (default 30 %): Weight of the current wealth. At 100 %, it is the [fixed rate](#f-wd-fixed_rate); at 0 %, only the previous year is carried forward with inflation (like a fixed withdrawal).
+- **Weight of current wealth** (default 30 %): At 100 %, it is the [fixed rate](#f-wd-fixed_rate); at 0 %, only the previous year is carried forward with inflation (like a fixed withdrawal).
 
-**Effect:** With little smoothing, spending changes little from year to year. But it follows wealth **slowly**. If wealth falls sharply, too much is withdrawn in the short term, and this only evens out over years. Foundations and universities use this rule to achieve stable distributions.
+**Effect:** With a small weight, spending changes little from year to year. But it follows wealth **slowly**. If wealth falls sharply, too much is withdrawn in the short term, and this only evens out over years. Foundations and universities use this rule to achieve stable distributions.
 
 ## @f-wd-custom Own rule
 Keywords: own rule, custom, expression tree, formula, AI, parameter

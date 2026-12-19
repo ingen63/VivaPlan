@@ -78,7 +78,7 @@ La sostanza viene suddivisa **dal pensionamento** in tre comparti. Le spese rest
 
 - **Comparto 1 (anni):** quanti anni del fabbisogno netto vengono tenuti come cash. Usuale: da 1 a 3.
 - **Comparto 2 (anni):** quanti anni come obbligazioni. Usuale: da 3 a 8.
-- **Vendere dal comparto 3 solo se il rendimento azionario è ≥:** criterio di rendimento. Si misura il **rendimento azionario degli ultimi 12 mesi**, incluso il mese in corso. Nei primi 12 mesi della simulazione contano anche i mesi prima dell’inizio: ogni percorso dei rendimenti li porta con sé (in modo storico e nel bootstrap i veri mesi precedenti, in modo parametrico mesi estratti a caso, con rendimenti fissi il tasso fisso). Se mancano, perché la serie temporale inizia solo più tardi, vale il rendimento dall’inizio. Se il criterio non è soddisfatto, sono bloccate solo le **vendite dal comparto 3** nel rifornimento di gennaio. Con 0 % si vende solo dopo un anno di guadagno; valori negativi consentono il rifornimento anche dopo lievi perdite.
+- **Vendere dal comparto 3 solo se il rendimento azionario (12 mesi) è ≥:** criterio di rendimento. Si misura il **rendimento azionario degli ultimi 12 mesi**, incluso il mese in corso. Nei primi 12 mesi della simulazione contano anche i mesi prima dell’inizio: ogni percorso dei rendimenti li porta con sé (in modo storico e nel bootstrap i veri mesi precedenti, in modo parametrico mesi estratti a caso, con rendimenti fissi il tasso fisso). Se mancano, perché la serie temporale inizia solo più tardi, vale il rendimento dall’inizio. Se il criterio non è soddisfatto, sono bloccate solo le **vendite dal comparto 3** nel rifornimento di gennaio. Con 0 % si vende solo dopo un anno di guadagno; valori negativi consentono il rifornimento anche dopo lievi perdite.
 - **Riserva nel comparto 1 nel corso dell’anno (mesi):** se il comparto 1 diventa scarso nel corso dell’anno (caso C), dopo le spese del mese vi restano ancora Min(riserva, mesi fino a gennaio) − 1 fabbisogni mensili. Standard: 3.
 
 **Regole:**
@@ -173,20 +173,20 @@ Ogni gennaio viene prelevata la quota della sostanza liquida che, con un **rendi
 - Le spese seguono la sostanza e variano di conseguenza. Un limite inferiore lo limita.
 
 ## @f-wd-endowment Regola Endowment (Yale/Tobin)
-Parole chiave: livellamento, tasso obiettivo, Yale, Tobin, livellato
+Parole chiave: peso della sostanza attuale, livellamento, tasso obiettivo, Yale, Tobin, livellato
 
 Il prelievo è una **media ponderata** dell’anno precedente (con il rincaro) e di un tasso sulla sostanza attuale:
 
-> Prelievo a gennaio = (1 − livellamento) × prelievo dell’anno precedente con il rincaro + livellamento × tasso obiettivo × sostanza attuale
+> Prelievo a gennaio = (1 − peso) × prelievo dell’anno precedente con il rincaro + peso × tasso obiettivo × sostanza attuale
 
 Nel primo gennaio dopo il pensionamento il prelievo dell’anno precedente è il prelievo iniziale con il rincaro dal mese del pensionamento.
 
 **Dati:**
 
 - **Tasso obiettivo** (standard 4 %): tasso a cui il prelievo si avvicina a lungo termine.
-- **Livellamento** (standard 30 %): peso della sostanza attuale. Al 100 % è il [tasso fisso](#f-wd-fixed_rate), allo 0 % viene solo riportato l’anno precedente con il rincaro (come un prelievo fisso).
+- **Peso della sostanza attuale** (standard 30 %): al 100 % è il [tasso fisso](#f-wd-fixed_rate), allo 0 % viene solo riportato l’anno precedente con il rincaro (come un prelievo fisso).
 
-**Effetto:** con un livellamento piccolo le spese cambiano poco da un anno all’altro. Seguono però la sostanza **lentamente**. Se la sostanza cala molto, a breve termine si preleva troppo, il che si compensa solo nel corso degli anni. Questa regola è usata da fondazioni e università per ottenere distribuzioni stabili.
+**Effetto:** con un peso piccolo le spese cambiano poco da un anno all’altro. Seguono però la sostanza **lentamente**. Se la sostanza cala molto, a breve termine si preleva troppo, il che si compensa solo nel corso degli anni. Questa regola è usata da fondazioni e università per ottenere distribuzioni stabili.
 
 ## @f-wd-custom Regola propria
 Parole chiave: regola propria, custom, albero di espressione, formula, IA, parametro

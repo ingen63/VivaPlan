@@ -128,7 +128,7 @@ Wörter in Grossbuchstaben nicht.
 | Leitplanken (Guyton-Klinger) | `guardrails` | `upper`, `lower`, `adjust` |
 | Startentnahme | `initial_rate` | |
 | Untergrenze, Obergrenze | `floor`, `ceiling` | |
-| Endowment-Regel, Glättung | `endowment`, `smoothing` | |
+| Endowment-Regel, Gewicht des aktuellen Vermögens (früher «Glättung», #487) | `endowment`, `smoothing` | |
 | Planungsalter (VPW) | `horizon_age` | |
 | 3-Topf-Strategie | `three_buckets` | Typ `Buckets` |
 | Topf | `bucket` | Topf 1/2/3: `cash`, `bond`, `stock` bucket |

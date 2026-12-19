@@ -95,11 +95,11 @@ Choisissez les stratégies à comparer. Il est recommandé de **toutes** les cal
 | Stratégie | Paramètres | Plage de recherche |
 |---|---|---|
 | Standard | part d’actions, réserve (mois) | 10 % à 100 %, 3 à 36 |
-| 3 compartiments | compartiment 1: cash (années), compartiment 2: obligations (années), réalimentation dès un rendement de l’année précédente de | 0.5 à 4, 0 à 10, −10 % à +20 % |
+| 3 compartiments | compartiment 1: cash (années), compartiment 2: obligations (années), ne vendre du compartiment 3 que si le rendement des actions (12 mois) ≥ | 0.5 à 4, 0 à 10, −10 % à +20 % |
 | Guardrails | taux initial, garde-fous supérieur et inférieur, ajustement, part d’actions | 2 % à 8 %, chacun 5 % à 50 %, 2 % à 30 %, 10 % à 100 % |
 | Taux fixe | taux de prélèvement, part d’actions | 2 % à 8 %, 10 % à 100 % |
 | VPW | âge de planification, rendement réel, part d’actions | 85 à 105, −1 % à 5 %, 10 % à 100 % |
-| Endowment | taux cible, lissage, part d’actions | 2 % à 8 %, 5 % à 100 %, 10 % à 100 % |
+| Endowment | taux cible, poids de la fortune actuelle, part d’actions | 2 % à 8 %, 5 % à 100 %, 10 % à 100 % |
 
 **Important:**
 
@@ -119,7 +119,7 @@ Sous «Paramètres des stratégies» figure, pour chaque stratégie, un tableau 
 - **varier:** si la case est cochée, l’optimisation recherche ce paramètre dans la fourchette de «de» à «à». **Sans coche, il reste fixe** à la valeur de la planification.
 - **de / à:** la fourchette dans l’**unité du paramètre**: les années en années, les mois en mois, les pour cent en pour cent, l’âge en années.
 
-**Exemple 3 compartiments:** compartiment 1 fixe (pas de coche), compartiment 2 de 0 à 2 ans, réalimentation dès un rendement de l’année précédente de −30 % à +10 %. La recherche ne modifie alors que le compartiment 2 et le seuil de réalimentation; le compartiment 1 reste tel qu’il figure dans la planification.
+**Exemple 3 compartiments:** compartiment 1 fixe (pas de coche), compartiment 2 de 0 à 2 ans, «Ne vendre du compartiment 3 que si le rendement des actions (12 mois) ≥» de −30 % à +10 %. La recherche ne modifie alors que le compartiment 2 et ce seuil; le compartiment 1 reste tel qu’il figure dans la planification.
 
 **Bon à savoir:**
 

@@ -4654,8 +4654,8 @@
   {
     "code": "opt_param_smoothing",
     "params": {},
-    "template": "Smoothing",
-    "text": "Smoothing"
+    "template": "Weight of current wealth",
+    "text": "Weight of current wealth"
   },
   {
     "code": "opt_param_initial_rate",
@@ -4708,8 +4708,8 @@
   {
     "code": "opt_param_refill_threshold",
     "params": {},
-    "template": "Refill from stocks at a previous-year return of at least",
-    "text": "Refill from stocks at a previous-year return of at least"
+    "template": "Sell from bucket 3 only if the stock return (12 months) ≥",
+    "text": "Sell from bucket 3 only if the stock return (12 months) ≥"
   },
   {
     "code": "opt_param_with_unit",

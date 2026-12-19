@@ -95,11 +95,11 @@ Wählen Sie die Strategien, die verglichen werden sollen. Es empfiehlt sich, **a
 | Strategie | Parameter | Suchbereich |
 |---|---|---|
 | Standard | Aktienanteil, Reserve (Monate) | 10 % bis 100 %, 3 bis 36 |
-| 3-Topf | Topf 1: Cash (Jahre), Topf 2: Obligationen (Jahre), Nachfüllen ab Vorjahresrendite | 0.5 bis 4, 0 bis 10, −10 % bis +20 % |
+| 3-Topf | Topf 1: Cash (Jahre), Topf 2: Obligationen (Jahre), Aus Topf 3 nur verkaufen, wenn Aktienrendite (12 Monate) ≥ | 0.5 bis 4, 0 bis 10, −10 % bis +20 % |
 | Guardrails | Startrate, obere und untere Leitplanke, Anpassung, Aktienanteil | 2 % bis 8 %, je 5 % bis 50 %, 2 % bis 30 %, 10 % bis 100 % |
 | Fixe Rate | Entnahmerate, Aktienanteil | 2 % bis 8 %, 10 % bis 100 % |
 | VPW | Planungsalter, Realrendite, Aktienanteil | 85 bis 105, −1 % bis 5 %, 10 % bis 100 % |
-| Endowment | Zielrate, Glättung, Aktienanteil | 2 % bis 8 %, 5 % bis 100 %, 10 % bis 100 % |
+| Endowment | Zielrate, Gewicht des aktuellen Vermögens, Aktienanteil | 2 % bis 8 %, 5 % bis 100 %, 10 % bis 100 % |
 
 **Wichtig:**
 
@@ -119,7 +119,7 @@ Unter «Parameter der Strategien» steht für jede Strategie eine Tabelle mit al
 - **variieren:** Mit Haken sucht die Optimierung diesen Parameter innerhalb von «von» bis «bis». **Ohne Haken bleibt er fix** auf dem Wert der Planung.
 - **von / bis:** Die Bandbreite in der **Einheit des Parameters**: Jahre in Jahren, Monate in Monaten, Prozent in Prozent, Alter in Jahren.
 
-**Beispiel 3-Topf:** Topf 1 fix (kein Haken), Topf 2 von 0 bis 2 Jahre, Nachfüllen ab einer Vorjahresrendite von −30 % bis +10 %. Die Suche verändert dann nur Topf 2 und die Nachfüll-Schwelle, Topf 1 bleibt, wie er in der Planung steht.
+**Beispiel 3-Topf:** Topf 1 fix (kein Haken), Topf 2 von 0 bis 2 Jahre, «Aus Topf 3 nur verkaufen, wenn Aktienrendite (12 Monate) ≥» von −30 % bis +10 %. Die Suche verändert dann nur Topf 2 und diese Schwelle, Topf 1 bleibt, wie er in der Planung steht.
 
 **Gut zu wissen:**
 

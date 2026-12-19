@@ -11,7 +11,7 @@ const runDate = iso => fmtDateTime(new Date(iso), "short", "short");
 const stratName = id => id === "three_buckets_guardrails" ? tr("opt.bucketsGuardrails") : STRATS.find(x => x[0] === id)?.[1] || id;
 const sourceName = id => SOURCES.find(x => x[0] === id)?.[1] || id;
 /** Name of a new result: plan · source (for scenarios «Szenarien») · strategy · date, time. */
-const runTitle = (base, m, iso) => [base, m.kind === "optimization" ? optKindName(m) : m.kind === "scenarios" ? tr("scen.title") : SOURCE_SHORT[m.source] || sourceName(m.source), STRAT_SHORT[m.strategy] || stratName(m.strategy), runDate(iso)].join(" · ");
+const runTitle = (base, m, iso) => [base, m.kind === "optimization" ? optKindName(m) : m.kind === "scenarios" ? tr("scen.title") : SOURCE_SHORT[m.source] || sourceName(m.source), stratTitle(m), runDate(iso)].join(" · ");
 /** While viewing a saved simulation its plan applies; the editor state is set aside meanwhile. */
 function unpark() { if (parkedState) { state = parkedState; parkedState = null; } savedView = null; }
 /** Value of a time series of the plan as text: constant → value, otherwise «zeitabhängig». */
@@ -71,9 +71,14 @@ function emergencyMark(m) {
 }
 /** Strategy name with the parameters of the result as tooltip (also reachable by keyboard). */
 const stratCell = (m, cls = "") => {
-  const tip = m.params ? m.params.map(([k, v]) => `${k}: ${v}`).join("\n") : tr("runs.paramsNA");
-  return `<td class="ptip${cls}" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(stratName(m.strategy) + ": " + tip.replace(/\n/g, ", "))}">${esc(stratName(m.strategy))}</td>`;
+  const many = cmpStrats(m), name = many ? tr("runs.strategiesN", { n: many.length }) : stratName(m.strategy);
+  const tip = many ? many.map(stratName).join("\n") : m.params ? m.params.map(([k, v]) => `${k}: ${v}`).join("\n") : tr("runs.paramsNA");
+  return `<td class="ptip${cls}" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(name + ": " + tip.replace(/\n/g, ", "))}">${esc(name)}</td>`;
 };
+/** #487/AK5: Strategies of a saved strategy comparison (best first); null for other entries and for entries saved before. */
+const cmpStrats = m => m.kind === "optimization" && m.compare && m.strategies?.length > 1 ? m.strategies : null;
+/** Strategy in the proposed name of an entry: «3 Strategien» for a strategy comparison (#487/AK5), else the short name. */
+const stratTitle = m => cmpStrats(m) ? tr("runs.strategiesN", { n: m.strategies.length }) : STRAT_SHORT[m.strategy] || stratName(m.strategy);
 function runMeta(r) {
   const base = { source: state.returns.source, strategy: stratKey(state.withdrawal), seriesName: seriesLabel(), seriesTitle: seriesTitle(), params: stratParams(state) };
   if (r.single) return { ...base, kind: "single", runs: 1, endTotal: r.single.summary.endTotal, depleted: r.single.summary.depleted || null, emergencySaleRuns: r.single.summary.emergencySales > 0 ? 1 : 0 };

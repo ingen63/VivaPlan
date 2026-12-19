@@ -194,7 +194,7 @@ const optFloorCell = m => `<td class="r optfloor">${m.floorShare == null ? "–"
 const optFloorHint = m => m.floorShare >= OPT_FLOOR_HINT ? `<br><small class="optfloorhint" style="color:var(--warn)">${tr("optResult.floorHint")}</small>` : "";
 const optFloorHead = () => `<th class="r" title="${tr("optResult.floorTitle")}">${tr("optResult.floor")}</th>`;
 /** Two header rows: the columns `cols` (cells) span both, the end wealth gets a group heading over its percentiles. */
-const optHead = cols => `<thead><tr>${cols.replace(/<th/g, '<th rowspan="2"')}<th colspan="5" style="text-align:center" title="${tr("optResult.endTitle")}">${tr("optResult.endWealth")}</th></tr>
+const optHead = cols => `<thead><tr>${cols.replace(/<th/g, '<th rowspan="2"')}<th colspan="5" class="optendh" title="${tr("optResult.endTitle")}"><span>${tr("optResult.endWealth")}</span></th></tr>
   <tr>${OPT_END_P.map(p => `<th class="r">${p} %</th>`).join("")}</tr></thead>`;
 /** Name of a result row; with the property setting «both» or «never sell» also the variant (#197). */
 const optName = (r, x) => msgText(x.strategy) + (r.property && r.property !== "planned" ? ` · ${x.neverSell ? tr("optResult.neverSell") : tr("optResult.asPlanned")}` : "");
@@ -206,20 +206,31 @@ const optParamsHtml = (r, x) => r.compare ? `<small>${x.fixed.map(optParam).join
 const optGroup = (cells, span, sub, cls = "") => `<tbody class="optgrp ${cls}"><tr class="optmain">${cells}</tr><tr class="optsub"><td colspan="${span}">${sub}</td></tr></tbody>`;
 /** Content of the sub-row of a strategy: parameters left, notice and button right. */
 const optSub = (r, x, i, violated) => `<div class="optsubin"><div>${optParamsHtml(r, x)}${optFloorHint(x.validated)}</div><div class="optact">${x.feasible ? "" : `<span style="color:var(--err)">${violated}</span> `}<button class="btn small" data-action="opt-apply" data-i="${i}">${tr("optResult.adopt")}</button></div></div>`;
+/** #487/AK1: Why a strategy misses the constraints (as `Metrics::violation` in the engine), with value and limit. */
+function optWhy(m, q) {
+  const out = [];
+  if (m.ruin > q.maxRuin) out.push(tr("optResult.whyRuin", { v: runShareTxt(m.ruin), max: pctTxt(q.maxRuin) }));
+  if (q.goal === "keepProperty") {
+    if (m.planned > 0 && m.median / m.planned < q.minConsumption) out.push(tr("optResult.whyConsumption", { v: pctTxt(m.median / m.planned), min: pctTxt(q.minConsumption) }));
+  } else if (q.maxVol != null && m.volatility > q.maxVol) out.push(tr("optResult.whyVol", { v: pctTxt(m.volatility), max: pctTxt(q.maxVol) }));
+  return out.join(" · ");
+}
+/** #487/AK1: Name cell of a strategy; a greyed one (constraints missed) names its reason below and as tooltip. */
+const optNameCell = (name, why) => why ? `<td title="${esc(why)}"><b>${esc(name)}</b><br><small class="optwhy">${esc(why)}</small></td>` : `<td><b>${esc(name)}</b></td>`;
 /** Result rows of a report: the reference (plan unchanged) and every strategy, each as a group (#200). */
-const optRows = (r, cells, span, violated) => optGroup(cells(tr("optResult.reference", { strategy: esc(msgText(r.reference.strategy)) }), r.reference.metrics), span, `<small class="computed">${tr("optResult.asInPlan")}</small>${optFloorHint(r.reference.metrics)}`)
-  + r.outcomes.map((x, i) => optGroup(cells(optName(r, x) + (i === 0 && x.feasible ? " ★" : ""), x.validated), span, optSub(r, x, i, violated), x.feasible ? "" : "off")).join("");
+const optRows = (r, q, cells, span, violated) => optGroup(cells(tr("optResult.reference", { strategy: esc(msgText(r.reference.strategy)) }), r.reference.metrics), span, `<small class="computed">${tr("optResult.asInPlan")}</small>${optFloorHint(r.reference.metrics)}`)
+  + r.outcomes.map((x, i) => optGroup(cells(optName(r, x) + (i === 0 && x.feasible ? " ★" : ""), x.validated, x.feasible ? "" : optWhy(x.validated, q) || violated), span, optSub(r, x, i, violated), x.feasible ? "" : "off")).join("");
 const optStale = stale => stale ? `<p class="hint" style="color:var(--warn);margin:0 0 8px">${tr("optResult.stale")}</p>` : "";
 /** Result for goal 2 «Kein Notverkauf von Immobilien»: per strategy the share of runs with an unplanned sale. */
 function optResultKeep(r, q, stale, start = startM()) {
-  const cells = (name, m) => `<td><b>${esc(name)}</b></td><td class="r"><b>${runShareTxt(m.emergencyShare)}</b></td><td class="r">${runShareTxt(m.ruin)}</td><td class="r">${fmtInt(m.median)}</td>
+  const cells = (name, m, why) => `${optNameCell(name, why)}<td class="r"><b>${runShareTxt(m.emergencyShare)}</b></td><td class="r">${runShareTxt(m.ruin)}</td><td class="r">${fmtInt(m.median)}</td>
     <td class="r">${m.planned > 0 ? pctTxt(m.median / m.planned) : "–"}</td>${optFloorCell(m)}${optEndCells(m)}`;
   const none = !r.outcomes.some(x => x.feasible);
   return `<div class="card optres"><h3>${r.compare ? tr("optResult.titleGoal2Compare") : tr("optResult.titleGoal2")} <span class="sub">${r.compare ? tr("optResult.compareChecked", { paths: fmtInt(r.checkPaths), ymShow: ymShow(i2ym(start)) }) : tr("optResult.checked", { checkPaths: fmtInt(r.checkPaths), ymShow: ymShow(i2ym(start)) })}</span></h3>
     ${optStale(stale)}
     ${none ? `<p class="hint" style="color:var(--warn);margin:0 0 8px">${tr("optResult.none", { maxRuin: pctTxt(q.maxRuin), minConsumption: pctTxt(q.minConsumption) })}</p>` : ""}
     <div class="tscroll"><table class="tbl opttbl">${optHead(`<th>${tr("optResult.strategy")}</th><th class="r" title="${tr("optResult.unplannedTitle")}">${tr("optResult.unplanned")}</th><th class="r">${tr("optResult.ruin")}</th><th class="r">${tr("optResult.medianConsumption")}</th><th class="r" title="${tr("optResult.medianTitle")}">${tr("optResult.shareOfPlan")}</th>${optFloorHead()}`)}
-    ${optRows(r, cells, 6 + OPT_END_P.length, tr("optResult.constraintsViolated"))}
+    ${optRows(r, q, cells, 6 + OPT_END_P.length, tr("optResult.constraintsViolated"))}
     </table></div>
     <p class="hint">${tr("optResult.order")}${q.ruinAge ? ` ${tr("optResult.untilAge", { ruinAge: q.ruinAge })}` : tr("optResult.untilEnd")} ${tr("optResult.footer", { v: (r.elapsedMs / 1000).toFixed(1) })}</p></div>`;
 }
@@ -228,12 +239,12 @@ function optResultConsumption(r, q, stale, start = startM()) {
   const w = q.weightMedian;
   const goal = m => (w * m.median + (1 - w) * m.p10) * Math.max(0, 1 - q.volWeight * m.volatility);
   const best = Math.max(1, goal(r.reference.metrics), ...r.outcomes.map(x => goal(x.validated)));
-  const cells = (name, m) => `<td><b>${esc(name)}</b></td><td class="r">${runShareTxt(m.ruin)}</td><td class="r">${fmtInt(m.median)}</td><td class="r">${fmtInt(m.p10)}</td><td class="r">${pctTxt(m.volatility)}</td>
+  const cells = (name, m, why) => `${optNameCell(name, why)}<td class="r">${runShareTxt(m.ruin)}</td><td class="r">${fmtInt(m.median)}</td><td class="r">${fmtInt(m.p10)}</td><td class="r">${pctTxt(m.volatility)}</td>
     <td class="r">${fmtInt(goal(m))}<div style="height:4px;background:var(--accent);opacity:.5;width:${Math.max(0, Math.min(100, goal(m) / best * 100))}%;margin-top:2px;border-radius:2px"></div></td><td class="r">${pctTxt(m.drawRate ?? 0)}</td>${optFloorCell(m)}${optEndCells(m)}`;
   return `<div class="card optres"><h3>${r.compare ? tr("optimize.compareResult") : tr("optimize.result")} <span class="sub">${r.compare ? tr("optimize.compareChecked", { paths: fmtInt(r.checkPaths), ymShow: ymShow(i2ym(start)) }) : tr("optimize.checked", { checkPaths: fmtInt(r.checkPaths), ymShow: ymShow(i2ym(start)) })}</span></h3>
     ${optStale(stale)}
     <div class="tscroll"><table class="tbl opttbl">${optHead(`<th>${tr("optResult.strategy")}</th><th class="r">${tr("optResult.ruin")}</th><th class="r">${tr("optimize.median")}</th><th class="r">P10</th><th class="r">${tr("optimize.volatility")}</th><th class="r">${tr("optimize.goal")}</th><th class="r" title="${tr("optimize.goalTitle")}">${tr("optimize.rate")}</th>${optFloorHead()}`)}
-    ${optRows(r, cells, 8 + OPT_END_P.length, tr("optimize.ruinViolated"))}
+    ${optRows(r, q, cells, 8 + OPT_END_P.length, tr("optimize.ruinViolated"))}
     </table></div>
     <p class="hint">${tr("optimize.ruinDef")}${q.ruinAge ? ` ${tr("optResult.untilAge", { ruinAge: q.ruinAge })}` : tr("optResult.untilEnd")} ${tr("optimize.ruinFooter", { maxRuin: pctTxt(q.maxRuin), round: Math.round(w * 100), round2: Math.round((1 - w) * 100), volWeight: q.volWeight })}</p>
     <p class="hint">${r.compare ? tr("optimize.compareFooter", { v: (r.elapsedMs / 1000).toFixed(1) }) : tr("optimize.searchFooter", { fitPaths: fmtInt(r.fitPaths), v: (r.elapsedMs / 1000).toFixed(1) })}</p></div>`;
@@ -244,12 +255,13 @@ R.optimize = () => {
   optCfg = optFromPlan();
   const o = lastOpt, stale = o && optKey() !== o.planJson;
   const single = ["fixed", "historical"].includes(state.returns.source);
+  const singleWhy = single ? tr("optimize.singlePathPre") + (state.returns.source === "fixed" ? tr("optimize.fixedReturns") : tr("optimize.historicalPath")) + tr("optimize.singlePathPost") : "";
   let res = "";
   if (optBusy) res = jobCard(tr("optimize.running"), tr("optimize.runningHint"));
   else if (optError) res = `<div class="card errcard">${esc(optError)}</div>`;
   else if (o) res = optResultCard(o.report, o.req, stale);
   return `<h2>${tr("section.optimize")}</h2><p class="lead">${tr("optimize.intro")}</p>
-  ${single ? `<div class="card errcard">${tr("optimize.singlePathPre")}${state.returns.source === "fixed" ? tr("optimize.fixedReturns") : tr("optimize.historicalPath")}${tr("optimize.singlePathPost")}</div>` : ""}
+  ${single ? `<div class="card errcard">${singleWhy}</div>` : ""}
   <div class="card"><h3>${tr("optimize.goal")}</h3>
     <label class="field" style="max-width:520px"><span>${tr("optimize.goalTitle2")}</span><select class="plain" id="opt-goal">
       <option value="consumption" ${optCfg.goal === "consumption" ? "selected" : ""}>${tr("optimize.goal1")}</option>
@@ -273,7 +285,7 @@ R.optimize = () => {
     <details style="margin-top:12px"><summary class="hint">${tr("optimize.advanced")}</summary><div class="grid3" style="margin-top:8px">
       ${optInput("paths", tr("optimize.fitPaths"), "", tr("optimize.fitPathsHint"))}${optInput("checkPaths", tr("optimize.checkPaths"), "")}${optInput("samples", tr("optimize.samples"), "")}</div></details>
     <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn primary" data-action="opt-run" ${optBusy || single ? "disabled" : ""}>${optBusy ? tr("optimize.runningShort") : tr("optimize.start")}</button>
-      <button class="btn" data-action="opt-compare" title="${tr("optimize.compareTitle")}" ${optBusy || single ? "disabled" : ""}>${tr("optimize.compare")}</button></div>
+      <button class="btn" data-action="opt-compare" title="${tr("optimize.compareTitle")}" ${optBusy || single ? "disabled" : ""}>${tr("optimize.compare")}</button>${single ? `<span class="hint optrunwhy" role="status">${singleWhy}</span>` : ""}</div>
     <p class="hint est" id="est-opt" style="margin:8px 0 0"></p></div>
   ${res}${o && !optBusy && !optError ? `<footer class="rfoot" id="optFoot">${esc(DISCLAIMER_FOOT)}</footer>` : ""}`;
 };
@@ -324,6 +336,8 @@ function optMeta(o, plan) {
   const r = o.report, best = r.outcomes[0], v = best?.validated || {};
   return { kind: "optimization", compare: !!r.compare, goal: o.req.goal, source: plan.returns.source, seriesName: seriesLabel(), seriesTitle: seriesTitle(),
     strategy: best ? stratKey(best.patch?.withdrawal) : null, neverSell: !!best?.neverSell, feasible: !!best?.feasible,
+    // #487/AK5: all compared strategies (keys, best first; with «both» each once)
+    strategies: [...new Set(r.outcomes.map(x => stratKey(x.patch?.withdrawal)).filter(Boolean))],
     ruin: v.ruin ?? null, emergencyShare: v.emergencyShare ?? null, runs: r.checkPaths, planHash: textHash(o.planJson),
     params: best ? [...(best.params || []), ...(best.fixed || [])].map(p => [msgText(p[1]), optVal(p)]) : null };
 }

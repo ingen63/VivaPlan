@@ -78,7 +78,7 @@ Das Vermögen wird **ab der Pensionierung** in drei Töpfe geteilt. Die Ausgaben
 
 - **Topf 1 (Jahre):** Wie viele Jahre des Netto-Bedarfs als Cash gehalten werden. Üblich: 1 bis 3.
 - **Topf 2 (Jahre):** Wie viele Jahre als Obligationen. Üblich: 3 bis 8.
-- **Aus Topf 3 nur verkaufen, wenn Aktienrendite ≥:** Renditekriterium. Gemessen wird die **Aktienrendite der letzten 12 Monate** einschliesslich des laufenden Monats. In den ersten 12 Monaten der Simulation zählen auch die Monate vor dem Start: Jeder Renditepfad bringt sie mit (historisch und im Bootstrap die echten Monate davor, parametrisch zufällig gezogene, bei fixen Renditen der feste Satz). Fehlen sie, weil die Zeitreihe erst später beginnt, gilt die Rendite seit dem Start. Ist das Kriterium nicht erfüllt, sind nur **Verkäufe aus Topf 3** in der Januar-Auffüllung gesperrt. Bei 0 % wird nur nach einem Gewinnjahr verkauft; negative Werte erlauben das Auffüllen auch nach leichten Verlusten.
+- **Aus Topf 3 nur verkaufen, wenn Aktienrendite (12 Monate) ≥:** Renditekriterium. Gemessen wird die **Aktienrendite der letzten 12 Monate** einschliesslich des laufenden Monats. In den ersten 12 Monaten der Simulation zählen auch die Monate vor dem Start: Jeder Renditepfad bringt sie mit (historisch und im Bootstrap die echten Monate davor, parametrisch zufällig gezogene, bei fixen Renditen der feste Satz). Fehlen sie, weil die Zeitreihe erst später beginnt, gilt die Rendite seit dem Start. Ist das Kriterium nicht erfüllt, sind nur **Verkäufe aus Topf 3** in der Januar-Auffüllung gesperrt. Bei 0 % wird nur nach einem Gewinnjahr verkauft; negative Werte erlauben das Auffüllen auch nach leichten Verlusten.
 - **Reserve in Topf 1 unterjährig (Monate):** Wird Topf 1 unterjährig knapp (Fall C), bleiben nach den Ausgaben des Monats noch Min(Reserve, Monate bis Januar) − 1 Monatsbedarfe darin. Standard: 3.
 
 **Regeln:**
@@ -173,20 +173,20 @@ Jeden Januar wird der Anteil des liquiden Vermögens entnommen, der es bei einer
 - Die Ausgaben folgen dem Vermögen und schwanken entsprechend. Eine Untergrenze begrenzt das.
 
 ## @f-wd-endowment Endowment-Regel (Yale/Tobin)
-Stichworte: Glättung, Zielrate, Yale, Tobin, geglättet
+Stichworte: Gewicht des aktuellen Vermögens, Glättung, Zielrate, Yale, Tobin, geglättet
 
 Die Entnahme ist ein **gewichteter Mittelwert** aus dem Vorjahr (mit Teuerung) und einer Rate auf das aktuelle Vermögen:
 
-> Entnahme im Januar = (1 − Glättung) × Vorjahresentnahme mit Teuerung + Glättung × Zielrate × aktuelles Vermögen
+> Entnahme im Januar = (1 − Gewicht) × Vorjahresentnahme mit Teuerung + Gewicht × Zielrate × aktuelles Vermögen
 
 Im ersten Januar nach der Pensionierung ist die Vorjahresentnahme die Startentnahme mit der Teuerung seit dem Monat der Pensionierung.
 
 **Eingaben:**
 
 - **Zielrate** (Standard 4 %): Rate, der sich die Entnahme langfristig annähert.
-- **Glättung** (Standard 30 %): Gewicht des aktuellen Vermögens. Bei 100 % ist es die [fixe Rate](#f-wd-fixed_rate), bei 0 % wird nur das Vorjahr mit Teuerung fortgeschrieben (wie eine fixe Entnahme).
+- **Gewicht des aktuellen Vermögens** (Standard 30 %): Bei 100 % ist es die [fixe Rate](#f-wd-fixed_rate), bei 0 % wird nur das Vorjahr mit Teuerung fortgeschrieben (wie eine fixe Entnahme).
 
-**Wirkung:** Mit kleiner Glättung ändern sich die Ausgaben von Jahr zu Jahr wenig. Sie folgen dem Vermögen aber **langsam**. Fällt das Vermögen stark, entnimmt man kurzfristig zu viel, das gleicht sich erst über Jahre aus. Diese Regel verwenden Stiftungen und Universitäten, um stabile Ausschüttungen zu erreichen.
+**Wirkung:** Mit kleinem Gewicht ändern sich die Ausgaben von Jahr zu Jahr wenig. Sie folgen dem Vermögen aber **langsam**. Fällt das Vermögen stark, entnimmt man kurzfristig zu viel, das gleicht sich erst über Jahre aus. Diese Regel verwenden Stiftungen und Universitäten, um stabile Ausschüttungen zu erreichen.
 
 ## @f-wd-custom Eigene Regel
 Stichworte: eigene Regel, custom, Ausdrucksbaum, Formel, KI, Parameter

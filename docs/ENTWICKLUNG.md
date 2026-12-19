@@ -1434,7 +1434,7 @@ verglichen. Eigene Regeln rechnen weiter mit vollen Jahren; damit rechnen besteh
 
 Für jede Strategie lässt sich pro Parameter festlegen, ob er fix auf dem Wert der Planung bleibt oder in einer Bandbreite
 variiert wird (Einheit des Parameters: Jahre, Monate, Prozent, Alter). Beispiel 3-Topf: Topf 1 fix, Topf 2 von 0 bis 2 Jahre,
-Nachfüllen ab Vorjahresrendite −30 % bis +10 %. Gespeichert wird das in der Planung:
+«Aus Topf 3 nur verkaufen, wenn Aktienrendite (12 Monate) ≥» −30 % bis +10 %. Gespeichert wird das in der Planung:
 
 ```json
 "optimization": { "ranges": { "three_buckets": {

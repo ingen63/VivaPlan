@@ -95,11 +95,11 @@ Scelga le strategie da confrontare. Si consiglia di calcolarle **tutte**, per ve
 | Strategia | Parametri | Campo di ricerca |
 |---|---|---|
 | Standard | quota azionaria, riserva (mesi) | dal 10 % al 100 %, da 3 a 36 |
-| 3 comparti | comparto 1: cash (anni), comparto 2: obbligazioni (anni), rifornimento dalle azioni a partire dal rendimento dell’anno precedente | da 0.5 a 4, da 0 a 10, da −10 % a +20 % |
+| 3 comparti | comparto 1: cash (anni), comparto 2: obbligazioni (anni), vendere dal comparto 3 solo se il rendimento azionario (12 mesi) è ≥ | da 0.5 a 4, da 0 a 10, da −10 % a +20 % |
 | Guardrails | tasso iniziale, guardrail superiore e inferiore, adeguamento, quota azionaria | dal 2 % all’8 %, ciascuno dal 5 % al 50 %, dal 2 % al 30 %, dal 10 % al 100 % |
 | Tasso fisso | tasso di prelievo, quota azionaria | dal 2 % all’8 %, dal 10 % al 100 % |
 | VPW | età di pianificazione, rendimento reale, quota azionaria | da 85 a 105, da −1 % a 5 %, dal 10 % al 100 % |
-| Endowment | tasso obiettivo, livellamento, quota azionaria | dal 2 % all’8 %, dal 5 % al 100 %, dal 10 % al 100 % |
+| Endowment | tasso obiettivo, peso della sostanza attuale, quota azionaria | dal 2 % all’8 %, dal 5 % al 100 %, dal 10 % al 100 % |
 
 **Importante:**
 
@@ -119,7 +119,7 @@ Sotto «Parametri delle strategie» figura per ogni strategia una tabella con tu
 - **Variare:** con la spunta l’ottimizzazione cerca questo parametro tra «da» e «a». **Senza spunta resta fisso** sul valore della pianificazione.
 - **Da / a:** la fascia nell’**unità del parametro**: anni in anni, mesi in mesi, percentuali in percentuali, età in anni.
 
-**Esempio 3 comparti:** comparto 1 fisso (nessuna spunta), comparto 2 da 0 a 2 anni, rifornimento a partire da un rendimento dell’anno precedente da −30 % a +10 %. La ricerca modifica allora solo il comparto 2 e la soglia di rifornimento, il comparto 1 resta come figura nella pianificazione.
+**Esempio 3 comparti:** comparto 1 fisso (nessuna spunta), comparto 2 da 0 a 2 anni, «Vendere dal comparto 3 solo se il rendimento azionario (12 mesi) è ≥» da −30 % a +10 %. La ricerca modifica allora solo il comparto 2 e questa soglia, il comparto 1 resta come figura nella pianificazione.
 
 **Buono a sapersi:**
 

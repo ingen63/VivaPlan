@@ -1262,7 +1262,9 @@ fn issue_400_ak2_results_of_the_optimization_unchanged() {
         .iter()
         .map(|r| fingerprint(run_request(&v, dir, None, r).unwrap()))
         .collect();
-    assert_eq!(got, [0x1a42_f61c_a7ba_9c02, 0xc18f_b426_bb80_b55c], "{got:x?}");
+    // #487: the comparison of all strategies changed with the English names of two parameters only (weight of current
+    // wealth, sell rule of bucket 3), not with its numbers
+    assert_eq!(got, [0x1a42_f61c_a7ba_9c02, 0x3dda_9daf_a70b_ac97], "{got:x?}");
 }
 
 /// #422/AK3: cases of the mutation test of 6.12.2026 in the optimization.

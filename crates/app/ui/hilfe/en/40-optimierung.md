@@ -95,11 +95,11 @@ Select the strategies to be compared. It is advisable to calculate **all** of th
 | Strategy | Parameters | Search range |
 |---|---|---|
 | Standard | stock allocation, reserve (months) | 10 % to 100 %, 3 to 36 |
-| 3 buckets | bucket 1: cash (years), bucket 2: bonds (years), refill from a previous-year return of | 0.5 to 4, 0 to 10, −10 % to +20 % |
+| 3 buckets | bucket 1: cash (years), bucket 2: bonds (years), sell from bucket 3 only if the stock return (12 months) ≥ | 0.5 to 4, 0 to 10, −10 % to +20 % |
 | Guardrails | initial rate, upper and lower guardrail, adjustment, stock allocation | 2 % to 8 %, 5 % to 50 % each, 2 % to 30 %, 10 % to 100 % |
 | Fixed rate | withdrawal rate, stock allocation | 2 % to 8 %, 10 % to 100 % |
 | VPW | planning age, real return, stock allocation | 85 to 105, −1 % to 5 %, 10 % to 100 % |
-| Endowment | target rate, smoothing, stock allocation | 2 % to 8 %, 5 % to 100 %, 10 % to 100 % |
+| Endowment | target rate, weight of current wealth, stock allocation | 2 % to 8 %, 5 % to 100 %, 10 % to 100 % |
 
 **Important:**
 
@@ -119,7 +119,7 @@ Under “Strategy parameters”, there is a table for every strategy with all it
 - **vary:** With a tick, the optimization searches this parameter within “from” to “to”. **Without a tick, it stays fixed** at the value of the plan.
 - **from / to:** The range in the **unit of the parameter**: years in years, months in months, percent in percent, age in years.
 
-**Example 3 buckets:** bucket 1 fixed (no tick), bucket 2 from 0 to 2 years, refill from a previous-year return of −30 % to +10 %. The search then only changes bucket 2 and the refill threshold; bucket 1 stays as it is in the plan.
+**Example 3 buckets:** bucket 1 fixed (no tick), bucket 2 from 0 to 2 years, “Sell from bucket 3 only if the stock return (12 months) ≥” from −30 % to +10 %. The search then only changes bucket 2 and this threshold; bucket 1 stays as it is in the plan.
 
 **Good to know:**
 

@@ -78,7 +78,7 @@ Mots-clés: compartiment, liquidités, obligations, actions, réalimentation, ja
 
 - **Compartiment 1 (années):** combien d’années de besoin net sont détenues en cash. Usuel: 1 à 3.
 - **Compartiment 2 (années):** combien d’années en obligations. Usuel: 3 à 8.
-- **Ne vendre du compartiment 3 que si le rendement des actions ≥:** critère de rendement. On mesure le **rendement des actions des 12 derniers mois**, mois en cours compris. Pendant les 12 premiers mois de la simulation, les mois antérieurs au départ comptent aussi: chaque trajectoire de rendement les apporte (pour l’historique et le bootstrap, les vrais mois précédents; pour le paramétrique, des mois tirés au hasard; pour les rendements fixes, le taux fixe). S’ils manquent parce que la série temporelle ne commence que plus tard, c’est le rendement depuis le départ qui s’applique. Si le critère n’est pas rempli, seules les **ventes du compartiment 3** lors de la réalimentation de janvier sont bloquées. À 0 %, on ne vend qu’après une année de gains; des valeurs négatives permettent la réalimentation même après de légères pertes.
+- **Ne vendre du compartiment 3 que si le rendement des actions (12 mois) ≥:** critère de rendement. On mesure le **rendement des actions des 12 derniers mois**, mois en cours compris. Pendant les 12 premiers mois de la simulation, les mois antérieurs au départ comptent aussi: chaque trajectoire de rendement les apporte (pour l’historique et le bootstrap, les vrais mois précédents; pour le paramétrique, des mois tirés au hasard; pour les rendements fixes, le taux fixe). S’ils manquent parce que la série temporelle ne commence que plus tard, c’est le rendement depuis le départ qui s’applique. Si le critère n’est pas rempli, seules les **ventes du compartiment 3** lors de la réalimentation de janvier sont bloquées. À 0 %, on ne vend qu’après une année de gains; des valeurs négatives permettent la réalimentation même après de légères pertes.
 - **Réserve dans le compartiment 1 en cours d’année (mois):** si le compartiment 1 devient insuffisant en cours d’année (cas C), il y reste, après les dépenses du mois, encore Min(réserve, mois jusqu’à janvier) − 1 besoins mensuels. Standard: 3.
 
 **Règles:**
@@ -173,20 +173,20 @@ Chaque janvier, on prélève la part de la fortune liquide qui, à un **rendemen
 - Les dépenses suivent la fortune et fluctuent en conséquence. Un plancher limite cela.
 
 ## @f-wd-endowment Règle Endowment (Yale/Tobin)
-Mots-clés: lissage, taux cible, Yale, Tobin, lissé
+Mots-clés: poids de la fortune actuelle, lissage, taux cible, Yale, Tobin, lissé
 
 Le prélèvement est une **moyenne pondérée** de l’année précédente (avec renchérissement) et d’un taux appliqué à la fortune actuelle:
 
-> Prélèvement en janvier = (1 − lissage) × prélèvement de l’année précédente avec renchérissement + lissage × taux cible × fortune actuelle
+> Prélèvement en janvier = (1 − poids) × prélèvement de l’année précédente avec renchérissement + poids × taux cible × fortune actuelle
 
 Le premier janvier après la retraite, le prélèvement de l’année précédente est le prélèvement initial avec le renchérissement depuis le mois de la retraite.
 
 **Saisies:**
 
 - **Taux cible** (standard 4 %): taux dont le prélèvement se rapproche à long terme.
-- **Lissage** (standard 30 %): poids de la fortune actuelle. À 100 %, il s’agit du [taux fixe](#f-wd-fixed_rate); à 0 %, seule l’année précédente est reportée avec le renchérissement (comme un prélèvement fixe).
+- **Poids de la fortune actuelle** (standard 30 %): à 100 %, il s’agit du [taux fixe](#f-wd-fixed_rate); à 0 %, seule l’année précédente est reportée avec le renchérissement (comme un prélèvement fixe).
 
-**Effet:** avec un faible lissage, les dépenses changent peu d’une année à l’autre. Elles ne suivent toutefois la fortune que **lentement**. Si la fortune baisse fortement, on prélève trop à court terme, ce qui ne se compense qu’au fil des années. Les fondations et les universités utilisent cette règle pour obtenir des distributions stables.
+**Effet:** avec un faible poids, les dépenses changent peu d’une année à l’autre. Elles ne suivent toutefois la fortune que **lentement**. Si la fortune baisse fortement, on prélève trop à court terme, ce qui ne se compense qu’au fil des années. Les fondations et les universités utilisent cette règle pour obtenir des distributions stables.
 
 ## @f-wd-custom Règle propre
 Mots-clés: règle propre, custom, arbre d’expression, formule, IA, paramètre
