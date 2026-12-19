@@ -227,11 +227,14 @@ function renderNav(vals) {
   for (const a of nav.querySelectorAll("a[data-sec]")) {
     const id = a.dataset.sec, e = vals.filter(v => v.sec === id && v.sev === "err").length, w = vals.filter(v => v.sec === id && v.sev === "warn").length;
     a.classList.toggle("active", id === current);
-    const want = e ? `<span class="badge err">${e}</span>` : w ? `<span class="badge warn">${w}</span>` : "", old = a.querySelector(".badge");
+    // #486/AK1: the counter is focusable and shows the messages of its section as tooltip (`#navTip`)
+    const badge = (cls, n) => `<span class="badge ${cls}" tabindex="0" role="button" aria-describedby="navTip" data-action="nav-issues" data-sec="${id}">${n}</span>`;
+    const want = e ? badge("err", e) : w ? badge("warn", w) : "", old = a.querySelector(".badge");
     if ((old?.outerHTML ?? "") === want) continue;
     old?.remove();
     if (want) a.insertAdjacentHTML("beforeend", want);
   }
+  updateNavTip(vals); // #486/AK3
 }
 function renderSection() {
   const m = $("#main"), y = m.scrollTop;

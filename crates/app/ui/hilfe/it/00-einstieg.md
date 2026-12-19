@@ -41,7 +41,7 @@ La lista di controllo **«Primi passi»** a destra sopra la verifica guida attra
 7. **[Imposte](#s-taxes):** sostituire le aliquote della pianificazione d’esempio con quelle del Suo luogo di domicilio (calcolatore fiscale del Suo cantone).
 8. **Avviare la simulazione** (pulsante in alto a destra o ⌘↩). A sinistra del pulsante figura una stima approssimativa della **durata**. Durante il calcolo una **barra di avanzamento** mostra lo stato e il tempo residuo stimato; con **Annulla** ferma il calcolo e torna alla pianificazione.
 
-La verifica in basso a destra mostra errori e avvertenze ancora prima del calcolo. Gli errori impediscono la simulazione, le avvertenze no.
+La verifica in basso a destra mostra errori e avvertenze ancora prima del calcolo. Gli errori impediscono la simulazione, le avvertenze no. Il numero accanto a una sezione nella navigazione a sinistra mostra i suoi messaggi quando vi passa sopra con il mouse o lo raggiunge con il tasto di tabulazione (al massimo cinque, Esc chiude). Un clic apre la sezione sul primo campo interessato; se il messaggio non riguarda alcun campo, si apre l’anteprima con la verifica.
 
 > Consiglio: prema **F1** in un campo d’inserimento e appare esattamente l’aiuto relativo a quel campo.
 

@@ -41,7 +41,7 @@ The checklist **“Getting started”** on the right above the validation leads 
 7. **[Taxes](#s-taxes):** Replace the rates of the example plan with those of your place of residence (tax calculator of your canton).
 8. **Start simulation** (button at the top right or ⌘↩). To the left of the button is a rough estimate of the **duration**. During the calculation, a **progress bar** shows the status and the estimated remaining time; with **Cancel** you stop the calculation and return to the plan.
 
-The validation at the bottom right shows errors and warnings even before you calculate. Errors prevent the simulation, warnings do not.
+The validation at the bottom right shows errors and warnings even before you calculate. Errors prevent the simulation, warnings do not. The number next to a section in the navigation on the left lists its messages when you point at it with the mouse or reach it with the Tab key (at most five, Esc closes). A click on it opens the section at the first affected field; if the message belongs to no field, the preview opens with the validation.
 
 > Tip: Press **F1** in an input field to open the help for exactly that field.
 

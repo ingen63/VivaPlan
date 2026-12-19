@@ -231,7 +231,7 @@ gehen in die Einstellungen über); ein Dialog nennt jede Änderung. Gespeicherte
 gerechnet wurde.
 
 Neben dem Editor zeigt eine **Live-Vorschau** den Vermögensverlauf, nach jeder Änderung neu gerechnet (bei Eingabefeldern beim Verlassen des Feldes). Die Vorschau lässt sich zu einem schmalen Streifen einklappen (Wahl bleibt erhalten); ist das Fenster zu schmal für Navigation, Karte (mindestens 900 px) und Vorschau, klappt sie von selbst ein, danach scrollt der Editor waagrecht, ohne die Felder umzuordnen (#336). Eine
-laufende **Prüfung** meldet Fehler und Hinweise, bevor gerechnet wird. Eine **Zeitleiste** zeigt alle Meilensteine.
+laufende **Prüfung** meldet Fehler und Hinweise, bevor gerechnet wird. Die Zahl der Meldungen je Abschnitt steht in der Navigation; ihr Tooltip nennt bis zu fünf Meldungen im Wortlaut, ein Klick führt zum ersten betroffenen Feld oder öffnet die Vorschau (#486). Eine **Zeitleiste** zeigt alle Meilensteine.
 
 ## Renditen: fix, historisch oder Monte Carlo
 

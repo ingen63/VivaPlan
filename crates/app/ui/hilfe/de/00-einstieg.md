@@ -41,7 +41,7 @@ Die Checkliste **«Erste Schritte»** rechts über der Prüfung führt durch die
 7. **[Steuern](#s-taxes):** Die Sätze der Beispielplanung durch die Ihres Wohnorts ersetzen (Steuerrechner Ihres Kantons).
 8. **Simulation starten** (Knopf oben rechts oder ⌘↩). Links neben dem Knopf steht eine grobe Schätzung der **Dauer**. Während der Berechnung zeigt ein **Fortschrittsbalken** den Stand und die geschätzte Restzeit; mit **Abbrechen** stoppen Sie die Rechnung und kehren zur Planung zurück.
 
-Die Prüfung rechts unten zeigt Fehler und Hinweise, noch bevor Sie rechnen. Fehler verhindern die Simulation, Hinweise nicht.
+Die Prüfung rechts unten zeigt Fehler und Hinweise, noch bevor Sie rechnen. Fehler verhindern die Simulation, Hinweise nicht. Die Zahl neben einem Abschnitt in der Navigation links nennt seine Meldungen, wenn Sie mit der Maus darauf zeigen oder sie mit der Tabulatortaste ansteuern (höchstens fünf, Esc schliesst). Ein Klick darauf öffnet den Abschnitt beim ersten betroffenen Feld; gehört die Meldung zu keinem Feld, öffnet sich die Vorschau mit der Prüfung.
 
 > Tipp: Drücken Sie **F1** in einem Eingabefeld, dann erscheint genau die Hilfe zu diesem Feld.
 

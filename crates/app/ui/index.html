@@ -74,6 +74,16 @@ nav a .num{width:20px;color:var(--faint);font-size:12px;font-variant-numeric:tab
 nav a .badge{margin-left:auto;font-size:11px;border-radius:99px;padding:0 7px;line-height:18px}
 nav a .badge.err{background:var(--err-soft);color:var(--err)}
 nav a .badge.warn{background:var(--warn-soft);color:var(--warn)}
+/* #486: messages of a section at the counter (tooltip, kept inside the window) */
+nav a .badge:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#navTip{position:fixed;z-index:40;max-width:min(360px,calc(100vw - 16px));background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:6px 9px;font-size:12px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.12);pointer-events:none}
+#navTip[hidden]{display:none}
+#navTip ul{list-style:none;margin:0;padding:0}
+#navTip li{display:flex;gap:6px;padding:2px 0}
+#navTip li .ic{flex:none;width:12px;text-align:center;font-weight:700}
+#navTip li.err .ic{color:var(--err)}
+#navTip li.warn .ic{color:var(--warn)}
+#navTip .more{margin-top:3px;color:var(--muted)}
 nav .navfoot{margin-top:14px;padding:10px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
 nav .navfoot a.navsupport{display:block;margin-top:8px;padding:0;font-size:12px;color:var(--muted);text-decoration:none;cursor:pointer}
 nav .navfoot a.navsupport:hover{background:none;text-decoration:underline}

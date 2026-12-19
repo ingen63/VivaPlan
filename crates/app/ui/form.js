@@ -1,4 +1,4 @@
-// VivaPlan user interface: form building blocks and required inputs (#318; order of loading in index.html).
+// VivaPlan user interface: form building blocks, required inputs, messages at the fields and at the counters of the navigation (#318, #486; order of loading in index.html).
 "use strict";
 
 // ---------- Form building blocks ----------
@@ -262,3 +262,71 @@ function convertSeries(s, mode) {
 const perMonthText = v => tr("flows.perMonth", { v: fmtInt(v ?? 0) });
 const perMonth = path => `<span class="computed permonth" data-permonth="${path}">${perMonthText(getP(path))}</span>`;
 const C = (key, arg = "") => `<span class="computed" data-computed="${key}" data-arg="${arg}"></span>`;
+
+// ---------- #486: messages of a section at the counter in the navigation ----------
+/** Messages of the sections from the last update (`collectIssues`), the counter the tooltip belongs to (its section). */
+let navVals = [], navTipSec = null;
+const NAV_TIP_MAX = 5, NAV_TIP_MARGIN = 8;
+/** Messages of section `sec` in the order of the preview (errors first). */
+const sectionIssues = (sec, vals = navVals) => vals.filter(v => v.sec === sec).sort((a, b) => (a.sev === "err" ? 0 : 1) - (b.sev === "err" ? 0 : 1));
+function navTipEl() {
+  let t = $("#navTip");
+  if (!t) { t = document.createElement("div"); t.id = "navTip"; t.setAttribute("role", "tooltip"); t.hidden = true; document.body.append(t); }
+  return t;
+}
+/** #486/AK1: at most five messages in the words of the preview, then «… und N weitere». */
+function navTipHtml(sec) {
+  const list = sectionIssues(sec), more = list.length - NAV_TIP_MAX;
+  return `<ul>${list.slice(0, NAV_TIP_MAX).map(v => `<li class="${v.sev}"><span class="ic">${v.sev === "err" ? "!" : "▲"}</span><span>${v.text}</span></li>`).join("")}</ul>`
+    + (more > 0 ? `<div class="more">${tr("nav.issuesMore", { n: fmtInt(more) })}</div>` : "");
+}
+/** #486/AK3: next to the counter, kept inside the window. */
+function placeNavTip(t, badge) {
+  const r = badge.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+  const left = Math.max(NAV_TIP_MARGIN, Math.min(r.right + NAV_TIP_MARGIN, window.innerWidth - w - NAV_TIP_MARGIN));
+  const top = Math.max(NAV_TIP_MARGIN, Math.min(r.top, window.innerHeight - h - NAV_TIP_MARGIN));
+  t.style.left = `${left}px`; t.style.top = `${top}px`;
+}
+const navBadge = sec => $(`#nav .badge[data-sec="${sec}"]`);
+function showNavTip(sec) {
+  const badge = navBadge(sec), t = navTipEl();
+  if (!badge || !sectionIssues(sec).length) return hideNavTip();
+  navTipSec = sec; t.innerHTML = navTipHtml(sec); t.hidden = false; placeNavTip(t, badge);
+}
+/** Hides the tooltip; `true` if it was shown (Esc). */
+function hideNavTip() {
+  const t = $("#navTip"), was = !!t && !t.hidden;
+  if (t) t.hidden = true;
+  navTipSec = null;
+  return was;
+}
+/** #486/AK3: the shown tooltip follows every change of the messages. */
+function updateNavTip(vals) {
+  navVals = vals;
+  if (navTipSec) showNavTip(navTipSec);
+}
+document.addEventListener("mouseover", e => { const b = e.target.closest?.("#nav .badge"); if (b && b.dataset.sec !== navTipSec) showNavTip(b.dataset.sec); });
+document.addEventListener("mouseout", e => { const b = e.target.closest?.("#nav .badge"); if (b && !b.contains(e.relatedTarget) && document.activeElement !== b) hideNavTip(); });
+document.addEventListener("focusin", e => { if (e.target.matches?.("#nav .badge")) showNavTip(e.target.dataset.sec); });
+document.addEventListener("focusout", e => { if (e.target.matches?.("#nav .badge")) hideNavTip(); });
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("#nav .badge")) { e.preventDefault(); e.target.click(); }
+});
+/** Element of field `path` in the open section. */
+const fieldEl = path => [...document.querySelectorAll("#main [data-path]")].find(x => x.dataset.path === path);
+/**
+ * #486/AK2: opens the section and focuses the first field with a message; without such a field the preview opens with
+ * the messages (an open help that covers it closes).
+ */
+function openSectionIssues(sec) {
+  const list = sectionIssues(sec);
+  hideNavTip();
+  goto(sec);
+  const el = list.map(v => v.field && fieldEl(v.field)).find(Boolean);
+  if (el) { el.scrollIntoView({ block: "center" }); el.focus(); return; }
+  if ($(".layout").classList.contains("folded")) ACTIONS["aside-toggle"]();
+  const val = $("#val"), help = $("#help");
+  if (help && !help.hidden && help.getBoundingClientRect().left < val.getBoundingClientRect().right) Help.close();
+  val.scrollIntoView({ block: "nearest" });
+}
+Object.assign(ACTIONS, { "nav-issues": d => openSectionIssues(d.sec) });

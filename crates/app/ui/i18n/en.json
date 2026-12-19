@@ -1104,6 +1104,7 @@
   "mortgage.tranche": "Tranche",
   "mortgage.tranche1": "Tranche 1",
   "mortgage.type": "Type",
+  "nav.issuesMore": "… and {n} more",
   "nav.localData": "Data stays local unless you connect an AI. Internet only for updates, if you agreed.",
   "nav.support": "☕ Support VivaPlan",
   "nav.supportTitle": "Buy the author a coffee, voluntarily: opens buymeacoffee.com in the browser",

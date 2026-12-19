@@ -41,7 +41,7 @@ La liste de contrôle **«Premiers pas»**, à droite au-dessus du contrôle, vo
 7. **[Impôts](#s-taxes):** remplacer les taux de la planification d’exemple par ceux de votre domicile (calculateur d’impôts de votre canton).
 8. **Lancer la simulation** (bouton en haut à droite ou ⌘↩). À gauche du bouton figure une estimation approximative de la **durée**. Pendant le calcul, une **barre de progression** indique l’avancement et le temps restant estimé; avec **Annuler**, vous arrêtez le calcul et revenez à la planification.
 
-Le contrôle en bas à droite affiche les erreurs et les avertissements avant même que vous ne calculiez. Les erreurs empêchent la simulation, les avertissements non.
+Le contrôle en bas à droite affiche les erreurs et les avertissements avant même que vous ne calculiez. Les erreurs empêchent la simulation, les avertissements non. Le nombre à côté d’une section dans la navigation à gauche affiche ses messages lorsque vous le survolez avec la souris ou l’atteignez avec la touche de tabulation (cinq au plus, Échap ferme). Un clic dessus ouvre la section au premier champ concerné; si le message ne se rapporte à aucun champ, l’aperçu s’ouvre avec le contrôle.
 
 > Conseil: appuyez sur **F1** dans un champ de saisie, et l’aide relative à ce champ apparaît.
 

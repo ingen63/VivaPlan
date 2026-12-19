@@ -247,7 +247,7 @@ function gotoIndex(i) {
 document.addEventListener("keydown", e => {
   const mod = IS_MAC ? e.metaKey : e.ctrlKey, k = e.key.toLowerCase();
   if (e.key === "Enter" && e.target.matches?.("input[data-path]")) releaseField(e.target); // #57
-  if (e.key === "Escape" && closeInfoPops()) return;
+  if (e.key === "Escape" && (hideNavTip() || closeInfoPops())) return; // #486/AK1: Esc closes the tooltip of a counter first
   if (e.key === "Escape" && !document.querySelector("dialog[open]")) return command("back");
   if (!mod || e.altKey) return;
   const map = { n: "new", o: "open", s: e.shiftKey ? "saveas" : "save", i: "import", enter: "run", "/": "help", ",": "settings", y: "redo", z: e.shiftKey ? "redo" : "undo" };
