@@ -145,7 +145,7 @@ Gli immobili di una simulazione: **valore venale**, **ipoteca** e **fondi propri
 ## @r-pk Previdenza
 Parole chiave: cassa pensione, pilastro 3a, avere
 
-Andamento di **cassa pensione** e **pilastro 3a** di una simulazione. La cassa pensione cresce con contributi e remunerazione fino alla prestazione e scende poi alla parte di rendita. Il 3a è visibile finché vi è un avere. Il grafico appare solo se vi sono averi di previdenza.
+Andamento di **cassa pensione** e **pilastro 3a** di una simulazione. La cassa pensione cresce con contributi e remunerazione fino alla prestazione e scende poi alla parte di rendita. Il 3a è visibile finché vi è un avere, anche con ammortamento diretto. Il grafico appare solo se vi sono averi di previdenza.
 
 ## @r-markets Azioni e obbligazioni
 Parole chiave: indice, rendimento, andamento, andamento del mercato, indice dei prezzi, rincaro, inflazione, logaritmico, percentuale

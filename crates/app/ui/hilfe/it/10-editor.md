@@ -40,6 +40,8 @@ La colonna «Risulta» mostra il mese calcolato da questi dati. **Al passaggio**
 
 **Pianificazioni meno recenti:** se manca una delle tappe fisse, all’apertura viene aggiunta a 65 anni. Se un’età è al di fuori dei limiti, viene posta sul limite più vicino. ‹Pensionamento› si chiama ora «Prestazione della cassa pensione». Un dialogo indica ogni modifica.
 
+**Date calcolate secondo il modo di calcolo:** le date che risultano solo dal calcolo, ad esempio una **vendita forzata** di un immobile o l’età in cui la sostanza è esaurita, possono cadere in un altro mese nell’anteprima dopo un cambio del modo di calcolo (metodo sotto [Simulazione](#s-returns)), anche se non ha cambiato nulla nella pianificazione. A seconda del metodo, l’anteprima calcola con altri rendimenti fissi. Le tappe di questa sezione non si spostano.
+
 > La **fine della simulazione** dovrebbe essere fissata consapevolmente tardi, ad esempio all’età di 95 o 100 anni. Una fine troppo precoce rende il risultato migliore di quanto sia: il denaro deve bastare solo fino ad allora.
 
 ## @s-pension Previdenza

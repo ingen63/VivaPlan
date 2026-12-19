@@ -19,6 +19,8 @@ Il existe cinq méthodes. La vue n’affiche que les saisies qui s’appliquent 
 
 Si vous ne savez pas par quoi commencer: lisez [Quelle source convient?](#ret-which).
 
+**Aperçu selon la méthode:** l’aperçu à droite calcule toujours une seule simulation avec des rendements fixes. Les valeurs qu’il utilise dépendent de la méthode: avec «Rendements fixes» vos saisies, avec les méthodes historiques et «Monte Carlo · historique» les moyennes de la série chronologique, avec «Monte Carlo · paramétrique» le rendement attendu du modèle. Si vous changez de méthode, des dates calculées comme une **vente forcée** peuvent donc tomber sur un autre mois dans l’aperçu et sur la ligne du temps, même si la planification reste la même. Ce n’est pas une erreur; les [jalons](#s-milestones) eux-mêmes restent en place.
+
 Les bases qui valent pour toutes les sources figurent sous [Rendement, inflation et valeurs réelles](#ret-concepts). Les erreurs de raisonnement fréquentes sont décrites sous [Pièges](#ret-pitfalls).
 
 ## @ret-which Quelle source convient?

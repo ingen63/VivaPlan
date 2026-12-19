@@ -145,7 +145,7 @@ Les biens immobiliers d’une simulation: **valeur vénale**, **hypothèque** et
 ## @r-pk Prévoyance
 Mots-clés: caisse de pension, pilier 3a, avoir
 
-Évolution de la **caisse de pension** et du **pilier 3a** d’une simulation. La caisse de pension croît par les cotisations et la rémunération jusqu’à la prestation, puis tombe à la part de rente. Le 3a est visible tant qu’il y a un avoir. Le graphique n’apparaît que s’il y a des avoirs de prévoyance.
+Évolution de la **caisse de pension** et du **pilier 3a** d’une simulation. La caisse de pension croît par les cotisations et la rémunération jusqu’à la prestation, puis tombe à la part de rente. Le 3a est visible tant qu’il y a un avoir, même en cas d’amortissement direct. Le graphique n’apparaît que s’il y a des avoirs de prévoyance.
 
 ## @r-markets Actions et obligations
 Mots-clés: indice, rendement, évolution, évolution du marché, indice des prix, renchérissement, inflation, logarithmique, pour cent

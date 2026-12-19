@@ -40,6 +40,8 @@ La colonne «Donne» montre le mois qui en résulte. **Lors du passage** entre �
 
 **Anciennes planifications:** si l’un des jalons fixes manque, il est ajouté à l’ouverture, fixé à 65 ans. Si un âge se situe en dehors des limites, il est fixé à la limite la plus proche. ‹Pensionierung› s’appelle désormais «Prestation de la caisse de pension». Une boîte de dialogue indique chaque modification.
 
+**Dates calculées selon le mode de calcul:** les dates qui ne résultent que du calcul, par exemple une **vente forcée** d’un bien immobilier ou l’âge auquel la fortune est épuisée, peuvent tomber sur un autre mois dans l’aperçu après un changement du mode de calcul (méthode sous [Simulation](#s-returns)), même si vous n’avez rien changé à la planification. Selon la méthode, l’aperçu calcule avec d’autres rendements fixes. Les jalons de cette section ne se déplacent pas.
+
 > Fixez délibérément la **fin de la simulation** tard, par exemple à 95 ou 100 ans. Une fin trop précoce rend le résultat meilleur qu’il ne l’est: l’argent ne doit suffire que jusque-là.
 
 ## @s-pension Prévoyance

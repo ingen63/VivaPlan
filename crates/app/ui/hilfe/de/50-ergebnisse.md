@@ -145,7 +145,7 @@ Die Immobilien eines Laufs: **Marktwert**, **Hypothek** und **Eigenkapital** (Ma
 ## @r-pk Vorsorge
 Stichworte: Pensionskasse, Säule 3a, Guthaben
 
-Verlauf von **Pensionskasse** und **Säule 3a** eines Laufs. Die Pensionskasse wächst durch Beiträge und Verzinsung bis zum Bezug und fällt dann auf den Rentenanteil. Die 3a ist sichtbar, solange ein Guthaben besteht. Die Grafik erscheint nur, wenn Vorsorgeguthaben vorkommen.
+Verlauf von **Pensionskasse** und **Säule 3a** eines Laufs. Die Pensionskasse wächst durch Beiträge und Verzinsung bis zum Bezug und fällt dann auf den Rentenanteil. Die 3a ist sichtbar, solange ein Guthaben besteht, auch bei direkter Amortisation. Die Grafik erscheint nur, wenn Vorsorgeguthaben vorkommen.
 
 ## @r-markets Aktien und Obligationen
 Stichworte: Index, Rendite, Verlauf, Marktverlauf, Preisindex, Teuerung, Inflation, logarithmisch, Prozent

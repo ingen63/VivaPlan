@@ -40,6 +40,8 @@ The column “Results in” shows the month calculated from it. **When you switc
 
 **Older plans:** If one of the fixed milestones is missing, it is added at 65 years when the plan is opened. If an age is outside the limits, it is set to the nearest limit. ‘Retirement’ is now called “Pension fund payout”. A dialog names every change.
 
+**Computed dates depend on the calculation method:** Dates that only result from the calculation, such as an **emergency sale** of a property or the age at which the wealth is used up, can fall on a different month in the preview after you change the calculation method (method under [Simulation](#s-returns)), even though you have not changed the plan. Depending on the method, the preview calculates with different fixed returns. The milestones of this section do not move.
+
 > Set the **end of the simulation** deliberately late, for example at age 95 or 100. An end that is too early makes the result better than it is: the money only has to last until then.
 
 ## @s-pension Pensions

@@ -40,6 +40,8 @@ Die Spalte «Ergibt» zeigt den daraus berechneten Monat. **Beim Wechsel** zwisc
 
 **Ältere Planungen:** Fehlt einer der festen Meilensteine, wird er beim Öffnen mit 65 Jahren ergänzt. Liegt ein Alter ausserhalb der Grenzen, wird es auf die nächste Grenze gesetzt. «Pensionierung» heisst neu «Bezug Pensionskasse». Ein Dialog nennt jede Änderung.
 
+**Errechnete Zeitpunkte je nach Rechenart:** Zeitpunkte, die sich erst aus der Rechnung ergeben, etwa ein **Notverkauf** einer Immobilie oder das Alter, in dem das Vermögen aufgebraucht ist, können in der Vorschau nach einem Wechsel der Rechenart (Methode unter [Simulation](#s-returns)) auf einen anderen Monat fallen, obwohl Sie an der Planung nichts geändert haben. Die Vorschau rechnet je nach Methode mit anderen festen Renditen. Die Meilensteine dieses Abschnitts verschieben sich dabei nicht.
+
 > Das **Ende der Simulation** sollten Sie bewusst spät setzen, etwa auf Alter 95 oder 100. Ein zu frühes Ende macht das Ergebnis besser, als es ist: Das Geld muss nur bis dahin reichen.
 
 ## @s-pension Vorsorge

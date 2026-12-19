@@ -19,6 +19,8 @@ There are five methods. The view only shows the inputs that apply to the chosen 
 
 If you do not know where to start, read [Which source suits you?](#ret-which).
 
+**Preview by method:** The preview on the right always calculates a single run with fixed returns. Which values it uses depends on the method: with “Fixed returns” your inputs, with the historical methods and “Monte Carlo · historical” the averages of the time series, with “Monte Carlo · parametric” the expected return of the model. If you change the method, computed dates such as an **emergency sale** can therefore fall on a different month in the preview and on the timeline, even if the plan stays the same. This is not an error; the [milestones](#s-milestones) themselves stay where they are.
+
 Basics that apply to all sources are under [Return, inflation and real values](#ret-concepts). Common mistakes in reasoning are described under [Pitfalls](#ret-pitfalls).
 
 ## @ret-which Which source suits you?

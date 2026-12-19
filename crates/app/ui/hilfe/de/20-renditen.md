@@ -19,6 +19,8 @@ Es gibt fünf Methoden. Die Ansicht zeigt nur die Eingaben, die für die gewähl
 
 Wenn Sie nicht wissen, womit beginnen: lesen Sie [Welche Quelle passt?](#ret-which).
 
+**Vorschau je nach Methode:** Die Vorschau rechts rechnet immer einen einzigen Lauf mit festen Renditen. Welche Werte sie nimmt, hängt von der Methode ab: bei «Fixe Renditen» Ihre Eingaben, bei den historischen Methoden und bei «Monte Carlo · historisch» die Durchschnitte der Zeitreihe, bei «Monte Carlo · parametrisch» die erwartete Rendite des Modells. Wechseln Sie die Methode, können darum errechnete Zeitpunkte wie ein **Notverkauf** in der Vorschau und in der Zeitleiste auf einen anderen Monat fallen, auch wenn die Planung gleich bleibt. Das ist kein Fehler; die [Meilensteine](#s-milestones) selbst bleiben, wo sie sind.
+
 Grundlagen, die für alle Quellen gelten, stehen unter [Rendite, Inflation und reale Werte](#ret-concepts). Häufige Denkfehler sind unter [Fallstricke](#ret-pitfalls) beschrieben.
 
 ## @ret-which Welche Quelle passt?

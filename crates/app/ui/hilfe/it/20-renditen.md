@@ -19,6 +19,8 @@ Esistono cinque metodi. La vista mostra solo i dati che valgono per il metodo sc
 
 Se non sa da dove iniziare: legga [Quale fonte è adatta?](#ret-which).
 
+**Anteprima secondo il metodo:** l’anteprima a destra calcola sempre una sola simulazione con rendimenti fissi. I valori che usa dipendono dal metodo: con «Rendimenti fissi» i suoi dati, con i metodi storici e «Monte Carlo · storico» le medie della serie temporale, con «Monte Carlo · parametrico» il rendimento atteso del modello. Se cambia il metodo, date calcolate come una **vendita forzata** possono quindi cadere in un altro mese nell’anteprima e sulla linea del tempo, anche se la pianificazione resta la stessa. Non è un errore; le [tappe](#s-milestones) stesse restano dove sono.
+
 Le basi valide per tutte le fonti si trovano sotto [Rendimento, inflazione e valori reali](#ret-concepts). Gli errori di ragionamento frequenti sono descritti sotto [Insidie](#ret-pitfalls).
 
 ## @ret-which Quale fonte è adatta?

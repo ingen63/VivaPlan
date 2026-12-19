@@ -199,3 +199,35 @@ test("#282/AK1, #284/AK5: the AHV pension is described as the expected pension a
   if (!/erwartete Rente mit 65[^;]*heutigen Werten[^;]*Mischindex/.test(doc)) hits.push("docs/BESCHREIBUNG.md: AHV input not described as pension at 65 in today's values"); // check-english: allow (searched term)
   assert.deepEqual(hits, []);
 });
+
+const helpSection = (lang, file, id) => {
+  const text = fs.readFileSync(path.join(ROOT, `crates/app/ui/hilfe/${lang}/${file}`), "utf8");
+  const start = text.indexOf(`## @${id} `);
+  assert.ok(start >= 0, `${lang}/${file}: section @${id}`);
+  const end = text.indexOf("\n## @", start + 1);
+  return text.slice(start, end < 0 ? undefined : end);
+};
+
+test("#489/AK1: the help on milestones and on the calculation method explains that computed dates (emergency sale) move with the method, in four languages", () => {
+  const sale = /Notverkauf|emergency sale|vente forcée|vendita forzata/;
+  const month = /anderen Monat|different month|autre mois|altro mese/;
+  const method = /Rechenart|calculation method|mode de calcul|modo di calcolo|Methode|method|méthode|metodo/;
+  const hits = [];
+  for (const lang of ["de", "en", "fr", "it"]) {
+    for (const [file, id, link] of [["10-editor.md", "s-milestones", "#s-returns"], ["20-renditen.md", "s-returns", "#s-milestones"]]) {
+      const s = helpSection(lang, file, id);
+      if (!sale.test(s) || !month.test(s) || !method.test(s) || !s.includes(`(${link})`)) hits.push(`${lang}/${file} @${id}`);
+    }
+  }
+  assert.deepEqual(hits, []);
+});
+
+test("#489/AK2, #467/AK2: the help on the pension chart says pillar 3a is visible while there is a balance, also with direct amortization, in four languages", () => {
+  const expected = {
+    de: "Die 3a ist sichtbar, solange ein Guthaben besteht, auch bei direkter Amortisation.",
+    en: "Pillar 3a is visible as long as there is a balance, also with direct amortization.",
+    fr: "Le 3a est visible tant qu’il y a un avoir, même en cas d’amortissement direct.",
+    it: "Il 3a è visibile finché vi è un avere, anche con ammortamento diretto.",
+  };
+  for (const [lang, sentence] of Object.entries(expected)) assert.ok(helpSection(lang, "50-ergebnisse.md", "r-pk").includes(sentence), lang);
+});

@@ -145,7 +145,7 @@ The real estate of a run: **market value**, **mortgage** and **equity** (market 
 ## @r-pk Pension assets
 Keywords: pension fund, pillar 3a, balance
 
-The course of the **pension fund** and **pillar 3a** of a run. The pension fund grows through contributions and interest until the payout and then drops to the pension share. Pillar 3a is visible as long as there is a balance. The chart only appears if there are pension assets.
+The course of the **pension fund** and **pillar 3a** of a run. The pension fund grows through contributions and interest until the payout and then drops to the pension share. Pillar 3a is visible as long as there is a balance, also with direct amortization. The chart only appears if there are pension assets.
 
 ## @r-markets Stocks and bonds
 Keywords: index, return, course, market course, price index, inflation, logarithmic, percent
