@@ -29,11 +29,17 @@ pub(crate) fn write_setting(data_dir: &Path, key: &str, value: Value) -> Result<
     })
 }
 
+/// #482: one change of the settings at a time. Tauri runs `settings_set` commands at the same time (the user
+/// interface sends several at once, e.g. when saving the settings dialog); without the lock one write loses the
+/// settings of another, or reads the file just emptied by `fs::write` and keeps only its own key.
+static SETTINGS_LOCK: Mutex<()> = Mutex::new(());
+
 /// Reads the settings, changes them with `change` and writes the file; the other settings stay as they are.
 pub(crate) fn update_settings(
     data_dir: &Path,
     change: impl FnOnce(&mut serde_json::Map<String, Value>),
 ) -> Result<(), String> {
+    let _one_at_a_time = SETTINGS_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut all = read_settings(data_dir);
     change(&mut all);
     std::fs::create_dir_all(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
@@ -70,3 +76,6 @@ pub(crate) async fn settings_set<R: Runtime>(app: AppHandle<R>, key: String, val
     let data = app.path().app_data_dir().map_err(|e| e.to_string())?;
     write_setting(&data, &key, value)
 }
+
+#[cfg(test)]
+mod tests;

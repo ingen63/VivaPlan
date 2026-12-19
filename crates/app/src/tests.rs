@@ -2066,6 +2066,96 @@ fn quit_menu_item_asks_with_changes_instead_of_quitting() {
     app.state::<Quit>().dirty.store(false, Ordering::SeqCst);
 }
 
+/// #482: «Beenden → Verwerfen» over one of the two ways (`way`: close button of the window or «Beenden»/⌘Q),
+/// after the user interface has written several settings at once (settings dialog) and the plan was changed.
+fn quit_and_discard(app: &App<MockRuntime>, w: &WebviewWindow<MockRuntime>, way: &str) {
+    let asked = listen_to(app, "quit-requested");
+    std::thread::scope(|s| {
+        for (key, value) in [
+            ("theme", json!("dark")),
+            ("askSaveBeforeRun", json!(true)),
+            ("showTaxCols", json!(false)),
+        ] {
+            s.spawn(move || call(w, "settings_set", json!({"key": key, "value": value})).unwrap());
+        }
+    });
+    call(w, "set_dirty", json!({"dirty": true})).unwrap();
+    let quit = app.state::<Quit>();
+    quit.confirmed.store(false, Ordering::SeqCst);
+    if way == "window" {
+        // the close button runs `on_window_event`, which keeps the window open exactly when this asks
+        assert!(ask_before_exit(app.handle()), "{way}: ask instead of closing");
+    } else {
+        forward_menu_event(
+            app.handle(),
+            MenuEvent {
+                id: tauri::menu::MenuId::new(QUIT_ID),
+            },
+        );
+    }
+    wait_for(&asked);
+    assert_eq!(
+        asked.lock().unwrap().len(),
+        1,
+        "{way}: question with Save/Discard/Cancel"
+    );
+    // «Verwerfen»: the user interface calls `quit_app`, which permits quitting and then exits (the mock runtime
+    // cannot exit, so the permission is set as `quit_app` sets it)
+    quit.confirmed.store(true, Ordering::SeqCst);
+    assert!(
+        !ask_before_exit(app.handle()),
+        "{way}: quits without a further question"
+    );
+    quit.dirty.store(false, Ordering::SeqCst);
+    quit.confirmed.store(false, Ordering::SeqCst);
+}
+
+/// #482/AK2, AK3: «Beenden → Verwerfen» over the close button and over «Beenden»/⌘Q leaves the settings as they
+/// were (two recent plans stay two, disclaimer, search for updates, language unchanged); the next start loads the
+/// last saved file and is no first start.
+#[test]
+fn issue_482_ak2_ak3_quit_and_discard_keeps_the_settings() {
+    for way in ["window", "menu"] {
+        let (app, w, _g) = setup();
+        let data = app.path().app_data_dir().unwrap();
+        std::fs::create_dir_all(&data).unwrap();
+        let (_tmp, dir) = tmp("482");
+        let (a, b) = (dir.join("A.vplan"), dir.join("B.vplan"));
+        let saved = serde_json::to_string(&bundled_example(app.handle())).unwrap();
+        std::fs::write(&a, &saved).unwrap();
+        std::fs::write(&b, &saved).unwrap();
+        let before = json!({
+            "recentPlans": [a.to_string_lossy(), b.to_string_lossy()],
+            "disclaimerAccepted": 2,
+            "updateCheck": false,
+            "language": "de",
+        });
+        std::fs::write(data.join(SETTINGS_FILE), before.to_string()).unwrap();
+        quit_and_discard(&app, &w, way);
+        let after = read_settings(&data);
+        for (k, v) in before.as_object().unwrap() {
+            assert_eq!(after.get(k), Some(v), "{way}: {k} unchanged");
+        }
+        assert_eq!(
+            after["theme"],
+            json!("dark"),
+            "{way}: the settings written before quitting stay"
+        );
+        let next = startup_from(&data, None, example_stub);
+        assert!(!next.first, "{way}: no first start");
+        assert_eq!(
+            next.path.as_deref(),
+            Some(a.to_string_lossy().as_ref()),
+            "{way}: last saved file"
+        );
+        assert_eq!(
+            std::fs::read_to_string(&a).unwrap(),
+            saved,
+            "{way}: file without the discarded changes"
+        );
+    }
+}
+
 /// #170/AK9: «Ansicht → Sprache» lists «wie System» and every available language in its own language; the
 /// choice is checked, and only the choice.
 #[test]
