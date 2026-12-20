@@ -53,16 +53,17 @@ macOS, Fuzz), gezielte Tests je Issue, Durchsicht von Hilfe (de/en/fr/it), `docs
 selbst wurde nicht gestartet; was nur von Hand prüfbar ist, steht unten.
 
 Nachgeführt am 20.12.2026 (#455): Jedes Issue dieser Liste trägt einen «Vermerk 1.0» mit dem offenen Kriterium und dem
-Grund; #40 ist ins Archiv verschoben (alle Kriterien ok).
+Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung in der App (Version 1.0.0) sind auch
+#27, #29 und #30 im Archiv.
 
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 18 (davon 3 offen: #327, #328, #458) |
-| Kriterien in dieser Liste | 97 |
-| davon geprüft: teilweise | 21 |
+| Issues in dieser Liste | 15 (davon 3 offen: #327, #328, #458) |
+| Kriterien in dieser Liste | 84 |
+| davon geprüft: teilweise | 18 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
 | im Issue nicht abgehakt | 10 |
-| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 427 |
+| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 430 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
 #31, #32, #34, #37, #41, #46, #57, #59, #60, #61, #70, #71, #72, #74, #75, #77, #78, #79, #80, #85, #86, #88, #89, #94,
@@ -76,14 +77,13 @@ Am 20.12.2026 nach der Handprüfung von #467/AK9 ins Archiv verschoben: #11, #42
 
 ### Von Hand
 
-Entscheid vom 20.12.2026 (#455 AK3): Die Prüfungen in der App (#27 AK6, #29 AK2, #30 AK2) kommen vor 1.0; die KI in
+Entscheid vom 20.12.2026 (#455 AK3): Die Prüfungen in der App (#27 AK6, #29 AK2, #30 AK2) kommen vor 1.0 (am 20.12.2026
+von Hand geprüft, ok); die KI in
 anderen Programmen, #321 AK1–AK7 und der volle Mutationslauf (`mutation-full.yml`) sind auf nach 1.0 verschoben.
 
 - **KI in anderen Programmen:** #208 AK5 (Skill in Claude Code ohne KI-Server), #210 AK8 (LM Studio), #213 AK1
   (`.mcpb` in Claude Desktop installieren), #269 AK6 (neue Planung über die KI in Claude Desktop). #208, #210 und #213 sind
   im Issue abgehakt, aber ohne festgehaltenes Ergebnis (`docs/QA.md` verlangt es); #269 ist geschlossen mit offenem AK6.
-- **In der App:** #27 AK6 (Schliessen-Knopf des Fensters), #29 AK2 («Abbrechen» bei «Neu»), #30 AK2 (zweite Immobilie
-  mit Meilenstein «Kauf ab»).
 
 ### Lange Läufe oder Belege
 
@@ -126,46 +126,6 @@ Behoben in d66e06a, geprüft am 17.12.2026 (AK1–AK8 ok, AK9 von Hand, siehe Ab
 ## Issues
 
 Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen in [ABNAHME-ARCHIV.md](ABNAHME-ARCHIV.md); die Übersicht oben zählt beide Dateien. Nach einer Einzelprüfung, die ein Issue abschliesst, wandert sein Abschnitt dorthin.
-
-### #27 Beenden mit ungespeicherten Änderungen fragt nicht nach
-
-[Issue #27](https://github.com/ingen63/VivaPlan/issues/27) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-optimierung.spec.js:235](../e2e/ui-optimierung.spec.js#L235)
-
-Vermerk 1.0 (20.12.2026): AK6 offen, Handprüfung vor 1.0 (Schliessen-Knopf des Fensters, Entscheid #455 AK3).
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #27/AK1 | Schliessen-Knopf mit Änderungen: Dialog erscheint, «Abbrechen» lässt die App offen. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: without changes …»; app `quit_asks_with_changes_and_not_otherwise` | 17.12.2026 ok (Test; Schliessen-Knopf im Code `on_window_event`) |
-| #27/AK2 | ⌘Q mit Änderungen: dasselbe Verhalten. | ☑ | **gilt** | app `quit_menu_item_asks_with_changes_instead_of_quitting` | 17.12.2026 ok (Test) |
-| #27/AK3 | «Speichern» speichert (bei neuer Planung mit Ortsabfrage) und beendet; bricht die Ortsabfrage ab, bleibt die App offen. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: save quits only after saving successfully … (#27)» | 17.12.2026 ok (Test) |
-| #27/AK4 | «Verwerfen» beendet ohne Speichern. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: …» | 17.12.2026 ok (Test) |
-| #27/AK5 | Ohne Änderungen schliesst die App ohne Dialog. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: …»; app `quit_asks_with_changes_and_not_otherwise` | 17.12.2026 ok (Test) |
-| #27/AK6 | Test für beide Wege (Fenster schliessen, ⌘Q). | ☑ | **gilt** | app `quit_menu_item_asks…`, `quit_asks_with_changes…` | 17.12.2026 teilweise: ⌘Q getestet, Schliessen-Knopf nur über die gemeinsame Funktion `ask_before_exit`; echtes Fenster nur von Hand |
-
-### #29 «Neu» setzt die Planung nicht zurück
-
-[Issue #29](https://github.com/ingen63/VivaPlan/issues/29) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-start.spec.js:52](../e2e/ui-start.spec.js#L52), [ui-optimierung.spec.js:331](../e2e/ui-optimierung.spec.js#L331)
-
-Vermerk 1.0 (20.12.2026): AK2 offen, Handprüfung vor 1.0 («Abbrechen» bei «Neu», Entscheid #455 AK3).
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #29/AK1 | «Neu» setzt alle Felder auf Standardwerte oder leer. | ☑ | **gilt** | e2e ui-start.spec.js «#29: New loads an empty plan …» | 17.12.2026 ok (Test) |
-| #29/AK2 | Mit ungespeicherten Änderungen erscheint die Rückfrage; «Abbrechen» ändert nichts. | ☑ | **gilt** | e2e ui-planung.spec.js (Rückfrage nach «Neu») | 17.12.2026 teilweise: Rückfrage getestet; «Abbrechen» ändert nichts nur im Code (`confirmDiscard`) |
-| #29/AK3 | Der Dateiname im Kopf zeigt «Neue Planung», das Speichern fragt nach einem Pfad. | ☑ | **gilt** | e2e ui-start.spec.js «#29: …» | 17.12.2026 ok (Test, Code) |
-| #29/AK4 | Oberflächentest vorhanden. | ☑ | **gilt** | e2e ui-start.spec.js «#29: …» | 17.12.2026 ok (Test) |
-
-### #30 Meilenstein «Verkauf Haus» lässt sich nicht löschen
-
-[Issue #30](https://github.com/ingen63/VivaPlan/issues/30) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-start.spec.js:334](../e2e/ui-start.spec.js#L334), [ui-start.spec.js:347](../e2e/ui-start.spec.js#L347)
-
-Vermerk 1.0 (20.12.2026): AK2 offen, Handprüfung vor 1.0 (zweite Immobilie mit «Kauf ab», Entscheid #455 AK3).
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #30/AK1 | `Neu.rplan`: «Verkauf Haus» löschen fragt nach und nennt 2 Eingaben im Abschnitt Immobilien. | ☑ | **gilt**: Die Planung `Neu.rplan` mit «Verkauf Haus» gibt es nicht mehr (heute `new.vplan` ohne diesen Meilenstein); prüfen mit einer erfundenen Planung. | e2e ui-start.spec.js «#15/#30, #51/AK1: …» | 17.12.2026 ok (Test, sinngemäss mit der Beispielplanung statt `Neu.rplan`) |
-| #30/AK2 | Nach «Löschen und umstellen» tragen Verkauf und Kauf das feste Datum 06.2041. | ☑ | **gilt**: Wie AK1: braucht eine erfundene Planung mit dem Meilenstein. | e2e ui-start.spec.js «#15/#30, #51/AK1: …» | 17.12.2026 teilweise: Umstellung auf festes Datum beim Verkauf getestet; «Kauf ab» einer zweiten Immobilie nur im Code (`milestoneRefs`) |
-| #30/AK3 | Ein Meilenstein ohne Verwendung lässt sich ohne Rückfrage löschen. | ☑ | **gilt** | e2e ui-start.spec.js «#15: … unused ones deleted without dialog» | 17.12.2026 ok (Test) |
 
 ### #35 coverage.yml: Tauri-Abhängigkeiten fehlen auf dem Runner
 

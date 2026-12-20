@@ -335,6 +335,20 @@ Keine Kriterien im Issue; der Entscheid zum Verhalten steht im Issue-Text.
 
 Keine Kriterien im Issue; die Aufgaben stehen in den Kommentaren.
 
+### #27 Beenden mit ungespeicherten Änderungen fragt nicht nach
+
+[Issue #27](https://github.com/ingen63/VivaPlan/issues/27) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-optimierung.spec.js:235](../e2e/ui-optimierung.spec.js#L235)
+
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #27/AK1 | Schliessen-Knopf mit Änderungen: Dialog erscheint, «Abbrechen» lässt die App offen. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: without changes …»; app `quit_asks_with_changes_and_not_otherwise` | 17.12.2026 ok (Test; Schliessen-Knopf im Code `on_window_event`) |
+| #27/AK2 | ⌘Q mit Änderungen: dasselbe Verhalten. | ☑ | **gilt** | app `quit_menu_item_asks_with_changes_instead_of_quitting` | 17.12.2026 ok (Test) |
+| #27/AK3 | «Speichern» speichert (bei neuer Planung mit Ortsabfrage) und beendet; bricht die Ortsabfrage ab, bleibt die App offen. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: save quits only after saving successfully … (#27)» | 17.12.2026 ok (Test) |
+| #27/AK4 | «Verwerfen» beendet ohne Speichern. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: …» | 17.12.2026 ok (Test) |
+| #27/AK5 | Ohne Änderungen schliesst die App ohne Dialog. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: …»; app `quit_asks_with_changes_and_not_otherwise` | 17.12.2026 ok (Test) |
+| #27/AK6 | Test für beide Wege (Fenster schliessen, ⌘Q). | ☑ | **gilt** | app `quit_menu_item_asks…`, `quit_asks_with_changes…` | 20.12.2026 ok (Handprüfung in der App, Version 1.0.0) |
+
 ### #28 Immobilien: Verkauf auch bei «Kauf geplant» erfassen
 
 [Issue #28](https://github.com/ingen63/VivaPlan/issues/28) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-optimierung.spec.js:395](../e2e/ui-optimierung.spec.js#L395)
@@ -348,6 +362,29 @@ Keine Kriterien im Issue; die Aufgaben stehen in den Kommentaren.
 | #28/AK5 | Bei Kauf «nach Verkauf von …» keine Fehlermeldung zum Datum. | ☑ | **gilt** | engine `sale_must_come_after_the_purchase` | 17.12.2026 ok (Test) |
 | #28/AK6 | Testfall in der Engine für die Prüfung, Oberflächentest für das Feld. | ☑ | **gilt** | engine `sale_must_come_after_the_purchase`; e2e «#28: …» | 17.12.2026 ok (Test) |
 | #28/AK7 | Hilfe (`app/ui/hilfe/`) und Spezifikation sind nachgeführt. | ☑ | **gilt**: Pfad heute `crates/app/ui/hilfe/` (#48). | kein Test | 17.12.2026 ok (Durchsicht `hilfe/de/10-editor.md`, `docs/Pflichteingaben.md`) |
+
+### #29 «Neu» setzt die Planung nicht zurück
+
+[Issue #29](https://github.com/ingen63/VivaPlan/issues/29) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-start.spec.js:52](../e2e/ui-start.spec.js#L52), [ui-optimierung.spec.js:331](../e2e/ui-optimierung.spec.js#L331)
+
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #29/AK1 | «Neu» setzt alle Felder auf Standardwerte oder leer. | ☑ | **gilt** | e2e ui-start.spec.js «#29: New loads an empty plan …» | 17.12.2026 ok (Test) |
+| #29/AK2 | Mit ungespeicherten Änderungen erscheint die Rückfrage; «Abbrechen» ändert nichts. | ☑ | **gilt** | e2e ui-planung.spec.js (Rückfrage nach «Neu») | 20.12.2026 ok (Handprüfung in der App, Version 1.0.0) |
+| #29/AK3 | Der Dateiname im Kopf zeigt «Neue Planung», das Speichern fragt nach einem Pfad. | ☑ | **gilt** | e2e ui-start.spec.js «#29: …» | 17.12.2026 ok (Test, Code) |
+| #29/AK4 | Oberflächentest vorhanden. | ☑ | **gilt** | e2e ui-start.spec.js «#29: …» | 17.12.2026 ok (Test) |
+
+### #30 Meilenstein «Verkauf Haus» lässt sich nicht löschen
+
+[Issue #30](https://github.com/ingen63/VivaPlan/issues/30) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-start.spec.js:334](../e2e/ui-start.spec.js#L334), [ui-start.spec.js:347](../e2e/ui-start.spec.js#L347)
+
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #30/AK1 | `Neu.rplan`: «Verkauf Haus» löschen fragt nach und nennt 2 Eingaben im Abschnitt Immobilien. | ☑ | **gilt**: Die Planung `Neu.rplan` mit «Verkauf Haus» gibt es nicht mehr (heute `new.vplan` ohne diesen Meilenstein); prüfen mit einer erfundenen Planung. | e2e ui-start.spec.js «#15/#30, #51/AK1: …» | 17.12.2026 ok (Test, sinngemäss mit der Beispielplanung statt `Neu.rplan`) |
+| #30/AK2 | Nach «Löschen und umstellen» tragen Verkauf und Kauf das feste Datum 06.2041. | ☑ | **gilt**: Wie AK1: braucht eine erfundene Planung mit dem Meilenstein. | e2e ui-start.spec.js «#15/#30, #51/AK1: …» | 20.12.2026 ok (Handprüfung in der App, Version 1.0.0) |
+| #30/AK3 | Ein Meilenstein ohne Verwendung lässt sich ohne Rückfrage löschen. | ☑ | **gilt** | e2e ui-start.spec.js «#15: … unused ones deleted without dialog» | 17.12.2026 ok (Test) |
 
 ### #31 Pflicht: Grundstückgewinnsteuer bei Immobilien
 
