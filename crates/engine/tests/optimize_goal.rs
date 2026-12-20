@@ -164,3 +164,26 @@ fn goal_is_saved_in_the_plan_settings() {
     let back = serde_json::to_value(&p).unwrap();
     assert_eq!(back["optimization"]["goal"], "keepProperty");
 }
+
+// slow: two optimizations of the example plan (about 4 s, in the filter of the profile `mutants`, #463/AK2)
+/// #463/AK1, #20/AK4: On the example plan (with a property) the best strategy of goal 2 has at most the share of runs with
+/// an unplanned property sale of the best strategy of goal 1 (fixed seed, few paths).
+#[test]
+fn issue_463_ak1_goal_two_has_at_most_the_emergency_sales_of_goal_one() {
+    let base = example();
+    let req = |goal| Request {
+        paths: 40,
+        check_paths: 60,
+        ..request(goal)
+    };
+    let best = |goal| {
+        let r = run_request(&base, Path::new("."), None, &req(goal)).expect("Optimierung");
+        r.outcomes
+            .first()
+            .expect("at least one strategy")
+            .validated
+            .emergency_share
+    };
+    let (one, two) = (best(Goal::Consumption), best(Goal::KeepProperty));
+    assert!(two <= one + 1e-12, "goal 2: {two}, goal 1: {one}");
+}

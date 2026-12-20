@@ -89,7 +89,7 @@ Am 20.12.2026 nach der Handprüfung von #467/AK9 ins Archiv verschoben: #11, #42
 
 - #327 AK1/AK4/AK5, #328 AK2/AK3/AK5: warten auf #324/#325 (Entscheid 16.12.2026: «Später»).
 - #458 AK3: Changelog 1.0.0 mit #459.
-- #20 AK4: geprüft über die Kommandozeile, Regressionstest folgt mit #463.
+- #20 AK4: Regressionstest seit #463 (`issue_463_ak1_…`).
 
 ### Entscheide vom 16.12.2026 (#455 AK2, AK4), vermerkt
 
