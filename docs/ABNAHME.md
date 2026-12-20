@@ -58,12 +58,12 @@ Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung 
 
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 15 (davon 3 offen: #327, #328, #458) |
-| Kriterien in dieser Liste | 84 |
+| Issues in dieser Liste | 14 (davon 2 offen: #327, #328) |
+| Kriterien in dieser Liste | 80 |
 | davon geprüft: teilweise | 18 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
-| im Issue nicht abgehakt | 10 |
-| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 430 |
+| im Issue nicht abgehakt | 9 |
+| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 431 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
 #31, #32, #34, #37, #41, #46, #57, #59, #60, #61, #70, #71, #72, #74, #75, #77, #78, #79, #80, #85, #86, #88, #89, #94,
@@ -94,7 +94,6 @@ anderen Programmen, #321 AK1–AK7 und der volle Mutationslauf (`mutation-full.y
 ### Warten auf andere Issues
 
 - #327 AK1/AK4/AK5, #328 AK2/AK3/AK5: warten auf #324/#325 (Entscheid 16.12.2026: «Später»).
-- #458 AK3: Changelog 1.0.0 mit #459.
 - #20 AK4: Regressionstest seit #463 (`issue_463_ak1_…`).
 
 ### Entscheide vom 16.12.2026 (#455 AK2, AK4), vermerkt
@@ -332,17 +331,3 @@ Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.
 | #328/AK3 | Ereignisse der eigenen Regel (ungültiger Wert, alle Gewichte 0) erscheinen mit Monat in den Ereignissen. | ☐ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK3» | 17.12.2026 teilweise: ungültiger Wert ok (e2e); «alle Gewichte 0» wartet auf #324/#325 |
 | #328/AK4 | `plan_apply` einer Variante aus `cma` übernimmt alle Parameter; die App zeigt den geänderten Plan. | ☑ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_328_ak4_plan_apply_takes_over_every_parameter_of_a_cma_variant`, e2e «AK1» | 12.12.2026 ok (Test; App zeigt den Plan nach dem Öffnen der gespeicherten Datei) |
 | #328/AK5 | Hilfe zu «Eigene Regel», «Regionen» und «Optimieren mit KI»; BESCHREIBUNG, Spezifikation, `de.json`; e2e je AK1–AK3. | ☐ | **gilt** | e2e «AK1», «AK3»; `make ui-texts` | 17.12.2026 teilweise: Hilfe «Eigene Regel», «Optimieren mit KI» ok; Regionen warten auf #324/#325 |
-
-### #458 Signierung der Pakete für 1.0
-
-[Issue #458](https://github.com/ingen63/VivaPlan/issues/458) · offen · Entscheid: unsigniert (16.12.2026), Signierung später #464
-
-Vermerk 1.0 (20.12.2026): AK3 folgt mit dem Changelog von 1.0.0 (#459).
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #458/AK1 | Entscheid als Kommentar im Issue. | ☑ | **gilt** | Kommentar 16.12.2026 | 17.12.2026 ok (Durchsicht) |
-| #458/AK2 | Bei «unsigniert»: vier README nennen Warnung und Weg zum Öffnen je System. | ☑ | **gilt** | README «Installation» | 17.12.2026 ok (Durchsicht, seit 0.8.0) |
-| #458/AK3 | Bei «unsigniert»: Changelog 1.0.0 nennt es, vier Sprachen. | ☐ | **gilt** | – | 17.12.2026 offen: Eintrag 1.0.0 folgt mit #459 |
-| #458/AK4 | Bei «signieren»: eigenes Issue. | ☑ | **entfällt** | – | 17.12.2026 entfällt (unsigniert; später #464) |
-

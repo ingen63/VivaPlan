@@ -4597,6 +4597,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 |---|---|---|---|---|---|
 | #428/AK1 | `node --test e2e/unit/` grün; die Hilfe nennt die Grenzen von `cma` weiter, ohne dass der Test sie für eine Anzahl Kombinationen hält; Test nicht abgeschwächt. | ☑ | **gilt** (Zeile `search` in `60-referenz.md` de/en/fr/it: Grenzen und «je Kombination» in getrennten Sätzen; Test unverändert) | UI-Unit `#183/AK5` in [docs.test.js](../e2e/unit/docs.test.js), `make test-quiet` | 12.12.2026 ok (UI-Unit 53 grün, 1815 Rust-Tests grün) |
 
+### #458 Signierung der Pakete für 1.0
+
+[Issue #458](https://github.com/ingen63/VivaPlan/issues/458) · geschlossen · Entscheid: unsigniert (16.12.2026), Signierung später #464
+
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #458/AK1 | Entscheid als Kommentar im Issue. | ☑ | **gilt** | Kommentar 16.12.2026 | 17.12.2026 ok (Durchsicht) |
+| #458/AK2 | Bei «unsigniert»: vier README nennen Warnung und Weg zum Öffnen je System. | ☑ | **gilt** | README «Installation» | 17.12.2026 ok (Durchsicht, seit 0.8.0) |
+| #458/AK3 | Bei «unsigniert»: Changelog 1.0.0 nennt es, vier Sprachen. | ☑ | **gilt** | Changelog 1.0.0, Einleitung | 20.12.2026 ok (Durchsicht, vier Sprachen) |
+| #458/AK4 | Bei «signieren»: eigenes Issue. | ☑ | **entfällt** | – | 17.12.2026 entfällt (unsigniert; später #464) |
+
 ### #465 Abhängigkeiten mit bekannten Lücken aktualisieren (serde_json, url, calamine)
 
 [Issue #465](https://github.com/ingen63/VivaPlan/issues/465) · geschlossen · Umsetzung: 5676be5
