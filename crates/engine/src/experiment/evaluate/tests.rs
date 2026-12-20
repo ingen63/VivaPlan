@@ -171,3 +171,13 @@ fn issue_439_ak3_fields_without_bounds_as_before() {
     );
     assert_eq!(range_hints("unknown.path", 0.0, 1.0, 0.0), ["experiment_edge_low"]);
 }
+
+/// #490/AK1: `*` in the table of the units matches an index only, not any other word of the path.
+#[test]
+fn issue_490_ak1_star_matches_an_index_only() {
+    assert_eq!(
+        crate::describe::field_bounds("milestones.0.years"),
+        (Some(0.0), Some(120.0))
+    );
+    assert_eq!(crate::describe::field_bounds("milestones.x.years"), (None, None));
+}

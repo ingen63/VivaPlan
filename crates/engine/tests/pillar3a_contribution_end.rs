@@ -103,3 +103,42 @@ fn issue_478_ak2_the_check_names_the_cut() {
     v["pillar3a"][0]["contribution"] = json!(0);
     assert!(codes(&v).iter().all(|c| c != "pillar3a_contribution_ends"));
 }
+
+/// #490/AK1: the need of the 3-bucket strategy counts the planned contributions only up to the end of the earned
+/// income: all twelve in the year before, none in the year it ends on 1 January.
+#[test]
+fn issue_490_ak1_need_basis_counts_contributions_until_the_income_ends() {
+    let mut v = base();
+    income_until(&mut v, "2040-01");
+    // the buckets start with the withdrawal at the milestone «Bezug Pensionskasse»: at the start (age 58)
+    v["milestones"][1]["years"] = json!(58);
+    v["withdrawal"]["strategy"] = json!("three_buckets");
+    v["withdrawal"]["buckets"] = json!({ "cashYears": 1, "bondYears": 1, "refillThreshold": -1 });
+    let r = run(&v);
+    let basis = |y: i32| {
+        r.bucket_refills
+            .iter()
+            .find(|x| x.month == YearMonth::new(y, 1) && x.trigger == "Januar")
+            .unwrap_or_else(|| panic!("no refill in January {y}"))
+            .basis
+            .pillar3a
+    };
+    assert!((basis(2039) - 1200.0).abs() < 1e-6, "2039: {}", basis(2039));
+    assert!(basis(2040).abs() < 1e-6, "2040: {}", basis(2040));
+}
+
+/// #490/AK1: with «Erwerbseinkommen endet mit dem Bezug der Pensionskasse» the check cuts the contributions at the
+/// milestone, although the series of the income goes on.
+#[test]
+fn issue_490_ak1_the_check_cuts_at_the_retirement_milestone() {
+    let mut v = base();
+    v["flows"]["income"] = json!(3000);
+    v["flows"]["incomeEndsAtRetirement"] = json!(true);
+    v["milestones"][1]["years"] = json!(62);
+    let issues = validate(&plan(&v));
+    let it = issues
+        .iter()
+        .find(|i| i.message.code() == "pillar3a_contribution_ends")
+        .expect("note about the end of the contributions");
+    assert!(format!("{:?}", it.message).contains("2042-01"), "{:?}", it.message);
+}

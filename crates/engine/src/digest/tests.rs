@@ -139,3 +139,16 @@ fn issue_446_ak2_digest_names_emergency_sales_and_forced_repayments() {
         .get("emergencies")
         .is_none());
 }
+
+/// #490/AK1: A renewal with a lump sum of 0 is no forced repayment.
+#[test]
+fn issue_490_ak1_renewal_with_zero_lump_sum_is_no_emergency() {
+    use super::emergency::{emergencies, StoredPropertyEvent};
+    let renewal = |lump_sum| StoredPropertyEvent {
+        month: Some(crate::time::YearMonth::new(2040, 6)),
+        kind: "renewal".into(),
+        lump_sum,
+    };
+    assert!(emergencies(&[renewal(Some(0.0))]).is_empty());
+    assert_eq!(emergencies(&[renewal(Some(1.0))]).len(), 1);
+}

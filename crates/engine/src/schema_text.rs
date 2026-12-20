@@ -84,7 +84,7 @@ fn is_number_prefix(word: &str) -> bool {
         !w.is_empty()
             && w.split('/')
                 .all(|p| p.trim_start_matches('#').chars().all(|c| c.is_ascii_digit()))
-    }) && word.len() > 1
+    })
 }
 
 /// The words without the references to issues; brackets and punctuation around them stay readable.

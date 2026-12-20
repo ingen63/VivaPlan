@@ -469,10 +469,10 @@ fn compile_accounts(plan: &Plan, people: &[PersonCfg], ix: &Indexation, start: Y
                 plan.limits.pillar3a_max
             };
             match plan.pillar3a.iter().enumerate().find(|(_, a)| a.person == person.id) {
+                // #490: without an account there are no contributions, so no end of them either
                 None => CAccount {
                     who,
                     end,
-                    contribution_end,
                     max,
                     person: person.id.clone(),
                     ..Default::default()

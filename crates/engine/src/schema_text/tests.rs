@@ -172,3 +172,25 @@ fn issue_443_ak3_structure_unchanged() {
         tidy["definitions"]["Plan"].get("default")
     );
 }
+
+/// #490/AK1: Punctuation after a dropped reference, Rust paths with underscores or at the end of the text, and
+/// brackets inside code (mutants of the weekly run on 20.12.2026).
+#[test]
+fn issue_490_ak1_clean_edges() {
+    for (raw, want) in [
+        ("Value as in #218, see below.", "Value as in, see below."),
+        ("Shares #12; rest", "Shares; rest"),
+        ("Step crate::sim_run::step here.", "Step step here."),
+        ("see crate::tax::rate", "see rate"),
+    ] {
+        assert_eq!(clean(raw), want, "{raw}");
+    }
+    assert_eq!(
+        split_first_sentence("Use `f(x` now. Rest."),
+        ("Use `f(x` now.".into(), "Rest.".into())
+    );
+    assert_eq!(
+        split_first_sentence("(See `x)` here. More). Rest."),
+        ("(See `x)` here. More).".into(), "Rest.".into())
+    );
+}
