@@ -54,19 +54,18 @@ selbst wurde nicht gestartet; was nur von Hand prüfbar ist, steht unten.
 
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 29 (davon 5 offen: #327, #328, #458, #467, #482) |
-| Kriterien in dieser Liste | 174 |
-| davon geprüft: teilweise | 28 |
+| Issues in dieser Liste | 28 (davon 4 offen: #327, #328, #458, #467) |
+| Kriterien in dieser Liste | 170 |
+| davon geprüft: teilweise | 27 |
 | davon nicht geprüft (von Hand, lange Läufe) | 12 |
-| im Issue nicht abgehakt | 12 |
-| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 415 |
+| im Issue nicht abgehakt | 11 |
+| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 416 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
 #31, #32, #34, #37, #41, #46, #57, #59, #60, #61, #70, #71, #72, #74, #75, #77, #78, #79, #80, #85, #86, #88, #89, #94,
 #97, #116, #119, #132, #188, dazu #453, #456, #457, #465.
 
-Am 19.12.2026 nach der Einzelprüfung ins Archiv eingetragen (Gruppe aus der KI-Abnahme): #481, #483, #484, #485, #486, #487, #488,
-#489. Offen bleibt #482 (AK1 Handversuch in der App).
+Am 19./20.12.2026 nach der Einzelprüfung ins Archiv eingetragen (Gruppe aus der KI-Abnahme): #481 bis #489.
 
 ## Offene Punkte (Stand 17.12.2026)
 
@@ -485,14 +484,3 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #467/AK7 | SARON-Datum in `QUELLEN.md`, `#Nr/AKn` in `funktion.md`, Kommentar in `mutation-full.yml`. | ☑ | **gilt** | – | 17.12.2026 ok (Durchsicht) |
 | #467/AK8 | `BESCHREIBUNG.md` und Spezifikation nachgeführt oder geprüft; Golden-Dateien unverändert. | ☑ | **gilt** | `git diff` Golden leer | 17.12.2026 ok (geprüft, keine Änderung nötig) |
 | #467/AK9 | (Mensch) Zeilen zu #11, #42, #50, #52, #54, #69, #76, #90 erneut prüfen. | ☐ | **gilt** | – | offen: von Hand |
-
-### #482 Neustart nach «Beenden → Verwerfen» wie beim ersten Start
-
-[Issue #482](https://github.com/ingen63/VivaPlan/issues/482) · offen (AK1 von Hand) · Umsetzung: 66328be
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #482/AK1 | Nachstellversuch als Kommentar: je über Fenster schliessen und ⌘Q, Ergebnis ja/nein. | ☐ | **gilt** | Kommentar im Issue (Nachstellversuch mit Tests) | 19.12.2026 teilweise: nur mit Tests nachgestellt, Handversuch in der App fehlt |
-| #482/AK2 | Test: `einstellungen.json` vor und nach «Beenden → Verwerfen» gleich, für beide Wege. | ☑ | **gilt** | `issue_482_ak2_ak3_quit_and_discard_keeps_the_settings` | 19.12.2026 ok (Test grün) |
-| #482/AK3 | Nächster Start lädt die gespeicherte Datei ohne Nutzungshinweis und Update-Frage. | ☑ | **gilt** | `issue_482_ak2_ak3_quit_and_discard_keeps_the_settings` (über erhaltene Einstellungen) | 19.12.2026 ok (Test grün) |
-| #482/AK4 | Ursache in der App behoben, mit Regressionstest. | ☑ | **gilt** | `issue_482_ak4_writes_at_the_same_time_keep_all_settings` | 19.12.2026 ok (Test grün) |

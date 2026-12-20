@@ -5001,6 +5001,17 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #481/AK4 | Nach «Öffnen» Dateiname, nach «Neu» «Neue Planung»; passt bei 1000 × 680 in fr und it. | ☑ | **gilt** | `ui-beispielplanung.spec.js` AK4, AK4 fr/it | 19.12.2026 ok (Test grün) |
 | #481/AK5 | e2e-Test für AK1–AK4. | ☑ | **gilt** | `ui-beispielplanung.spec.js` | 19.12.2026 ok (Test grün) |
 
+### #482 Neustart nach «Beenden → Verwerfen» wie beim ersten Start
+
+[Issue #482](https://github.com/ingen63/VivaPlan/issues/482) · geschlossen · Umsetzung: 66328be
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #482/AK1 | Nachstellversuch als Kommentar: je über Fenster schliessen und ⌘Q, Ergebnis ja/nein. | ☑ | **gilt** | Kommentar im Issue (Tests und Handversuch) | 20.12.2026 ok (Handversuch in der App durch den Menschen) |
+| #482/AK2 | Test: `einstellungen.json` vor und nach «Beenden → Verwerfen» gleich, für beide Wege. | ☑ | **gilt** | `issue_482_ak2_ak3_quit_and_discard_keeps_the_settings` | 19.12.2026 ok (Test grün) |
+| #482/AK3 | Nächster Start lädt die gespeicherte Datei ohne Nutzungshinweis und Update-Frage. | ☑ | **gilt** | `issue_482_ak2_ak3_quit_and_discard_keeps_the_settings` (über erhaltene Einstellungen) | 19.12.2026 ok (Test grün) |
+| #482/AK4 | Ursache in der App behoben, mit Regressionstest. | ☑ | **gilt** | `issue_482_ak4_writes_at_the_same_time_keep_all_settings` | 19.12.2026 ok (Test grün) |
+
 ### #483 Schweizer Zahlenformat und Übersetzungsreste in Hilfe und Oberfläche
 
 [Issue #483](https://github.com/ingen63/VivaPlan/issues/483) · geschlossen · Umsetzung: 4076f5a
