@@ -2,6 +2,31 @@
 
 Traduzione italiana di `CHANGELOG.md` (tedesco, versione di riferimento) a partire dalla versione 1.0.0-beta.1.
 
+## Versione 1.0.0
+
+Prima versione stabile. Il pacchetto di installazione Windows `.msi` porta il numero di versione 1.0.0.9; i pacchetti di installazione esistono per macOS, Windows e Linux. I pacchetti non sono firmati (#458): al primo avvio macOS (Gatekeeper) e Windows (SmartScreen) mostrano un avviso; il README spiega in «Installazione» come aprirli comunque. L’aggiornamento automatico non è verificato su Linux (`.AppImage`); lì scaricare la nuova versione a mano (#460).
+
+### Può modificare i risultati
+
+- **Imposte negli anni parziali (#430):** Se la pianificazione inizia o finisce nel corso di un anno, il reddito viene proiettato su un anno intero per l’aliquota; l’imposta vale solo per i mesi della pianificazione.
+- **Pilastro 3a (#478):** I versamenti terminano con il reddito da lavoro e non continuano più fino alla fine del pilastro 3a; la verifica indica il mese.
+- **Rendita AVS (#431, #488):** Una rendita AVS superiore alla rendita massima e una rendita AVS di 0 vengono segnalate.
+- **Eventi (#444):** Senza avere di vecchiaia, l’evento del pensionamento non indica più importi della cassa pensioni; le cifre restano invariate.
+
+### Novità, modifiche, correzioni
+
+- **Server IA (#429, #445, #446, #449, #456):** Risposte più compatte e arrotondate, valori annui in colonne, ripartizione tra liquidità, obbligazioni e azioni, giudizio a parole, vendite d’emergenza e storico mobile; `describe` spiega le particolarità dei risultati. Un errore del programma termina solo la richiesta, non la sessione.
+- **Correzioni del server IA (#432–#440, #443):** Una nuova pianificazione chiede importi mensili, testi di modifica con etichette invece dei percorsi dei campi e senza segnaposto, vincoli e limiti dei campi in `evaluate`, inizio storico all’interno della serie, errori non ripetuti, accesso al resto delle risposte abbreviate, descrizioni in `describe experiment`, schema senza riferimenti interni.
+- **Riga di comando (#441, #442):** Nessun arresto con output interrotto; importi con separatore delle migliaia, ordinali e singolare corretti.
+- **Pacchetti e IA (#321, #427):** Il pacchetto con un clic `.mcpb` per Windows è collaudato, Linux seguirà (#462); la skill tramite il server IA attende Claude Desktop (#461).
+- **Interfaccia (#468–#477, #480–#488):** Conferma prima di «Riprendi nella pianificazione», motivo di un «Confronta» inattivo, messaggi di verifica al contatore della navigazione, pensionamento facile da trovare nell’editor, confronto delle strategie e lista dei risultati più chiari, formato svizzero dei numeri, finestre informative solo con «OK», nome corretto della pianificazione nell’intestazione, riavvio dopo «Scarta», tasso di successo, data d’acquisto, «non salvato» dopo una semplice simulazione, etichette e residui di traduzione.
+- **Aiuto e README (#453, #467, #489):** Nuovi teaser e sottotitoli dei video; aiuto sul pilastro 3a, sulle tappe secondo il metodo di calcolo e sulla riserva di liquidità aggiornato.
+
+### Test e sviluppo
+
+- Dipendenze con vulnerabilità note verificate e aggiornate (#457, #465); test indipendenti dalla lingua del sistema (#454); test rossi su main corretti (#448, #479).
+- Test per i mutanti non rilevati (#450, #451, #490), test di regressione degli obiettivi di ottimizzazione (#463), collaudo prima di 1.0 riordinato (#455).
+
 ## Versione 1.0.0-rc.3
 
 Terza versione candidata di 1.0. Il pacchetto di installazione Windows `.msi` porta il numero di versione 1.0.0.8; i pacchetti di installazione esistono per macOS, Windows e Linux.

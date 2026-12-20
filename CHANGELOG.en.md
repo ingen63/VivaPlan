@@ -2,6 +2,31 @@
 
 English translation of `CHANGELOG.md` (German, authoritative) from version 1.0.0-beta.1 on.
 
+## Version 1.0.0
+
+First stable version. The Windows installer `.msi` carries the version number 1.0.0.9; installers are built for macOS, Windows and Linux. The packages are not signed (#458): on first start macOS (Gatekeeper) and Windows (SmartScreen) warn; how to open them anyway is described in the README under “Installation”. The automatic update is not tested on Linux (`.AppImage`); download the new version by hand there (#460).
+
+### May change results
+
+- **Taxes in part years (#430):** If the plan starts or ends during a year, the income is extrapolated to a full year for the tax rate; the tax applies only to the months of the plan.
+- **Pillar 3a (#478):** Contributions end with the earned income and no longer continue until the end of the pillar 3a; the check names the month.
+- **AHV pension (#431, #488):** An AHV pension above the maximum pension and an AHV pension of 0 are reported.
+- **Events (#444):** Without retirement assets the retirement event no longer lists pension fund amounts; the figures stay the same.
+
+### New, changed, fixed
+
+- **AI server (#429, #445, #446, #449, #456):** More compact, rounded answers with annual values in column format, split into cash, bonds and stocks, a verdict in words, emergency sales and rolling history; `describe` explains the particularities of the results. A program error ends only the request, not the session.
+- **Fixes in the AI server (#432–#440, #443):** A new plan asks for monthly amounts, change texts with labels instead of field paths and without placeholders, constraints and field bounds in `evaluate`, historical start inside the series, errors not reported twice, a way to the rest of shortened answers, descriptions in `describe experiment`, schema without internal references.
+- **Command line (#441, #442):** No crash on interrupted output; amounts with thousands separators, correct ordinals and singular.
+- **Packages and AI (#321, #427):** The one-click package `.mcpb` for Windows is accepted, Linux follows later (#462); the skill over the AI server waits for Claude Desktop (#461).
+- **User interface (#468–#477, #480–#488):** Confirmation before “Apply to plan”, reason for an inactive “Compare”, check messages at the navigation counter, retirement easy to find in the editor, clearer strategy comparison and result list, Swiss number format, info dialogs with “OK” only, correct plan name in the header, restart after “Discard”, success rate, purchase date, “unsaved” after a mere simulation, labels and leftover translations.
+- **Help and README (#453, #467, #489):** New teasers and video subtitles; help on pillar 3a, on milestones per calculation method and on the cash reserve updated.
+
+### Tests and development
+
+- Dependencies with known vulnerabilities checked and updated (#457, #465); tests independent of the system language (#454); red tests on main fixed (#448, #479).
+- Tests for undetected mutants (#450, #451, #490), regression test of the optimization goals (#463), acceptance before 1.0 cleaned up (#455).
+
 ## Version 1.0.0-rc.3
 
 Third release candidate of 1.0. The Windows installer `.msi` carries the version number 1.0.0.8; installers are built for macOS, Windows and Linux.

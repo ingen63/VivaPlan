@@ -143,9 +143,9 @@ test("#93/AK1, #93/AK3: all places name the same program version, the changelog 
   const heads = [...read("CHANGELOG.md").matchAll(/^## (.+)$/gm)].map(m => m[1]).filter(h => h !== "Nächste Version");
   assert.ok(heads[0].startsWith(`Version ${v}`), `top section: ${heads[0]}`);
   assert.equal(heads.at(-1), "Version 0.8.0: erster öffentlicher Stand");
-  // Since 0.8.0 (restart of the numbering) only 0.8.x, 1.0.0-beta.N and 1.0.0-rc.N (#417/AK2); no entries of the
-  // earlier project (1.1.x).
-  assert.ok(heads.every(h => /^Version (0\.8\.\d+|1\.0\.0-(beta|rc)\.\d+)\b/.test(h)), "no entries for earlier versions (1.1.x)");
+  // Since 0.8.0 (restart of the numbering) only 0.8.x, 1.0.0-beta.N, 1.0.0-rc.N (#417/AK2) and 1.0.0 (#459); no entries
+  // of the earlier project (1.1.x).
+  assert.ok(heads.every(h => /^Version (0\.8\.\d+|1\.0\.0(-(beta|rc)\.\d+)?)\b/.test(h)), "no entries for earlier versions (1.1.x)");
   assert.equal(fs.existsSync(path.join(ROOT, "docs/release-notes-1.1.3.md")), false);
 });
 

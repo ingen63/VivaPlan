@@ -2,6 +2,31 @@
 
 Traduction française de `CHANGELOG.md` (allemand, version de référence) à partir de la version 1.0.0-beta.1.
 
+## Version 1.0.0
+
+Première version stable. Le paquet d’installation Windows `.msi` porte le numéro de version 1.0.0.9; des paquets d’installation existent pour macOS, Windows et Linux. Les paquets ne sont pas signés (#458): au premier démarrage, macOS (Gatekeeper) et Windows (SmartScreen) affichent un avertissement; le README explique sous «Installation» comment les ouvrir quand même. La mise à jour automatique n’est pas testée sous Linux (`.AppImage`); y télécharger la nouvelle version à la main (#460).
+
+### Peut modifier les résultats
+
+- **Impôts sur des années partielles (#430):** Si la planification commence ou se termine en cours d’année, le revenu est extrapolé à une année entière pour le taux d’imposition; l’impôt ne porte que sur les mois de la planification.
+- **Pilier 3a (#478):** Les versements s’arrêtent avec le revenu d’activité et ne continuent plus jusqu’à la fin du pilier 3a; la vérification indique le mois.
+- **Rente AVS (#431, #488):** Une rente AVS supérieure à la rente maximale et une rente AVS de 0 sont signalées.
+- **Événements (#444):** Sans avoir de vieillesse, l’événement de la retraite ne mentionne plus de montants de caisse de pension; les chiffres restent les mêmes.
+
+### Nouveautés, modifications, corrections
+
+- **Serveur IA (#429, #445, #446, #449, #456):** Réponses plus compactes et arrondies, valeurs annuelles en colonnes, répartition entre liquidités, obligations et actions, verdict en mots, ventes d’urgence et historique glissant; `describe` explique les particularités des résultats. Une erreur de programme ne termine que la requête, pas la session.
+- **Corrections du serveur IA (#432–#440, #443):** Une nouvelle planification demande des montants mensuels, textes de modification avec libellés au lieu de chemins de champ et sans espace réservé, contraintes et bornes des champs dans `evaluate`, départ historique à l’intérieur de la série, erreurs non répétées, accès au reste des réponses raccourcies, descriptions dans `describe experiment`, schéma sans références internes.
+- **Ligne de commande (#441, #442):** Plus de plantage en cas de sortie interrompue; montants avec séparateur de milliers, ordinaux et singulier corrects.
+- **Paquets et IA (#321, #427):** Le paquet en un clic `.mcpb` pour Windows est accepté, Linux suivra (#462); la compétence via le serveur IA attend Claude Desktop (#461).
+- **Interface (#468–#477, #480–#488):** Confirmation avant «Reprendre dans la planification», motif d’un «Comparer» inactif, messages de vérification au compteur de la navigation, retraite facile à trouver dans l’éditeur, comparaison des stratégies et liste des résultats plus claires, format suisse des nombres, dialogues d’information avec «OK» seulement, bon nom de planification dans l’en-tête, redémarrage après «Rejeter», taux de réussite, date d’achat, «non enregistré» après une simple simulation, libellés et restes de traduction.
+- **Aide et README (#453, #467, #489):** Nouveaux teasers et sous-titres des vidéos; aide sur le pilier 3a, les jalons selon la méthode de calcul et la réserve de liquidités mise à jour.
+
+### Tests et développement
+
+- Dépendances avec failles connues vérifiées et mises à jour (#457, #465); tests indépendants de la langue du système (#454); tests rouges sur main corrigés (#448, #479).
+- Tests pour les mutants non détectés (#450, #451, #490), test de régression des objectifs d’optimisation (#463), réception avant 1.0 mise au propre (#455).
+
 ## Version 1.0.0-rc.3
 
 Troisième version candidate de 1.0. Le paquet d’installation Windows `.msi` porte le numéro de version 1.0.0.8; des paquets d’installation existent pour macOS, Windows et Linux.

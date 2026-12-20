@@ -1,5 +1,30 @@
 # Changelog
 
+## Version 1.0.0
+
+Erste stabile Version. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.9; Installationspakete gibt es für macOS, Windows und Linux. Die Pakete sind nicht signiert (#458): Beim ersten Start warnen macOS (Gatekeeper) und Windows (SmartScreen); wie man sie trotzdem öffnet, steht im README unter «Installation». Das automatische Update ist unter Linux (`.AppImage`) nicht geprüft; dort die neue Version von Hand laden (#460).
+
+### Kann Ergebnisse ändern
+
+- **Steuern in Teiljahren (#430):** Beginnt oder endet die Planung im Lauf eines Jahres, wird das Einkommen für den Steuersatz auf ein ganzes Jahr hochgerechnet; die Steuer gilt nur für die Monate der Planung.
+- **Säule 3a (#478):** Die Einzahlungen enden mit dem Erwerbseinkommen und laufen nicht mehr bis zum Ende der 3a weiter; die Prüfung nennt den Monat.
+- **AHV-Rente (#431, #488):** Eine AHV-Rente über der Maximalrente und eine AHV-Rente von 0 werden gemeldet.
+- **Ereignisse (#444):** Ohne Altersguthaben nennt das Ereignis der Pensionierung keine Pensionskassen-Beträge mehr; die Zahlen bleiben gleich.
+
+### Neu, geändert, behoben
+
+- **KI-Server (#429, #445, #446, #449, #456):** Kompaktere, gerundete Antworten mit Jahreswerten im Spaltenformat, Aufteilung auf Cash, Obligationen und Aktien, Urteil in Worten, Notverkäufe und rollende Historie; `describe` erklärt die Besonderheiten der Ergebnisse. Ein Programmfehler beendet nur die Anfrage, nicht die Sitzung.
+- **Fehler im KI-Server behoben (#432–#440, #443):** Neue Planung fragt nach Monatsbeträgen, Änderungstexte mit Beschriftungen statt Feldpfaden und ohne Platzhalter, Nebenbedingungen und Grenzen der Felder in `evaluate`, historischer Start innerhalb der Reihe, Fehler nicht doppelt, Hinweis auf den Rest gekürzter Antworten, Beschreibungen in `describe experiment`, Schema ohne interne Verweise.
+- **Kommandozeile (#441, #442):** Kein Absturz bei abgebrochener Ausgabe; Beträge mit Tausendertrennung, richtige Ordnungszahlen und Einzahl.
+- **Pakete und KI (#321, #427):** Das Ein-Klick-Paket `.mcpb` für Windows ist abgenommen, Linux folgt später (#462); die Skill über den KI-Server wartet auf Claude Desktop (#461).
+- **Oberfläche (#468–#477, #480–#488):** Rückfrage vor «In Planung übernehmen», Grund bei inaktivem «Vergleichen», Prüfmeldungen am Zähler der Navigation, Pensionierung im Editor auffindbar, klarerer Strategievergleich und Ergebnisliste, Schweizer Zahlenformat, Info-Dialoge nur mit «OK», richtiger Planungsname im Kopf, Neustart nach «Verwerfen», Erfolgsquote, Kaufdatum, «ungespeichert» nach reiner Simulation, Beschriftungen und Übersetzungsreste.
+- **Hilfe und README (#453, #467, #489):** Neue Teaser und Untertitel der Videos; Hilfe zur Säule 3a, zu den Meilensteinen je Rechenart und zur Cash-Reserve nachgeführt.
+
+### Tests und Entwicklung
+
+- Abhängigkeiten mit bekannten Lücken geprüft und aktualisiert (#457, #465); Tests unabhängig von der Systemsprache (#454); rote Tests auf main behoben (#448, #479).
+- Tests für nicht erkannte Mutanten (#450, #451, #490), Regressionstest der Optimierungsziele (#463), Abnahme vor 1.0 bereinigt (#455).
+
 ## Version 1.0.0-rc.3
 
 Dritter Release-Kandidat von 1.0. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.8; Installationspakete gibt es für macOS, Windows und Linux.
