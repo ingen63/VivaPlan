@@ -406,6 +406,17 @@ Sammelbefund ohne Kriterien; die Punkte sind in #37 aufgenommen (dort AK3).
 | #37/AK4 | Hilfe (`app/ui/hilfe/`) und Spezifikation sind nachgeführt, wo sich Texte oder Spalten ändern. | ☑ | **gilt**: Pfad heute `crates/app/ui/hilfe/` (#48). | kein Test | 17.12.2026 ok (Durchsicht `hilfe/de/50-ergebnisse.md`, `10-editor.md`) |
 | #37/AK5 | Ein Oberflächentest je Änderung der Tabelle, der Meilensteine und der Warnung. | ☑ | **gilt** | e2e 4 Tests «#37: …» | 17.12.2026 ok (Test) |
 
+### #40 Nicht erkannte Mutanten im Rechenkern einzeln beurteilen
+
+[Issue #40](https://github.com/ingen63/VivaPlan/issues/40) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/src/api.rs:605](../crates/engine/src/api.rs#L605), [engine/src/batch.rs:398](../crates/engine/src/batch.rs#L398) (+16)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #40/AK1 | Ein voller Lauf `make mutants` auf `pensionsplaner-engine` ist ausgewertet; jeder missed Mutant ist getestet oder begründet ausgeschlossen. | ☑ | **gilt**: Das Paket heisst seit #44 `vivaplan-engine`. | kein Test | 17.12.2026 ok (Durchsicht `docs/TESTS.md`: Lauf vom 12.11.2026, 11 Mutanten beurteilt; nicht wiederholt) |
+| #40/AK2 | Jeder Ausschluss trägt eine Begründung im Code oder in `.cargo/mutants.toml`. | ☑ | **gilt** | kein Test (Datei geprüft: `.cargo/mutants.toml`) | 15.11.2026 ok (Ausschlüsse mit Begründung) |
+| #40/AK3 | Die Liste der offenen missed Mutanten ist dokumentiert (Ort in `TESTS.md` genannt). | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (offene Mutanten stehen dort) |
+| #40/AK4 | `TESTS.md` beschreibt die Regel «einzeln beurteilen, kein Score-Ziel» und die Durchsicht pro Version. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (Regel «einzeln beurteilen, kein Score-Ziel») |
+
 ### #41 Übersichtsseite Testqualität (Stufe 1: Hygiene und Angemessenheit)
 
 [Issue #41](https://github.com/ingen63/VivaPlan/issues/41) · geschlossen · Umsetzung: nicht vermerkt

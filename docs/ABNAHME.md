@@ -1,6 +1,6 @@
 # Abnahmeliste
 
-Stand 14.11.2026 (#97), nachgeführt am 15.11.2026 mit der Sammelprüfung aller Funktions-Issues und am 17.12.2026 mit der Abnahme vor 1.0 (#455; siehe Spalte «Geprüft»). Die Liste nennt die Abnahmekriterien aller umgesetzten Issues und schätzt ein, ob sie zum
+Stand 14.11.2026 (#97), nachgeführt am 15.11.2026 mit der Sammelprüfung aller Funktions-Issues am 17.12.2026 mit der Abnahme vor 1.0 (#455; siehe Spalte «Geprüft») und am 20.12.2026 mit den Vermerken für 1.0 (#455 AK1). Die Liste nennt die Abnahmekriterien aller umgesetzten Issues und schätzt ein, ob sie zum
 heutigen Funktionsstand noch passen. Sie ist die Grundlage für Einzelprüfungen: Claude prüft auf Anweisung ein Issue oder
 ein Kriterium und trägt das Ergebnis in der Spalte «Geprüft» ein.
 
@@ -52,14 +52,17 @@ UI-Unit (54 grün), e2e lokal (547 grün), Nachtlauf «Test quality» 5001154952
 macOS, Fuzz), gezielte Tests je Issue, Durchsicht von Hilfe (de/en/fr/it), `docs/BESCHREIBUNG.md` und Code. Die Desktop-App
 selbst wurde nicht gestartet; was nur von Hand prüfbar ist, steht unten.
 
+Nachgeführt am 20.12.2026 (#455): Jedes Issue dieser Liste trägt einen «Vermerk 1.0» mit dem offenen Kriterium und dem
+Grund; #40 ist ins Archiv verschoben (alle Kriterien ok).
+
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 19 (davon 3 offen: #327, #328, #458) |
-| Kriterien in dieser Liste | 101 |
+| Issues in dieser Liste | 18 (davon 3 offen: #327, #328, #458) |
+| Kriterien in dieser Liste | 97 |
 | davon geprüft: teilweise | 21 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
 | im Issue nicht abgehakt | 10 |
-| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 426 |
+| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 427 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
 #31, #32, #34, #37, #41, #46, #57, #59, #60, #61, #70, #71, #72, #74, #75, #77, #78, #79, #80, #85, #86, #88, #89, #94,
@@ -69,9 +72,12 @@ Am 19./20.12.2026 nach der Einzelprüfung ins Archiv eingetragen (Gruppe aus der
 
 Am 20.12.2026 nach der Handprüfung von #467/AK9 ins Archiv verschoben: #11, #42, #50, #52, #54, #69, #76, #90, #467.
 
-## Offene Punkte (Stand 17.12.2026)
+## Offene Punkte (Stand 20.12.2026)
 
 ### Von Hand
+
+Entscheid vom 20.12.2026 (#455 AK3): Die Prüfungen in der App (#27 AK6, #29 AK2, #30 AK2) kommen vor 1.0; die KI in
+anderen Programmen, #321 AK1–AK7 und der volle Mutationslauf (`mutation-full.yml`) sind auf nach 1.0 verschoben.
 
 - **KI in anderen Programmen:** #208 AK5 (Skill in Claude Code ohne KI-Server), #210 AK8 (LM Studio), #213 AK1
   (`.mcpb` in Claude Desktop installieren), #269 AK6 (neue Planung über die KI in Claude Desktop). #208, #210 und #213 sind
@@ -125,6 +131,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #27](https://github.com/ingen63/VivaPlan/issues/27) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-optimierung.spec.js:235](../e2e/ui-optimierung.spec.js#L235)
 
+Vermerk 1.0 (20.12.2026): AK6 offen, Handprüfung vor 1.0 (Schliessen-Knopf des Fensters, Entscheid #455 AK3).
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #27/AK1 | Schliessen-Knopf mit Änderungen: Dialog erscheint, «Abbrechen» lässt die App offen. | ☑ | **gilt** | e2e ui-optimierung.spec.js «quit: without changes …»; app `quit_asks_with_changes_and_not_otherwise` | 17.12.2026 ok (Test; Schliessen-Knopf im Code `on_window_event`) |
@@ -138,6 +146,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #29](https://github.com/ingen63/VivaPlan/issues/29) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-start.spec.js:52](../e2e/ui-start.spec.js#L52), [ui-optimierung.spec.js:331](../e2e/ui-optimierung.spec.js#L331)
 
+Vermerk 1.0 (20.12.2026): AK2 offen, Handprüfung vor 1.0 («Abbrechen» bei «Neu», Entscheid #455 AK3).
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #29/AK1 | «Neu» setzt alle Felder auf Standardwerte oder leer. | ☑ | **gilt** | e2e ui-start.spec.js «#29: New loads an empty plan …» | 17.12.2026 ok (Test) |
@@ -149,6 +159,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #30](https://github.com/ingen63/VivaPlan/issues/30) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-start.spec.js:334](../e2e/ui-start.spec.js#L334), [ui-start.spec.js:347](../e2e/ui-start.spec.js#L347)
 
+Vermerk 1.0 (20.12.2026): AK2 offen, Handprüfung vor 1.0 (zweite Immobilie mit «Kauf ab», Entscheid #455 AK3).
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #30/AK1 | `Neu.rplan`: «Verkauf Haus» löschen fragt nach und nennt 2 Eingaben im Abschnitt Immobilien. | ☑ | **gilt**: Die Planung `Neu.rplan` mit «Verkauf Haus» gibt es nicht mehr (heute `new.vplan` ohne diesen Meilenstein); prüfen mit einer erfundenen Planung. | e2e ui-start.spec.js «#15/#30, #51/AK1: …» | 17.12.2026 ok (Test, sinngemäss mit der Beispielplanung statt `Neu.rplan`) |
@@ -158,6 +170,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 ### #35 coverage.yml: Tauri-Abhängigkeiten fehlen auf dem Runner
 
 [Issue #35](https://github.com/ingen63/VivaPlan/issues/35) · geschlossen · Umsetzung: nicht vermerkt
+
+Vermerk 1.0 (20.12.2026): AK3 bleibt offen, nach 1.0: Ein Fehlschlag der Abdeckungsschwelle wurde nie erprobt; die Schwelle ist im Code gesetzt, kein Einfluss auf die App.
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -170,6 +184,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #36](https://github.com/ingen63/VivaPlan/issues/36) · geschlossen · Umsetzung: nicht vermerkt
 
+Vermerk 1.0 (20.12.2026): AK4 bleibt offen, nach 1.0 (wie #35 AK3).
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #36/AK1 | `test-quality.yml` prüft 80 % je Paket statt 92 % über alles. | ☑ | **gilt** | kein Test | 17.12.2026 ok (Code, CI-Lauf 50011549520) |
@@ -180,6 +196,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 ### #38 Test-Agent: Mutationstest statt nur Abdeckung als Ziel
 
 [Issue #38](https://github.com/ingen63/VivaPlan/issues/38) · geschlossen · Umsetzung: nicht vermerkt
+
+Vermerk 1.0 (20.12.2026): AK2–AK4 bleiben offen, nach 1.0: Belege (Beispiellauf, Laufzeit des Hooks) fehlen im Issue; Werkzeug der Entwicklung, kein Einfluss auf die App.
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -193,6 +211,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #39](https://github.com/ingen63/VivaPlan/issues/39) · geschlossen · Umsetzung: nicht vermerkt
 
+Vermerk 1.0 (20.12.2026): AK1 und AK4 bleiben teilweise, nach 1.0: gelten sinngemäss für den Push-Lauf und `make coverage-diff` (Entscheid 16.12.2026).
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #39/AK1 | Ein Pull Request mit neuem, ungetestetem Code zeigt in der Lauf-Zusammenfassung einen Diff-Abdeckungswert unter 100 % und die nicht abgedeckten Zeilen. | ☑ | **gilt**: Pull Requests werden nicht mehr verwendet (`CLAUDE.md`); sinngemäss für den Push und lokal mit `make coverage-diff` prüfen. | kein Test | 17.12.2026 teilweise: sinngemäss für den Push; `coverage_diff.py` lokal mit Beispiel ok, Schritt im Push-Lauf vorhanden |
@@ -201,20 +221,11 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 | #39/AK4 | Der lokale Befehl liefert dasselbe Ergebnis. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 17.12.2026 teilweise: `make coverage-diff` und Workflow nutzen dasselbe Skript; Ergebnisse nicht verglichen |
 | #39/AK5 | `TESTS.md` und `CLAUDE.md` nennen die Diff-Abdeckung und dass die 80 % eine Untergrenze sind. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (TESTS.md und CLAUDE.md nennen es) |
 
-### #40 Nicht erkannte Mutanten im Rechenkern einzeln beurteilen
-
-[Issue #40](https://github.com/ingen63/VivaPlan/issues/40) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/src/api.rs:605](../crates/engine/src/api.rs#L605), [engine/src/batch.rs:398](../crates/engine/src/batch.rs#L398) (+16)
-
-| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
-|---|---|---|---|---|---|
-| #40/AK1 | Ein voller Lauf `make mutants` auf `pensionsplaner-engine` ist ausgewertet; jeder missed Mutant ist getestet oder begründet ausgeschlossen. | ☑ | **gilt**: Das Paket heisst seit #44 `vivaplan-engine`. | kein Test | 17.12.2026 ok (Durchsicht `docs/TESTS.md`: Lauf vom 12.11.2026, 11 Mutanten beurteilt; nicht wiederholt) |
-| #40/AK2 | Jeder Ausschluss trägt eine Begründung im Code oder in `.cargo/mutants.toml`. | ☑ | **gilt** | kein Test (Datei geprüft: `.cargo/mutants.toml`) | 15.11.2026 ok (Ausschlüsse mit Begründung) |
-| #40/AK3 | Die Liste der offenen missed Mutanten ist dokumentiert (Ort in `TESTS.md` genannt). | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (offene Mutanten stehen dort) |
-| #40/AK4 | `TESTS.md` beschreibt die Regel «einzeln beurteilen, kein Score-Ziel» und die Durchsicht pro Version. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok (Regel «einzeln beurteilen, kein Score-Ziel») |
-
 ### #43 Mutationstests beschleunigen (Timeout, schwere Tests, Shards)
 
 [Issue #43](https://github.com/ingen63/VivaPlan/issues/43) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/tests/all.rs:1](../crates/engine/tests/all.rs#L1), [engine/tests/all.rs:54](../crates/engine/tests/all.rs#L54)
+
+Vermerk 1.0 (20.12.2026): AK3–AK6 bleiben offen, nach 1.0: Messungen fehlen im Issue, `mutation-full.yml` auf nach 1.0 verschoben (Entscheid #455 AK3).
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -229,6 +240,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 ### #44 App umbenennen: RetirementPlanner → VivaPlan (im bestehenden Repository, GitHub-Repository am Schluss umbenennen)
 
 [Issue #44](https://github.com/ingen63/VivaPlan/issues/44) · geschlossen · Umsetzung: `0b67d93` (altes Repository) · Tests zum Issue ohne Kriterium: [engine/tests/legacy_format.rs:1](../crates/engine/tests/legacy_format.rs#L1), [engine/tests/legacy_format.rs:102](../crates/engine/tests/legacy_format.rs#L102) (+2)
+
+Vermerk 1.0 (20.12.2026): AK1 und AK6 bleiben teilweise, nach 1.0: AK6 braucht den vollen Mutationslauf (verschoben, #455 AK3); alte Namen nur an markierten Stellen.
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -245,6 +258,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #48](https://github.com/ingen63/VivaPlan/issues/48) · geschlossen · Umsetzung: `faba2aa` (altes Repository)
 
+Vermerk 1.0 (20.12.2026): AK2–AK4 bleiben teilweise, nach 1.0: AK3 braucht den vollen Mutationslauf (verschoben, #455 AK3); Abdeckung und Builds sind grün.
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #48/AK1 | `make test` läuft grün, die Golden-Dateien sind unverändert | ☑ | **gilt** | kein Test | 15.11.2026 ok (make test grün; Golden-Dateien seit #82 mit Summen ergänzt (begründet im Issue)) |
@@ -260,6 +275,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #92](https://github.com/ingen63/VivaPlan/issues/92) · geschlossen · Umsetzung: `5158ee8` (altes Repository) · Tests zum Issue ohne Kriterium: [engine/tests/legacy_import.rs:48](../crates/engine/tests/legacy_import.rs#L48), [engine/tests/legacy_import.rs:84](../crates/engine/tests/legacy_import.rs#L84)
 
+Vermerk 1.0 (20.12.2026): AK4 ist laut Kommentar im Issue überholt; im Issue nicht abgehakt, bleibt so.
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #92/AK1 | Der Test liest alle Dateien mit der Endung `.json` im Ordner `local/eigene/` statt einer festen Liste von Dateinamen. | ☑ | **gilt** | [engine/tests/legacy_import.rs:61](../crates/engine/tests/legacy_import.rs#L61) | 15.11.2026 ok (Test grün) |
@@ -270,6 +287,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 ### #208 Agent Skill «VivaPlan» mitliefern
 
 [Issue #208](https://github.com/ingen63/VivaPlan/issues/208) · geschlossen · Umsetzung: e6e2757
+
+Vermerk 1.0 (20.12.2026): AK5 nach 1.0 verschoben (KI in anderen Programmen, Entscheid #455 AK3).
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -282,6 +301,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 ### #210 MCP-Server vivaplan mcp: Grundgerüst, nur lesend
 
 [Issue #210](https://github.com/ingen63/VivaPlan/issues/210) · geschlossen · Umsetzung: 0fcba57 · Kriterien AK2, AK3, AK5, AK6 zu Arbeitsbeginn umformuliert (Kommentar im Issue)
+
+Vermerk 1.0 (20.12.2026): AK8 nach 1.0 verschoben (LM Studio, Entscheid #455 AK3).
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -298,6 +319,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #213](https://github.com/ingen63/VivaPlan/issues/213) · geschlossen · Umsetzung: 0abd169, 4f12fa6, ae6de51 · Entscheide und Unsicherheiten des Manifests im Kommentar des Issues
 
+Vermerk 1.0 (20.12.2026): AK1 nach 1.0 verschoben (Installation in Claude Desktop von Hand, Entscheid #455 AK3).
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #213/AK1 | Jede Version enthält für macOS ein `.mcpb`-Paket. Es lässt sich in Claude Desktop per Doppelklick installieren und startet `vivaplan mcp`. | ☑ | **gilt** | [test_mcpb.py](../tools/test_mcpb.py) `issue_213_ak1_…` (4 Tests); Schritt «Ein-Klick-Paket für Claude Desktop» in `pakete.yml`; Prüfliste [QA.md](QA.md) «Prüfung von Hand: Mit KI verbinden» | 17.12.2026 teilweise: Paketbau, Manifest, Start belegt (27./28.11.); Installation in Claude Desktop von Hand nicht festgehalten |
@@ -310,6 +333,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 ### #269 MCP-Server: neue Planung leer beginnen und fehlende Angaben erfragen
 
 [Issue #269](https://github.com/ingen63/VivaPlan/issues/269) · geschlossen · Umsetzung: 33864ab
+
+Vermerk 1.0 (20.12.2026): AK6 nach 1.0 verschoben (Claude Desktop von Hand, Entscheid #455 AK3).
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
@@ -324,6 +349,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #327](https://github.com/ingen63/VivaPlan/issues/327) · offen · Umsetzung: 039cb82 · Annahmen und Ergebnis als [Kommentar in #327](https://github.com/ingen63/VivaPlan/issues/327#issuecomment-7656564856) · Haltepunkte: #324, #325
 
+Vermerk 1.0 (20.12.2026): AK1 (Regionen), AK4, AK5 warten auf #324/#325 (Epic #491, nach 1.0).
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #327/AK1 | `describe`-Abschnitte `rules`, `assets`, `recipes` (eigene Regel, Regionen als Simplex, `cma` mit `holdout`); jedes Rezept besteht `evaluate`. | ☐ | **gilt** | [describe.rs](../crates/engine/tests/describe.rs) `issue_327_ak1_…` (5) | 17.12.2026 teilweise: `rules` und drei Rezepte ok (Test); `assets` und Rezept «Regionen» warten auf #324/#325 |
@@ -336,6 +363,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 
 [Issue #328](https://github.com/ingen63/VivaPlan/issues/328) · offen · Umsetzung: 4a47167 · Annahmen als [Kommentar in #328](https://github.com/ingen63/VivaPlan/issues/328#issuecomment-7656991009), Ergebnis als [Kommentar](https://github.com/ingen63/VivaPlan/issues/328#issuecomment-7657298807) · Haltepunkte: #324, #325
 
+Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.0).
+
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #328/AK1 | Strategie «Eigene Regel»: Editor zeigt den Baum als Formel und die Parameter als Tabelle, nur lesend. | ☑ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK1», [labels.rs](../crates/engine/tests/labels.rs) `issue_328_ak4_parameters_of_the_own_rule_have_a_label` | 12.12.2026 ok (e2e, Test); Variablen mit Namen der Hilfe (`planned`) |
@@ -347,6 +376,8 @@ Abgeschlossene Issues (geschlossen, alle Kriterien `ok` oder überholt) stehen i
 ### #458 Signierung der Pakete für 1.0
 
 [Issue #458](https://github.com/ingen63/VivaPlan/issues/458) · offen · Entscheid: unsigniert (16.12.2026), Signierung später #464
+
+Vermerk 1.0 (20.12.2026): AK3 folgt mit dem Changelog von 1.0.0 (#459).
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
