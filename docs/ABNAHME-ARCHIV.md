@@ -126,6 +126,19 @@ Keine Kriterien im Issue; der Entscheid zum Verhalten steht im Issue-Text.
 | #10/AK5 | Zeitleiste und Grafikmarken sind unverändert. | ☑ | **gilt** | kein Test | 15.11.2026 ok (Sichtprüfung vom Anwender) |
 | #10/AK6 | Der UI-Test, der 3-Topf-Ereignisse in der Liste erwartet, ist angepasst. | ☑ | **gilt** | [ui-ergebnisse.spec.js:362](../e2e/ui-ergebnisse.spec.js#L362) | 15.11.2026 ok (Test erwartet keine 3-Topf-Ereignisse mehr) |
 
+### #11 Gespeicherte Ergebnisse: Strategie-Tooltip mit Parametern
+
+[Issue #11](https://github.com/ingen63/VivaPlan/issues/11) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [ui-gespeichert.spec.js:295](../e2e/ui-gespeichert.spec.js#L295)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #11/AK1 | Mouseover über «3-Topf» zeigt Jahre Topf 1 und 2 und die Renditeschwelle mit den Werten des Ergebnisses (nicht der aktuellen Planung). | ☑ | **gilt** | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 15.11.2026 ok (Tooltip zeigt Werte des Ergebnisses, nicht der aktuellen Planung) |
+| #11/AK2 | Jede der sechs Strategien zeigt genau ihre Parameter. | ☑ | **gilt**: Heute sieben Strategien (#6: «3-Topf + Guardrails»). | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 20.12.2026 ok (Handprüfung nach #467) |
+| #11/AK3 | Die Werte stimmen mit dem Reiter «Parameter» (#5) überein. | ☑ | **gilt** | [ui-einstieg.spec.js:241](../e2e/ui-einstieg.spec.js#L241) | 15.11.2026 ok (Test) |
+| #11/AK4 | Der Tooltip ist per Tastaturfokus erreichbar. | ☑ | **gilt** | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 15.11.2026 ok (Tastaturfokus zeigt den Tooltip) |
+| #11/AK5 | Ein altes Ergebnis ohne Kurzform zeigt «Parameter nicht verfügbar», ohne Fehler. | ☑ | **gilt** | [ui-gespeichert.spec.js:32](../e2e/ui-gespeichert.spec.js#L32) | 15.11.2026 ok («Parameter nicht verfügbar») |
+| #11/AK6 | Die Liste lädt nicht langsamer (Ergebnisdaten werden dafür nicht geladen). | ☑ | **gilt** | kein Test | 15.11.2026 ok (Prüfung in der App vom Anwender) |
+
 ### #12 Gespeicherte Ergebnisse: Spalte «Zeitreihe» statt «Art»
 
 [Issue #12](https://github.com/ingen63/VivaPlan/issues/12) · geschlossen · Umsetzung: nicht vermerkt
@@ -407,6 +420,18 @@ Sammelbefund ohne Kriterien; die Punkte sind in #37 aufgenommen (dort AK3).
 | #41/AK6 | Ein Lauf von `test-quality.yml` enthält die Seite als Artefakt und die Kurzfassung in der Zusammenfassung. | ☑ | **gilt** | kein Test | 15.11.2026 ok (Lauf 43753527025: Artefakt test-quality-reports mit report-html/index.html, Kurzfassung in der Zusammenfassung) |
 | #41/AK7 | `TESTS.md` beschreibt die Seite, den Befehl und die Statusregeln. | ☑ | **gilt** | kein Test (Datei geprüft: `docs/TESTS.md`) | 15.11.2026 ok |
 
+### #42 Übersichtsseite Testqualität (Stufe 2: Anforderungsbezug und Ergebnis)
+
+[Issue #42](https://github.com/ingen63/VivaPlan/issues/42) · geschlossen · Umsetzung: nicht vermerkt
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #42/AK1 | Ein Issue mit drei Kriterien, davon zwei mit gekennzeichnetem Test, erscheint mit 2 von 3 belegt. | ☑ | **gilt** | [tools/report/test_report.py:47](../tools/report/test_report.py#L47) | 15.11.2026 ok (2 von 3 belegt) |
+| #42/AK2 | Ein Bug-Issue mit Label `found: usage` erscheint unter «Ergebnis» mit Ursache und Regressionstest. | ☑ | **gilt** | [test_report.py:134](../tools/report/test_report.py#L134) | 15.11.2026 ok (Test) |
+| #42/AK3 | Der Vergleich zur vorherigen Version zeigt Veränderungen je Kennzahl. | ☑ | **gilt** | [test_report.py:145](../tools/report/test_report.py#L145) | 15.11.2026 ok (Test) |
+| #42/AK4 | Ohne `gh`-Anmeldung erscheinen die beiden Schichten als «keine Daten», die übrige Seite bleibt vollständig. | ☑ | **gilt** | [test_report.py:161](../tools/report/test_report.py#L161) | 15.11.2026 ok (Test) |
+| #42/AK5 | Labels und Kennzeichnung sind in `CLAUDE.md`, `TESTS.md` und den Issue-Vorlagen beschrieben. | ☑ | **gilt** | kein Test (Datei geprüft: `CLAUDE.md`) | 20.12.2026 ok (Handprüfung nach #467) |
+
 ### #45 Verwaltung, nicht öffentlich
 
 [Issue #45](https://github.com/ingen63/VivaPlan/issues/45) · geschlossen, nicht geplant · Umsetzung: nicht vermerkt
@@ -435,6 +460,19 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #47/AK4 | Bei einer Person und bei zwei Personen mit gleichem Pensionierungsdatum ändert sich nichts (Regressionstest, Golden-Dateien unverändert). | ☑ | **gilt** | [engine/tests/buckets_guardrails.rs:452](../crates/engine/tests/buckets_guardrails.rs#L452) | 15.11.2026 ok (Test grün) |
 | #47/AK5 | Die Hilfe (Absatz «Wann gilt die Strategie?» und die Stellen der drei Strategien) und `BESCHREIBUNG.md` nennen den neuen Start. | ☑ | **gilt** | kein Test (Datei geprüft: `crates/app/ui/hilfe/30-entnahme.md`) | 15.11.2026 ok («Wann gilt die Strategie?») |
 
+### #50 Indirekte Amortisation nur bis zum AHV-Alter, danach direkt; 3a-Auszahlung beim AHV-Alter
+
+[Issue #50](https://github.com/ingen63/VivaPlan/issues/50) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/src/validate/tests.rs:376](../crates/engine/src/validate/tests.rs#L376), [engine/src/validate/tests.rs:405](../crates/engine/src/validate/tests.rs#L405) (+4)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #50/AK1 | Bis zum Monat vor dem AHV-Bezug fliesst die Amortisation einer Tranche mit indirekter Amortisation (`amortMode: indirect`) in das 3a-Konto, wie bisher. | ☑ | **gilt** | [engine/tests/pillar3a.rs:215](../crates/engine/tests/pillar3a.rs#L215) | 15.11.2026 ok (Test grün) |
+| #50/AK2 | Ab dem Monat des AHV-Bezugs wird dieselbe Amortisation als direkte Amortisation behandelt: Sie verringert die Hypothek und wird nicht mehr in die Säule 3a eingezahlt. Der Betrag je Quartal bleibt gleich. | ☑ | **gilt** | [engine/tests/pillar3a.rs:215](../crates/engine/tests/pillar3a.rs#L215) | 15.11.2026 ok (Test grün) |
+| #50/AK3 | Beispiel mit erfundenen Zahlen: Hypothek 400'000, Tranche mit 750 pro Quartal indirekt, AHV-Bezug im Monat M. Vor M steigt der 3a-Saldo um 750 pro Quartal und die Hypothek bleibt 400'000. Ab M sinkt die Hypothek um 750 pro Quartal, und der 3a-Saldo bleibt unverändert (die Auszahlung des Rests in M ist Sache von #52). | ☑ | **gilt** | [engine/tests/pillar3a.rs:215](../crates/engine/tests/pillar3a.rs#L215) | 15.11.2026 ok (Test grün) |
+| #50/AK4 | Eine Tranche oder Periode, die erst ab dem AHV-Alter beginnt (auch eine Erneuerung), kann nicht indirekt amortisieren; sie wird direkt behandelt. Die Eingabemaske schaltet die Auswahl auf «direkt» und nennt den Grund. | ☑ | **gilt** | [engine/tests/pillar3a.rs:243](../crates/engine/tests/pillar3a.rs#L243), [ui-planung.spec.js:52](../e2e/ui-planung.spec.js#L52) | 15.11.2026 ok (Test grün) |
+| #50/AK5 | Gibt es keine Person mit AHV-Bezug in der Planung, bleibt das Verhalten unverändert. Das ist in der Hilfe benannt. | ☑ | **gilt** | kein Test | 17.12.2026 überholt durch #51: AHV-Bezug ist immer ein Meilenstein |
+| #50/AK6 | Regressionstest für den Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfetexte (`app/ui/hilfe/`), `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt**: Pfad heute `crates/app/ui/hilfe/` (#48). | kein Test | 17.12.2026 überholt durch #341: indirekte Amortisation bis Ende der Säule 3a (Hilfe 10-editor, BESCHREIBUNG richtig); `50-ergebnisse.md:167` noch alt (Fehler) |
+
 ### #51 Meilensteine AHV-Bezug und Bezug Pensionskasse: immer vorhanden, nicht löschbar, Grenzen und Standard 65
 
 [Issue #51](https://github.com/ingen63/VivaPlan/issues/51) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/src/optimize.rs:1180](../crates/engine/src/optimize.rs#L1180), [engine/src/resolve.rs:185](../crates/engine/src/resolve.rs#L185) (+7)
@@ -452,6 +490,27 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #51/AK9 | Beispiel mit erfundenen Zahlen: Einkommen 12'500 ab 2035-02 ohne spätere Zeile mit 0, Bezug Pensionskasse 2040-06: Es erscheint die Warnung mit 12'500. Mit einer Zeile «ab Bezug Pensionskasse: 0» erscheint keine Warnung. Mit einer Zeile «ab 2040-06: 3'000» lautet die Warnung 3'000. | ☑ | **gilt** | [engine/tests/milestones_limits.rs:123](../crates/engine/tests/milestones_limits.rs#L123) | 15.11.2026 ok (Test grün) |
 | #51/AK10 | Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt; Regressionstest im Rechenkern. | ☑ | **gilt** | kein Test | 15.11.2026 ok (Hilfe, Beschreibung und Spezifikation stimmen überein) |
 
+### #52 Säule 3a als eigenes Konto mit Auszahlungsplan, Rest spätestens im AHV-Alter
+
+[Issue #52](https://github.com/ingen63/VivaPlan/issues/52) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/src/validate/tests.rs:376](../crates/engine/src/validate/tests.rs#L376), [engine/src/validate/tests.rs:444](../crates/engine/src/validate/tests.rs#L444) (+12)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #52/AK1 | Die Oberfläche hat einen eigenen Abschnitt «Säule 3a» (nicht unter Immobilien, nicht unter Pensionskasse) mit Guthaben bei Simulationsstart und Verzinsung. | ☑ | **gilt** | [ui-planung.spec.js:13](../e2e/ui-planung.spec.js#L13) | 15.11.2026 ok (Test grün) |
+| #52/AK2 | Der Auszahlungsplan ist eine Liste aus Monat/Jahr und Betrag. Zeilen lassen sich hinzufügen und löschen. | ☑ | **gilt** | [ui-planung.spec.js:13](../e2e/ui-planung.spec.js#L13) | 15.11.2026 ok (Test grün) |
+| #52/AK3 | Beispiel mit erfundenen Zahlen: Guthaben 120'000, Plan 2041: 50'000 und 2042: 50'000, AHV-Bezug im Jahr 2045. Wird der AHV-Bezug auf 2046 verschoben, bleibt der Plan gültig (frühester Zeitpunkt 2041) und der Rest wird erst 2046 ausbezahlt. Ergebnis: Auszahlungen von 50'000 in 2041 und 2042 und Auszahlung des Rests (20'000 plus Zins) im Monat des AHV-Bezugs. Danach ist das Guthaben 0. | ☑ | **gilt** | [engine/tests/pillar3a.rs:62](../crates/engine/tests/pillar3a.rs#L62) | 15.11.2026 ok (Test grün) |
+| #52/AK4 | Ein Plan-Eintrag früher als 5 Jahre vor dem Meilenstein «AHV-Bezug» wird mit klarer Meldung abgelehnt (Validierung im Rechenkern und in der Oberfläche). Genau 5 Jahre vorher ist gültig. | ☑ | **gilt** | [engine/src/validate/tests.rs:417](../crates/engine/src/validate/tests.rs#L417) | 15.11.2026 ok (Test grün) |
+| #52/AK5 | Ist ein Betrag grösser als das Guthaben zum Zeitpunkt, wird nur das Guthaben ausbezahlt (Hinweis in den Ereignissen). | ☑ | **gilt** | [engine/src/validate/tests.rs:417](../crates/engine/src/validate/tests.rs#L417), [engine/tests/pillar3a.rs:102](../crates/engine/tests/pillar3a.rs#L102) | 15.11.2026 ok (Test grün) |
+| #52/AK6 | Jede Auszahlung ist ein Kapitalbezug mit Kapitalbezugssteuer; Bezüge im selben Jahr werden mit PK-Kapitalbezügen für die Progression zusammengerechnet (wie bisher). | ☑ | **gilt** | [engine/tests/pillar3a.rs:128](../crates/engine/tests/pillar3a.rs#L128) | 15.11.2026 ok (Test grün) |
+| #52/AK7 | Das 3a-Konto hat das Feld «Einzahlung pro Jahr» (Standard 0). Gültig sind Werte von 0 bis zum Maximalbetrag (7'258), beide Grenzen eingeschlossen. Ein negativer Wert oder ein Wert über dem Maximalbetrag wird mit klarer Meldung abgelehnt (Oberfläche und Validierung im Rechenkern). | ☑ | **gilt**: Der Maximalbetrag ist seit #25 einstellbar (Standard 7'258). | [validate/pillar3a.rs:169](../crates/engine/src/validate/pillar3a.rs#L169) | 15.11.2026 ok (Test) |
+| #52/AK8 | Die Einzahlung erhöht das 3a-Guthaben und zählt zu den Ausgaben: Sie erscheint in «Ausgaben total» der Jahreswerte, erhöht die Entnahme bzw. verringert den Überschuss und wirkt in den Ausgaben der Strategien (3-Topf, Guardrails, Netto-Bedarf). Die Einzahlung verteilt sich auf zwölf gleiche Monatsbeträge. Beispiel mit erfundenen Zahlen: Einzahlung 6'000 pro Jahr, Guthaben 10'000, Zins 0: nach einem Jahr 16'000, die Ausgaben des Jahres sind um 6'000 höher (500 pro Monat im Monatsdurchschnitt). | ☑ | **gilt** | [engine/tests/pillar3a.rs:146](../crates/engine/tests/pillar3a.rs#L146), [ui-planung.spec.js:37](../e2e/ui-planung.spec.js#L37) | 15.11.2026 ok (Test grün) |
+| #52/AK9 | Einzahlungen enden spätestens im Monat vor dem Meilenstein «AHV-Bezug». Danach zahlt keine Einzahlung mehr ein (Hinweis in der Eingabe). | ☑ | **gilt** | [engine/tests/pillar3a.rs:173](../crates/engine/tests/pillar3a.rs#L173) | 15.11.2026 ok (Test grün) |
+| #52/AK10 | Die Einzahlungen und die indirekte Amortisation (#50) zusammen dürfen im Jahr den Maximalbetrag nicht überschreiten. Die Prüfung meldet eine Überschreitung mit klarer Warnung (keine Sperre). | ☑ | **gilt** | [validate/pillar3a.rs:169](../crates/engine/src/validate/pillar3a.rs#L169) | 15.11.2026 ok (Test) |
+| #52/AK11 | Der Maximalbetrag ist an einer Stelle gebündelt, damit #25 ihn später aus den Einstellungen liest. | ☑ | **überholt**: durch #25: Der Maximalbetrag kommt aus den Einstellungen. | kein Test | 17.12.2026 überholt durch #25: Höchstbetrag aus den Einstellungen |
+| #52/AK12 | Die Pensionskasse enthält kein 3a-Guthaben mehr. In den Auswertungen bleibt «Säule 3a» getrennt von «Pensionskasse» (heute schon im Diagramm Vorsorge). | ☑ | **gilt** | [pillar3a.rs:350](../crates/engine/tests/pillar3a.rs#L350) | 15.11.2026 ok (Test) |
+| #52/AK13 | Alte Planungsdateien (`realestate.properties[].mortgage.pillar3a` mit Guthaben, Zins, `payout`) werden beim Laden in das neue 3a-Konto übernommen: Guthaben und Zins bleiben erhalten, die frühere Auszahlung wird ein einzelner Plan-Eintrag über das ganze Guthaben, auf den frühesten erlaubten Zeitpunkt begrenzt, mit Hinweis beim Laden. Mehrere Immobilien mit je einer 3a werden zu einem Konto zusammengefasst (Hinweis). | ☑ | **gilt** | [engine/src/upgrade.rs:533](../crates/engine/src/upgrade.rs#L533), [engine/src/upgrade.rs:592](../crates/engine/src/upgrade.rs#L592) (+2) | 15.11.2026 ok (Test grün) |
+| #52/AK14 | Regressionstest im Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 20.12.2026 ok (Handprüfung nach #467) |
+
 ### #53 Lebenshaltungskosten inklusive Wohnkosten, Simulation mit den echten Wohnkosten
 
 [Issue #53](https://github.com/ingen63/VivaPlan/issues/53) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/src/scenarios.rs:257](../crates/engine/src/scenarios.rs#L257), [engine/tests/cash_housing.rs:1](../crates/engine/tests/cash_housing.rs#L1) (+5)
@@ -466,6 +525,22 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #53/AK6 | Die Einzahlung in die Säule 3a (#52) ist nicht in der Eingabe enthalten und kommt wie bisher separat zu den Ausgaben. | ☑ | **gilt** | [engine/tests/cash_housing.rs:108](../crates/engine/tests/cash_housing.rs#L108) | 15.11.2026 ok (Test grün) |
 | #53/AK7 | Ältere Planungen (Lebenshaltung bisher ohne Wohnkosten) werden beim Öffnen umgerechnet (Wohnanteil zu jeder Zeile addiert), mit Hinweis, damit sich das Ergebnis nicht ändert. | ☑ | **gilt** | [engine/tests/cash_housing.rs:118](../crates/engine/tests/cash_housing.rs#L118), [ui-planung.spec.js:121](../e2e/ui-planung.spec.js#L121) | 15.11.2026 ok (Test grün) |
 | #53/AK8 | Jahreswerte («Ausgaben total», «Abweichung vom Plan»), Netto-Bedarf der 3-Topf-Strategie, Ausgabenregeln (Guardrails & Co.), Grenzen der Lebenshaltung und Ausgaben-Faktor der Variation verwenden die neue Aufteilung. Regressionstest im Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | [engine/tests/cash_housing.rs:158](../crates/engine/tests/cash_housing.rs#L158) | 15.11.2026 ok (Test grün) |
+
+### #54 Cash getrennt vom Portfolio, Strategien erst ab Pensionierung, «Liquidität» heisst «Cash»
+
+[Issue #54](https://github.com/ingen63/VivaPlan/issues/54) · geschlossen · Umsetzung: nicht vermerkt · Tests zum Issue ohne Kriterium: [engine/tests/cash_housing.rs:1](../crates/engine/tests/cash_housing.rs#L1), [engine/tests/cash_housing.rs:192](../crates/engine/tests/cash_housing.rs#L192) (+4)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #54/AK1 | Die Aktienquote gilt nur für Aktien und Obligationen; Cash ist nicht Teil davon. Beschriftung und Hilfe sagen das. | ☑ | **gilt** | [ui-planung.spec.js:111](../e2e/ui-planung.spec.js#L111) | 15.11.2026 ok (Test grün) |
+| #54/AK2 | Beispiel mit erfundenen Zahlen: Aktien 80'000, Obligationen 20'000, Cash 50'000, Aktienquote 80 %, keine Renditen, Einnahmen gleich Ausgaben: Bis zur Pensionierung bleiben Cash 50'000, Aktien 80'000, Obligationen 20'000 (kein Umschichten von Cash ins Portfolio). | ☑ | **gilt** | [engine/tests/cash_housing.rs:168](../crates/engine/tests/cash_housing.rs#L168) | 15.11.2026 ok (Test grün) |
+| #54/AK3 | Beispiel Überschuss: wie oben, aber 2'000 Einkommen mehr als Ausgaben pro Monat. Cash bleibt 50'000, die 2'000 gehen ins Portfolio (1'600 Aktien, 400 Obligationen). | ☑ | **gilt** | [engine/tests/cash_housing.rs:180](../crates/engine/tests/cash_housing.rs#L180) | 15.11.2026 ok (Test grün) |
+| #54/AK4 | Vor der Pensionierung gilt keine Entnahmestrategie, auch nicht «Standard»; die Liquiditäts- bzw. Cash-Reserve in Monaten wirkt erst ab der Pensionierung. | ☑ | **gilt** | [engine/tests/cash_housing.rs:214](../crates/engine/tests/cash_housing.rs#L214), [ui-planung.spec.js:111](../e2e/ui-planung.spec.js#L111) | 15.11.2026 ok (Test grün) |
+| #54/AK5 | Ab der Pensionierung: «Standard» mit der konfigurierten Cash-Reserve (Monate), alle anderen Strategien wie bisher (3 Monate bzw. 3-Topf mit ihren Töpfen). | ☑ | **gilt** | [engine/tests/cash_housing.rs:214](../crates/engine/tests/cash_housing.rs#L214) | 15.11.2026 ok (Test grün) |
+| #54/AK6 | «Liquidität…» heisst überall «Cash…» (Oberfläche, Hilfe, Jahreswerte, Grafiken, Berichte, Prüfmeldungen, Dokumentation). Die Feldnamen in der Planungsdatei bleiben (`wealth.cash`, `reserveMonths`), damit bestehende Dateien gültig bleiben. | ☑ | **gilt** | [docs.test.js:18](../e2e/unit/docs.test.js#L18) | 15.11.2026 ok (Test: «Liquidität» nur noch als Suchbegriff in den Stichwortzeilen der Hilfe) |
+| #54/AK7 | Beispiel Nachfüllen und Teuerung: Cash 50'000, Teuerung 2 % pro Jahr, Ausgaben 1'000 über den Einnahmen pro Monat: Cash wird jeden Monat aus dem Portfolio auf den mit der Teuerung fortgeschriebenen Betrag gebracht (nach einem Jahr rund 51'000). | ☑ | **gilt** | [tests/cash_housing.rs:194](../crates/engine/tests/cash_housing.rs#L194) | 15.11.2026 ok (Nachfüllen und Teuerung) |
+| #54/AK8 | Ältere Planungen rechnen nach dem neuen Verhalten; beim Öffnen weist ein Hinweis darauf hin, dass Cash vor der Pensionierung neu fest gehalten wird. | ☑ | **gilt** | [engine/tests/cash_housing.rs:143](../crates/engine/tests/cash_housing.rs#L143), [ui-planung.spec.js:121](../e2e/ui-planung.spec.js#L121) | 15.11.2026 ok (Test grün) |
+| #54/AK9 | Regressionstest im Rechenkern; Golden-Dateien ändern nur mit Begründung im Issue. Hilfe, `BESCHREIBUNG.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 20.12.2026 ok (Handprüfung nach #467) |
 
 ### #55 Säule 3a: Auszahlungsplan mit Datum oder Alter, Guthaben anzeigen, Restbetrag vorabfüllen
 
@@ -658,6 +733,21 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #68/AK4 | Die Reihen sind als Datei mit derselben Lizenz gekennzeichnet; in `QUELLEN.md` steht, dass die App kostenlos bleiben muss (nicht kommerziell). | ☑ | **gilt**: Wie AK3. | [engine/tests/jst.rs:200](../crates/engine/tests/jst.rs#L200) | 15.11.2026 ok (Test grün) |
 | #68/AK5 | Ein Golden-Test hält die Werte fest. | ☑ | **gilt** | [engine/tests/jst.rs:37](../crates/engine/tests/jst.rs#L37) | 15.11.2026 ok (Test grün) |
 
+### #69 Anlagestrategie statt Renditewahl, Gewichtung von CH, EU und USA, Reiter «Renditen & Daten» entfällt
+
+[Issue #69](https://github.com/ingen63/VivaPlan/issues/69) · geschlossen · Umsetzung: `c2b4e38`, `93adc88` (altes Repository) · Tests zum Issue ohne Kriterium: [cli/tests/cli.rs:111](../crates/cli/tests/cli.rs#L111), [engine/tests/strategy.rs:1](../crates/engine/tests/strategy.rs#L1) (+2)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #69/AK1 | Der Reiter «Renditen & Daten» ist weg; die Strategie wird bei den Anlagen gewählt (Aktien und Obligationen getrennt). | ☑ | **gilt** | [ui-start.spec.js:127](../e2e/ui-start.spec.js#L127) | 15.11.2026 ok (Test grün) |
+| #69/AK2 | «Welt individuell»: Die Gewichte ergeben immer 100 %; ungültige Eingaben werden angezeigt. Beispiel: EU 40 % auf 20 % halbiert jeden EU-Länderanteil. | ☑ | **gilt** | [engine/tests/strategy.rs:60](../crates/engine/tests/strategy.rs#L60), [engine/tests/strategy.rs:82](../crates/engine/tests/strategy.rs#L82) (+1) | 15.11.2026 ok (Test grün) |
+| #69/AK3 | 100 % USA in «Welt individuell» ergibt dieselbe Reihe wie die USA-Reihe der Welt (JST) (Test). | ☑ | **gilt** | [engine/tests/strategy.rs:46](../crates/engine/tests/strategy.rs#L46) | 15.11.2026 ok (Test grün) |
+| #69/AK4 | Feste Renditen funktionieren wie bisher; der Import eigener CSV-Dateien ist entfernt, die Hilfe nennt das. | ☑ | **gilt**: Der Import eigener Zeitreihen ist entfernt; das betrifft auch #91. | [engine/tests/strategy.rs:242](../crates/engine/tests/strategy.rs#L242), [engine/tests/strategy.rs:407](../crates/engine/tests/strategy.rs#L407) (+1) | 15.11.2026 ok (Test grün) |
+| #69/AK5 | Alte Planungen werden beim Öffnen auf die neue Strategie abgebildet; die Abbildung ist beschrieben und getestet. | ☑ | **gilt** | [engine/tests/strategy.rs:179](../crates/engine/tests/strategy.rs#L179), [engine/tests/strategy.rs:228](../crates/engine/tests/strategy.rs#L228) (+2) | 15.11.2026 ok (Test grün) |
+| #69/AK6 | Vor der Umsetzung ist die Frage «CH Pictet bleibt oder nicht» geklärt. | ☑ | **überholt**: durch #90: «Schweiz (Pictet)» ist entfernt. | kein Test | 17.12.2026 überholt durch #90 |
+| #69/AK7 | Hilfe, `BESCHREIBUNG.md`, `README.md` und Spezifikation sind nachgeführt. | ☑ | **gilt** | kein Test | 20.12.2026 ok (Handprüfung nach #467) |
+| #69/AK8 (Kommentar) | Die Kurzinfo zur Strategie nennt den gemeinsamen Zeitraum, auf den sich die mittleren Renditen beziehen. Wird ein Index gekürzt, weil der andere kürzer ist, erscheint ein Hinweis mit dem Index, seinem eigenen Zeitraum und dem gekürzten Zeitraum, und dass die Simulation (Monte Carlo und historische Verläufe) nur diesen Zeitraum nutzt. Ohne Kürzung kein Hinweis. Test in Rechenkern und Oberfläche. | ☑ | **gilt**: Nachtrag im Kommentar vom 14.11.2026. Das Beispiel dort nutzt Pictet (seit #90 entfernt); mit einer anderen Kombination prüfen. | engine tests/strategy.rs; e2e «#69 …» | 17.12.2026 ok (Test, Durchsicht Hilfe de/en/fr/it «Gemeinsamer Zeitraum») |
+
 ### #70 Willkommensdialog beim ersten Start
 
 [Issue #70](https://github.com/ingen63/VivaPlan/issues/70) · geschlossen · Umsetzung: `7ba159d` (altes Repository) · Tests zum Issue ohne Kriterium: [ui-planung.spec.js:306](../e2e/ui-planung.spec.js#L306), [ui-planung.spec.js:312](../e2e/ui-planung.spec.js#L312)
@@ -744,6 +834,18 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #75/AK1 | `tools/ui-smoke.sh` meldet für `#results/bootstrap/table` «ok», wenn die Jahreswerte vollständig sind. | ☑ | **gilt** | tools/ui-smoke.sh | 17.12.2026 ok (Test: Rauchtest grün) |
 | #75/AK2 | Die Prüfung erkennt weiterhin, wenn eine geforderte Spalte fehlt (z. B. «Ausgaben total»). | ☑ | **gilt** | tools/ui-smoke.sh | 17.12.2026 ok (Code ui-smoke.sh) |
 | #75/AK3 | Die Steuerspalten werden mit den heutigen Namen geprüft, bei eingeblendeten Steuerspalten (oder die Prüfung prüft bewusst den eingeklappten Standard und die Begründung steht im Skript). | ☑ | **gilt** | kein Test | 17.12.2026 ok (Code ui-smoke.sh, e2e ui-ergebnisse.spec.js) |
+
+### #76 Obligationen: kurzfristige Eidgenossen in der Anlagestrategie
+
+[Issue #76](https://github.com/ingen63/VivaPlan/issues/76) · geschlossen · Umsetzung: `9c44012` (altes Repository)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #76/AK1 | Bei den Obligationen gibt es die Wahl «CH kurzfristig» neben CH, CH Pictet und USA. Hilfe und Info-Fenster nennen Quelle, Zeitraum und dass die Rendite praktisch dem Geldmarktsatz entspricht. | ☑ | **gilt**: «CH Pictet» gibt es seit #90 nicht mehr. | [engine/tests/strategy.rs:369](../crates/engine/tests/strategy.rs#L369), [ui-start.spec.js:138](../e2e/ui-start.spec.js#L138) | 15.11.2026 ok (Test grün) |
+| #76/AK2 | Die Jahresrenditen stammen bis 2020 aus der JST-Datenbank (`bill_rate`, Schweiz, lückenlos ab 1870, verwendet ab 1900) und danach aus einer Reihe der SNB. Der Übergang hat keine Lücke; ein Test rechnet ein Jahr vor und ein Jahr nach dem Übergang von Hand nach. | ☑ | **gilt** | [engine/tests/strategy.rs:343](../crates/engine/tests/strategy.rs#L343) | 15.11.2026 ok (Test grün) |
+| #76/AK3 | Eine Strategie mit «CH kurzfristig» rechnet jährlich über die gemeinsamen Jahre mit der gewählten Aktienreihe, wie die anderen gemischten Kombinationen (#69). | ☑ | **gilt** | [engine/tests/strategy.rs:369](../crates/engine/tests/strategy.rs#L369), [ui-start.spec.js:138](../e2e/ui-start.spec.js#L138) | 15.11.2026 ok (Test grün) |
+| #76/AK4 | Bestehende Planungen rechnen unverändert (Golden-Dateien ohne Änderung). | ☑ | **gilt** | kein Test | 17.12.2026 ok (Test: Golden grün; keine Zeile «Golden:» nennt #76) |
+| #76/AK5 | QUELLEN.md nennt Quelle, Abrufdatum und Lizenz der neuen Daten. | ☑ | **gilt** | kein Test (Datei geprüft: `crates/engine/data/QUELLEN.md`) | 20.12.2026 ok (Handprüfung nach #467) |
 
 ### #77 Konzept: VivaPlan in Claude nutzen (MCP)
 
@@ -879,6 +981,20 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #89/AK1 | Ein nächtlicher Job führt `e2e/` aus (nur bei neuem Commit, wie die übrigen nächtlichen Jobs). | ☑ | **gilt** | kein Test (Datei geprüft: `test-quality.yml`) | 17.12.2026 ok (Nachtlauf 50011549520, e2e grün) |
 | #89/AK2 | Bei Fehlschlag sind Bericht und Traces als Artefakt abgelegt. | ☑ | **gilt** | kein Test (Datei geprüft: `test-quality.yml`) | 16.11.2026 ok: Artefakt e2e-failure mit Bericht und Traces vorhanden (Lauf 43746959803) |
 | #89/AK3 | `e2e/results.json` fliesst in die Übersichtsseite ein. | ☑ | **gilt** | [test_report.py](../tools/report/test_report.py) | 17.12.2026 ok (CI-Lauf 50000334610: Übersicht «Oberfläche (Playwright): 547 bestanden») |
+
+### #90 Pictet-Reihe aus App und Repository entfernen
+
+[Issue #90](https://github.com/ingen63/VivaPlan/issues/90) · geschlossen · Umsetzung: `6f1ab9e` (altes Repository) · Tests zum Issue ohne Kriterium: [ui-start.spec.js:160](../e2e/ui-start.spec.js#L160)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #90/AK1 | `crates/engine/data/Pictet CH.csv` ist gelöscht; `git ls-files` findet keine Datei, deren Pfad `Pictet` enthält, und kein `include_str!` verweist mehr darauf. | ☑ | **gilt** | [engine/tests/library.rs:140](../crates/engine/tests/library.rs#L140) | 15.11.2026 ok (Test grün) |
+| #90/AK2 | Die Anlagestrategie bietet «Schweiz (Pictet)» weder bei den Aktien noch bei den Obligationen an (Auswahl in der Oberfläche, Strategieangaben des Rechenkerns). | ☑ | **gilt** | [ui-start.spec.js:218](../e2e/ui-start.spec.js#L218) | 15.11.2026 ok (Test grün) |
+| #90/AK3 | Eine Planung mit `"strategy": {"stocks": "chPictet", …}` öffnet ohne Fehler und erhält für die Aktien «Schweiz (JST)» (`chJst`); eine Planung mit `"bonds": "chPictet"` erhält «Eidgenossenschaft 10 Jahre» (`ch`). Ein Hinweis beim Öffnen nennt die Umstellung. | ☑ | **gilt** | [engine/tests/strategy.rs:475](../crates/engine/tests/strategy.rs#L475), [ui-start.spec.js:218](../e2e/ui-start.spec.js#L218) | 15.11.2026 ok (Test grün) |
+| #90/AK4 | Eine ältere Planung mit `"series": "library:Pictet CH.csv"` öffnet ohne Fehler, erhält `chJst` + `ch` und denselben Hinweis. | ☑ | **gilt** | [engine/tests/strategy.rs:185](../crates/engine/tests/strategy.rs#L185), [ui-start.spec.js:209](../e2e/ui-start.spec.js#L209) | 15.11.2026 ok (Test grün) |
+| #90/AK5 | Die App legt `Pictet CH.csv` nicht mehr im Datenordner an. Eine dort schon vorhandene Kopie wird weder gelöscht noch verändert und nicht mehr als mitgelieferte Reihe angeboten. | ☑ | **gilt** | [engine/tests/library.rs:140](../crates/engine/tests/library.rs#L140) | 15.11.2026 ok (Test grün) |
+| #90/AK6 | Hilfe (`20-renditen.md`, `10-editor.md`, `60-referenz.md`), `README.md`, `docs/BESCHREIBUNG.md`, `crates/engine/data/QUELLEN.md` und die Spezifikation #69 sind nachgeführt. Die Erwähnung von Pictet als Quelle der Schweizer JST-Aktienreihe darf bleiben. | ☑ | **gilt** | kein Test | 17.12.2026 überholt durch #424: Pictet wieder mitgeliefert; Hilfe, README, BESCHREIBUNG, QUELLEN nennen es; README en/fr/it ohne Pictet (Fehler) |
+| #90/AK7 | `make test` und die Oberflächentests (`e2e/`) laufen grün; die Abdeckung von Engine und App bleibt je mindestens 80 %; die Golden-Dateien (`crates/engine/tests/golden/`) bleiben unverändert. | ☑ | **gilt** | kein Test | 17.12.2026 ok (Nachtlauf auf 8e44178 grün, Abdeckung ≥ 80 % je Paket) |
 
 ### #94 Shiller-Originaltabelle nicht im Repository, Bedingungen von SNB und BFS in den Quellen
 
@@ -4859,6 +4975,22 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #321/AK6 | Unit-Tests: Plattform, Dateiname, Programmname je Plattform; falsche Plattform oder fehlendes Programm abgewiesen. | ☑ | **gilt** | `test_issue_321_ak6_…` (2), `crates/mcpb` `issue_321_ak1_windows_places` | 12.12.2026 ok (Tests); Häkchen offen wie AK3 |
 | #321/AK7 | Hilfe (`60-referenz.md`, 4 Sprachen), `BESCHREIBUNG.md` und `ai.claudeDesktop.mcpb` nennen die Pakete je Plattform. | ☑ | **gilt** | `make ui-texts`, `node --test e2e/unit/`, Durchsicht | 12.12.2026 ok (dazu `ENTWICKLUNG.md`, `QA.md`); Häkchen offen wie AK3 |
 
+### #467 Abnahme vor 1.0: Hilfe, README und Oberfläche nach #341, #52, #54, #424 nachführen
+
+[Issue #467](https://github.com/ingen63/VivaPlan/issues/467) · geschlossen · umgesetzt in d66e06a
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #467/AK1 | Hilfe `10-editor.md:65/67` und `50-ergebnisse.md:167` nennen das Referenzalter (4 Sprachen); übrige Treffer begründet. | ☑ | **gilt** | Durchsicht Hilfe | 17.12.2026 ok (Durchsicht, Treffer im Issue begründet) |
+| #467/AK2 | `50-ergebnisse.md:148`: 3a sichtbar mit Guthaben; Beispiel der Reserve nur ab Pensionierung (4 Sprachen). | ☑ | **gilt** | Durchsicht Hilfe | 17.12.2026 ok (Durchsicht) |
+| #467/AK3 | Editor und Rechnung zeigen dieselben 3a-Monate (AHV aufgeschoben/vorgezogen, beide Personen, Erwerbseinkommen). | ☑ | **gilt** | e2e `ui-3a-ende.spec.js` AK3 (4 Tests) | 17.12.2026 ok (e2e) |
+| #467/AK4 | Texte der 3a nennen das Referenzalter in 4 Sprachen; Test ohne «AHV/AVS», auch Feldfehler. | ☑ | **gilt** | e2e `ui-3a-ende.spec.js` AK4, `make ui-texts` | 17.12.2026 ok (e2e, Prüfskript) |
+| #467/AK5 | Parameterkarte und Tooltip im Vergleich zeigen je Strategie die Parameter der Rechnung («Eigene Regel»: 3 Monate fest). | ☑ | **gilt** | e2e `ui-vergleich.spec.js` (#467) AK5 | 17.12.2026 ok (e2e) |
+| #467/AK6 | Vier READMEs: CHF ab 1922, USD ab 1872, Pictet bei den Quellen. | ☑ | **gilt** | – | 17.12.2026 ok (Durchsicht) |
+| #467/AK7 | SARON-Datum in `QUELLEN.md`, `#Nr/AKn` in `funktion.md`, Kommentar in `mutation-full.yml`. | ☑ | **gilt** | – | 17.12.2026 ok (Durchsicht) |
+| #467/AK8 | `BESCHREIBUNG.md` und Spezifikation nachgeführt oder geprüft; Golden-Dateien unverändert. | ☑ | **gilt** | `git diff` Golden leer | 17.12.2026 ok (geprüft, keine Änderung nötig) |
+| #467/AK9 | (Mensch) Zeilen zu #11, #42, #50, #52, #54, #69, #76, #90 erneut prüfen. | ☑ | **gilt** | – | 20.12.2026 ok (Handprüfung) |
+
 ### #468 Abnahme-App übernimmt Altdaten der alten Kennung
 
 [Issue #468](https://github.com/ingen63/VivaPlan/issues/468) · geschlossen · Umsetzung: d6d4dfc
@@ -5091,3 +5223,14 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #489/AK1 | Hilfe erklärt, dass errechnete Meilensteine je nach Rechenart auf andere Monate fallen; vier Sprachen. | ☑ | **gilt** | `e2e/unit/docs.test.js` «#489/AK1» | 19.12.2026 ok (Test grün) |
 | #489/AK2 | `50-ergebnisse.md` nennt 3a solange Guthaben, auch bei direkter Amortisation; vier Sprachen. | ☑ | **gilt** | `e2e/unit/docs.test.js` «#489/AK2, #467/AK2» | 19.12.2026 ok (Test grün) |
 | #489/AK3 | Verschieben ist gewollt, sonst Fehler-Issue. | ☑ | **gilt** | Begründung im Issue-Kommentar | 19.12.2026 ok (Durchsicht) |
+
+### #490 Nicht erkannte Mutanten aus dem Wochenlauf vom 20.12.2026
+
+[Issue #490](https://github.com/ingen63/VivaPlan/issues/490) · geschlossen · Umsetzung: 759eadf
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #490/AK1 | Für jede der 14 Mutanten ein Test oder ein begründeter Ausschluss. | ☑ | **gilt** | Rust `issue_490_ak1_*` (5 Tests), 2 gleichwertige Mutanten mit dem Code entfernt | 20.12.2026 ok (Tests grün) |
+| #490/AK2 | Lokaler `cargo mutants`-Lauf über die Dateien ohne nicht erkannte Mutanten. | ☑ | **gilt** | `cargo mutants` über die betroffenen Funktionen | 20.12.2026 ok (lokaler Lauf) |
+| #490/AK3 | Nächster Wochenlauf grün; Zeitüberschreitungen in `drop_rust_paths` geprüft. | ☑ | **gilt** | Run 50624301451 (manuell, mit wöchentlichem `mutants-diff`) | 20.12.2026 ok (CI grün) |
+| #490/AK4 | Keine Golden-Änderung, keine Abschwächung von Tests. | ☑ | **gilt** | Diff von 759eadf | 20.12.2026 ok (Durchsicht) |
