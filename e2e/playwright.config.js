@@ -3,6 +3,8 @@
 const { defineConfig } = require("@playwright/test");
 
 const PORT = process.env.PORT || 8812;
+const WEB_PORT = process.env.WEB_PORT || 8813; // #498: web version, built with `make web`
+const env = { PATH: `${process.env.HOME}/.cargo/bin:${process.env.PATH}` };
 
 module.exports = defineConfig({
   testDir: ".",
@@ -21,15 +23,24 @@ module.exports = defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "main", testMatch: "*.spec.js", testIgnore: "ui-cancel.spec.js" },
+    { name: "main", testMatch: "*.spec.js", testIgnore: ["ui-cancel.spec.js", "ui-web.spec.js"] },
     { name: "cancel", testMatch: "ui-cancel.spec.js", dependencies: ["main"], fullyParallel: false, workers: 1 },
+    // #498: computes with several workers and measures times, therefore alone; on its own: npx playwright test ui-web --no-deps
+    { name: "web", testMatch: "ui-web.spec.js", dependencies: ["cancel"], fullyParallel: false, workers: 1, use: { baseURL: `http://127.0.0.1:${WEB_PORT}` } },
   ],
-  webServer: {
+  webServer: [{
     command: `cargo build -q --release -p vivaplan-cli && target/release/vivaplan ui-dev --port ${PORT}`,
     cwd: "..",
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: true,
     timeout: 300_000,
-    env: { PATH: `${process.env.HOME}/.cargo/bin:${process.env.PATH}` },
-  },
+    env,
+  }, {
+    command: `tools/build-web.sh && node e2e/static-server.js "\${CARGO_TARGET_DIR:-target}/web" ${WEB_PORT}`,
+    cwd: "..",
+    url: `http://127.0.0.1:${WEB_PORT}/`,
+    reuseExistingServer: true,
+    timeout: 600_000,
+    env,
+  }],
 });

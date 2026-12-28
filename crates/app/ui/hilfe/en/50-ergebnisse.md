@@ -252,7 +252,13 @@ After it is started, every simulation is **stored automatically** as a result, w
 - **Optimizations** and strategy comparisons appear in the list too, see [Saving and reopening the result](#o-saved). “Compare” counts only simulations and leaves marked optimizations out.
 - **Compare:** Mark two to ten entries and click **“Compare”**, see [Comparison](#r-compare). If more than ten are marked, “Compare” is blocked and a notice appears; deleting still works.
 
-The list is stored **locally in the storage of the app**, not in the plan file. It grows until you delete entries: an entry with many runs takes up a few megabytes. If the storage is full, the message “Result not saved in the list” appears; the result stays displayed but is not stored. Then delete older entries.
+The list is stored
+<!-- app -->
+**locally in the storage of the app**,
+<!-- web -->
+**locally in the storage of your browser**,
+<!-- all -->
+not in the plan file. It grows until you delete entries: an entry with many runs takes up a few megabytes. If the storage is full, the message “Result not saved in the list” appears; the result stays displayed but is not stored. Then delete older entries.
 
 ## @r-compare Comparing results
 Keywords: comparison, side by side, differences, plan, key figures, yearly values, purchasing power

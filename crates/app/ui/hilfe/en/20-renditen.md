@@ -245,7 +245,11 @@ Below the selection are the period, the frequency and the mean annual returns (g
 
 **Older plans:** A plan with a chosen time series gets the matching strategy when it is opened and calculates the same as before: ‘Shiller CHF’ → S&P 500 with USA 10 years, ‘Shiller CHF + CH-Obligationen’ → S&P 500 with Swiss Confederation 10 years. ‘Shiller USD’ becomes S&P 500 with USA 10 years in CHF; **your own time series** (CSV files) are no longer supported and are replaced by “World (JST)” with bonds of the Swiss Confederation. In these cases, the app reports this when the plan is opened, and the result changes. **Pictet:** A plan with the time series ‘Pictet CH’ gets “Switzerland (Pictet)” for stocks and bonds and calculates as before; a plan with “Switzerland (Pictet)” opens unchanged, without a note. A plan you saved in the meantime with “Switzerland (JST)” stays as it is; choose “Switzerland (Pictet)” yourself if you want it.
 
+<!-- app -->
 **Updating:** “Update Shiller data…” imports a new Shiller file (.xls, .xlsx or .ods; download the file `ie_data.xls` from shillerdata.com), “Update SNB data…” new cubes from data.snb.ch. The app never downloads data from the internet itself; you download it by hand. The JST data end in 2020 and are built in.
+<!-- web -->
+**State of the data:** The series are a fixed part of this web version and are renewed with it; your own files cannot be imported here. The JST data end in 2020.
+<!-- all -->
 
 More background: [Data sources and their particularities](#ret-data).
 

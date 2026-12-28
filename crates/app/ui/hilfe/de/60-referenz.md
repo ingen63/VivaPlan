@@ -10,15 +10,21 @@ Auf dem Mac gilt ⌘ (Befehl), unter Windows und Linux **Strg**. ⇧ ist die Ums
 | **F1** | Hilfe zum aktuellen Thema (Feld, Abschnitt oder Ergebnisgrafik) |
 | ⌘⇧? | Handbuch (Inhaltsverzeichnis) |
 | Esc | Hilfe schliessen; sonst zurück zum Editor |
+<!-- app -->
 | ⌘N | Neue Planung |
+<!-- all -->
 | ⌘O | Öffnen |
 | ⌘S | Speichern |
 | ⇧⌘S | Speichern unter |
+<!-- app -->
 | ⌘I | Alte `config.json` importieren |
+<!-- all -->
 | ⌘↩ | Simulation starten |
 | ⌘Z | Rückgängig |
 | ⇧⌘Z | Wiederholen |
+<!-- app -->
 | ⌘1 … ⌘9, ⌘0 | Abschnitt 1 bis 10 im Editor, in den Ergebnissen die Registerkarte |
+<!-- all -->
 | ⌘↑ und ⌘↓ | vorheriger bzw. nächster Abschnitt |
 | ⌘/ | Übersicht der Tastenkürzel |
 
@@ -53,10 +59,13 @@ Eine Planung ist **eine Textdatei** im JSON-Format mit der Endung `.vplan`. Sie 
 - **Steuerbarer Ertrag:** `taxes.investmentYield` mit `stocks` und `bonds` als Satz pro Jahr (0.02 = 2 %); fehlt er, gilt 0 %.
 - **Steuerwert-Vorgabe:** `realestate.defaultTaxValue: true` (neue Planungen); Immobilien ohne `taxValue` zählen dann mit 50 % des Marktwerts. Fehlt das Feld, gilt der Marktwert.
 - **Herkunft Steuerrechnung:** Zeilen von `taxes.deductions`, die aus der Steuerrechnung übernommen sind ([Abzüge aus der Steuerrechnung](#f-tax-bill)), tragen `taxBill` mit dem Steuerjahr, zum Beispiel `{"from": "start", "kind": "own", "amount": 25000, "taxBill": 2025}`; es ändert die Rechnung nicht.
+<!-- app -->
 - Das vollständige Format liefert `vivaplan schema` im Terminal.
+<!-- all -->
 
 Die Datei enthält **keine Ergebnisse**. Ergebnisse legt die App in der [Liste der Ergebnisse](#r-list) ab.
 
+<!-- app -->
 ## @ref-cli Kommandozeile
 Stichworte: Terminal, vivaplan, Befehl, Skript, CLI
 
@@ -319,6 +328,7 @@ Die Desktop-App führt die Bibliothek im Datenordner der App und legt fehlende m
 
 Eine bereits vorhandene Bibliothek ergänzt die App nicht von selbst um neu mitgelieferte Reihen. Kopieren Sie sie bei Bedarf in den Ordner. Die Indizes stehen unter [Anlagestrategie](#f-ret-series).
 
+<!-- all -->
 ## @glossar Glossar
 Stichworte: Begriffe, Lexikon, Bedeutung, Abkürzungen
 

@@ -252,7 +252,13 @@ Ogni simulazione viene **archiviata automaticamente** come risultato dopo l’av
 - **Le ottimizzazioni** e i confronti delle strategie compaiono anch’essi nell’elenco, vedi [Salvare e riaprire il risultato](#o-saved). «Confrontare» conta solo le simulazioni e tralascia le ottimizzazioni contrassegnate.
 - **Confrontare:** contrassegni da due a dieci voci e clicchi su **«Confrontare»**, vedi [Confronto](#r-compare). Se ne sono contrassegnate più di dieci, «Confrontare» è bloccato e appare un’avvertenza; l’eliminazione resta possibile.
 
-L’elenco si trova **in locale nella memoria dell’app**, non nel file di pianificazione. Cresce finché non elimina voci: una voce con molte simulazioni occupa alcuni megabyte. Se la memoria è piena, appare il messaggio «Risultato non salvato nell’elenco»; il risultato resta visualizzato, ma non viene archiviato. Elimini allora le voci meno recenti.
+L’elenco si trova
+<!-- app -->
+**in locale nella memoria dell’app**,
+<!-- web -->
+**in locale nella memoria del Suo browser**,
+<!-- all -->
+non nel file di pianificazione. Cresce finché non elimina voci: una voce con molte simulazioni occupa alcuni megabyte. Se la memoria è piena, appare il messaggio «Risultato non salvato nell’elenco»; il risultato resta visualizzato, ma non viene archiviato. Elimini allora le voci meno recenti.
 
 ## @r-compare Confrontare i risultati
 Parole chiave: confronto, affiancati, differenze, pianificazione, indicatori, valori annuali, potere d’acquisto

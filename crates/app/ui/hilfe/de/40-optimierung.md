@@ -24,7 +24,13 @@ Die Strategien werden danach verglichen. Die beste steht oben und trägt einen S
 
 **Welche Parameter variiert werden**, bestimmen Sie je Strategie selbst, siehe [Parameter fix oder variieren](#o-ranges).
 
-**Gespeichert werden die Einstellungen** (Ziel, Strategien, Pfade, Bandbreiten der Parameter) **mit der Planung**: Sie stehen in der `.vplan`-Datei, kommen beim Öffnen wieder und gelten auch für `optimize` im Terminal (Optionen überschreiben sie dort). Das Ergebnis legt die App in der [Liste der Ergebnisse](#r-list) ab, siehe [Ergebnis speichern und wieder öffnen](#o-saved). Eine geänderte Einstellung macht ein früheres Ergebnis nicht ungültig, nur eine geänderte Planung.
+**Gespeichert werden die Einstellungen** (Ziel, Strategien, Pfade, Bandbreiten der Parameter) **mit der Planung**: Sie stehen in der `.vplan`-Datei,
+<!-- app -->
+kommen beim Öffnen wieder und gelten auch für `optimize` im Terminal (Optionen überschreiben sie dort).
+<!-- web -->
+kommen beim Öffnen wieder.
+<!-- all -->
+Das Ergebnis legt die App in der [Liste der Ergebnisse](#r-list) ab, siehe [Ergebnis speichern und wieder öffnen](#o-saved). Eine geänderte Einstellung macht ein früheres Ergebnis nicht ungültig, nur eine geänderte Planung.
 
 Lesen Sie die Ergebnisse mit [Ergebnis lesen](#o-read) und beachten Sie die [Fallstricke](#o-pitfalls). Ein Optimum ist **kein Versprechen**.
 
@@ -214,7 +220,19 @@ Prüfen Sie anschliessend das Ergebnis mit einer **normalen Simulation** und, we
 ## @o-saved Ergebnis speichern und wieder öffnen
 Stichworte: gespeichert, Liste, Ergebnisse, wieder öffnen, Strategievergleich, Neustart
 
-Jede **abgeschlossene** Optimierung und jeder Strategievergleich wird automatisch in der [Liste der Ergebnisse](#r-list) abgelegt, mit dem Bericht, den Einstellungen der Optimierung und dem Planungsstand zur Zeit der Rechnung. Ein Abbruch oder ein Fehler legt nichts ab. Wie die Simulationen liegt der Eintrag **lokal im Speicher der App**, nicht in der Planungsdatei, und bleibt nach einem Neustart erhalten. Ist der Speicher der App gesperrt, bleibt er bis zum Schliessen im Arbeitsspeicher.
+Jede **abgeschlossene** Optimierung und jeder Strategievergleich wird automatisch in der [Liste der Ergebnisse](#r-list) abgelegt, mit dem Bericht, den Einstellungen der Optimierung und dem Planungsstand zur Zeit der Rechnung. Ein Abbruch oder ein Fehler legt nichts ab. Wie die Simulationen liegt der Eintrag
+<!-- app -->
+**lokal im Speicher der App**,
+<!-- web -->
+**lokal im Speicher Ihres Browsers**,
+<!-- all -->
+nicht in der Planungsdatei, und bleibt nach einem Neustart erhalten.
+<!-- app -->
+Ist der Speicher der App gesperrt,
+<!-- web -->
+Ist der Speicher des Browsers gesperrt,
+<!-- all -->
+bleibt er bis zum Schliessen im Arbeitsspeicher.
 
 - **In der Liste** heisst der Eintrag «… · Optimierung · …» bzw. «… · Strategievergleich · …». Er nennt die beste Strategie (ihre Parameter beim Daraufzeigen), ihre Ruinwahrscheinlichkeit und das Ziel; beim Ziel «Kein Notverkauf» zusätzlich den Anteil ungeplanter Verkäufe. Umbenennen, Notiz und Löschen funktionieren wie bei Simulationen.
 - **Öffnen** zeigt das Ergebnis in der breiten Ergebnisansicht mit derselben Tabelle wie im Abschnitt «Optimierung», mit Datum und Zahl der geprüften Pfade.
@@ -222,6 +240,7 @@ Jede **abgeschlossene** Optimierung und jeder Strategievergleich wird automatisc
 - **Beim Öffnen einer Planung** zeigt der Abschnitt «Optimierung» das neueste gespeicherte Ergebnis, das zu genau diesem Planungsstand passt.
 - **Vergleichen** lässt sich eine Optimierung nicht mit Simulationen: Markiert lässt sie sich löschen, «Vergleichen» lässt sie aus.
 
+<!-- app -->
 ## @o-ai Optimieren mit KI
 Stichworte: KI, Claude, evaluate, cma, eigene Regel, Überanpassung, holdout, Test ausserhalb der Stichprobe, plan_apply
 
@@ -230,6 +249,7 @@ Stichworte: KI, Claude, evaluate, cma, eigene Regel, Überanpassung, holdout, Te
 - **Übernehmen:** Die KI übernimmt eine Variante mit `plan_apply` in die Arbeitskopie, mit allen Parametern, und nennt jede Änderung in den Worten der App (zum Beispiel `Eigene Regel: Parameter rate: 0.04 → 0.037`). Erst `plan_save` schreibt eine Datei; öffnen Sie sie in der App, sehen Sie die geänderte Planung, eine eigene Regel als Formel unter «Entnahmestrategie».
 - **Grenze der Überanpassung:** Je mehr Parameter und Varianten die Suche prüft, desto eher findet sie eine Regel, die nur zu den gerechneten Pfaden passt. Die Bestätigung auf unabhängigen Pfaden mildert das; bei Renditen aus einer Zeitreihe trennt `holdout` die Jahre der Suche von den Jahren der Bestätigung (Test ausserhalb der Stichprobe). Auch dann zeigt das Ergebnis nur, was in den Modellen und der Vergangenheit funktioniert hätte. Bevorzugen Sie einfache Regeln mit wenigen Parametern, prüfen Sie das Ergebnis mit einer anderen Renditequelle und lesen Sie die [Fallstricke](#o-pitfalls).
 
+<!-- all -->
 ## @o-pitfalls Fallstricke der Optimierung
 Stichworte: Überoptimierung, Robustheit, Modellrisiko, Gegenprobe, Warnung
 
@@ -262,6 +282,7 @@ Die Zahlen sind erfunden und dienen nur dazu, das Lesen zu üben.
 
 **Was Sie daraus machen:** Prüfen Sie, ob Sie mit 66'000 im schlechten Fall leben könnten (Wohnen, Gesundheit, Mindestlebenshaltung). Wenn ja, ist Guardrails ein guter Kandidat. Rechnen Sie es danach mit einer zweiten Renditequelle nach.
 
+<!-- app -->
 ## @o-cli Optimierung auf der Kommandozeile
 Stichworte: Terminal, optimize, Befehl, Optionen, Skript
 
@@ -288,3 +309,5 @@ vivaplan optimize <planung.vplan> [Optionen]
 | `--property planned\|never-sell\|both` | Immobilien: wie geplant (Standard), nie verkaufen oder beide (jede Strategie zweimal) |
 
 Sind in der Planung Einstellungen gespeichert, gelten sie als Ausgangspunkt. Jede angegebene Option überschreibt sie. Die **Bandbreiten der Parameter** (`optimization.ranges`) liest der Befehl immer aus der Planung; im Terminal gibt es dafür keine Optionen. Die Ausgabe zeigt je Strategie die Parameter und die Kennzahlen aus Suche und Prüfung; sie ist englisch (siehe [Kommandozeile](#ref-cli)). Mit `--compare` zeigt sie je Strategie die Werte der Planung und eine Zeile mit den Kennzahlen; das Endvermögen bei 1, 5, 50, 95 und 99 % steht immer dabei.
+
+<!-- all -->

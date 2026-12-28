@@ -252,7 +252,13 @@ Chaque simulation est **automatiquement classée** comme résultat après son la
 - **Les optimisations** et les comparaisons des stratégies figurent aussi dans la liste, voir [Enregistrer et rouvrir le résultat](#o-saved). «Comparer» ne compte que les simulations et ignore les optimisations marquées.
 - **Comparer:** marquez de deux à dix entrées et cliquez sur **«Comparer»**, voir [Comparaison](#r-compare). Si plus de dix sont marquées, «Comparer» est bloqué et une remarque apparaît; la suppression reste possible.
 
-La liste se trouve **localement dans la mémoire de l’application**, pas dans le fichier de planification. Elle grandit jusqu’à ce que vous supprimiez des entrées: une entrée avec de nombreuses simulations occupe quelques mégaoctets. Si la mémoire est pleine, le message «Résultat non enregistré dans la liste» apparaît; le résultat reste affiché, mais n’est pas classé. Supprimez alors des entrées plus anciennes.
+La liste se trouve
+<!-- app -->
+**localement dans la mémoire de l’application**,
+<!-- web -->
+**localement dans la mémoire de votre navigateur**,
+<!-- all -->
+pas dans le fichier de planification. Elle grandit jusqu’à ce que vous supprimiez des entrées: une entrée avec de nombreuses simulations occupe quelques mégaoctets. Si la mémoire est pleine, le message «Résultat non enregistré dans la liste» apparaît; le résultat reste affiché, mais n’est pas classé. Supprimez alors des entrées plus anciennes.
 
 ## @r-compare Comparer des résultats
 Mots-clés: comparaison, côte à côte, différences, planification, indicateurs, valeurs annuelles, pouvoir d’achat

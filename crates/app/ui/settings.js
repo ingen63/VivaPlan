@@ -111,9 +111,10 @@ function settingsFields(l, language = I18n.choice(), theme = Theme.choice(), af 
   const panels = {
     general: `<label class="field" style="grid-column:1/-1"><span>${tr("settings.language")}</span><select id="set-language">${langs.map(([k, name]) => `<option value="${k}" ${k === language ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`
       + `<label class="field" style="grid-column:1/-1"><span>${tr("settings.theme")}</span><select id="set-theme" class="plain">${Theme.CHOICES.map(k => `<option value="${k}" ${k === theme ? "selected" : ""}>${tr("theme." + k)}</option>`).join("")}</select></label>`
-      + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-askSave" ${askSaveOn() ? "checked" : ""}> ${tr("settings.askSave")}</label>`
+      // #498: the web version has no updates, no AI and does not ask for saving («Speichern» is a download)
+      + (Engine.web ? "" : `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-askSave" ${askSaveOn() ? "checked" : ""}> ${tr("settings.askSave")}</label>`
       + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-updateCheck" ${Pref.get(UPDATE_KEY, false) === true ? "checked" : ""}> ${tr("settings.updateCheck")}</label>`
-      + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-mcpbAutoOffer" ${Pref.get(MCPB_AUTO_KEY, true) !== false ? "checked" : ""}> ${tr("settings.mcpbAutoOffer")}</label>`,
+      + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-mcpbAutoOffer" ${Pref.get(MCPB_AUTO_KEY, true) !== false ? "checked" : ""}> ${tr("settings.mcpbAutoOffer")}</label>`),
     pension: limitsOf("pension"),
     simulation: limitsOf("simulation"),
     realestate: `<div id="set-afford" style="grid-column:1/-1"><b>${tr("realestate.affordability")}</b> <span class="computed">${tr("realestate.forAfterSale")}</span></div>`
@@ -193,6 +194,14 @@ function showSettings(tab) {
   $("#settingsBody").innerHTML = settingsFields(limits()); $("#settingsErr").textContent = "";
   d.showModal();
 }
+/** Settings of the tab «Allgemein» that only the desktop app has. */
+function saveAppSettings() {
+  Pref.set("askSaveBeforeRun", $("#set-askSave").checked);
+  // #309/AK2: the consent to the update search changes only here; «Standardwerte» leaves it as it is
+  if ($("#set-updateCheck").checked !== (Pref.get(UPDATE_KEY, false) === true)) Pref.set(UPDATE_KEY, $("#set-updateCheck").checked);
+  // #412/AK5: offer the package for Claude Desktop after updates (missing: on); «Standardwerte» leaves it as it is
+  if ($("#set-mcpbAutoOffer").checked !== (Pref.get(MCPB_AUTO_KEY, true) !== false)) Pref.set(MCPB_AUTO_KEY, $("#set-mcpbAutoOffer").checked);
+}
 $("#settingsSave").addEventListener("click", e => {
   const l = readSettings(), af = readAffordability(), problems = [...limitProblems(l), ...affordProblems(af)];
   if (problems.length) {
@@ -203,11 +212,8 @@ $("#settingsSave").addEventListener("click", e => {
     return;
   }
   const inflationChanged = l.inflationFrom !== limits().inflationFrom;
-  Pref.set("limits", l); Pref.set("affordability", af); Pref.set("askSaveBeforeRun", $("#set-askSave").checked);
-  // #309/AK2: the consent to the update search changes only here; «Standardwerte» leaves it as it is
-  if ($("#set-updateCheck").checked !== (Pref.get(UPDATE_KEY, false) === true)) Pref.set(UPDATE_KEY, $("#set-updateCheck").checked);
-  // #412/AK5: offer the package for Claude Desktop after updates (missing: on); «Standardwerte» leaves it as it is
-  if ($("#set-mcpbAutoOffer").checked !== (Pref.get(MCPB_AUTO_KEY, true) !== false)) Pref.set(MCPB_AUTO_KEY, $("#set-mcpbAutoOffer").checked);
+  Pref.set("limits", l); Pref.set("affordability", af);
+  if (!Engine.web) saveAppSettings();
   Pref.set("theme", $("#set-theme").value); Theme.apply();
   // #279: the suggested values of the tab «Simulation» depend on the first year of the inflation
   if (inflationChanged && state) { refreshSeriesInfo(); requestPreview(); }

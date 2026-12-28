@@ -15,7 +15,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver); `main.rs` verteilt die Befehle, `args.rs` (Optionen, JSON-Ausgabe), `data.rs` (Datenordner der App, Projektdatei laden: `project`), Befehle in `cmd/` (`run`, `bench`, `validate`, `set`, `diff`, `import`, `library`, #397), `optimize.rs`, `evaluate.rs`, `describe.rs`, MCP-Server in `mcp/` |
 | `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
-| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON, Teile #497), `abi.rs` (Funktionen für die Seite) |
+| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON, Teile #497), `abi.rs` (Funktionen für die Seite); `www/` Skripte der Webversion (#498): `web.js` (Vermittler), `worker.js` |
 | `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern; `src/main.rs` (Aufbau, Beenden, Rauchtest, Befehlsliste), Befehle nach Bereich (#397): `compute.rs` (Rechenkern), `files.rs` (Dateidialoge, Planungen, Importe), `plans.rs` (Start, Öffnen, zuletzt geöffnet, Fenstertitel), `menu.rs` (Menüs), `settings.rs` (Einstellungen, Updates), `info.rs` (Info, Beta, KI verbinden, Links) |
 | `crates/app/ui/` | Oberfläche: Editor, Live-Vorschau, Ergebnisansicht (HTML/JS ohne externe Bibliotheken), Hilfe in `hilfe/` |
 | `crates/app/ui/*.js` | Skripte der Oberfläche (#318), normale `<script>`-Dateien mit gemeinsamen globalen Namen, ohne Build-Schritt. Ladereihenfolge (`data-load` in `index.html`, danach `i18n.js` nach `api.js`): `util.js`, `charts.js`, `runs.js`, `optimum.js`, `app.js` (Grundgerüst: Konstanten, Zustand, `ACTIONS`, Einstellungen `Pref`, Darstellung `Theme`, Dialoge `dialogClosed`, Hilfsfunktionen, Zeit, Anbindung an den Rechenkern), `form.js` (Formularbausteine, Pflichteingaben, Meldungen am Feld und an den Zählern der Navigation), `editor.js` (Abschnitte «Allgemein» bis «Entnahme»), `editor-optimize.js` (Optimierung, Dauer, Fortschritt), `editor-taxes.js` (Steuern: Grundstückgewinnsteuer, Wohnort, Steuerrechnung), `editor-deductions-realestate-scenarios.js` (Steuern: Abzüge, Annahmen, Zeichnen; Immobilien, Szenarien), `render.js` (berechnete Anzeigen, Zeichnen des Editors), `commands.js` (Ereignisse, Rückgängig, Tastenkürzel, Links, Videos, KI verbinden, Menü), `actions.js` (Aktionen der Knöpfe und des Menüs, Dateien, Dialoge), `settings.js` (Einstellungen), `results.js` (Ergebnisansicht, Grafiken, Monte Carlo), `results-render.js` (Variationen, Beurteilung, Zeichnen der Ergebnisse), `compare.js` (gespeicherte Ergebnisse, Vergleich), `start.js` (Willkommen, erste Schritte, Start der Seite; letztes Skript der Oberfläche), `help.js` (Hilfe, danach). Was beim Laden läuft, darf nur Namen aus derselben oder einer früheren Datei brauchen. Gemeinsame Muster (#395): Jedes Skript meldet seine Aktionen mit `Object.assign(ACTIONS, …)` an; Zahlen und Daten formatieren nur die Hilfsfunktionen in `util.js` (`fmtInt`, `fmtNum`, `fmtPct`, `pctTxt`, `fmtDateTime`; `e2e/unit/ui-scripts.test.js` meldet `toLocaleString` anderswo); Dialoge mit Antwort öffnet `dialogClosed`; die Registerkarte der Ergebnisse setzt nur `setResultTab`; `crates/engine/src/labels.rs` liest die Eingaben aus denselben Dateien in derselben Reihenfolge |
@@ -393,8 +393,9 @@ Alter bei Erschöpfung. Szenarien: Erfolgsquote und Endvermögen je Variante (ei
   hinein und ruft `call(zeiger, n)`. Die Antwort ist `[Länge: u32, little endian][JSON]` mit `{"ok": …}` oder
   `{"error": {code, params, text}}`. Beide Blöcke gibt sie mit `release` zurück (Antwort: Länge + 4). Befehle wie in
   `engine::dispatch`. Beispiel einer Seite: `crates/engine/tests/wasm/host.mjs`.
-- **Importe** aus dem Modul `host`: `now_ms` (`performance.now()`), `epoch_ms` (`Date.now()`) und `log(zeiger, n)` (Text
-  eines Absturzes; danach die Instanz verwerfen). Weitere Importe lässt der Test nicht zu.
+- **Importe** aus dem Modul `host`: `now_ms` (`performance.now()`), `epoch_ms` (`Date.now()`), `progress(erledigt, total)`
+  (Läufe während einer Rechnung mit `jobId`, #498), `preparing(erledigt, total)` (Pfade, die vor den Läufen entstehen) und
+  `log(zeiger, n)` (Text eines Absturzes; danach die Instanz verwerfen). Weitere Importe lässt der Test nicht zu.
 - **Uhr:** Der Rechenkern nimmt Zeit nur aus `engine::clock` (`Instant`, `epoch_secs`), nie direkt aus `std::time`.
 - **Ohne Datenordner:** `crates/web` gibt als Datenbibliothek `library::NO_FOLDER` an. `library::load` liest dann die mitgelieferten Reihen aus
   dem Programm, `library_list` zeigt sie mit leerem `dir`. Eigene Reihen gibt es noch nicht (#503); sie ergeben die
@@ -426,6 +427,30 @@ führt sie zur Antwort des ungeteilten Laufs zusammen, auf das Bit gleich (ausse
 - Ein einzelner Pfad (feste Renditen, historischer Verlauf) entsteht erst beim Zusammenführen.
 
 Desktop-App, Kommandozeile und `vivaplan mcp` rechnen ungeteilt mit `rayon`.
+
+### Webversion (#498)
+
+`make web` (`tools/build-web.sh [Ordner]`, Vorgabe `target/web`) baut die Webseite als Ordner mit statischen Dateien:
+`crates/app/ui`, `crates/web/www` und `vivaplan.wasm`. In `index.html` setzt das Skript die Content-Security-Policy und
+lädt `web.js` vor `api.js`. Ein beliebiger Webserver genügt, zum Beispiel lokal
+`node e2e/static-server.js target/web 8813`. Entscheide: [ADR 0012](adr/0012-webversion.md).
+
+- **Weiche:** `Engine.web` in `api.js` ist der Vermittler `window.VivaPlanWeb`, sonst `null`. Was im Web fehlt, hängt nur
+  daran.
+- **Vermittler `web.js`:** Kurze Befehle gehen nacheinander an einen dauerhaften Worker. Lange (`HEAVY`) bekommen eigene
+  Worker, rechnen in Teilen (#497) und enden mit der Rechnung; Abbrechen beendet sie sofort. `elapsedMs` misst die Seite.
+  `progress_get` und `cancel_job` beantwortet der Vermittler selbst.
+- **Fortschritt:** Die Worker melden ihn aus der laufenden Rechnung, höchstens alle 100 ms. Das Zusammenführen meldet
+  nichts; dort kriecht die Anzeige nach der Uhr weiter. Ein Teil hat höchstens `MAX_PATHS_PER_PART` Pfade.
+- **Zahl der Worker:** Kerne des Geräts, höchstens `MAX_WORKERS`. Eine Optimierung mit einer Strategie nutzt nur einen
+  Kern; die Schätzung der Dauer rechnet das ein (`searchFactor`).
+- **Kleine Geräte** erkennt `matchMedia("(pointer: coarse)")`. `SMALL_DEVICE_PATHS` ist ihre Pfadzahl für neue Planungen:
+  **vorläufig**, bis #493/AK2 auf echten Geräten gemessen ist. Zu ändern ist nur diese Konstante.
+- **Ausfall:** Stürzt ein Worker ab, endet die ganze Rechnung mit `webEngine.crashed`. Lädt der Rechenkern länger als
+  `LOAD_NOTICE_MS`, erscheint ein Hinweis; lädt er nicht, `web.boot.engineUnreachable`.
+- **Texte:** Ein Schlüssel `web.<Schlüssel>` ersetzt im Web den Text `<Schlüssel>`, in allen vier Sprachen.
+- **Hilfe:** Zeilen nach `<!-- app -->` gelten nur für die Desktop-App, nach `<!-- web -->` nur für das Web, nach
+  `<!-- all -->` wieder für beide. Die Markierung steht allein auf der Zeile, auch mitten in Absatz, Liste oder Tabelle.
 
 ## Beta-Token (#270, ausgebaut #426)
 

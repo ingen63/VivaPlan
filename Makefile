@@ -1,4 +1,4 @@
-.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free wasm english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config mutants-excludes deny
+.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free wasm web english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config mutants-excludes deny
 test:        ; cargo nextest run --workspace
 # #160: dieselben Tests, aber nur Fehlschläge, langsame Tests und die Zusammenfassung (für Claude Code: wenig Kontext)
 QUIET = --status-level fail --final-status-level slow --hide-progress-bar --cargo-quiet
@@ -21,7 +21,10 @@ network-free:; python3 -m unittest discover -s tools -p 'test_check_network_free
 # #496: Rechenkern als WebAssembly-Modul (crates/web) bauen, prüfen und in Node gegen den nativen Rechenkern und die
 # Golden-Dateien rechnen lassen; braucht `rustup target add wasm32-unknown-unknown` und Node
 WASM = --target wasm32-unknown-unknown
-wasm:        ; cargo clippy -p vivaplan-web $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --lib --no-default-features $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --test wasm -- -D warnings && cargo build --release -p vivaplan-web $(WASM) && cargo nextest run -p vivaplan-engine --test wasm -E 'test(/^issue_49[67]_/)'
+wasm:        ; cargo clippy -p vivaplan-web $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --lib --no-default-features $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --test wasm -- -D warnings && cargo build --release -p vivaplan-web $(WASM) && cargo nextest run -p vivaplan-engine --test wasm -E 'test(/^issue_49[678]_/)'
+# #498: Webseite als Ordner mit statischen Dateien (Vorgabe target/web; anderer Ordner: make web WEB=<Ordner>)
+WEB ?=
+web:         ; ./tools/build-web.sh $(WEB)
 # #457: bekannte Sicherheitslücken und Lizenzen der Abhängigkeiten (cargo-deny, deny.toml; lädt die Datenbank von RustSec)
 deny:        ; cargo deny --locked check && cargo deny --locked --manifest-path fuzz/Cargo.toml --config deny.toml check advisories sources
 # #165: deutsche Kommentare und Testnamen (ohne Pfade der Übergangsliste), samt Tests des Skripts

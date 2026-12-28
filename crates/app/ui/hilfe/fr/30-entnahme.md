@@ -192,7 +192,19 @@ Le premier janvier après la retraite, le prélèvement de l’année précéden
 ## @f-wd-custom Règle propre
 Mots-clés: règle propre, custom, arbre d’expression, formule, IA, paramètre
 
-Avec la stratégie **«Règle propre»**, une règle du fichier de projet ou de l’IA connectée fixe le prélèvement annuel. Dans l’éditeur, la carte «Règle propre» montre les arbres sous forme de **formule**, par exemple `max($least × planned, $rate × liquid)`, et les paramètres dans un tableau, **en lecture seule**: la règle se modifie avec l’IA connectée ou dans le fichier de projet. La stratégie ne peut être choisie que lorsque le plan contient une règle. La règle n’est pas une formule sous forme de texte, mais un **arbre d’expression** en JSON (`withdrawal.custom`) avec des paramètres nommés:
+Avec la stratégie **«Règle propre»**,
+<!-- app -->
+une règle du fichier de projet ou de l’IA connectée fixe le prélèvement annuel.
+<!-- web -->
+une règle du fichier de projet fixe le prélèvement annuel.
+<!-- all -->
+Dans l’éditeur, la carte «Règle propre» montre les arbres sous forme de **formule**, par exemple `max($least × planned, $rate × liquid)`, et les paramètres dans un tableau, **en lecture seule**:
+<!-- app -->
+la règle se modifie avec l’IA connectée ou dans le fichier de projet.
+<!-- web -->
+la règle se modifie dans le fichier de projet.
+<!-- all -->
+La stratégie ne peut être choisie que lorsque le plan contient une règle. La règle n’est pas une formule sous forme de texte, mais un **arbre d’expression** en JSON (`withdrawal.custom`) avec des paramètres nommés:
 
 > `{ "params": { "rate": 0.04 }, "budget": { "mul": ["$rate", "liquid"] } }` correspond au [taux fixe](#f-wd-fixed_rate) de 4 %.
 

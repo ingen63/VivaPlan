@@ -8,8 +8,9 @@
 //! #497: To use several cores, the page gives the same request to several instances with `part` (part `index` of
 //! `count`) and all their answers to one instance with `merge` ([`engine::parts`]).
 //!
-//! The module imports from `host`: `now_ms` and `epoch_ms` (clock, see [`engine::clock`]) and `log` (text of a panic;
-//! after one the instance must not be used any more).
+//! The module imports from `host`: `now_ms` and `epoch_ms` (clock, see [`engine::clock`]), `progress` (runs done and
+//! their total during a computation, #498), `preparing` (return paths generated before the runs) and `log` (text of a panic; after one the instance must not be
+//! used any more). The page itself is built from `crates/app/ui` and `www` by `make web`.
 
 use std::path::Path;
 

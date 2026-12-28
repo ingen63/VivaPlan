@@ -765,6 +765,24 @@ VivaPlan auch in Inkognito-Chats von Claude zur Verfügung steht, die Daten aber
 geprüft im November 2026); der Absatz «Inkognito-Chats» unter «KI-Programme verbinden» nennt weitere Möglichkeiten
 (normaler Chat und danach löschen, Gedächtnis ausschalten, lokales Modell).
 
+## Webversion
+
+Neben der Desktop-App gibt es eine **Webversion** (#498), noch nicht veröffentlicht: dieselbe Oberfläche, dieselbe Hilfe in
+vier Sprachen und derselbe Rechenkern, ohne Installation im Browser. Sie besteht nur aus statischen Dateien. Gerechnet
+wird auf dem eigenen Gerät mit mehreren Kernen; die Zahlen sind dieselben wie in der Desktop-App. Planung, Eingaben und
+Ergebnisse verlassen das Gerät nie. Der Browser lädt nur die Dateien der Seite; der Betreiber des Webservers sieht wie bei
+jeder Webseite die IP-Adresse. Einstellungen und Ergebnisliste liegen im Speicher des Browsers.
+
+- **Start:** Die Seite beginnt immer mit der Beispielplanung. «Öffnen» liest eine `.vplan`-Datei, «Speichern» legt sie im
+  Ordner für Downloads ab. Vor dem Schliessen oder Neuladen der Seite selbst speichern.
+- **Nicht im Web:** KI einrichten, Suche nach Updates, zuletzt geöffnete Dateien, Beenden, Import alter Planungen und das
+  Aktualisieren von Shiller und SNB. Tastenkürzel, die der Browser selbst braucht (⌘N, ⌘1 bis ⌘9), fehlen. «Über
+  VivaPlan», «Willkommen», «Erste Schritte» und die Einführungsvideos stehen unten in der Navigation.
+- **Kleine Geräte** (Bedienung mit dem Finger): Neue Planungen beginnen mit weniger Pfaden (vorläufig 5'000); die
+  gespeicherte Pfadzahl einer Planung bleibt.
+- **Ausfall:** Reicht der Speicher nicht oder lädt der Rechenkern nicht, sagt eine Meldung, was zu tun ist. Ein
+  Teilergebnis gibt es nie, die Planung bleibt unverändert.
+
 ## Installation
 
 Pakete für **Windows** (.msi, .exe), **Linux** (.deb, .AppImage; .rpm nur ohne Vorabversion) und **macOS** (.dmg) baut

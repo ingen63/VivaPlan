@@ -245,7 +245,11 @@ Sous la sélection figurent la période, la fréquence et les rendements annuels
 
 **Anciennes planifications:** une planification avec une série temporelle choisie reçoit à l’ouverture la stratégie correspondante et calcule comme avant: ‹Shiller CHF› → S&P 500 avec USA 10 ans, ‹Shiller CHF + CH-Obligationen› → S&P 500 avec Confédération 10 ans. ‹Shiller USD› devient S&P 500 avec USA 10 ans en CHF; les **séries temporelles propres** (fichiers CSV) ne sont plus prises en charge et sont remplacées par «Monde (JST)» avec des obligations de la Confédération. Dans ces cas, l’application le signale à l’ouverture, et le résultat change. **Pictet:** une planification avec la série temporelle ‹Pictet CH› reçoit «Suisse (Pictet)» pour les actions et les obligations et calcule comme avant; une planification avec «Suisse (Pictet)» s’ouvre inchangée, sans remarque. Une planification enregistrée entre-temps avec «Suisse (JST)» reste telle quelle; choisissez vous-même «Suisse (Pictet)» si vous le souhaitez.
 
+<!-- app -->
 **Mettre à jour:** «Mettre à jour les données Shiller…» importe un nouveau fichier Shiller (.xls, .xlsx ou .ods; téléchargement du fichier `ie_data.xls` sur shillerdata.com), «Mettre à jour les données BNS…» de nouveaux cubes de data.snb.ch. L’application ne télécharge jamais elle-même de données d’Internet, vous les téléchargez à la main. Les données JST se terminent en 2020 et sont intégrées de manière fixe.
+<!-- web -->
+**État des données:** les séries font partie de cette version web et sont renouvelées avec elle; il n’est pas possible d’importer ici vos propres fichiers. Les données JST se terminent en 2020.
+<!-- all -->
 
 Pour en savoir plus: [Sources de données et leurs particularités](#ret-data).
 

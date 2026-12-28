@@ -88,7 +88,11 @@ The **indirect amortization** of a mortgage flows into this account until before
 ## @f-settings Settings
 Keywords: settings, limits, AHV age, pension fund payout, maximum amount, 3a, default values, language, appearance, dark, light, affordability, loan-to-value, inflation, first year, updates
 
+<!-- app -->
 On the Mac, menu “VivaPlan → Settings…” (⌘,); on Windows and Linux, menu “File → Settings…” (Ctrl+,); or the button “Settings” at the top. The settings apply to **all plans on this device** and are stored locally, **not in the plan file**.
+<!-- web -->
+The button “Settings” at the top or ⌘, (on Windows and Linux Ctrl+,). The settings apply to **all plans in this browser** and are stored locally, **not in the plan file**.
+<!-- all -->
 
 The dialog is divided into the tabs **General**, **Pensions**, **Simulation** and **Real estate** and opens at the tab chosen last; a link in the app (e.g. in the note on affordability in the section “Real estate”) opens the matching tab directly. The arrow keys switch between the tabs, the Tab key leads into the fields. If a tab contains an invalid value when you “Save”, it is marked with ⚠ and the dialog goes to the first tab with an error.
 
@@ -96,7 +100,9 @@ The dialog is divided into the tabs **General**, **Pensions**, **Simulation** an
 |---|---|---|
 | **General** | Language | as system |
 |  | Appearance | System |
+<!-- app -->
 |  | Search for new versions at startup | answer to the question at the first start |
+<!-- all -->
 | **Pensions** | AHV pension start: lower and upper limit | 63 and 70 years |
 |  | Pension fund payout: lower and upper limit | 58 and 65 years |
 |  | Pillar 3a: maximum contribution per year | 7'258 |
@@ -109,19 +115,33 @@ The dialog is divided into the tabs **General**, **Pensions**, **Simulation** an
 |  | Mortgage: SARON margin | 1.0 % |
 |  | Mortgage: fixed-rate margin over 10-year federal bonds | 1.2 % |
 
-**Language:** “as system” follows the language of the operating system (at the first start; without region, fr_FR counts as French); otherwise the chosen language applies. German, English, French and Italian are offered; if the system's language is missing, German applies. The help appears in the chosen language; a chapter that is not yet translated appears in German. The same choice is in the menu “View → Language”. A change takes effect immediately, also on the menus; the plan, unsaved changes and the view stay. Numbers, amounts and dates appear in the Swiss format in every language (1'234'567.50, 2.5 %, 03.2040), and the plan file is the same in every language. Names in the plan (persons, properties, milestones) are not translated; only the example plan gets its names in the chosen language when it is opened, with the same numbers.
+**Language:** “as system” follows the language of the operating system (at the first start; without region, fr_FR counts as French); otherwise the chosen language applies. German, English, French and Italian are offered; if the system's language is missing, German applies. The help appears in the chosen language; a chapter that is not yet translated appears in German.
+<!-- app -->
+The same choice is in the menu “View → Language”. A change takes effect immediately, also on the menus;
+<!-- web -->
+A change takes effect immediately;
+<!-- all -->
+the plan, unsaved changes and the view stay. Numbers, amounts and dates appear in the Swiss format in every language (1'234'567.50, 2.5 %, 03.2040), and the plan file is the same in every language. Names in the plan (persons, properties, milestones) are not translated; only the example plan gets its names in the chosen language when it is opened, with the same numbers.
 
 **Appearance:** “System” follows the light or dark appearance of the operating system, also when it changes while you work; “Light” and “Dark” apply regardless of it. The theme applies to the whole app: input fields, selection menus, dialogs, help and charts. The choice takes effect as soon as you save.
 
+<!-- app -->
 **Updates:** At the first start VivaPlan asks once whether it may search for new versions at startup; existing installations are asked once after the update. With “Yes” the app queries the VivaPlan download page on GitHub in the background at every start. If there is a new version, it shows the version and the changes with “Install now” and “Later”; it installs only after the click, then VivaPlan restarts. Updates are signed: an update with an invalid signature is not installed, and a notice names the reason. Without internet or on a server error VivaPlan starts normally, without a message. With “No” or without an answer VivaPlan never connects to the internet. You change the choice here in the tab “General”; “Defaults” leaves it unchanged. See [privacy](#privacy).
+<!-- all -->
 
-**Affordability:** The four values of the [affordability](#f-re-afford) are rules of the bank, not details of your own plan; every value must be a number. A change takes effect immediately on the preview and the simulation. The section “Real estate” shows the values that apply in a note. If you open an older plan file that still contains its own values and they differ from the settings, the app takes these values over into the settings; the dialog “Notes on the plan” names the adopted and the previous values. Saved results and the comparison of the plans show the values that were used in the calculation. The command line uses the values of an older file, otherwise, like the app, the values of the settings (see [command line](#ref-cli)).
+**Affordability:** The four values of the [affordability](#f-re-afford) are rules of the bank, not details of your own plan; every value must be a number. A change takes effect immediately on the preview and the simulation. The section “Real estate” shows the values that apply in a note. If you open an older plan file that still contains its own values and they differ from the settings, the app takes these values over into the settings; the dialog “Notes on the plan” names the adopted and the previous values. Saved results and the comparison of the plans show the values that were used in the calculation.
+<!-- app -->
+The command line uses the values of an older file, otherwise, like the app, the values of the settings (see [command line](#ref-cli)).
+<!-- all -->
 
 **Mortgage interest rates:** The **SARON margin** is the suggestion for a new SARON period (newly added or switched to “SARON”); afterwards every period keeps its own margin, which you can change as before. The **fixed-rate margin** applies to all periods “Fixed (market)”: rate = yield of 10-year Swiss Confederation bonds of the path plus this margin (see [Mortgages](#f-re-mortgage)). Source and date of the defaults (11/2026): figures from VZ, cash.ch, PostFinance and Comparis. SARON margins average 0.8 % (mid-2025) to 1.1 %, 0.6 % to 1.5 % depending on creditworthiness. For 10-year fixed-rate mortgages banks charge 0.8 % to 1.1 % on the swap rate; federal bonds usually yield less than the swap rate, so the default of 1.2 % is higher (estimate, not documented).
 
 **Inflation in the parametric model from year:** “Monte Carlo · parametric” estimates mean, dispersion and correlations of the inflation only from the years of the series from this year on (default 1950). Otherwise the war and post-war years drive the dispersion up strongly: for “World (JST)” 5.0 % per year with all years from 1900, 2.3 % from 1950, with almost the same mean (2.3 % and 2.2 %). Stocks and bonds still use the whole series; the historical sources (fixed, historical, rolling, bootstrap) are not affected. A year before the start of the series uses the whole series. If fewer than 10 years remain from the first year, the simulation reports an error and does not compute. See [Monte Carlo · parametric](#f-ret-parametric).
 
-The lower limit must not be above the upper one, ages are whole years, and the maximum amount is 0 or more. “Default values” resets everything after a confirmation. If a plan is outside the new limits after a change, the validation reports this; the same plan can therefore give a message on another device with other settings. The command line uses the same limits as the app (see [command line](#ref-cli)).
+The lower limit must not be above the upper one, ages are whole years, and the maximum amount is 0 or more. “Default values” resets everything after a confirmation. If a plan is outside the new limits after a change, the validation reports this; the same plan can therefore give a message on another device with other settings.
+<!-- app -->
+The command line uses the same limits as the app (see [command line](#ref-cli)).
+<!-- all -->
 
 ## @f-pk Pension fund
 Keywords: BVG, retirement savings, contributions, interest, pension statement, without pension fund, large pillar 3a, self-employed
@@ -286,7 +306,13 @@ Instead of a value or a course over time, the [stock allocation](#f-stockshare) 
 
 **Example:** support points 2 % → 80 % and 6 % → 40 % over the withdrawal rate. At a withdrawal rate of 4 % a stock allocation of 60 % applies, at 1 % 80 %, at 8 % 40 %.
 
-**Entering:** In the editor the curve is shown only (state variable, evaluation, support points). Enter and change it in the [project file](#ref-file) or through the AI interface, for example `"stockShare": {"mode": "curve", "input": "withdrawalRate", "points": [[0.02, 0.8], [0.06, 0.4]], "eval": "yearly"}`. Another form at the top of the field replaces the curve with the value of its first support point.
+**Entering:** In the editor the curve is shown only (state variable, evaluation, support points). Enter and change it in the
+<!-- app -->
+[project file](#ref-file) or through the AI interface, for example
+<!-- web -->
+[project file](#ref-file), for example
+<!-- all -->
+`"stockShare": {"mode": "curve", "input": "withdrawalRate", "points": [[0.02, 0.8], [0.06, 0.4]], "eval": "yearly"}`. Another form at the top of the field replaces the curve with the value of its first support point.
 
 **Limit of the parametric model:** The [parametric model](#f-ret-parametric) draws the return of every year independently of the previous years; a crash is not more likely to be followed by a recovery there. Rules that rely on a recovery after crashes (for example more stocks at a large distance from the peak or after bad 12 months) cannot be checked meaningfully with it: they cannot show an advantage there. Check such rules with historical paths ([historical](#f-ret-historical), [all starting points](#f-ret-rolling) or [bootstrap](#f-ret-bootstrap) with blocks), and keep in mind the risk of fitting the rule to the past.
 
@@ -521,7 +547,12 @@ Every table has brackets of **amount** and **rate**. In between, the app interpo
 ## @tax-accuracy How accurate is the tax?
 Keywords: estimate, estimated tax, accuracy, rounding, rounded, reference cases, approximation, deductions, tax advice, range
 
-The tax in VivaPlan is an **estimate for planning**, not a tax assessment. The results therefore call it “estimated tax” and show tax amounts **rounded to 100 francs**. The calculation is exact, the rounding applies to the display only; the command line and its CSV export output the exact values.
+The tax in VivaPlan is an **estimate for planning**, not a tax assessment. The results therefore call it “estimated tax” and show tax amounts **rounded to 100 francs**.
+<!-- app -->
+The calculation is exact, the rounding applies to the display only; the command line and its CSV export output the exact values.
+<!-- web -->
+The calculation is exact, the rounding applies to the display only.
+<!-- all -->
 
 **Reference cases:** The calculation rules are tested with cases recalculated by hand: rate from the table interpolated linearly times the tax multiplier, lump-sum withdrawals of a year combined for the rate, steps and holding period of the property gains tax. The Canton of Zurich template of the property gains tax matches the official table. So VivaPlan calculates correctly with your tables; how close this is to your actual tax depends on the tables.
 
@@ -656,7 +687,13 @@ Here you set which parameters are **varied systematically**. “Start simulation
 
 The duration of the simulation is also shown to the left of the button “Start simulation”. During the calculation, you can stop it with **Cancel**.
 
-The number of combinations is **not limited**; only beyond **1'000'000** combinations does the engine refuse (memory protection). If the estimated calculation time is over **one minute**, the app asks before the start (duration and number of runs, “Start anyway” or “Cancel”). The display “Size” shows how many runs result in total (variations × paths) and a **rough estimate of the duration**; a **yellow warning symbol (⚠)** appears next to it as soon as the estimated calculation time exceeds **90 seconds**. It is based on a short measurement of your plan on this computer. The range (‘mostly … to …’) takes into account that runs take different amounts of time depending on the plan. Every additional variation and every additional path lengthens the calculation time accordingly: 35 combinations with 50'000 paths take about 10 seconds with bootstrap, and about one minute with the parametric model.
+The number of combinations is **not limited**; only beyond **1'000'000** combinations does the engine refuse (memory protection). If the estimated calculation time is over **one minute**, the app asks before the start (duration and number of runs, “Start anyway” or “Cancel”). The display “Size” shows how many runs result in total (variations × paths) and a **rough estimate of the duration**; a **yellow warning symbol (⚠)** appears next to it as soon as the estimated calculation time exceeds **90 seconds**. It is based on a short measurement of your plan
+<!-- app -->
+on this computer.
+<!-- web -->
+on this device.
+<!-- all -->
+The range (‘mostly … to …’) takes into account that runs take different amounts of time depending on the plan. Every additional variation and every additional path lengthens the calculation time accordingly: 35 combinations with 50'000 paths take about 10 seconds with bootstrap, and about one minute with the parametric model.
 
 The variations themselves: [Variations](#f-sweep).
 

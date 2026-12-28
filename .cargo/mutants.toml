@@ -6,6 +6,7 @@
 # `make wasm`.
 exclude_globs = [
     "crates/engine/src/clock/browser.rs",
+    "crates/engine/src/progress/browser.rs",
     "crates/web/src/abi.rs",
     "crates/cli/src/main.rs",
     "crates/cli/src/args.rs",

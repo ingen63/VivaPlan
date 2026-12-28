@@ -251,6 +251,8 @@ Object.assign(ACTIONS, {
   run: () => runSimulation(),
   help: () => command("help"),
   about: () => command("about"),
+  // #498: entries of the menu «Hilfe» in the navigation of the web version
+  command: d => command(d.command),
   // #237: external address from the fixed list (links.json), e.g. the donation link
   link: d => openLink(d.link),
   // #240: introductory video in the language set (data-video: 2min or 10min)

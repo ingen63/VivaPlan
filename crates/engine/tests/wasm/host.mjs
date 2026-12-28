@@ -5,16 +5,21 @@
 // Writes one line of JSON for the imports of the module and one per request: the answer of the module, or
 // {"crash": <text>} if it panicked. All requests go to the same instance, like in a page. #497: A request with
 // `"parts": n` is computed in n parts, each in an instance of its own like in n workers, and merged in the first one.
+// #498: A request with `"progress": true` is answered with {"steps", "prepared"} instead of its result, each
+// a list of [done, total].
 import { readFileSync, writeSync } from "node:fs";
 
 const { clock, requests } = JSON.parse(readFileSync(0, "utf8"));
 const module = await WebAssembly.compile(readFileSync(process.argv[2]));
 let ticks = 0;
 let panic = "";
+let steps = [], prepared = []; // #498: progress and preparation reported during the current request
 const text = (e, at, len) => new TextDecoder().decode(new Uint8Array(e.memory.buffer, at, len));
 const host = {
   now_ms: () => (clock ? clock.stepMs * ticks++ : performance.now()),
   epoch_ms: () => (clock ? clock.epochMs : Date.now()),
+  progress: (done, total) => { steps.push([done, total]); },
+  preparing: (done, total) => { prepared.push([done, total]); },
 };
 async function start() {
   const log = (at, len) => { panic = text(e, at, len); };
@@ -39,13 +44,14 @@ function take(e, at) {
   return bytes;
 }
 
-async function ask({ parts, ...request }) {
+async function ask({ parts, progress, ...request }) {
+  steps = []; prepared = [];
   const bytes = new TextEncoder().encode(JSON.stringify(request));
   const input = put(engine, bytes);
   const output = parts ? await divided(bytes, input, parts) : engine.call(input.at, input.len);
   const answer = new TextDecoder().decode(take(engine, output));
   engine.release(input.at, input.len);
-  return answer;
+  return progress ? JSON.stringify({ steps, prepared }) : answer;
 }
 
 async function divided(bytes, input, count) {

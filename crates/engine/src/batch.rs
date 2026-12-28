@@ -174,10 +174,7 @@ impl Paths<'_> {
 
     /// Generates all paths in parallel, in the order of their index.
     fn generate(&self) -> Vec<MarketPath> {
-        (0..self.len())
-            .into_par_iter()
-            .map(|i| self.get(i).into_owned())
-            .collect()
+        crate::progress::prepare(self.len(), |i| self.get(i).into_owned())
     }
 }
 

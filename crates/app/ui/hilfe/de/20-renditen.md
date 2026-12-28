@@ -245,7 +245,11 @@ Unter der Auswahl stehen Zeitraum, Häufigkeit und die mittleren Jahresrenditen 
 
 **Ältere Planungen:** Eine Planung mit gewählter Zeitreihe erhält beim Öffnen die passende Strategie und rechnet gleich wie vorher: «Shiller CHF» → S&P 500 mit USA 10 Jahre, «Shiller CHF + CH-Obligationen» → S&P 500 mit Eidgenossenschaft 10 Jahre. «Shiller USD» wird S&P 500 mit USA 10 Jahre in CHF; **eigene Zeitreihen** (CSV-Dateien) werden nicht mehr unterstützt und durch «Welt (JST)» mit Obligationen der Eidgenossenschaft ersetzt. In diesen Fällen meldet die App das beim Öffnen, und das Ergebnis ändert sich. **Pictet:** Eine Planung mit der Zeitreihe «Pictet CH» erhält «Schweiz (Pictet)» für Aktien und Obligationen und rechnet wie vorher; eine Planung mit «Schweiz (Pictet)» öffnet unverändert, ohne Hinweis. Eine Planung, die Sie in der Zwischenzeit mit «Schweiz (JST)» gespeichert haben, bleibt so; «Schweiz (Pictet)» wählen Sie bei Bedarf selbst.
 
+<!-- app -->
 **Aktualisieren:** «Shiller-Daten aktualisieren…» liest eine neue Shiller-Datei ein (.xls, .xlsx oder .ods; Download der Datei `ie_data.xls` auf shillerdata.com), «SNB-Daten aktualisieren…» neue Würfel von data.snb.ch. Die App lädt nie selbst Daten aus dem Internet, Sie laden sie von Hand. Die JST-Daten enden 2020 und sind fest eingebaut.
+<!-- web -->
+**Stand der Daten:** Die Reihen sind ein fester Teil dieser Webversion und werden mit ihr erneuert; eigene Dateien lassen sich hier nicht einlesen. Die JST-Daten enden 2020.
+<!-- all -->
 
 Weitere Hintergründe: [Datenquellen und ihre Eigenheiten](#ret-data).
 

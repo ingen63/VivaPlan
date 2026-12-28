@@ -47,6 +47,8 @@ const History = {
 // ---------- Keyboard shortcuts ----------
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const MOD = IS_MAC ? "⌘" : "Ctrl+", SHIFT = IS_MAC ? "⇧" : "Shift+";
+/** #498: Shortcuts the web version does not have: those of the browser (new window, choice of the tab, zoom) and the import. */
+const NOT_IN_WEB = /^(n|i|[0-9])$/;
 let SHORTCUTS;
 onLanguage(() => SHORTCUTS = [
   [`${MOD}N`, tr("shortcuts.new"), "new"], [`${MOD}O`, tr("shortcuts.open"), "open"], [`${MOD}S`, tr("shortcuts.save"), "save"], [`${SHIFT}${MOD}S`, tr("shortcuts.saveAs"), "saveas"],
@@ -55,7 +57,7 @@ onLanguage(() => SHORTCUTS = [
   [`${MOD}1 … ${MOD}9, ${MOD}0`, tr("shortcuts.sections"), null],
   [`${MOD}↑ / ${MOD}↓`, tr("shortcuts.prevNext"), null], [`${MOD}/`, tr("shortcuts.overview"), "help"],
   ["F1", tr("shortcuts.helpTopic"), null], [`${SHIFT}${MOD}?`, tr("shortcuts.manual"), null]
-]);
+].filter(([k]) => !Engine.web || !NOT_IN_WEB.test(k.split(" ")[0].replace(MOD, "").toLowerCase())));
 let lastCommand = { id: "", t: 0 };
 /** Runs a command (menu of the desktop app or keyboard); a duplicate trigger is ignored. */
 function command(id) {
@@ -190,6 +192,7 @@ async function mcpbInstall() {
  * update of the app, the offer of the package of the bundle. In the browser only with the test access `#mcpb=<n>`
  * (recorded number <n>; `none`: no record) or `#mcpbv=<version>` (recorded version of the package). */
 async function mcpbCheck(initial) {
+  if (Engine.web) return; // #498
   const test = initial.find(p => p.startsWith("mcpb="));
   const testVersion = initial.find(p => p.startsWith("mcpbv="));
   if (!Engine.inApp && !test && !testVersion) return;
@@ -234,7 +237,7 @@ async function showAbout() {
   const built = info?.buildEpoch ? fmtDateTime(new Date(info.buildEpoch * 1000), "medium", "medium") : tr("about.unknownBuild");
   inform(tr("about.title"), `<p style="margin-top:0">${tr("about.tagline")}</p>
     <table class="tbl" id="aboutTbl"><tr><td class="l">${tr("about.version")}</td><td class="l"><b>${esc(info?.version ?? tr("about.unknownVersion"))}</b></td></tr>
-    <tr><td class="l">${tr("about.built")}</td><td class="l"><b>${esc(built)}</b></td></tr>
+    ${Engine.web ? "" : `<tr><td class="l">${tr("about.built")}</td><td class="l"><b>${esc(built)}</b></td></tr>`}
     <tr><td class="l">${tr("about.website")}</td><td class="l">vivaplan-app.ch</td></tr>
     ${donate ? `<tr id="aboutSupport"><td class="l">${tr("about.support")}</td><td class="l"><a href="#" data-action="link" data-link="donate" title="${esc(tr("nav.supportTitle"))}">${esc(donate)}</a></td></tr>` : ""}</table>
     <p class="hint">${tr("about.local")}</p>
@@ -249,7 +252,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches?.("input[data-path]")) releaseField(e.target); // #57
   if (e.key === "Escape" && (hideNavTip() || closeInfoPops())) return; // #486/AK1: Esc closes the tooltip of a counter first
   if (e.key === "Escape" && !document.querySelector("dialog[open]")) return command("back");
-  if (!mod || e.altKey) return;
+  if (!mod || e.altKey || (Engine.web && NOT_IN_WEB.test(k))) return;
   const map = { n: "new", o: "open", s: e.shiftKey ? "saveas" : "save", i: "import", enter: "run", "/": "help", ",": "settings", y: "redo", z: e.shiftKey ? "redo" : "undo" };
   if (map[k]) { e.preventDefault(); return command(map[k]); }
   if (/^[0-9]$/.test(e.key)) { e.preventDefault(); return gotoIndex(e.key === "0" ? 9 : +e.key - 1); }

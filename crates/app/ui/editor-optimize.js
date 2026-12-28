@@ -83,7 +83,11 @@ function optEvals(k, c) {
   const varied = s.params.filter(d => !(c.ranges?.[k]?.[d.key]?.fixed ?? d.fixed)).length, usual = Math.max(1, s.params.filter(d => !d.fixed).length);
   return varied === 0 ? 1 : c.samples + 2 + search * varied / usual;
 }
-function optSeconds(c) { return optSecondsFor(bench, c, c.strategies.reduce((a, k) => a + optEvals(k, c), 0)); }
+function optSeconds(c) {
+  const sec = optSecondsFor(bench, c, c.strategies.reduce((a, k) => a + optEvals(k, c), 0));
+  // #498: in the web version every search uses only one worker
+  return sec * (Engine.web?.searchFactor(c.strategies.length * (c.property === "both" ? 2 : 1)) ?? 1);
+}
 /** Estimated computing time from which a warning icon appears in the card «Umfang» (the question before the start has its own limit). */
 const SLOW_RUN_SECONDS = 90;
 function scenSeconds() {

@@ -133,8 +133,27 @@ pub fn add_total(n: u64) {
 
 pub fn tick(n: u64) {
     if let Some(j) = current() {
-        j.done.fetch_add(n, Relaxed);
+        let done = j.done.fetch_add(n, Relaxed) + n;
+        report(done, j.total.load(Relaxed));
     }
+}
+
+/// #498: In the browser nobody can ask for the status during a computation, so every step is passed to the page.
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+#[path = "progress/browser.rs"]
+mod page;
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+pub use page::prepare;
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+use page::report;
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+fn report(_done: u64, _total: u64) {}
+
+/// `f(0..n)` in parallel for the work before the first run (return paths), which is not counted as progress. #498: In
+/// the browser the page is told how far it is.
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+pub fn prepare<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync + Send) -> Vec<T> {
+    (0..n).into_par_iter().map(f).collect()
 }
 
 /// Requests the cancellation of all running computations (only has an effect while one is running).

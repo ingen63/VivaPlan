@@ -230,8 +230,8 @@ function strategyCard() {
       <label class="field"><span>${tr("strategy.bonds")}</span>${Sel("returns.strategy.bonds", BOND_INDICES.map(([k, l]) => [k, l]), { rerender: 1 })}<span class="computed">${desc(BOND_INDICES, s.bonds)}</span></label></div>
     ${weights}
     <p class="hint">${C("strategyinfo")}</p>
-    <div class="libbtns"><button class="btn small" data-action="import-shiller">${tr("strategy.updateShiller")}</button>
-      <button class="btn small" data-action="import-snb">${tr("strategy.updateSnb")}</button></div></div>`;
+    ${Engine.web ? "" : `<div class="libbtns"><button class="btn small" data-action="import-shiller">${tr("strategy.updateShiller")}</button>
+      <button class="btn small" data-action="import-snb">${tr("strategy.updateSnb")}</button></div>`}</div>`; // #498: the web version has no import
 }
 
 let SOURCES;

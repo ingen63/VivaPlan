@@ -1,5 +1,5 @@
-// Connection to the engine: in the desktop app via Tauri, in the browser via the local
-// development server (`vivaplan ui-dev`). No data is sent to the internet.
+// Connection to the engine: in the desktop app via Tauri, in the web version (#498) via its Web Workers (web.js), in the
+// browser otherwise via the local development server (`vivaplan ui-dev`). No data is sent to the internet.
 "use strict";
 // Counts errors of the user interface (visible to the automated user interface tests as data-errors).
 window.__errors = [];
@@ -8,6 +8,8 @@ window.addEventListener("error", e => noteError(e.message));
 window.addEventListener("unhandledrejection", e => noteError(e.reason?.message || e.reason));
 const Engine = {
   inApp: !!(window.__TAURI__ && window.__TAURI__.core),
+  /** #498: Engine of the web version (crates/web/www/web.js), otherwise null. */
+  web: window.VivaPlanWeb ?? null,
   /** #25: Limits from the settings (set by settings.js); they are sent with the plan on every call. */
   limits: () => null,
   /** #233: Affordability from the settings (set by settings.js); it fills `realestate.affordability` of a plan without it. */
@@ -21,6 +23,7 @@ const Engine = {
     if (afford && args.plan && typeof args.plan === "object" && !args.plan.realestate?.affordability)
       args = { ...args, plan: { ...args.plan, realestate: { ...args.plan.realestate, affordability: afford } } };
     if (this.inApp) return window.__TAURI__.core.invoke(cmd, args).catch(e => { throw engineError(e); });
+    if (this.web) return this.web.call(cmd, args).catch(e => { throw engineError(e); });
     const r = await fetch(`/api/${cmd}`, {
       method: "POST",
       headers: { "content-type": "application/json" },

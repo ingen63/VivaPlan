@@ -172,6 +172,13 @@ Jahreswerte, Vergleich und die Balkengrafiken der Beispielplanung mit `e2e/fixtu
 vor der Verlagerung der Rechnung aus `app.js` in den Rechenkern. Neu aufnehmen nur bei gewollter Änderung der Anzeige:
 `RECORD_209=1 npx playwright test ui-kurzfassung.spec.js`.
 
+**Webversion (#498):** `e2e/ui-web.spec.js` prüft die mit `make web` gebaute Seite auf einem Webserver, der nur Dateien
+ausliefert (`e2e/static-server.js`, Port 8813): Durchlauf, alle Anfragen der Seite, gleiche Zahlen wie der native
+Rechenkern mit 1 und 4 Workern, Fortschritt und Abbruch, Ausfall, Texte und Hilfe in vier Sprachen. Die Tests messen Zeiten
+und laufen deshalb allein, nach allen anderen (Projekt `web`). Einzeln: `npx playwright test ui-web --no-deps`; dafür
+einmalig `rustup target add wasm32-unknown-unknown`. Ein laufender Server auf dem Port wird benutzt, auch mit einer alten
+Seite: nach Änderungen `make web`. Den Durchlauf in Safari prüft ein Mensch.
+
 ### Oberflächentests unabhängig von der Rechnerlast (#111)
 
 Ob ein Oberflächentest grün ist, darf nicht davon abhängen, wie schnell der Rechner ist oder wie viele Tests parallel
@@ -193,7 +200,7 @@ laufen. Regeln:
   `page.clock.runFor(800)`): Die Zeit springt vor, jeder fällige Timer läuft, und die Seite zählt die Anfragen an den
   Rechenkern; während der Eingabe darf keine starten.
 - **Keine eigenen Timeouts.** Es gelten die Grenzwerte aus `e2e/playwright.config.js` als Schutz gegen Hänger. Ausnahme
-  sind die Abbruchtests in `ui-cancel.spec.js`, die absichtlich lange rechnen.
+  sind die Abbruchtests in `ui-cancel.spec.js` und die Tests der Webversion, die absichtlich lange rechnen oder Zeiten prüfen.
 
 Geprüft am 16.11.2026 auf einem Rechner mit 10 Kernen: mit 2 Workern (wie der GitHub-Runner) und mit 10 Workern je
 mehrmals hintereinander grün; der ganze Satz dauert mit 2 Workern rund 1 Minute (vorher rund 5 Minuten). Bei starker
@@ -284,6 +291,7 @@ make ui-unit                                     # Hilfsfunktionen der Oberfläc
 make clippy                                      # clippy, Warnungen sind Fehler (wie im Workflow, #88)
 make network-free                                # keine Netzwerk-Bibliothek in den Abhängigkeiten (#157)
 make wasm                                        # Rechenkern als WebAssembly in Node gegen nativ und Golden (#496)
+make web                                         # Webversion als Ordner mit statischen Dateien (#498)
 make deny                                        # Sicherheitslücken und Lizenzen der Abhängigkeiten (#457)
 make english                                     # deutsche Kommentare und Testnamen (#165)
 make test-blocks                                 # eingebettete Testblöcke über 100 Zeilen (#316)

@@ -10,15 +10,21 @@ On the Mac, ⌘ (Command) applies; on Windows and Linux, **Ctrl**. ⇧ is the Sh
 | **F1** | Help on the current topic (field, section or result chart) |
 | ⌘⇧? | Manual (table of contents) |
 | Esc | Close the help; otherwise back to the editor |
+<!-- app -->
 | ⌘N | New plan |
+<!-- all -->
 | ⌘O | Open |
 | ⌘S | Save |
 | ⇧⌘S | Save as |
+<!-- app -->
 | ⌘I | Import old `config.json` |
+<!-- all -->
 | ⌘↩ | Start simulation |
 | ⌘Z | Undo |
 | ⇧⌘Z | Redo |
+<!-- app -->
 | ⌘1 … ⌘9, ⌘0 | Section 1 to 10 in the editor, the tab in the results |
+<!-- all -->
 | ⌘↑ and ⌘↓ | previous or next section |
 | ⌘/ | Overview of the keyboard shortcuts |
 
@@ -53,10 +59,13 @@ A plan is **a text file** in JSON format with the extension `.vplan`. It can be 
 - **Taxable yield:** `taxes.investmentYield` with `stocks` and `bonds` as a rate per year (0.02 = 2 %); if missing, 0 % applies.
 - **Default tax value:** `realestate.defaultTaxValue: true` (new plans); properties without `taxValue` then count at 50 % of the market value. If the field is missing, the market value applies.
 - **Origin tax bill:** rows of `taxes.deductions` taken over from the tax bill ([Deductions from the tax bill](#f-tax-bill)) carry `taxBill` with the tax year, for example `{"from": "start", "kind": "own", "amount": 25000, "taxBill": 2025}`; it does not change the calculation.
+<!-- app -->
 - The complete format is provided by `vivaplan schema` in the terminal.
+<!-- all -->
 
 The file contains **no results**. The app stores results in the [list of results](#r-list).
 
+<!-- app -->
 ## @ref-cli Command line
 Keywords: terminal, vivaplan, command, script, CLI
 
@@ -319,6 +328,7 @@ The desktop app keeps the library in the data folder of the app and creates miss
 
 The app does not add newly bundled series to an existing library on its own. Copy them into the folder if needed. The indices are described under [Investment strategy](#f-ret-series).
 
+<!-- all -->
 ## @glossar Glossary
 Keywords: terms, lexicon, meaning, abbreviations
 

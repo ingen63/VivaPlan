@@ -88,7 +88,11 @@ L’**ammortamento indiretto** di un’ipoteca confluisce in questo conto fino a
 ## @f-settings Impostazioni
 Parole chiave: impostazioni, limiti, età AVS, prestazione della cassa pensione, importo massimo, 3a, valori standard, lingua, aspetto, scuro, chiaro, sostenibilità, grado d’anticipo, rincaro, anno iniziale, aggiornamenti
 
+<!-- app -->
 Sul Mac menu ‹VivaPlan → Impostazioni…› (⌘,), con Windows e Linux menu «File → Impostazioni…» (Ctrl+,), oppure il pulsante «Impostazioni» in alto. Le impostazioni valgono per **tutte le pianificazioni su questo dispositivo** e vengono salvate in locale, **non nel file di pianificazione**.
+<!-- web -->
+Il pulsante «Impostazioni» in alto oppure ⌘, (con Windows e Linux Ctrl+,). Le impostazioni valgono per **tutte le pianificazioni in questo browser** e vengono salvate in locale, **non nel file di pianificazione**.
+<!-- all -->
 
 Il dialogo è suddiviso nelle schede **Generale**, **Previdenza**, **Simulazione** e **Immobili** e si apre sulla scheda scelta per ultima; un link nell’app (p. es. nella nota sulla sostenibilità nella sezione «Immobili») apre direttamente la scheda corrispondente. I tasti freccia passano da una scheda all’altra, il tasto di tabulazione porta ai campi. Se al «Salvare» una scheda contiene un valore non valido, è contrassegnata con ⚠ e il dialogo passa alla prima scheda con un errore.
 
@@ -96,7 +100,9 @@ Il dialogo è suddiviso nelle schede **Generale**, **Previdenza**, **Simulazione
 |---|---|---|
 | **Generale** | Lingua | come il sistema |
 |  | Aspetto | Sistema |
+<!-- app -->
 |  | Cercare nuove versioni all’avvio | risposta alla domanda al primo avvio |
+<!-- all -->
 | **Previdenza** | Inizio della rendita AVS: limite inferiore e superiore | 63 e 70 anni |
 |  | Prestazione della cassa pensione: limite inferiore e superiore | 58 e 65 anni |
 |  | Pilastro 3a: importo massimo del versamento all’anno | 7'258 |
@@ -109,19 +115,33 @@ Il dialogo è suddiviso nelle schede **Generale**, **Previdenza**, **Simulazione
 |  | Ipoteca: margine SARON | 1.0 % |
 |  | Ipoteca: margine del tasso fisso sulle obbligazioni della Confederazione a 10 anni | 1.2 % |
 
-**Lingua:** «come il sistema» segue la lingua del sistema operativo (al primo avvio; senza regione, it_CH vale come italiano), altrimenti vale la lingua scelta. Sono offerti tedesco, inglese, francese e italiano; se manca la lingua del sistema, vale il tedesco. L’aiuto appare nella lingua scelta; un capitolo non ancora tradotto appare in tedesco. La stessa scelta si trova nel menu «Vista → Lingua». Un cambio ha effetto subito, anche sui menu; la pianificazione, le modifiche non salvate e la vista restano. Numeri, importi e date appaiono in ogni lingua nel formato svizzero (1'234'567.50, 2.5 %, 03.2040), e il file di pianificazione è lo stesso in ogni lingua. I nomi nella pianificazione (persone, immobili, tappe) non vengono tradotti; solo la pianificazione d’esempio riceve i suoi nomi nella lingua scelta all’apertura, con le stesse cifre.
+**Lingua:** «come il sistema» segue la lingua del sistema operativo (al primo avvio; senza regione, it_CH vale come italiano), altrimenti vale la lingua scelta. Sono offerti tedesco, inglese, francese e italiano; se manca la lingua del sistema, vale il tedesco. L’aiuto appare nella lingua scelta; un capitolo non ancora tradotto appare in tedesco.
+<!-- app -->
+La stessa scelta si trova nel menu «Vista → Lingua». Un cambio ha effetto subito, anche sui menu;
+<!-- web -->
+Un cambio ha effetto subito;
+<!-- all -->
+la pianificazione, le modifiche non salvate e la vista restano. Numeri, importi e date appaiono in ogni lingua nel formato svizzero (1'234'567.50, 2.5 %, 03.2040), e il file di pianificazione è lo stesso in ogni lingua. I nomi nella pianificazione (persone, immobili, tappe) non vengono tradotti; solo la pianificazione d’esempio riceve i suoi nomi nella lingua scelta all’apertura, con le stesse cifre.
 
 **Aspetto:** «Sistema» segue l’aspetto chiaro o scuro del sistema operativo, anche se cambia durante il lavoro; «Chiaro» e «Scuro» valgono indipendentemente. Il tema vale per tutta l’app: campi di immissione, menu di selezione, dialoghi, guida e grafici. La scelta ha effetto al salvataggio.
 
+<!-- app -->
 **Aggiornamenti:** Al primo avvio VivaPlan chiede una volta se può cercare nuove versioni all’avvio; le installazioni esistenti vengono interpellate una volta dopo l’aggiornamento. Con «Sì» l’app consulta in background, a ogni avvio, la pagina di download di VivaPlan su GitHub. Se c’è una nuova versione, mostra la versione e le modifiche con «Installa ora» e «Più tardi»; l’installazione avviene solo dopo il clic, poi VivaPlan si riavvia. Gli aggiornamenti sono firmati: un aggiornamento con firma non valida non viene installato e un avviso ne indica il motivo. Senza Internet o in caso di errore del server VivaPlan si avvia normalmente, senza messaggi. Con «No» o senza risposta VivaPlan non si collega mai a Internet. La scelta si modifica qui, nella scheda «Generale»; «Valori predefiniti» la lascia invariata. Vedi [protezione dei dati](#privacy).
+<!-- all -->
 
-**Sostenibilità:** I quattro valori della [sostenibilità](#f-re-afford) sono regole della banca, non dati della propria pianificazione; ogni valore deve essere un numero. Una modifica agisce subito sull’anteprima e sulla simulazione. La sezione «Immobili» mostra i valori applicabili in un’avvertenza. Se si apre un vecchio file di pianificazione che contiene ancora valori propri diversi dalle impostazioni, l’app riprende questi valori nelle impostazioni; il dialogo «Avvertenze sulla pianificazione» indica i valori ripresi e quelli precedenti. I risultati salvati e il confronto delle pianificazioni mostrano i valori con cui è stato calcolato. La riga di comando usa i valori di un vecchio file, altrimenti, come l’app, i valori delle impostazioni (vedi [riga di comando](#ref-cli)).
+**Sostenibilità:** I quattro valori della [sostenibilità](#f-re-afford) sono regole della banca, non dati della propria pianificazione; ogni valore deve essere un numero. Una modifica agisce subito sull’anteprima e sulla simulazione. La sezione «Immobili» mostra i valori applicabili in un’avvertenza. Se si apre un vecchio file di pianificazione che contiene ancora valori propri diversi dalle impostazioni, l’app riprende questi valori nelle impostazioni; il dialogo «Avvertenze sulla pianificazione» indica i valori ripresi e quelli precedenti. I risultati salvati e il confronto delle pianificazioni mostrano i valori con cui è stato calcolato.
+<!-- app -->
+La riga di comando usa i valori di un vecchio file, altrimenti, come l’app, i valori delle impostazioni (vedi [riga di comando](#ref-cli)).
+<!-- all -->
 
 **Tassi ipotecari:** Il **margine SARON** è la proposta per un nuovo periodo SARON (appena creato o passato a «SARON»); in seguito ogni periodo mantiene il proprio margine, che può modificare come finora. Il **margine del tasso fisso** vale per tutti i periodi «Fissa (mercato)»: tasso = rendimento delle obbligazioni della Confederazione a 10 anni del percorso più questo margine (vedi [Ipoteche](#f-re-mortgage)). Fonte e stato dei valori predefiniti (11/2026): indicazioni di VZ, cash.ch, PostFinance e Comparis. I margini SARON sono in media tra 0.8 % (metà 2025) e 1.1 %, tra 0.6 % e 1.5 % secondo la solvibilità. Per le ipoteche fisse a 10 anni le banche calcolano 0.8 % a 1.1 % sul tasso swap; le obbligazioni della Confederazione rendono di solito meno del tasso swap, perciò il valore predefinito di 1.2 % è più alto (stima, non documentata).
 
 **Rincaro nel modello parametrico dall’anno:** «Monte Carlo · parametrico» stima media, dispersione e correlazioni del rincaro solo dagli anni della serie a partire da questo anno (predefinito 1950). Altrimenti gli anni di guerra e del dopoguerra fanno salire molto la dispersione: per «Mondo (JST)» 5.0 % all’anno con tutti gli anni dal 1900, 2.3 % dal 1950, con una media quasi uguale (2.3 % e 2.2 %). Azioni e obbligazioni usano sempre l’intera serie; le fonti storiche (fisso, storico, rolling, bootstrap) non sono interessate. Un anno precedente l’inizio della serie usa l’intera serie. Se dall’anno iniziale restano meno di 10 anni, la simulazione segnala un errore e non calcola. Vedi [Monte Carlo · parametrico](#f-ret-parametric).
 
-Il limite inferiore non può essere superiore a quello superiore, le età sono anni interi, l’importo massimo è 0 o superiore. «Valori standard» ripristina tutto dopo una domanda di conferma. Se dopo una modifica una pianificazione è al di fuori dei nuovi limiti, la verifica lo segnala; la stessa pianificazione può perciò dare un messaggio su un altro dispositivo con altre impostazioni. La riga di comando usa gli stessi limiti dell’app (vedi [riga di comando](#ref-cli)).
+Il limite inferiore non può essere superiore a quello superiore, le età sono anni interi, l’importo massimo è 0 o superiore. «Valori standard» ripristina tutto dopo una domanda di conferma. Se dopo una modifica una pianificazione è al di fuori dei nuovi limiti, la verifica lo segnala; la stessa pianificazione può perciò dare un messaggio su un altro dispositivo con altre impostazioni.
+<!-- app -->
+La riga di comando usa gli stessi limiti dell’app (vedi [riga di comando](#ref-cli)).
+<!-- all -->
 
 ## @f-pk Cassa pensione
 Parole chiave: LPP, avere di vecchiaia, contributi, remunerazione, certificato di previdenza, senza cassa pensione, grande pilastro 3a, indipendenti
@@ -286,7 +306,13 @@ Invece di un valore o di un andamento nel tempo, la [quota azionaria](#f-stocksh
 
 **Esempio:** punti d’appoggio 2 % → 80 % e 6 % → 40 % in funzione del tasso di prelievo. Con un tasso di prelievo del 4 % vale una quota azionaria del 60 %, con l’1 % dell’80 %, con l’8 % del 40 %.
 
-**Inserimento:** nell’editor la curva è solo visualizzata (variabile di stato, valutazione, punti d’appoggio). La inserisca e la modifichi nel [file di progetto](#ref-file) o tramite l’interfaccia IA, ad esempio `"stockShare": {"mode": "curve", "input": "withdrawalRate", "points": [[0.02, 0.8], [0.06, 0.4]], "eval": "yearly"}`. Un’altra forma in alto nel campo sostituisce la curva con il valore del suo primo punto d’appoggio.
+**Inserimento:** nell’editor la curva è solo visualizzata (variabile di stato, valutazione, punti d’appoggio). La inserisca e la modifichi nel
+<!-- app -->
+[file di progetto](#ref-file) o tramite l’interfaccia IA, ad esempio
+<!-- web -->
+[file di progetto](#ref-file), ad esempio
+<!-- all -->
+`"stockShare": {"mode": "curve", "input": "withdrawalRate", "points": [[0.02, 0.8], [0.06, 0.4]], "eval": "yearly"}`. Un’altra forma in alto nel campo sostituisce la curva con il valore del suo primo punto d’appoggio.
 
 **Limite del modello parametrico:** il [modello parametrico](#f-ret-parametric) estrae il rendimento di ogni anno indipendentemente dagli anni precedenti; lì un crollo non è seguito più spesso da una ripresa. Le regole che puntano su una ripresa dopo i crolli (ad esempio più azioni con una grande distanza dal massimo o dopo 12 mesi negativi) non possono esservi verificate in modo sensato: lì non possono mostrare alcun vantaggio. Verifichi tali regole con percorsi storici ([storico](#f-ret-historical), [tutti i punti di partenza](#f-ret-rolling) o [bootstrap](#f-ret-bootstrap) a blocchi) e tenga presente il rischio di adattare la regola al passato.
 
@@ -521,7 +547,12 @@ Ogni tabella ha scaglioni composti da **importo** e **aliquota**. Tra questi l�
 ## @tax-accuracy Quanto è precisa l’imposta?
 Parole chiave: stima, imposta stimata, precisione, arrotondamento, arrotondato, casi di riferimento, approssimazione, deduzioni, consulenza fiscale, intervallo
 
-L’imposta in VivaPlan è una **stima per la pianificazione**, non una tassazione. I risultati la chiamano quindi «imposta stimata» e mostrano gli importi d’imposta **arrotondati a 100 franchi**. Il calcolo è esatto, l’arrotondamento vale solo per la visualizzazione; la riga di comando e la sua esportazione CSV forniscono i valori esatti.
+L’imposta in VivaPlan è una **stima per la pianificazione**, non una tassazione. I risultati la chiamano quindi «imposta stimata» e mostrano gli importi d’imposta **arrotondati a 100 franchi**.
+<!-- app -->
+Il calcolo è esatto, l’arrotondamento vale solo per la visualizzazione; la riga di comando e la sua esportazione CSV forniscono i valori esatti.
+<!-- web -->
+Il calcolo è esatto, l’arrotondamento vale solo per la visualizzazione.
+<!-- all -->
 
 **Casi di riferimento:** le regole di calcolo sono testate con casi ricalcolati a mano: aliquota della tabella interpolata linearmente per il moltiplicatore d’imposta, prelievi di capitale di un anno sommati per l’aliquota, gradini e durata di possesso dell’imposta sugli utili immobiliari. Il modello del Cantone di Zurigo per l’imposta sugli utili immobiliari corrisponde alla tabella ufficiale. VivaPlan calcola quindi correttamente con le Sue tabelle; quanto ciò sia vicino alla Sua imposta effettiva dipende dalle tabelle.
 
@@ -656,7 +687,13 @@ Qui stabilisce quali parametri vengono **variati sistematicamente**. «Avviare l
 
 La durata della simulazione figura inoltre a sinistra del pulsante «Avviare la simulazione». Durante il calcolo può fermarla con **Annulla**.
 
-Il numero di combinazioni **non è limitato**; solo con più di **1'000'000** di combinazioni il motore di calcolo rifiuta (protezione della memoria). Se il tempo di calcolo stimato supera **un minuto**, l’app chiede conferma prima dell’avvio (durata e numero di simulazioni, «Avviare comunque» o «Annulla»). L’indicazione «Dimensione» mostra quante simulazioni nascono in tutto (variazioni × percorsi); un **simbolo di avvertimento giallo (⚠)** accanto appare non appena il tempo di calcolo stimato supera **90 secondi**, e una **stima approssimativa della durata**. Si basa su una breve misurazione della Sua pianificazione su questo computer. L’intervallo «per lo più da … a …» tiene conto del fatto che le simulazioni durano più o meno a lungo a seconda della pianificazione. Ogni variazione e ogni percorso supplementare allunga di conseguenza il tempo di calcolo: 35 combinazioni con 50'000 percorsi durano con il bootstrap circa 10 secondi, con il modello parametrico circa un minuto.
+Il numero di combinazioni **non è limitato**; solo con più di **1'000'000** di combinazioni il motore di calcolo rifiuta (protezione della memoria). Se il tempo di calcolo stimato supera **un minuto**, l’app chiede conferma prima dell’avvio (durata e numero di simulazioni, «Avviare comunque» o «Annulla»). L’indicazione «Dimensione» mostra quante simulazioni nascono in tutto (variazioni × percorsi); un **simbolo di avvertimento giallo (⚠)** accanto appare non appena il tempo di calcolo stimato supera **90 secondi**, e una **stima approssimativa della durata**. Si basa su una breve misurazione della Sua pianificazione
+<!-- app -->
+su questo computer.
+<!-- web -->
+su questo dispositivo.
+<!-- all -->
+L’intervallo «per lo più da … a …» tiene conto del fatto che le simulazioni durano più o meno a lungo a seconda della pianificazione. Ogni variazione e ogni percorso supplementare allunga di conseguenza il tempo di calcolo: 35 combinazioni con 50'000 percorsi durano con il bootstrap circa 10 secondi, con il modello parametrico circa un minuto.
 
 Le variazioni stesse: [Variazioni](#f-sweep).
 

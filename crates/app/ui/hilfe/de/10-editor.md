@@ -88,7 +88,11 @@ Die **indirekte Amortisation** einer Hypothek fliesst bis vor dem Ende der Säul
 ## @f-settings Einstellungen
 Stichworte: Einstellungen, Grenzen, AHV-Alter, Bezug Pensionskasse, Maximalbetrag, 3a, Standardwerte, Sprache, Darstellung, dunkel, hell, Tragbarkeit, Belehnung, Teuerung, Startjahr, Updates
 
+<!-- app -->
 Auf dem Mac Menü «VivaPlan → Einstellungen…» (⌘,), unter Windows und Linux Menü «Datei → Einstellungen…» (Ctrl+,), oder die Schaltfläche «Einstellungen» oben. Die Einstellungen gelten für **alle Planungen auf diesem Gerät** und werden lokal gespeichert, **nicht in der Planungsdatei**.
+<!-- web -->
+Die Schaltfläche «Einstellungen» oben oder ⌘, (unter Windows und Linux Ctrl+,). Die Einstellungen gelten für **alle Planungen in diesem Browser** und werden lokal gespeichert, **nicht in der Planungsdatei**.
+<!-- all -->
 
 Der Dialog ist in die Reiter **Allgemein**, **Vorsorge**, **Simulation** und **Immobilien** gegliedert und öffnet beim zuletzt gewählten Reiter; ein Link in der App (z. B. im Hinweis zur Tragbarkeit im Abschnitt «Immobilien») öffnet direkt den passenden Reiter. Die Pfeiltasten wechseln zwischen den Reitern, die Tabulatortaste führt in die Felder. Enthält ein Reiter beim «Speichern» einen ungültigen Wert, ist er mit ⚠ markiert, und der Dialog springt zum ersten Reiter mit Fehler.
 
@@ -96,7 +100,9 @@ Der Dialog ist in die Reiter **Allgemein**, **Vorsorge**, **Simulation** und **I
 |---|---|---|
 | **Allgemein** | Sprache | wie System |
 |  | Darstellung | System |
+<!-- app -->
 |  | Beim Start nach neuen Versionen suchen | Antwort auf die Frage beim ersten Start |
+<!-- all -->
 | **Vorsorge** | AHV-Bezug: untere und obere Grenze | 63 und 70 Jahre |
 |  | Bezug Pensionskasse: untere und obere Grenze | 58 und 65 Jahre |
 |  | Säule 3a: Maximalbetrag der Einzahlung pro Jahr | 7'258 |
@@ -109,19 +115,33 @@ Der Dialog ist in die Reiter **Allgemein**, **Vorsorge**, **Simulation** und **I
 |  | Hypothek: Marge SARON | 1.0 % |
 |  | Hypothek: Marge Festhypothek über Bundesobligationen 10 J. | 1.2 % |
 
-**Sprache:** «wie System» folgt der Sprache des Betriebssystems (beim ersten Start; ohne Region, fr_FR gilt als Französisch), sonst gilt die gewählte Sprache. Angeboten werden Deutsch, Englisch, Französisch und Italienisch; fehlt die Sprache des Systems, gilt Deutsch. Die Hilfe erscheint in der gewählten Sprache; ein noch nicht übersetztes Kapitel erscheint deutsch. Dieselbe Wahl steht im Menü «Ansicht → Sprache». Ein Wechsel wirkt sofort, auch auf die Menüs; die Planung, ungespeicherte Änderungen und die Ansicht bleiben. Zahlen, Beträge und Daten erscheinen in jeder Sprache im Schweizer Format (1'234'567.50, 2.5 %, 03.2040), und die Planungsdatei ist in jeder Sprache dieselbe. Namen in der Planung (Personen, Immobilien, Meilensteine) werden nicht übersetzt; nur die Beispielplanung erhält beim Öffnen ihre Namen in der gewählten Sprache, mit denselben Zahlen.
+**Sprache:** «wie System» folgt der Sprache des Betriebssystems (beim ersten Start; ohne Region, fr_FR gilt als Französisch), sonst gilt die gewählte Sprache. Angeboten werden Deutsch, Englisch, Französisch und Italienisch; fehlt die Sprache des Systems, gilt Deutsch. Die Hilfe erscheint in der gewählten Sprache; ein noch nicht übersetztes Kapitel erscheint deutsch.
+<!-- app -->
+Dieselbe Wahl steht im Menü «Ansicht → Sprache». Ein Wechsel wirkt sofort, auch auf die Menüs;
+<!-- web -->
+Ein Wechsel wirkt sofort;
+<!-- all -->
+die Planung, ungespeicherte Änderungen und die Ansicht bleiben. Zahlen, Beträge und Daten erscheinen in jeder Sprache im Schweizer Format (1'234'567.50, 2.5 %, 03.2040), und die Planungsdatei ist in jeder Sprache dieselbe. Namen in der Planung (Personen, Immobilien, Meilensteine) werden nicht übersetzt; nur die Beispielplanung erhält beim Öffnen ihre Namen in der gewählten Sprache, mit denselben Zahlen.
 
 **Darstellung:** «System» folgt dem hellen oder dunklen Erscheinungsbild des Betriebssystems, auch wenn es während der Arbeit wechselt; «Hell» und «Dunkel» gelten unabhängig davon. Das Thema gilt für die ganze App: Eingabefelder, Auswahlmenüs, Dialoge, Hilfe und Diagramme. Die Wahl wirkt sofort beim Speichern.
 
+<!-- app -->
 **Updates:** Beim ersten Start fragt VivaPlan einmal, ob es beim Start nach neuen Versionen suchen darf; Installationen von früher werden einmal nach dem Update gefragt. Mit «Ja» fragt die App bei jedem Start im Hintergrund die Download-Seite von VivaPlan auf GitHub ab. Gibt es eine neue Version, zeigt sie Version und Änderungen mit «Jetzt installieren» und «Später»; installiert wird nur nach dem Klick, danach startet VivaPlan neu. Updates sind signiert: Ein Update mit ungültiger Signatur wird nicht installiert, ein Hinweis nennt den Grund. Ohne Internet oder bei einem Fehler des Servers startet VivaPlan normal, ohne Meldung. Mit «Nein» oder ohne Antwort verbindet sich VivaPlan nie mit dem Internet. Die Wahl ändern Sie hier im Reiter «Allgemein»; «Standardwerte» lässt sie unverändert. Siehe [Datenschutz](#privacy).
+<!-- all -->
 
-**Tragbarkeit:** Die vier Werte der [Tragbarkeit](#f-re-afford) sind Regeln der Bank, keine Angaben zur eigenen Planung; jeder Wert muss eine Zahl sein. Eine Änderung wirkt sofort auf Vorschau und Simulation. Der Abschnitt «Immobilien» zeigt die geltenden Werte in einem Hinweis. Öffnen Sie eine ältere Planungsdatei, die noch eigene Werte enthält und von den Einstellungen abweicht, übernimmt die App diese Werte in die Einstellungen; der Dialog «Hinweise zur Planung» nennt die übernommenen und die bisherigen Werte. Gespeicherte Ergebnisse und der Vergleich der Planungen zeigen die Werte, mit denen gerechnet wurde. Die Kommandozeile verwendet die Werte einer älteren Datei, sonst wie die App die Werte der Einstellungen (siehe [Kommandozeile](#ref-cli)).
+**Tragbarkeit:** Die vier Werte der [Tragbarkeit](#f-re-afford) sind Regeln der Bank, keine Angaben zur eigenen Planung; jeder Wert muss eine Zahl sein. Eine Änderung wirkt sofort auf Vorschau und Simulation. Der Abschnitt «Immobilien» zeigt die geltenden Werte in einem Hinweis. Öffnen Sie eine ältere Planungsdatei, die noch eigene Werte enthält und von den Einstellungen abweicht, übernimmt die App diese Werte in die Einstellungen; der Dialog «Hinweise zur Planung» nennt die übernommenen und die bisherigen Werte. Gespeicherte Ergebnisse und der Vergleich der Planungen zeigen die Werte, mit denen gerechnet wurde.
+<!-- app -->
+Die Kommandozeile verwendet die Werte einer älteren Datei, sonst wie die App die Werte der Einstellungen (siehe [Kommandozeile](#ref-cli)).
+<!-- all -->
 
 **Hypothekarzinsen:** Die **Marge SARON** ist der Vorschlag für eine neue SARON-Periode (neu angelegt oder auf «SARON» umgestellt); jede Periode behält danach ihre eigene Marge, die Sie wie bisher ändern können. Die **Marge Festhypothek** gilt für alle Perioden «Fest (Markt)»: Satz = Rendite der Bundesobligationen 10 Jahre des Pfades plus diese Marge (siehe [Hypotheken](#f-re-mortgage)). Quelle und Stand der Vorgaben (11/2026): Angaben von VZ, cash.ch, PostFinance und Comparis. SARON-Margen liegen im Schnitt bei 0.8 % (Mitte 2025) bis 1.1 %, je nach Bonität 0.6 % bis 1.5 %. Für Festhypotheken mit 10 Jahren rechnen Banken 0.8 % bis 1.1 % auf den Swapsatz; die Bundesobligationen rentieren meist tiefer als der Swapsatz, deshalb ist die Vorgabe mit 1.2 % höher (Schätzung, nicht belegt).
 
 **Teuerung im parametrischen Modell ab Jahr:** «Monte Carlo · parametrisch» schätzt Mittelwert, Streuung und Korrelationen der Teuerung nur aus den Jahren der Reihe ab diesem Jahr (Standard 1950). Die Kriegs- und Nachkriegsjahre treiben die Streuung sonst stark hoch: bei «Welt (JST)» 5.0 % pro Jahr mit allen Jahren ab 1900, 2.3 % ab 1950, bei fast gleichem Mittelwert (2.3 % und 2.2 %). Aktien und Obligationen nutzen weiter die ganze Reihe; die historischen Quellen (fix, historisch, rollierend, Bootstrap) sind nicht betroffen. Ein Jahr vor dem Beginn der Reihe nutzt die ganze Reihe. Bleiben ab dem Startjahr weniger als 10 Jahre, meldet die Simulation einen Fehler und rechnet nicht. Siehe [Monte Carlo · parametrisch](#f-ret-parametric).
 
-Die untere Grenze darf nicht über der oberen liegen, Alter sind ganze Jahre, der Maximalbetrag ist 0 oder mehr. «Standardwerte» setzt alles nach Rückfrage zurück. Liegt eine Planung nach einer Änderung ausserhalb der neuen Grenzen, meldet die Prüfung das; dieselbe Planung kann deshalb auf einem anderen Gerät mit anderen Einstellungen eine Meldung ergeben. Die Kommandozeile verwendet dieselben Grenzen wie die App (siehe [Kommandozeile](#ref-cli)).
+Die untere Grenze darf nicht über der oberen liegen, Alter sind ganze Jahre, der Maximalbetrag ist 0 oder mehr. «Standardwerte» setzt alles nach Rückfrage zurück. Liegt eine Planung nach einer Änderung ausserhalb der neuen Grenzen, meldet die Prüfung das; dieselbe Planung kann deshalb auf einem anderen Gerät mit anderen Einstellungen eine Meldung ergeben.
+<!-- app -->
+Die Kommandozeile verwendet dieselben Grenzen wie die App (siehe [Kommandozeile](#ref-cli)).
+<!-- all -->
 
 ## @f-pk Pensionskasse
 Stichworte: BVG, Altersguthaben, Beiträge, Verzinsung, Vorsorgeausweis, ohne Pensionskasse, grosse Säule 3a, Selbständige
@@ -286,7 +306,13 @@ Statt eines Werts oder Verlaufs über die Zeit kann der [Aktienanteil](#f-stocks
 
 **Beispiel:** Stützpunkte 2 % → 80 % und 6 % → 40 % über der Entnahmerate. Bei einer Entnahmerate von 4 % gilt ein Aktienanteil von 60 %, bei 1 % 80 %, bei 8 % 40 %.
 
-**Erfassen:** Im Editor steht die Kennlinie nur zur Ansicht (Zustandsgrösse, Auswertung, Stützpunkte). Erfassen und ändern Sie sie in der [Planungsdatei](#ref-file) oder über die KI-Schnittstelle, zum Beispiel `"stockShare": {"mode": "curve", "input": "withdrawalRate", "points": [[0.02, 0.8], [0.06, 0.4]], "eval": "yearly"}`. Eine andere Form oben im Feld ersetzt die Kennlinie durch den Wert ihres ersten Stützpunkts.
+**Erfassen:** Im Editor steht die Kennlinie nur zur Ansicht (Zustandsgrösse, Auswertung, Stützpunkte). Erfassen und ändern Sie sie in der
+<!-- app -->
+[Planungsdatei](#ref-file) oder über die KI-Schnittstelle, zum Beispiel
+<!-- web -->
+[Planungsdatei](#ref-file), zum Beispiel
+<!-- all -->
+`"stockShare": {"mode": "curve", "input": "withdrawalRate", "points": [[0.02, 0.8], [0.06, 0.4]], "eval": "yearly"}`. Eine andere Form oben im Feld ersetzt die Kennlinie durch den Wert ihres ersten Stützpunkts.
 
 **Grenze des parametrischen Modells:** Das [parametrische Modell](#f-ret-parametric) zieht die Rendite jedes Jahres unabhängig von den Vorjahren; auf einen Einbruch folgt dort nicht eher eine Erholung. Regeln, die auf Erholung nach Einbrüchen setzen (zum Beispiel mehr Aktien bei grossem Abstand vom Höchststand oder nach schlechten 12 Monaten), lassen sich damit nicht sinnvoll prüfen: Sie können dort keinen Vorteil zeigen. Prüfen Sie solche Regeln mit historischen Pfaden ([historisch](#f-ret-historical), [alle Startzeitpunkte](#f-ret-rolling) oder [Bootstrap](#f-ret-bootstrap) mit Blöcken) und bedenken Sie dort die Gefahr, die Regel an die Vergangenheit anzupassen.
 
@@ -521,7 +547,12 @@ Jede Tabelle hat Stufen aus **Betrag** und **Satz**. Dazwischen interpoliert die
 ## @tax-accuracy Wie genau ist die Steuer?
 Stichworte: Schätzung, geschätzte Steuer, Genauigkeit, Rundung, gerundet, Referenzfälle, Näherung, Abzüge, Steuerberatung, Bandbreite
 
-Die Steuer in VivaPlan ist eine **Schätzung für die Planung**, kein Steuerbescheid. Die Ergebnisse nennen sie deshalb «geschätzte Steuer» und zeigen Steuerbeträge **auf 100 Franken gerundet**. Gerechnet wird genau, die Rundung gilt nur für die Anzeige; die Kommandozeile und ihr CSV-Export geben die genauen Werte aus.
+Die Steuer in VivaPlan ist eine **Schätzung für die Planung**, kein Steuerbescheid. Die Ergebnisse nennen sie deshalb «geschätzte Steuer» und zeigen Steuerbeträge **auf 100 Franken gerundet**.
+<!-- app -->
+Gerechnet wird genau, die Rundung gilt nur für die Anzeige; die Kommandozeile und ihr CSV-Export geben die genauen Werte aus.
+<!-- web -->
+Gerechnet wird genau, die Rundung gilt nur für die Anzeige.
+<!-- all -->
 
 **Referenzfälle:** Die Rechenregeln sind mit von Hand nachgerechneten Fällen getestet: Satz aus der Tabelle linear interpoliert mal Steuerfuss, Kapitalbezüge eines Jahres für den Satz zusammengerechnet, Stufen und Besitzdauer der Grundstückgewinnsteuer. Die Vorlage Kanton Zürich der Grundstückgewinnsteuer stimmt mit der amtlichen Tabelle überein. VivaPlan rechnet also mit Ihren Tabellen richtig; wie nahe das an Ihrer tatsächlichen Steuer liegt, hängt von den Tabellen ab.
 
@@ -656,7 +687,13 @@ Hier legen Sie fest, welche Parameter **systematisch variiert** werden. «Simula
 
 Die Dauer der Simulation steht ausserdem links neben dem Knopf «Simulation starten». Während der Berechnung können Sie sie mit **Abbrechen** stoppen.
 
-Die Zahl der Kombinationen ist **nicht begrenzt**; erst bei mehr als **1'000'000** Kombinationen lehnt der Rechenkern ab (Speicherschutz). Liegt die geschätzte Rechenzeit über **einer Minute**, fragt die App vor dem Start nach (Dauer und Zahl der Läufe, «Trotzdem starten» oder «Abbrechen»). Die Anzeige «Umfang» zeigt, wie viele Läufe insgesamt entstehen (Variationen × Pfade); ein **gelbes Warnsymbol (⚠)** daneben erscheint, sobald die geschätzte Rechenzeit **90 Sekunden** übersteigt, und eine **grobe Schätzung der Dauer**. Sie beruht auf einer kurzen Messung Ihrer Planung auf diesem Rechner. Die Spanne («meist … bis …») berücksichtigt, dass Läufe je nach Planung unterschiedlich lange dauern. Jede zusätzliche Variation und jeder zusätzliche Pfad verlängert die Rechenzeit entsprechend: 35 Kombinationen mit 50'000 Pfaden dauern bei Bootstrap etwa 10 Sekunden, mit dem parametrischen Modell rund eine Minute.
+Die Zahl der Kombinationen ist **nicht begrenzt**; erst bei mehr als **1'000'000** Kombinationen lehnt der Rechenkern ab (Speicherschutz). Liegt die geschätzte Rechenzeit über **einer Minute**, fragt die App vor dem Start nach (Dauer und Zahl der Läufe, «Trotzdem starten» oder «Abbrechen»). Die Anzeige «Umfang» zeigt, wie viele Läufe insgesamt entstehen (Variationen × Pfade); ein **gelbes Warnsymbol (⚠)** daneben erscheint, sobald die geschätzte Rechenzeit **90 Sekunden** übersteigt, und eine **grobe Schätzung der Dauer**. Sie beruht auf einer kurzen Messung Ihrer Planung
+<!-- app -->
+auf diesem Rechner.
+<!-- web -->
+auf diesem Gerät.
+<!-- all -->
+Die Spanne («meist … bis …») berücksichtigt, dass Läufe je nach Planung unterschiedlich lange dauern. Jede zusätzliche Variation und jeder zusätzliche Pfad verlängert die Rechenzeit entsprechend: 35 Kombinationen mit 50'000 Pfaden dauern bei Bootstrap etwa 10 Sekunden, mit dem parametrischen Modell rund eine Minute.
 
 Die Variationen selbst: [Variationen](#f-sweep).
 

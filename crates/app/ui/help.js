@@ -92,6 +92,19 @@ const Help = (() => {
   }
 
   // ----- Loading -----
+  /**
+   * #498/AK8: Lines between `<!-- app -->` and `<!-- web -->` or `<!-- all -->` apply only to the desktop app, lines after
+   * `<!-- web -->` only to the web version. The marker lines themselves never appear.
+   */
+  function forThisVersion(text) {
+    const other = Engine.web ? "app" : "web";
+    let part = "all";
+    return text.split("\n").filter(l => {
+      const m = /^<!-- (app|web|all) -->$/.exec(l);
+      if (m) part = m[1];
+      return !m && part !== other;
+    }).join("\n");
+  }
   function parse(chapterId, text, topics) {
     const lines = text.split("\n"), ch = { id: chapterId, title: chapterId, topics: [] };
     let cur = null;
@@ -110,7 +123,7 @@ const Help = (() => {
   async function chapterText(language, f) {
     const path = `hilfe/${language}/${f}.md`; // i18n: allow (path of the help files)
     const r = await fetch(path).catch(() => null);
-    if (r?.ok) return r.text();
+    if (r?.ok) return forThisVersion(await r.text());
     if (language === FALLBACK) throw new Error(`${path}: ${r ? r.status : "-"}`);
     return null;
   }

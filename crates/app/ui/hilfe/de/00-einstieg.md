@@ -30,7 +30,13 @@ Stichworte: Anleitung, Beginn, Tutorial, Schritte
 
 Starten Sie mit der Beispielplanung, die beim Öffnen geladen ist, und ändern Sie sie Schritt für Schritt auf Ihre Verhältnisse.
 
-Die Checkliste **«Erste Schritte»** rechts über der Prüfung führt durch dieselben acht Schritte. Ein Klick auf einen Schritt öffnet den Abschnitt, ⓘ die Hilfe dazu. Ein Abschnitt gilt als erledigt, sobald Sie darin einen Wert ändern oder ihn von Hand abhaken; «Rückgängig» nimmt den Haken nicht weg. «Simulation starten» ist erledigt, sobald eine Simulation ohne Abbruch durchgelaufen ist. Mit ✕ blenden Sie die Liste aus, über *Hilfe → Erste Schritte* wieder ein. Sind alle Schritte erledigt, klappt sie zu. Der Fortschritt gilt für Sie auf diesem Gerät, nicht für eine einzelne Planung, und steht nicht in der Planungsdatei.
+Die Checkliste **«Erste Schritte»** rechts über der Prüfung führt durch dieselben acht Schritte. Ein Klick auf einen Schritt öffnet den Abschnitt, ⓘ die Hilfe dazu. Ein Abschnitt gilt als erledigt, sobald Sie darin einen Wert ändern oder ihn von Hand abhaken; «Rückgängig» nimmt den Haken nicht weg. «Simulation starten» ist erledigt, sobald eine Simulation ohne Abbruch durchgelaufen ist. Mit ✕ blenden Sie die Liste aus,
+<!-- app -->
+über *Hilfe → Erste Schritte* wieder ein.
+<!-- web -->
+über «Erste Schritte» unten in der Navigation wieder ein.
+<!-- all -->
+Sind alle Schritte erledigt, klappt sie zu. Der Fortschritt gilt für Sie auf diesem Gerät, nicht für eine einzelne Planung, und steht nicht in der Planungsdatei.
 
 1. **[Haushalt & Projekt](#s-general):** Name und Geburtsmonat eintragen.
 2. **[Meilensteine](#s-milestones):** Bezug Pensionskasse, AHV-Bezug, Start und Ende der Simulation festlegen. Das Ende sollte so spät sein, dass Sie es nicht überleben möchten (zum Beispiel Alter 95).
@@ -48,35 +54,118 @@ Die Prüfung rechts unten zeigt Fehler und Hinweise, noch bevor Sie rechnen. Feh
 ## @bedienung Bedienung und Tastenkürzel
 Stichworte: Menü, Tastatur, speichern, öffnen, rückgängig, F1, Sprache, zuletzt geöffnet, unterstützen, Spende, Kaffee, Video, Einführungsvideo
 
-- **Datei:** Neu (eine **leere Planung mit Standardwerten**: Start im aktuellen Monat, ohne Projektname, eine Person ohne Namen, keine Beträge und Immobilien; Renditen, Steuertabellen und Strategieparameter übernehmen die Standardwerte), Öffnen, Zuletzt geöffnet, Speichern, Speichern unter. Eine Planung ist eine einzelne Datei mit der Endung `.vplan`. Sie lässt sich kopieren und archivieren.
+- **Datei:** Neu (eine **leere Planung mit Standardwerten**: Start im aktuellen Monat, ohne Projektname, eine Person ohne Namen, keine Beträge und Immobilien; Renditen, Steuertabellen und Strategieparameter übernehmen die Standardwerte), Öffnen,
+<!-- app -->
+  Zuletzt geöffnet,
+<!-- all -->
+  Speichern, Speichern unter. Eine Planung ist eine einzelne Datei mit der Endung `.vplan`. Sie lässt sich kopieren und archivieren.
+<!-- web -->
+  «Speichern» legt die Datei im Ordner für Downloads Ihres Browsers ab.
+<!-- all -->
+<!-- app -->
 - **Zuletzt geöffnet:** Das Untermenü unter Datei → Öffnen zeigt die bis zu 10 Planungen, die Sie zuletzt geöffnet oder gespeichert haben, die neueste zuoberst (Dateiname ohne `.vplan`; bei gleichen Namen mit dem Ordner). Ein Klick öffnet die Planung wie «Öffnen …»; bei ungespeicherten Änderungen fragt die App zuerst nach. Gibt es die Datei nicht mehr, meldet die App das und entfernt den Eintrag. «Liste löschen» leert die Liste; ist sie leer, steht dort «Keine Einträge».
+<!-- all -->
+<!-- app -->
 - **Start und Beenden:** Die Desktop-App öffnet beim Start die Planung, die Sie zuletzt geöffnet oder gespeichert haben; der Dateiname steht im Kopf und im Fenstertitel. Gibt es keine, ist die Datei verschwunden oder nicht lesbar, öffnet sie die mitgelieferte **Beispielplanung** (mit Hinweis auf den Dateinamen, ausser beim allerersten Start). Die Beispielplanung gilt als neue, ungespeicherte Planung: «Speichern» fragt nach einem Ort, sie wird nie überschrieben. Solange sie keine Datei hat, zeigen Kopf und Fenstertitel «Beispielplanung»; eine leere Planung (Datei → Neue Planung) heisst «Neue Planung». Beim Beenden mit ungespeicherten Änderungen (Schliessen-Knopf des Fensters, ⌘Q bzw. Ctrl+Q oder Datei → Beenden) fragt die App, ob Sie speichern, verwerfen oder abbrechen wollen. «Abbrechen» lässt die App offen; bricht die Ortsabfrage beim Speichern ab, bleibt sie ebenfalls offen. Gemerkt wird nur der Dateipfad, lokal im Datenordner der App.
+<!-- web -->
+- **Start und Ende:** VivaPlan beginnt im Browser immer mit der mitgelieferten **Beispielplanung**; Ihre eigene Planung öffnen Sie mit «Öffnen» aus Ihrer Datei. Die Beispielplanung gilt als neue, ungespeicherte Planung und wird nie überschrieben. Speichern Sie Ihre Planung, bevor Sie die Seite schliessen oder neu laden: Ungespeicherte Änderungen gehen dabei verloren.
+<!-- all -->
+<!-- app -->
 - **Speichern vor der Simulation:** Hat die Planung ungespeicherte Änderungen, fragt die Desktop-App vor jeder Simulation, ob Sie speichern wollen: «Speichern» (bei einer neuen Planung mit Ortsabfrage), «Ohne Speichern simulieren» oder «Abbrechen». Die Rückfrage lässt sich in den Einstellungen abschalten.
-- **Willkommen:** Beim allerersten Start fragt die App, wie Sie beginnen möchten: **Beispiel erkunden** (lädt die Beispielplanung und öffnet die Hilfe [Was VivaPlan kann](#start)), **Eigene Planung beginnen** (lädt die Beispielplanung als Vorlage, öffnet «Haushalt & Projekt» und setzt die Checkliste [Erste Schritte](#quickstart) zurück) oder **Leere Planung** (wie Datei → Neu). Esc schliesst den Dialog ohne Änderung. Danach erscheint er nicht mehr von selbst; *Hilfe → Willkommen …* öffnet ihn jederzeit, bei ungespeicherten Änderungen mit Rückfrage. Wird die App mit einer Datei gestartet (Doppelklick), erscheint er nicht.
+<!-- all -->
+- **Willkommen:** Beim allerersten Start fragt die App, wie Sie beginnen möchten: **Beispiel erkunden** (lädt die Beispielplanung und öffnet die Hilfe [Was VivaPlan kann](#start)), **Eigene Planung beginnen** (lädt die Beispielplanung als Vorlage, öffnet «Haushalt & Projekt» und setzt die Checkliste [Erste Schritte](#quickstart) zurück) oder **Leere Planung**
+<!-- app -->
+  (wie Datei → Neu).
+<!-- web -->
+  (wie der Knopf «Neu»).
+<!-- all -->
+  Esc schliesst den Dialog ohne Änderung.
+<!-- app -->
+  Danach erscheint er nicht mehr von selbst; *Hilfe → Willkommen …* öffnet ihn jederzeit, bei ungespeicherten Änderungen mit Rückfrage. Wird die App mit einer Datei gestartet (Doppelklick), erscheint er nicht.
+<!-- web -->
+  Danach erscheint er in diesem Browser nicht mehr von selbst; «Willkommen …» unten in der Navigation öffnet ihn jederzeit, bei ungespeicherten Änderungen mit Rückfrage.
+<!-- all -->
 - **Rückgängig / Wiederholen:** ⌘Z und ⇧⌘Z (unter Windows und Linux Ctrl+Z und Ctrl+Shift+Z) machen Eingaben rückgängig.
-- **Abschnitte wechseln:** ⌘1 bis ⌘9 und ⌘0 springen zu den Abschnitten, ⌘↑ und ⌘↓ gehen einen weiter oder zurück. In den Ergebnissen wechseln dieselben Tasten die Registerkarte.
+- **Abschnitte wechseln:**
+<!-- app -->
+  ⌘1 bis ⌘9 und ⌘0 springen zu den Abschnitten, ⌘↑ und ⌘↓ gehen einen weiter oder zurück.
+<!-- web -->
+  ⌘↑ und ⌘↓ gehen einen Abschnitt weiter oder zurück.
+<!-- all -->
+  In den Ergebnissen wechseln dieselben Tasten die Registerkarte.
 - **Hilfe:** **F1** öffnet die Hilfe zum aktuellen Thema (je nachdem, wo Sie gerade sind: Feld, Abschnitt, Ergebnisgrafik). Der Knopf «? Hilfe» und die Zeichen ⓘ neben Feldern tun dasselbe. ⌘⇧? öffnet das Inhaltsverzeichnis, Esc schliesst die Hilfe.
 - **Vorschau einklappen:** Der Knopf ▶ oben in der Vorschau klappt sie zu einem schmalen Streifen ein (mit dem Ergebnis in Kurzform); ◀ klappt sie wieder aus. Der Editor nimmt die frei gewordene Breite. Die Wahl bleibt beim Wechsel des Abschnitts und beim nächsten Start erhalten. Ist das Fenster zu schmal für Navigation, Eingaben (mindestens 900 px) und Vorschau, klappt die App die Vorschau selbst ein und öffnet sie wieder, sobald das Fenster breit genug ist; reicht auch das nicht, lassen sich die Eingaben waagrecht scrollen. Die Felder werden nie umgeordnet.
 - **Zeitleiste:** Über dem Editor zeigt sie alle Meilensteine. Ein Klick darauf öffnet die Meilensteine. Unter der Linie stehen die **Immobilienereignisse** der Vorschau (grüne Dreiecke für Kauf und Verkauf, orange für Notverkäufe) mit Kurzbeschriftung wie «Kauf Wohnung 09.2027». Bei mehr als 15 Ereignissen erscheinen nur die Symbole, der Text steht dann im Tooltip.
 - **Zeitabhängige Werte:** Viele Beträge lassen sich als Konstante oder als Abfolge von Werten erfassen, siehe [Zeitabhängige Werte](#f-timed).
-- **Sprache:** Menü *Ansicht → Sprache* oder die [Einstellungen](#f-settings). Der Wechsel wirkt sofort; Planung und Ansicht bleiben. Die Hilfe erscheint in der gewählten Sprache; ist ein Kapitel noch nicht übersetzt, erscheint es deutsch.
-- **Einführungsvideos:** *Hilfe → Einführungsvideos …* zeigt die Videos «VivaPlan in 2 Minuten» und «VivaPlan in 10 Minuten»; der Willkommensdialog hat den Link «VivaPlan in 2 Minuten ansehen». Ein Klick öffnet das Video in der eingestellten Sprache in Ihrem Browser (Internet Archive).
+- **Sprache:**
+<!-- app -->
+  Menü *Ansicht → Sprache* oder die [Einstellungen](#f-settings).
+<!-- web -->
+  In den [Einstellungen](#f-settings).
+<!-- all -->
+  Der Wechsel wirkt sofort; Planung und Ansicht bleiben. Die Hilfe erscheint in der gewählten Sprache; ist ein Kapitel noch nicht übersetzt, erscheint es deutsch.
+- **Einführungsvideos:**
+<!-- app -->
+  *Hilfe → Einführungsvideos …* zeigt
+<!-- web -->
+  «Einführungsvideos …» unten in der Navigation zeigt
+<!-- all -->
+  die Videos «VivaPlan in 2 Minuten» und «VivaPlan in 10 Minuten»; der Willkommensdialog hat den Link «VivaPlan in 2 Minuten ansehen». Ein Klick öffnet das Video in der eingestellten Sprache
+<!-- app -->
+  in Ihrem Browser (Internet Archive).
+<!-- web -->
+  in einem neuen Tab (Internet Archive).
+<!-- all -->
+<!-- app -->
 - **Mit KI verbinden:** *Hilfe → Mit KI verbinden …* zeigt, wie Sie VivaPlan in Claude Desktop, Claude Code, der ChatGPT-Desktop-App oder LM Studio einrichten, je mit dem Ort der Einrichtung und einer Zeile zum Kopieren ([KI-Programme verbinden](#ref-mcp)). VivaPlan richtet dabei nichts selbst ein.
-- **VivaPlan unterstützen:** VivaPlan ist kostenlos. Wenn Sie den Autor freiwillig mit einem Kaffee unterstützen möchten: *Hilfe → VivaPlan unterstützen…*, die Zeile «☕ VivaPlan unterstützen» unten in der Navigation oder der Link im Fenster «Über VivaPlan» öffnen die Seite buymeacoffee.com/vivaplan in Ihrem Browser. Die App selbst lädt dabei nichts aus dem Internet.
+<!-- all -->
+- **VivaPlan unterstützen:** VivaPlan ist kostenlos. Wenn Sie den Autor freiwillig mit einem Kaffee unterstützen möchten:
+<!-- app -->
+  *Hilfe → VivaPlan unterstützen…*, die Zeile «☕ VivaPlan unterstützen» unten in der Navigation oder der Link im Fenster «Über VivaPlan» öffnen die Seite buymeacoffee.com/vivaplan in Ihrem Browser. Die App selbst lädt dabei nichts aus dem Internet.
+<!-- web -->
+  Die Zeile «☕ VivaPlan unterstützen» unten in der Navigation oder der Link im Fenster «Über VivaPlan» öffnen die Seite buymeacoffee.com/vivaplan in einem neuen Tab.
+<!-- all -->
 
-Die vollständige Liste der Tastenkürzel steht im Menü *Hilfe → Tastenkürzel* und im [Referenzkapitel](#ref-shortcuts). Fenster, die nur informieren (zum Beispiel «Über VivaPlan» und die Tastenkürzel), haben einen einzigen Knopf «OK»; Esc und Return schliessen sie.
+Die vollständige Liste der Tastenkürzel
+<!-- app -->
+steht im Menü *Hilfe → Tastenkürzel* und im [Referenzkapitel](#ref-shortcuts).
+<!-- web -->
+zeigt ⌘/; sie steht auch im [Referenzkapitel](#ref-shortcuts).
+<!-- all -->
+Fenster, die nur informieren (zum Beispiel «Über VivaPlan» und die Tastenkürzel), haben einen einzigen Knopf «OK»; Esc und Return schliessen sie.
 
 ## @privacy Datenschutz und lokale Daten
 Stichworte: Internet, Cloud, Speicherort, Sicherheit, Netzwerk, Updates
 
+<!-- app -->
 Berechnen und Speichern laufen ganz auf Ihrem Rechner, ohne Internet; die App lädt keine Daten und sendet keine Auswertungen. Daten verlassen den Rechner nur, wenn Sie selbst eine KI anbinden und nutzen (siehe den Punkt zu KI-Programmen unten). **Die App selbst verbindet sich nur für die Suche nach Updates mit dem Internet, und nur mit Ihrer Zustimmung:** Beim ersten Start fragt VivaPlan, ob es beim Start nach neuen Versionen suchen darf. Mit «Ja» fragt die App die Download-Seite von VivaPlan auf GitHub ab; übertragen werden nur die Version von VivaPlan und das Betriebssystem (und wie bei jedem Internetzugriff die IP-Adresse), nie Planungsdaten. Mit «Nein» bleibt die App ganz ohne Internet. Die Wahl lässt sich jederzeit ändern ([Einstellungen](#f-settings), Reiter «Allgemein»). Nur zwei Arten von Links öffnen Ihren Browser: die [Einführungsvideos](#start) und der Spendenlink «VivaPlan unterstützen» ([Bedienung](#bedienung)). Die Adressen stehen fest in der App; die App selbst lädt dabei nichts.
+<!-- web -->
+VivaPlan läuft ganz in Ihrem Browser. Der Server liefert nur die Dateien der Seite aus (Programm, Texte, Hilfe und Zeitreihen); gerechnet wird auf Ihrem Gerät. **Ihre Planung, Ihre Eingaben und Ihre Ergebnisse werden nie an einen Server gesendet**, es gibt weder Benutzerkonto noch Auswertungen noch Cookies. Wie bei jeder Webseite sieht der Betreiber des Servers beim Laden Ihre IP-Adresse und die Angaben, die der Browser von sich aus mitschickt (zum Beispiel Name und Version des Browsers). Nur zwei Arten von Links öffnen eine andere Seite, und nur auf Ihren Klick: die [Einführungsvideos](#start) und der Spendenlink «VivaPlan unterstützen» ([Bedienung](#bedienung)).
+<!-- all -->
 
-- **Planungen** liegen dort, wo Sie die `.vplan`-Datei speichern. Die Pfade der zuletzt geöffneten oder gespeicherten Planungen (Liste «Zuletzt geöffnet») stehen in der Datei `einstellungen.json` im Datenordner der App.
+- **Planungen** liegen dort, wo Sie die `.vplan`-Datei speichern.
+<!-- app -->
+  Die Pfade der zuletzt geöffneten oder gespeicherten Planungen (Liste «Zuletzt geöffnet») stehen in der Datei `einstellungen.json` im Datenordner der App.
+<!-- web -->
+  Die Einstellungen stehen im Speicher Ihres Browsers.
+<!-- all -->
+<!-- app -->
 - **Zeitreihen** (die Datenbibliothek) liegen im Datenordner der App. Unter macOS ist das `~/Library/Application Support/ch.vivaplan-app.desktop/Zeitreihen`.
+<!-- web -->
+- **Zeitreihen** (die Datenbibliothek) sind ein fester Teil der Seite und werden mit ihr geladen.
+<!-- all -->
+<!-- app -->
 - **Die Liste der Ergebnisse** liegt im lokalen Speicher der App (nicht in der Planungsdatei). Wer Ihren Benutzer-Account auf diesem Rechner hat, kann sie lesen. Löschen Sie Einträge, die Sie nicht aufbewahren möchten.
+<!-- web -->
+- **Die Liste der Ergebnisse** liegt im Speicher Ihres Browsers (nicht in der Planungsdatei). Wer diesen Browser auf Ihrem Gerät benutzen kann, kann sie lesen. Löschen Sie Einträge, die Sie nicht aufbewahren möchten. Löschen Sie die Websitedaten im Browser oder benutzen Sie ein privates Fenster, gehen die Liste und die Einstellungen verloren.
+<!-- all -->
+<!-- app -->
 - **KI-Programme:** Verbinden Sie VivaPlan mit einer KI ([KI-Programme verbinden](#ref-mcp)), liest die KI über das Programm `vivaplan mcp` Daten Ihrer Planung. Mit einer Cloud-KI (zum Beispiel Claude oder ChatGPT) gehen diese Daten an deren Anbieter. Mit einem lokalen Modell (zum Beispiel in LM Studio) bleiben sie auf Ihrem Rechner. VivaPlan selbst sendet nichts.
+<!-- all -->
 
+<!-- app -->
 Neue Daten der Bibliothek (Shiller, SNB) laden Sie selbst von deren Webseiten herunter und lesen sie über die Knöpfe bei der [Anlagestrategie](#f-ret-series) ein.
+<!-- all -->
 
 ## @limits Grenzen des Modells
 Stichworte: Annahmen, nicht berücksichtigt, Beratung, Haftung, Todesfall

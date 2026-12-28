@@ -252,7 +252,13 @@ Jede Simulation wird nach dem Start als Ergebnis **automatisch abgelegt**, mit d
 - **Optimierungen** und Strategievergleiche erscheinen ebenfalls in der Liste, siehe [Ergebnis speichern und wieder öffnen](#o-saved). «Vergleichen» zählt nur Simulationen und lässt markierte Optimierungen aus.
 - **Vergleichen:** Markieren Sie zwei bis zehn Einträge und klicken Sie auf **«Vergleichen»**, siehe [Vergleich](#r-compare). Sind mehr als zehn markiert, ist «Vergleichen» gesperrt und ein Hinweis erscheint; Löschen geht weiterhin.
 
-Die Liste liegt **lokal im Speicher der App**, nicht in der Planungsdatei. Sie wächst, bis Sie Einträge löschen: Ein Eintrag mit vielen Läufen belegt einige Megabyte. Ist der Speicher voll, erscheint die Meldung «Ergebnis nicht in der Liste gespeichert»; das Ergebnis bleibt angezeigt, wird aber nicht abgelegt. Löschen Sie dann ältere Einträge.
+Die Liste liegt
+<!-- app -->
+**lokal im Speicher der App**,
+<!-- web -->
+**lokal im Speicher Ihres Browsers**,
+<!-- all -->
+nicht in der Planungsdatei. Sie wächst, bis Sie Einträge löschen: Ein Eintrag mit vielen Läufen belegt einige Megabyte. Ist der Speicher voll, erscheint die Meldung «Ergebnis nicht in der Liste gespeichert»; das Ergebnis bleibt angezeigt, wird aber nicht abgelegt. Löschen Sie dann ältere Einträge.
 
 ## @r-compare Ergebnisse vergleichen
 Stichworte: Vergleich, nebeneinander, Unterschiede, Planung, Kennzahlen, Jahreswerte, Kaufkraft

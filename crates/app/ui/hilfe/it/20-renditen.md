@@ -245,7 +245,11 @@ Sotto la selezione figurano periodo, frequenza e i rendimenti annui medi (geomet
 
 **Pianificazioni meno recenti:** una pianificazione con una serie temporale scelta riceve all’apertura la strategia corrispondente e calcola come prima: ‹Shiller CHF› → S&P 500 con USA 10 anni, ‹Shiller CHF + CH-Obligationen› → S&P 500 con Confederazione 10 anni. ‹Shiller USD› diventa S&P 500 con USA 10 anni in CHF; le **serie temporali proprie** (file CSV) non sono più supportate e vengono sostituite da «Mondo (JST)» con obbligazioni della Confederazione. In questi casi l’app lo segnala all’apertura, e il risultato cambia. **Pictet:** una pianificazione con la serie temporale ‹Pictet CH› riceve «Svizzera (Pictet)» per azioni e obbligazioni e calcola come prima; una pianificazione con «Svizzera (Pictet)» si apre invariata, senza avviso. Una pianificazione salvata nel frattempo con «Svizzera (JST)» resta così; scegliete voi stessi «Svizzera (Pictet)» se lo desiderate.
 
+<!-- app -->
 **Aggiornare:** «Aggiornare i dati Shiller…» importa un nuovo file Shiller (.xls, .xlsx o .ods; download del file `ie_data.xls` su shillerdata.com), «Aggiornare i dati BNS…» nuovi cubi da data.snb.ch. L’app non scarica mai da sé dati da Internet, li scarica Lei a mano. I dati JST terminano nel 2020 e sono integrati in modo fisso.
+<!-- web -->
+**Stato dei dati:** le serie sono parte fissa di questa versione web e vengono aggiornate con essa; qui non si possono importare file propri. I dati JST terminano nel 2020.
+<!-- all -->
 
 Ulteriori informazioni: [Fonti dei dati e loro particolarità](#ret-data).
 

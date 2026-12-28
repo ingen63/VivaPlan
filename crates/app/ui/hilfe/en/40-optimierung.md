@@ -24,7 +24,13 @@ The strategies are then compared. The best one is at the top and carries a star 
 
 **Which parameters are varied** you decide yourself for each strategy, see [Fixed or varied parameters](#o-ranges).
 
-**The settings are saved** (goal, strategies, paths, ranges of the parameters) **with the plan**: they are in the `.vplan` file, come back when you open it and also apply to `optimize` in the terminal (options override them there). The app stores the result in the [list of results](#r-list), see [Saving and reopening the result](#o-saved). A changed setting does not invalidate an earlier result; only a changed plan does.
+**The settings are saved** (goal, strategies, paths, ranges of the parameters) **with the plan**: they are in the `.vplan` file,
+<!-- app -->
+come back when you open it and also apply to `optimize` in the terminal (options override them there).
+<!-- web -->
+come back when you open it.
+<!-- all -->
+The app stores the result in the [list of results](#r-list), see [Saving and reopening the result](#o-saved). A changed setting does not invalidate an earlier result; only a changed plan does.
 
 Read the results with [Reading the result](#o-read) and note the [pitfalls](#o-pitfalls). An optimum is **not a promise**.
 
@@ -214,7 +220,19 @@ Afterwards, check the result with a **normal simulation** and, if possible, with
 ## @o-saved Saving and reopening the result
 Keywords: saved, list, results, reopen, strategy comparison, restart
 
-Every **finished** optimization and every strategy comparison is stored automatically in the [list of results](#r-list), with the report, the settings of the optimization and the state of the plan at the time of the computation. A cancellation or an error stores nothing. Like the simulations, the entry is kept **locally in the app's storage**, not in the plan file, and remains after a restart. If the app's storage is blocked, it stays in memory until the app is closed.
+Every **finished** optimization and every strategy comparison is stored automatically in the [list of results](#r-list), with the report, the settings of the optimization and the state of the plan at the time of the computation. A cancellation or an error stores nothing. Like the simulations, the entry is kept
+<!-- app -->
+**locally in the app's storage**,
+<!-- web -->
+**locally in the storage of your browser**,
+<!-- all -->
+not in the plan file, and remains after a restart.
+<!-- app -->
+If the app's storage is blocked,
+<!-- web -->
+If the storage of the browser is blocked,
+<!-- all -->
+it stays in memory until the app is closed.
 
 - **In the list** the entry is called “… · Optimization · …” or “… · Strategy comparison · …”. It names the best strategy (its parameters when you point at it), its probability of ruin and the goal; with the goal “No emergency sale” also the share of unplanned sales. Renaming, note and deleting work as for simulations.
 - **Open** shows the result in the wide results view with the same table as in the section “Optimization”, with the date and the number of paths checked.
@@ -222,6 +240,7 @@ Every **finished** optimization and every strategy comparison is stored automati
 - **When you open a plan**, the section “Optimization” shows the newest saved result that matches exactly this state of the plan.
 - An optimization cannot be **compared** with simulations: when marked it can be deleted, “Compare” leaves it out.
 
+<!-- app -->
 ## @o-ai Optimizing with AI
 Keywords: AI, Claude, evaluate, cma, own rule, overfitting, holdout, test outside the sample, plan_apply
 
@@ -230,6 +249,7 @@ With a connected AI ([Connecting AI programs](#ref-mcp)) questions can be comput
 - **Taking over:** The AI takes over a variant with `plan_apply` into the working copy, with all parameters, and names every change in the words of the app (for example `Own rule: parameter rate: 0.04 → 0.037`). Only `plan_save` writes a file; open it in the app to see the changed plan, an own rule as a formula under “Withdrawal strategy”.
 - **Limit of overfitting:** The more parameters and variants the search checks, the more likely it finds a rule that only fits the computed paths. The confirmation on independent paths reduces this; with returns from a time series, `holdout` separates the years of the search from the years of the confirmation (test outside the sample). Even then the result only shows what would have worked in the models and in the past. Prefer simple rules with few parameters, check the result with another return source and read the [pitfalls](#o-pitfalls).
 
+<!-- all -->
 ## @o-pitfalls Pitfalls of the optimization
 Keywords: over-optimization, robustness, model risk, cross-check, warning
 
@@ -262,6 +282,7 @@ The numbers are invented and only serve to practice reading.
 
 **What you make of it:** Check whether you could live with 66'000 in the poor case (housing, health, minimum living expenses). If so, Guardrails is a good candidate. Then recalculate it with a second return source.
 
+<!-- app -->
 ## @o-cli Optimization on the command line
 Keywords: terminal, optimize, command, options, script
 
@@ -288,3 +309,5 @@ vivaplan optimize <plan.vplan> [options]
 | `--property planned\|never-sell\|both` | real estate: as planned (default), never sell or both (every strategy twice) |
 
 If settings are saved in the plan, they serve as the starting point. Every option given overrides them. The command always reads the **ranges of the parameters** (`optimization.ranges`) from the plan; there are no options for them in the terminal. The output shows the parameters and the key figures from search and checking for every strategy; it is in English (see [Command line](#ref-cli)). With `--compare` it shows the values of the plan and one line of key figures per strategy; the end wealth at 1, 5, 50, 95 and 99 % is always included.
+
+<!-- all -->

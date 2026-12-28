@@ -24,7 +24,13 @@ Les stratégies sont ensuite comparées. La meilleure figure en haut et porte un
 
 **Quels paramètres varient**, vous le décidez vous-même pour chaque stratégie, voir [Paramètres fixes ou variables](#o-ranges).
 
-**Les réglages sont enregistrés** (objectif, stratégies, trajectoires, fourchettes des paramètres) **avec la planification**: ils figurent dans le fichier `.vplan`, reviennent à l’ouverture et valent aussi pour `optimize` dans le terminal (les options les y remplacent). L’app classe le résultat dans la [liste des résultats](#r-list), voir [Enregistrer et rouvrir le résultat](#o-saved). Un réglage modifié n’invalide pas un résultat antérieur, seule une planification modifiée le fait.
+**Les réglages sont enregistrés** (objectif, stratégies, trajectoires, fourchettes des paramètres) **avec la planification**: ils figurent dans le fichier `.vplan`,
+<!-- app -->
+reviennent à l’ouverture et valent aussi pour `optimize` dans le terminal (les options les y remplacent).
+<!-- web -->
+reviennent à l’ouverture.
+<!-- all -->
+L’app classe le résultat dans la [liste des résultats](#r-list), voir [Enregistrer et rouvrir le résultat](#o-saved). Un réglage modifié n’invalide pas un résultat antérieur, seule une planification modifiée le fait.
 
 Lisez les résultats avec [Lire le résultat](#o-read) et tenez compte des [pièges](#o-pitfalls). Un optimum n’est **pas une promesse**.
 
@@ -214,7 +220,19 @@ Vérifiez ensuite le résultat avec une **simulation normale** et, si possible, 
 ## @o-saved Enregistrer et rouvrir le résultat
 Mots-clés: enregistré, liste, résultats, rouvrir, comparaison des stratégies, redémarrage
 
-Chaque optimisation **terminée** et chaque comparaison des stratégies est classée automatiquement dans la [liste des résultats](#r-list), avec le rapport, les réglages de l’optimisation et l’état de la planification au moment du calcul. Une interruption ou une erreur ne classe rien. Comme les simulations, l’entrée est conservée **localement dans la mémoire de l’app**, pas dans le fichier de planification, et reste après un redémarrage. Si la mémoire de l’app est bloquée, elle reste en mémoire vive jusqu’à la fermeture.
+Chaque optimisation **terminée** et chaque comparaison des stratégies est classée automatiquement dans la [liste des résultats](#r-list), avec le rapport, les réglages de l’optimisation et l’état de la planification au moment du calcul. Une interruption ou une erreur ne classe rien. Comme les simulations, l’entrée est conservée
+<!-- app -->
+**localement dans la mémoire de l’app**,
+<!-- web -->
+**localement dans la mémoire de votre navigateur**,
+<!-- all -->
+pas dans le fichier de planification, et reste après un redémarrage.
+<!-- app -->
+Si la mémoire de l’app est bloquée,
+<!-- web -->
+Si la mémoire du navigateur est bloquée,
+<!-- all -->
+elle reste en mémoire vive jusqu’à la fermeture.
 
 - **Dans la liste**, l’entrée s’appelle «… · Optimisation · …» ou «… · Comparaison des stratégies · …». Elle indique la meilleure stratégie (ses paramètres au survol), sa probabilité de ruine et l’objectif; avec l’objectif «Pas de vente forcée», en plus la part des ventes non planifiées. Renommer, note et suppression fonctionnent comme pour les simulations.
 - **Ouvrir** affiche le résultat dans la vue large des résultats avec le même tableau que dans la section «Optimisation», avec la date et le nombre de trajectoires vérifiées.
@@ -222,6 +240,7 @@ Chaque optimisation **terminée** et chaque comparaison des stratégies est clas
 - **À l’ouverture d’une planification**, la section «Optimisation» affiche le résultat enregistré le plus récent qui correspond exactement à cet état de la planification.
 - Une optimisation ne peut pas être **comparée** avec des simulations: marquée, elle peut être supprimée, «Comparer» l’ignore.
 
+<!-- app -->
 ## @o-ai Optimiser avec l’IA
 Mots-clés: IA, Claude, evaluate, cma, règle propre, surajustement, holdout, test hors échantillon, plan_apply
 
@@ -230,6 +249,7 @@ Avec une IA connectée ([Connecter des programmes d’IA](#ref-mcp)), on peut ca
 - **Reprendre:** L’IA reprend une variante avec `plan_apply` dans la copie de travail, avec tous les paramètres, et nomme chaque modification dans les termes de l’application (par exemple `Règle propre: paramètre rate: 0.04 → 0.037`). Seul `plan_save` écrit un fichier; ouvrez-le dans l’application pour voir le plan modifié, une règle propre sous forme de formule dans «Stratégie de prélèvement».
 - **Limite du surajustement:** Plus la recherche examine de paramètres et de variantes, plus elle risque de trouver une règle qui ne convient qu’aux trajectoires calculées. La confirmation sur des trajectoires indépendantes atténue ce risque; avec des rendements tirés d’une série temporelle, `holdout` sépare les années de la recherche des années de la confirmation (test hors échantillon). Même alors, le résultat ne montre que ce qui aurait fonctionné dans les modèles et dans le passé. Préférez des règles simples avec peu de paramètres, vérifiez le résultat avec une autre source de rendements et lisez les [pièges](#o-pitfalls).
 
+<!-- all -->
 ## @o-pitfalls Pièges de l’optimisation
 Mots-clés: suroptimisation, robustesse, risque de modèle, contre-épreuve, avertissement
 
@@ -262,6 +282,7 @@ Les chiffres sont inventés et servent uniquement à s’exercer à la lecture.
 
 **Ce que vous en faites:** vérifiez si vous pourriez vivre avec 66'000 dans le mauvais cas (logement, santé, coût de la vie minimal). Si oui, Guardrails est un bon candidat. Recalculez-le ensuite avec une deuxième source de rendements.
 
+<!-- app -->
 ## @o-cli Optimisation en ligne de commande
 Mots-clés: terminal, optimize, commande, options, script
 
@@ -288,3 +309,5 @@ vivaplan optimize <planification.vplan> [options]
 | `--property planned\|never-sell\|both` | biens immobiliers: comme planifié (par défaut), ne jamais vendre ou les deux (chaque stratégie deux fois) |
 
 Si des réglages sont enregistrés dans la planification, ils servent de point de départ. Chaque option indiquée les remplace. La commande lit toujours les **fourchettes des paramètres** (`optimization.ranges`) dans la planification; le terminal n’a pas d’options pour cela. La sortie montre pour chaque stratégie les paramètres et les indicateurs de la recherche et de la vérification; elle est en anglais (voir [Ligne de commande](#ref-cli)). Avec `--compare`, elle montre pour chaque stratégie les valeurs de la planification et une ligne d’indicateurs; la fortune finale à 1, 5, 50, 95 et 99 % figure toujours.
+
+<!-- all -->

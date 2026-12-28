@@ -1,6 +1,6 @@
 # Arbeitsanleitung für Claude Code
 
-Lokale Desktop-App (Tauri 2/Rust) für die Schweizer Pensionsplanung. Workspace: `crates/engine` (Rechenkern), `crates/cli` (`vivaplan`), `crates/app` (Desktop-App, Oberfläche in `crates/app/ui/`: HTML/CSS/JS ohne Bibliotheken und ohne Build-Schritt), `crates/mcpb` (Starter des KI-Pakets, #383), `crates/web` (Rechenkern als WebAssembly, #496); `fuzz/` ist ein eigener Workspace. Technik, Ordner und Rechenregeln: `docs/ENTWICKLUNG.md`; Architekturentscheide: `docs/adr/`; Überblick `docs/BESCHREIBUNG.md`; Tests `docs/TESTS.md`, `docs/QA.md`.
+Lokale Desktop-App (Tauri 2/Rust) für die Schweizer Pensionsplanung. Workspace: `crates/engine` (Rechenkern), `crates/cli` (`vivaplan`), `crates/app` (Desktop-App, Oberfläche in `crates/app/ui/`: HTML/CSS/JS ohne Bibliotheken und ohne Build-Schritt), `crates/mcpb` (Starter des KI-Pakets, #383), `crates/web` (Rechenkern als WebAssembly, #496; `make web` baut die Webversion, #498); `fuzz/` ist ein eigener Workspace. Technik, Ordner und Rechenregeln: `docs/ENTWICKLUNG.md`; Architekturentscheide: `docs/adr/`; Überblick `docs/BESCHREIBUNG.md`; Tests `docs/TESTS.md`, `docs/QA.md`.
 
 ## Sprache
 
@@ -32,7 +32,7 @@ Jede Änderung hat ein GitHub-Issue (nur als `#27` nennen). Gibt es keines, zuer
 ## Regeln
 
 - `cargo fmt --all --check` vor jedem Commit (auch in `fuzz/`).
-- Keine Netzwerkzugriffe in der App, im Rechenkern und in `vivaplan mcp`: sie laden nichts und senden nichts; Daten gehen nur über die vom Menschen angebundene KI hinaus (#213). Links öffnen nur auf Klick den Standardbrowser mit fester Adresse (#238). Einzige Ausnahme: die Suche nach Updates in der App, nur mit Zustimmung (#309). Keine privaten Daten in Code, Tests, Issues, Commits oder Beispielen (nur erfundene Daten).
+- Keine Netzwerkzugriffe in der App, im Rechenkern und in `vivaplan mcp`: sie laden nichts und senden nichts; Daten gehen nur über die vom Menschen angebundene KI hinaus (#213). Links öffnen nur auf Klick den Standardbrowser mit fester Adresse (#238). Einzige Ausnahme: die Suche nach Updates in der App, nur mit Zustimmung (#309). In der Webversion heisst das (#498, `docs/adr/0012-webversion.md`): Der Browser lädt nur die statischen Dateien der Seite (gleiche Herkunft, GET, ohne Parameter); Planung, Eingaben und Ergebnisse verlassen das Gerät nie. Keine privaten Daten in Code, Tests, Issues, Commits oder Beispielen (nur erfundene Daten).
 - Hilfe (`crates/app/ui/hilfe/`), `docs/BESCHREIBUNG.md` und Spezifikation im selben Zug nachführen, wenn sich Verhalten oder Begriffe ändern.
 - Berechnung in `crates/engine/`, Darstellung in `crates/app/ui/`.
 - Grenzen (#316): Funktionen höchstens 60 Zeilen und Komplexität 15 (clippy, `clippy.toml`; ältere Überschreitungen mit `#[allow]`, Liste in #315), Dateien rund 500 Zeilen Code. Unit-Tests in eigener Datei: `#[cfg(test)] mod tests;`, Inhalt in `<modul>/tests.rs` (Prüfung `make test-blocks`). Details `docs/ENTWICKLUNG.md`.

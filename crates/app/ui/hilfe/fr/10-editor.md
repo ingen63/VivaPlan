@@ -88,7 +88,11 @@ L’**amortissement indirect** d’une hypothèque est versé sur ce compte jusq
 ## @f-settings Paramètres
 Mots-clés: paramètres, limites, âge AVS, prestation de la caisse de pension, montant maximal, 3a, valeurs standard, langue, apparence, sombre, clair, capacité financière, taux d’avance, renchérissement, année de départ, mises à jour
 
+<!-- app -->
 Sur Mac, menu «VivaPlan → Paramètres…» (⌘,), sous Windows et Linux menu «Fichier → Paramètres…» (Ctrl+,), ou le bouton «Paramètres» en haut. Les paramètres valent pour **toutes les planifications sur cet appareil** et sont enregistrés localement, **pas dans le fichier de planification**.
+<!-- web -->
+Le bouton «Paramètres» en haut ou ⌘, (sous Windows et Linux Ctrl+,). Les paramètres valent pour **toutes les planifications dans ce navigateur** et sont enregistrés localement, **pas dans le fichier de planification**.
+<!-- all -->
 
 Le dialogue est divisé en onglets **Général**, **Prévoyance**, **Simulation** et **Immobilier** et s’ouvre sur l’onglet choisi en dernier; un lien dans l’app (p. ex. dans la remarque sur la capacité financière de la section «Immobilier») ouvre directement l’onglet correspondant. Les touches fléchées passent d’un onglet à l’autre, la touche de tabulation mène aux champs. Si un onglet contient une valeur non valable lors de l’«Enregistrer», il est marqué de ⚠ et le dialogue passe au premier onglet avec une erreur.
 
@@ -96,7 +100,9 @@ Le dialogue est divisé en onglets **Général**, **Prévoyance**, **Simulation*
 |---|---|---|
 | **Général** | Langue | comme le système |
 |  | Apparence | Système |
+<!-- app -->
 |  | Rechercher de nouvelles versions au démarrage | réponse à la question au premier démarrage |
+<!-- all -->
 | **Prévoyance** | Début de la rente AVS: limite inférieure et supérieure | 63 et 70 ans |
 |  | Prestation de la caisse de pension: limite inférieure et supérieure | 58 et 65 ans |
 |  | Pilier 3a: montant maximal du versement par année | 7'258 |
@@ -109,19 +115,33 @@ Le dialogue est divisé en onglets **Général**, **Prévoyance**, **Simulation*
 |  | Hypothèque: marge SARON | 1.0 % |
 |  | Hypothèque: marge du taux fixe sur les obligations de la Confédération à 10 ans | 1.2 % |
 
-**Langue:** «comme le système» suit la langue du système d’exploitation (au premier démarrage; sans région, fr_FR compte comme français), sinon la langue choisie s’applique. Sont proposés l’allemand, l’anglais, le français et l’italien; si la langue du système manque, l’allemand s’applique. L’aide apparaît dans la langue choisie; un chapitre pas encore traduit apparaît en allemand. Le même choix figure dans le menu «Affichage → Langue». Un changement agit immédiatement, y compris sur les menus; la planification, les modifications non enregistrées et la vue sont conservées. Les nombres, montants et dates apparaissent dans chaque langue au format suisse (1'234'567.50, 2.5 %, 03.2040), et le fichier de planification est le même dans chaque langue. Les noms dans la planification (personnes, biens immobiliers, jalons) ne sont pas traduits; seule la planification d’exemple reçoit ses noms dans la langue choisie à l’ouverture, avec les mêmes chiffres.
+**Langue:** «comme le système» suit la langue du système d’exploitation (au premier démarrage; sans région, fr_FR compte comme français), sinon la langue choisie s’applique. Sont proposés l’allemand, l’anglais, le français et l’italien; si la langue du système manque, l’allemand s’applique. L’aide apparaît dans la langue choisie; un chapitre pas encore traduit apparaît en allemand.
+<!-- app -->
+Le même choix figure dans le menu «Affichage → Langue». Un changement agit immédiatement, y compris sur les menus;
+<!-- web -->
+Un changement agit immédiatement;
+<!-- all -->
+la planification, les modifications non enregistrées et la vue sont conservées. Les nombres, montants et dates apparaissent dans chaque langue au format suisse (1'234'567.50, 2.5 %, 03.2040), et le fichier de planification est le même dans chaque langue. Les noms dans la planification (personnes, biens immobiliers, jalons) ne sont pas traduits; seule la planification d’exemple reçoit ses noms dans la langue choisie à l’ouverture, avec les mêmes chiffres.
 
 **Apparence:** «Système» suit l’apparence claire ou sombre du système d’exploitation, même si elle change pendant le travail; «Clair» et «Sombre» s’appliquent indépendamment. Le thème vaut pour toute l’app: champs de saisie, menus de sélection, dialogues, aide et graphiques. Le choix s’applique dès l’enregistrement.
 
+<!-- app -->
 **Mises à jour:** Au premier démarrage, VivaPlan demande une fois s’il peut rechercher de nouvelles versions au démarrage; les installations existantes sont interrogées une fois après la mise à jour. Avec «Oui», l’application consulte en arrière-plan, à chaque démarrage, la page de téléchargement de VivaPlan sur GitHub. S’il existe une nouvelle version, elle affiche la version et les modifications avec «Installer maintenant» et «Plus tard»; l’installation n’a lieu qu’après le clic, puis VivaPlan redémarre. Les mises à jour sont signées: une mise à jour dont la signature n’est pas valable n’est pas installée, et un avis en indique le motif. Sans Internet ou en cas d’erreur du serveur, VivaPlan démarre normalement, sans message. Avec «Non» ou sans réponse, VivaPlan ne se connecte jamais à Internet. Vous modifiez ce choix ici, dans l’onglet «Général»; «Valeurs par défaut» le laisse inchangé. Voir [protection des données](#privacy).
+<!-- all -->
 
-**Capacité financière:** Les quatre valeurs de la [capacité financière](#f-re-afford) sont des règles de la banque, pas des données de votre planification; chaque valeur doit être un nombre. Une modification agit immédiatement sur l’aperçu et la simulation. La section «Immobilier» indique les valeurs applicables dans une remarque. Si vous ouvrez un ancien fichier de planification qui contient encore ses propres valeurs et qu’elles diffèrent des paramètres, l’app reprend ces valeurs dans les paramètres; le dialogue «Remarques sur la planification» indique les valeurs reprises et les valeurs précédentes. Les résultats enregistrés et la comparaison des planifications montrent les valeurs utilisées pour le calcul. La ligne de commande utilise les valeurs d’un ancien fichier, sinon, comme l’application, les valeurs des paramètres (voir [ligne de commande](#ref-cli)).
+**Capacité financière:** Les quatre valeurs de la [capacité financière](#f-re-afford) sont des règles de la banque, pas des données de votre planification; chaque valeur doit être un nombre. Une modification agit immédiatement sur l’aperçu et la simulation. La section «Immobilier» indique les valeurs applicables dans une remarque. Si vous ouvrez un ancien fichier de planification qui contient encore ses propres valeurs et qu’elles diffèrent des paramètres, l’app reprend ces valeurs dans les paramètres; le dialogue «Remarques sur la planification» indique les valeurs reprises et les valeurs précédentes. Les résultats enregistrés et la comparaison des planifications montrent les valeurs utilisées pour le calcul.
+<!-- app -->
+La ligne de commande utilise les valeurs d’un ancien fichier, sinon, comme l’application, les valeurs des paramètres (voir [ligne de commande](#ref-cli)).
+<!-- all -->
 
 **Taux hypothécaires:** La **marge SARON** est la proposition pour une nouvelle période SARON (nouvellement créée ou passée à «SARON»); ensuite, chaque période garde sa propre marge, que vous pouvez modifier comme jusqu’ici. La **marge du taux fixe** s’applique à toutes les périodes «Fixe (marché)»: taux = rendement des obligations de la Confédération à 10 ans de la trajectoire plus cette marge (voir [Hypothèques](#f-re-mortgage)). Source et état des valeurs par défaut (11/2026): indications de VZ, cash.ch, PostFinance et Comparis. Les marges SARON se situent en moyenne entre 0.8 % (mi-2025) et 1.1 %, entre 0.6 % et 1.5 % selon la solvabilité. Pour les hypothèques à taux fixe de 10 ans, les banques comptent 0.8 % à 1.1 % sur le taux swap; les obligations de la Confédération rapportent généralement moins que le taux swap, c’est pourquoi la valeur par défaut de 1.2 % est plus élevée (estimation, non documentée).
 
 **Renchérissement dans le modèle paramétrique dès l’année:** «Monte Carlo · paramétrique» estime la moyenne, la dispersion et les corrélations du renchérissement uniquement à partir des années de la série dès cette année (par défaut 1950). Sinon, les années de guerre et d’après-guerre font fortement monter la dispersion: pour «Monde (JST)» 5.0 % par année avec toutes les années dès 1900, 2.3 % dès 1950, pour une moyenne presque identique (2.3 % et 2.2 %). Les actions et les obligations utilisent toujours toute la série; les sources historiques (fixe, historique, glissante, bootstrap) ne sont pas concernées. Une année antérieure au début de la série utilise toute la série. S’il reste moins de 10 ans dès l’année de départ, la simulation signale une erreur et ne calcule pas. Voir [Monte Carlo · paramétrique](#f-ret-parametric).
 
-La limite inférieure ne doit pas être supérieure à la limite supérieure, les âges sont des années entières, le montant maximal est de 0 ou plus. «Valeurs standard» réinitialise tout après confirmation. Si une planification se situe en dehors des nouvelles limites après une modification, le contrôle le signale; la même planification peut donc donner un message sur un autre appareil avec d’autres paramètres. La ligne de commande utilise les mêmes limites que l’application (voir [ligne de commande](#ref-cli)).
+La limite inférieure ne doit pas être supérieure à la limite supérieure, les âges sont des années entières, le montant maximal est de 0 ou plus. «Valeurs standard» réinitialise tout après confirmation. Si une planification se situe en dehors des nouvelles limites après une modification, le contrôle le signale; la même planification peut donc donner un message sur un autre appareil avec d’autres paramètres.
+<!-- app -->
+La ligne de commande utilise les mêmes limites que l’application (voir [ligne de commande](#ref-cli)).
+<!-- all -->
 
 ## @f-pk Caisse de pension
 Mots-clés: LPP, avoir de vieillesse, cotisations, rémunération, certificat de prévoyance, sans caisse de pension, grand pilier 3a, indépendants
@@ -286,7 +306,13 @@ Au lieu d’une valeur ou d’une évolution dans le temps, la [part d’actions
 
 **Exemple:** points d’appui 2 % → 80 % et 6 % → 40 % selon le taux de prélèvement. Avec un taux de prélèvement de 4 %, la part d’actions est de 60 %, à 1 % de 80 %, à 8 % de 40 %.
 
-**Saisie:** dans l’éditeur, la courbe est seulement affichée (variable d’état, évaluation, points d’appui). Saisissez-la et modifiez-la dans le [fichier de projet](#ref-file) ou via l’interface IA, par exemple `"stockShare": {"mode": "curve", "input": "withdrawalRate", "points": [[0.02, 0.8], [0.06, 0.4]], "eval": "yearly"}`. Une autre forme en haut du champ remplace la courbe par la valeur de son premier point d’appui.
+**Saisie:** dans l’éditeur, la courbe est seulement affichée (variable d’état, évaluation, points d’appui). Saisissez-la et modifiez-la dans le
+<!-- app -->
+[fichier de projet](#ref-file) ou via l’interface IA, par exemple
+<!-- web -->
+[fichier de projet](#ref-file), par exemple
+<!-- all -->
+`"stockShare": {"mode": "curve", "input": "withdrawalRate", "points": [[0.02, 0.8], [0.06, 0.4]], "eval": "yearly"}`. Une autre forme en haut du champ remplace la courbe par la valeur de son premier point d’appui.
 
 **Limite du modèle paramétrique:** le [modèle paramétrique](#f-ret-parametric) tire le rendement de chaque année indépendamment des années précédentes; une chute n’y est pas plus souvent suivie d’une reprise. Les règles qui misent sur une reprise après une chute (par exemple plus d’actions quand l’écart par rapport au plus haut est grand ou après 12 mauvais mois) ne peuvent pas y être vérifiées de manière pertinente: elles ne peuvent pas y montrer d’avantage. Vérifiez de telles règles avec des trajectoires historiques ([historique](#f-ret-historical), [tous les points de départ](#f-ret-rolling) ou [bootstrap](#f-ret-bootstrap) par blocs) et pensez au risque d’adapter la règle au passé.
 
@@ -521,7 +547,12 @@ Chaque barème a des paliers composés d’un **montant** et d’un **taux**. En
 ## @tax-accuracy Quelle est la précision de l’impôt?
 Mots-clés: estimation, impôt estimé, précision, arrondi, arrondir, cas de référence, approximation, déductions, conseil fiscal, fourchette
 
-L’impôt dans VivaPlan est une **estimation pour la planification**, pas une taxation. Les résultats l’appellent donc «impôt estimé» et montrent les montants d’impôt **arrondis à 100 francs**. Le calcul est exact, l’arrondi ne concerne que l’affichage; la ligne de commande et son export CSV donnent les valeurs exactes.
+L’impôt dans VivaPlan est une **estimation pour la planification**, pas une taxation. Les résultats l’appellent donc «impôt estimé» et montrent les montants d’impôt **arrondis à 100 francs**.
+<!-- app -->
+Le calcul est exact, l’arrondi ne concerne que l’affichage; la ligne de commande et son export CSV donnent les valeurs exactes.
+<!-- web -->
+Le calcul est exact, l’arrondi ne concerne que l’affichage.
+<!-- all -->
 
 **Cas de référence:** les règles de calcul sont testées avec des cas recalculés à la main: taux du barème interpolé linéairement multiplié par le coefficient d’impôt, retraits en capital d’une année additionnés pour le taux, paliers et durée de possession de l’impôt sur les gains immobiliers. Le modèle du canton de Zurich pour l’impôt sur les gains immobiliers correspond au barème officiel. VivaPlan calcule donc correctement avec vos barèmes; la proximité avec votre impôt effectif dépend des barèmes.
 
@@ -656,7 +687,13 @@ Vous définissez ici quels paramètres **varient systématiquement**. «Lancer l
 
 La durée de la simulation figure en outre à gauche du bouton «Lancer la simulation». Pendant le calcul, vous pouvez l’arrêter avec **Annuler**.
 
-Le nombre de combinaisons n’est **pas limité**; ce n’est qu’au-delà de **1'000'000** combinaisons que le moteur de calcul refuse (protection de la mémoire). Si le temps de calcul estimé dépasse **une minute**, l’application demande confirmation avant le lancement (durée et nombre de simulations, «Lancer quand même» ou «Annuler»). L’affichage «Volume» montre combien de simulations sont produites au total (variations × trajectoires); un **symbole d’avertissement jaune (⚠)** apparaît à côté dès que le temps de calcul estimé dépasse **90 secondes**, ainsi qu’une **estimation approximative de la durée**. Elle repose sur une brève mesure de votre planification sur cet ordinateur. La fourchette (‹généralement … à …›) tient compte du fait que les simulations durent plus ou moins longtemps selon la planification. Chaque variation supplémentaire et chaque trajectoire supplémentaire allonge le temps de calcul en conséquence: 35 combinaisons avec 50'000 trajectoires durent environ 10 secondes avec le bootstrap, environ une minute avec le modèle paramétrique.
+Le nombre de combinaisons n’est **pas limité**; ce n’est qu’au-delà de **1'000'000** combinaisons que le moteur de calcul refuse (protection de la mémoire). Si le temps de calcul estimé dépasse **une minute**, l’application demande confirmation avant le lancement (durée et nombre de simulations, «Lancer quand même» ou «Annuler»). L’affichage «Volume» montre combien de simulations sont produites au total (variations × trajectoires); un **symbole d’avertissement jaune (⚠)** apparaît à côté dès que le temps de calcul estimé dépasse **90 secondes**, ainsi qu’une **estimation approximative de la durée**. Elle repose sur une brève mesure de votre planification
+<!-- app -->
+sur cet ordinateur.
+<!-- web -->
+sur cet appareil.
+<!-- all -->
+La fourchette (‹généralement … à …›) tient compte du fait que les simulations durent plus ou moins longtemps selon la planification. Chaque variation supplémentaire et chaque trajectoire supplémentaire allonge le temps de calcul en conséquence: 35 combinaisons avec 50'000 trajectoires durent environ 10 secondes avec le bootstrap, environ une minute avec le modèle paramétrique.
 
 Les variations elles-mêmes: [Variations](#f-sweep).
 

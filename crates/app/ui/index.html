@@ -85,8 +85,8 @@ nav a .badge:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #navTip li.warn .ic{color:var(--warn)}
 #navTip .more{margin-top:3px;color:var(--muted)}
 nav .navfoot{margin-top:14px;padding:10px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
-nav .navfoot a.navsupport{display:block;margin-top:8px;padding:0;font-size:12px;color:var(--muted);text-decoration:none;cursor:pointer}
-nav .navfoot a.navsupport:hover{background:none;text-decoration:underline}
+nav .navfoot a.navlink,nav .navfoot a.navsupport{display:block;margin-top:8px;padding:0;font-size:12px;color:var(--muted);text-decoration:none;cursor:pointer}
+nav .navfoot a.navlink:hover,nav .navfoot a.navsupport:hover{background:none;text-decoration:underline}
 
 main{overflow:auto;padding:20px 24px 60px}
 main h2{margin:0 0 4px;font-size:20px}
@@ -414,7 +414,7 @@ table.num td:first-child,table.num th:first-child,table.num td.l,table.num th.l{
   <button class="btn" data-action="open" data-i18n-title="page.openTitle" data-i18n="page.open"></button>
   <button class="btn" data-action="save" data-i18n-title="page.saveTitle" data-i18n="quit.save"></button>
   <button class="btn" data-action="saveas" data-i18n-title="page.saveAsTitle" data-i18n="page.saveAs"></button>
-  <button class="btn" data-action="import" data-i18n-title="page.importTitle" data-i18n="page.import"></button>
+  <button class="btn" id="importBtn" data-action="import" data-i18n-title="page.importTitle" data-i18n="page.import"></button>
   <button class="btn" data-action="json" data-i18n="page.viewFile"></button>
   <button class="btn" data-action="help" data-i18n-title="page.shortcutsTitle" data-i18n="shortcuts.title"></button>
   <button class="btn" data-action="settings" data-i18n-title="page.settingsTitle" data-i18n="shortcuts.settings"></button>

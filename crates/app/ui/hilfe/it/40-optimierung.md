@@ -24,7 +24,13 @@ Le strategie vengono poi confrontate. La migliore figura in alto e reca una stel
 
 **Quali parametri vengono variati** lo stabilisce Lei per ogni strategia, vedi [Parametri fissi o variati](#o-ranges).
 
-**Le impostazioni vengono salvate** (obiettivo, strategie, percorsi, fasce dei parametri) **con la pianificazione**: figurano nel file `.vplan`, ritornano all’apertura e valgono anche per `optimize` nel terminale (le opzioni le sovrascrivono lì). L’app archivia il risultato nell’[elenco dei risultati](#r-list), vedi [Salvare e riaprire il risultato](#o-saved). Un’impostazione modificata non invalida un risultato precedente, solo una pianificazione modificata.
+**Le impostazioni vengono salvate** (obiettivo, strategie, percorsi, fasce dei parametri) **con la pianificazione**: figurano nel file `.vplan`,
+<!-- app -->
+ritornano all’apertura e valgono anche per `optimize` nel terminale (le opzioni le sovrascrivono lì).
+<!-- web -->
+ritornano all’apertura.
+<!-- all -->
+L’app archivia il risultato nell’[elenco dei risultati](#r-list), vedi [Salvare e riaprire il risultato](#o-saved). Un’impostazione modificata non invalida un risultato precedente, solo una pianificazione modificata.
 
 Legga i risultati con [Leggere il risultato](#o-read) e tenga conto delle [insidie](#o-pitfalls). Un ottimo **non è una promessa**.
 
@@ -214,7 +220,19 @@ Verifichi poi il risultato con una **simulazione normale** e, se possibile, con 
 ## @o-saved Salvare e riaprire il risultato
 Parole chiave: salvato, elenco, risultati, riaprire, confronto delle strategie, riavvio
 
-Ogni ottimizzazione **conclusa** e ogni confronto delle strategie viene archiviato automaticamente nell’[elenco dei risultati](#r-list), con il rapporto, le impostazioni dell’ottimizzazione e lo stato della pianificazione al momento del calcolo. Un’interruzione o un errore non archivia nulla. Come le simulazioni, la voce resta **localmente nella memoria dell’app**, non nel file della pianificazione, e rimane dopo un riavvio. Se la memoria dell’app è bloccata, resta nella memoria di lavoro fino alla chiusura.
+Ogni ottimizzazione **conclusa** e ogni confronto delle strategie viene archiviato automaticamente nell’[elenco dei risultati](#r-list), con il rapporto, le impostazioni dell’ottimizzazione e lo stato della pianificazione al momento del calcolo. Un’interruzione o un errore non archivia nulla. Come le simulazioni, la voce resta
+<!-- app -->
+**localmente nella memoria dell’app**,
+<!-- web -->
+**localmente nella memoria del Suo browser**,
+<!-- all -->
+non nel file della pianificazione, e rimane dopo un riavvio.
+<!-- app -->
+Se la memoria dell’app è bloccata,
+<!-- web -->
+Se la memoria del browser è bloccata,
+<!-- all -->
+resta nella memoria di lavoro fino alla chiusura.
 
 - **Nell’elenco** la voce si chiama «… · Ottimizzazione · …» o «… · Confronto delle strategie · …». Indica la strategia migliore (i suoi parametri al passaggio del mouse), la sua probabilità di rovina e l’obiettivo; con l’obiettivo «Nessuna vendita forzata» anche la quota di vendite non pianificate. Rinominare, nota ed eliminazione funzionano come per le simulazioni.
 - **Aprire** mostra il risultato nell’ampia vista dei risultati con la stessa tabella della sezione «Ottimizzazione», con la data e il numero di percorsi verificati.
@@ -222,6 +240,7 @@ Ogni ottimizzazione **conclusa** e ogni confronto delle strategie viene archivia
 - **All’apertura di una pianificazione** la sezione «Ottimizzazione» mostra il risultato salvato più recente che corrisponde esattamente a questo stato della pianificazione.
 - Un’ottimizzazione non si può **confrontare** con le simulazioni: contrassegnata si può eliminare, «Confrontare» la tralascia.
 
+<!-- app -->
 ## @o-ai Ottimizzare con l’IA
 Parole chiave: IA, Claude, evaluate, cma, regola propria, sovradattamento, holdout, test fuori campione, plan_apply
 
@@ -230,6 +249,7 @@ Con un’IA collegata ([Collegare programmi di IA](#ref-mcp)) si possono calcola
 - **Riprendere:** L’IA riprende una variante con `plan_apply` nella copia di lavoro, con tutti i parametri, e nomina ogni modifica con le parole dell’app (per esempio `Regola propria: parametro rate: 0.04 → 0.037`). Solo `plan_save` scrive un file; aprendolo nell’app vede il piano modificato, una regola propria come formula sotto «Strategia di prelievo».
 - **Limite del sovradattamento:** Più parametri e varianti la ricerca esamina, più è probabile che trovi una regola adatta solo ai percorsi calcolati. La conferma su percorsi indipendenti attenua il problema; con rendimenti da una serie temporale, `holdout` separa gli anni della ricerca dagli anni della conferma (test fuori campione). Anche allora il risultato mostra solo ciò che avrebbe funzionato nei modelli e nel passato. Preferisca regole semplici con pochi parametri, verifichi il risultato con un’altra fonte di rendimenti e legga le [insidie](#o-pitfalls).
 
+<!-- all -->
 ## @o-pitfalls Insidie dell’ottimizzazione
 Parole chiave: sovraottimizzazione, robustezza, rischio di modello, controprova, avvertimento
 
@@ -262,6 +282,7 @@ I numeri sono inventati e servono solo a esercitarsi nella lettura.
 
 **Che cosa ne ricava:** verifichi se potrebbe vivere con 66'000 nel caso sfavorevole (alloggio, salute, costo della vita minimo). Se sì, Guardrails è un buon candidato. Lo ricalcoli poi con una seconda fonte di rendimenti.
 
+<!-- app -->
 ## @o-cli Ottimizzazione nella riga di comando
 Parole chiave: terminale, optimize, comando, opzioni, script
 
@@ -288,3 +309,5 @@ vivaplan optimize <pianificazione.vplan> [opzioni]
 | `--property planned\|never-sell\|both` | immobili: come pianificato (predefinito), non vendere mai o entrambi (ogni strategia due volte) |
 
 Se nella pianificazione sono salvate impostazioni, valgono come punto di partenza. Ogni opzione indicata le sovrascrive. Le **fasce dei parametri** (`optimization.ranges`) il comando le legge sempre dalla pianificazione; nel terminale non vi sono opzioni per esse. L’output mostra per ogni strategia i parametri e gli indicatori di ricerca e verifica; è in inglese (vedi [Riga di comando](#ref-cli)). Con `--compare` mostra per ogni strategia i valori della pianificazione e una riga di indicatori; la sostanza finale a 1, 5, 50, 95 e 99 % è sempre indicata.
+
+<!-- all -->

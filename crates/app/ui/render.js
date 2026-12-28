@@ -214,6 +214,9 @@ const sysMs = ms => SYS_MS[ms.id] ?? null;
 const msLocked = ms => !!ms.fixed || !!sysMs(ms);
 
 // ---------- Rendering ----------
+/** #498: In the web version there is no menu bar; its entries of the menu «Hilfe» that have no button stand here. */
+const webMenu = () => !Engine.web ? "" : [["about", "about.title"], ["welcome", "menu.help.welcome"], ["steps", "menu.help.steps"], ["videos", "menu.help.videos"]]
+  .map(([cmd, key]) => `<a class="navlink" href="#" data-action="command" data-command="${cmd}">${tr(key)}</a>`).join("");
 /**
  * #112: The menu is built once and afterwards only updated (active section, number of errors and warnings).
  * Rebuilding it on every preview replaced the entries; if that happened between pressing and releasing the mouse button, the
@@ -223,7 +226,7 @@ function renderNav(vals) {
   const nav = $("#nav");
   if (nav.querySelectorAll("a[data-sec]").length !== SECTIONS.length)
     nav.innerHTML = SECTIONS.map((s, i) => `<a data-action="goto" data-sec="${s.id}"><span class="num">${i + 1}</span>${s.title}</a>`).join("")
-      + `<div class="navfoot">${tr("nav.localData")}<a class="navsupport" href="#" data-action="link" data-link="donate" title="${esc(tr("nav.supportTitle"))}">${tr("nav.support")}</a></div>`;
+      + `<div class="navfoot">${tr("nav.localData")}<a class="navsupport" href="#" data-action="link" data-link="donate" title="${esc(tr("nav.supportTitle"))}">${tr("nav.support")}</a>${webMenu()}</div>`;
   for (const a of nav.querySelectorAll("a[data-sec]")) {
     const id = a.dataset.sec, e = vals.filter(v => v.sec === id && v.sev === "err").length, w = vals.filter(v => v.sec === id && v.sev === "warn").length;
     a.classList.toggle("active", id === current);

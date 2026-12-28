@@ -10,15 +10,21 @@ Sul Mac vale ⌘ (comando), con Windows e Linux **Ctrl**. ⇧ è il tasto maiusc
 | **F1** | Aiuto sul tema attuale (campo, sezione o grafico dei risultati) |
 | ⌘⇧? | Manuale (indice) |
 | Esc | Chiudere l’aiuto; altrimenti tornare all’editor |
+<!-- app -->
 | ⌘N | Nuova pianificazione |
+<!-- all -->
 | ⌘O | Aprire |
 | ⌘S | Salvare |
 | ⇧⌘S | Salvare con nome |
+<!-- app -->
 | ⌘I | Importare il vecchio `config.json` |
+<!-- all -->
 | ⌘↩ | Avviare la simulazione |
 | ⌘Z | Annullare |
 | ⇧⌘Z | Ripristinare |
+<!-- app -->
 | ⌘1 … ⌘9, ⌘0 | Sezione da 1 a 10 nell’editor, nei risultati la scheda |
+<!-- all -->
 | ⌘↑ e ⌘↓ | sezione precedente o successiva |
 | ⌘/ | Panoramica delle scelte rapide da tastiera |
 
@@ -53,10 +59,13 @@ Una pianificazione è **un file di testo** in formato JSON con l’estensione `.
 - **Reddito imponibile:** `taxes.investmentYield` con `stocks` e `bonds` come tasso annuo (0.02 = 2 %); se manca, vale 0 %.
 - **Valore fiscale predefinito:** `realestate.defaultTaxValue: true` (nuove pianificazioni); gli immobili senza `taxValue` contano allora al 50 % del valore venale. Se il campo manca, vale il valore venale.
 - **Origine fattura d’imposta:** le righe di `taxes.deductions` riprese dalla fattura d’imposta ([Deduzioni dalla fattura d’imposta](#f-tax-bill)) portano `taxBill` con l’anno fiscale, per esempio `{"from": "start", "kind": "own", "amount": 25000, "taxBill": 2025}`; ciò non cambia il calcolo.
+<!-- app -->
 - Il formato completo lo fornisce `vivaplan schema` nel terminale.
+<!-- all -->
 
 Il file **non contiene risultati**. L’app archivia i risultati nell’[elenco dei risultati](#r-list).
 
+<!-- app -->
 ## @ref-cli Riga di comando
 Parole chiave: terminale, vivaplan, comando, script, CLI
 
@@ -319,6 +328,7 @@ L’app desktop gestisce la biblioteca nella cartella dei dati dell’app e vi c
 
 L’app non completa da sé una biblioteca già esistente con le serie fornite nuove. Se necessario, le copi nella cartella. Gli indici si trovano sotto [Strategia d’investimento](#f-ret-series).
 
+<!-- all -->
 ## @glossar Glossario
 Parole chiave: termini, lessico, significato, abbreviazioni
 

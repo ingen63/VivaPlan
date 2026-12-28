@@ -30,7 +30,13 @@ Parole chiave: istruzioni, inizio, tutorial, passi
 
 Inizi con la pianificazione d’esempio caricata all’apertura e la modifichi passo dopo passo secondo la Sua situazione.
 
-La lista di controllo **«Primi passi»** a destra sopra la verifica guida attraverso gli stessi otto passi. Un clic su un passo apre la sezione, ⓘ il relativo aiuto. Una sezione è considerata compiuta non appena vi modifica un valore o la spunta a mano; «Annullare» non toglie la spunta. «Avviare la simulazione» è compiuto non appena una simulazione è giunta al termine senza interruzione. Con ✕ nasconde l’elenco, con *Aiuto → Primi passi* lo mostra di nuovo. Quando tutti i passi sono compiuti, si chiude. L’avanzamento vale per Lei su questo dispositivo, non per una singola pianificazione, e non figura nel file di pianificazione.
+La lista di controllo **«Primi passi»** a destra sopra la verifica guida attraverso gli stessi otto passi. Un clic su un passo apre la sezione, ⓘ il relativo aiuto. Una sezione è considerata compiuta non appena vi modifica un valore o la spunta a mano; «Annullare» non toglie la spunta. «Avviare la simulazione» è compiuto non appena una simulazione è giunta al termine senza interruzione. Con ✕ nasconde l’elenco,
+<!-- app -->
+con *Aiuto → Primi passi* lo mostra di nuovo.
+<!-- web -->
+con «Primi passi» in fondo alla navigazione lo mostra di nuovo.
+<!-- all -->
+Quando tutti i passi sono compiuti, si chiude. L’avanzamento vale per Lei su questo dispositivo, non per una singola pianificazione, e non figura nel file di pianificazione.
 
 1. **[Economia domestica e progetto](#s-general):** inserire nome e mese di nascita.
 2. **[Tappe](#s-milestones):** stabilire prestazione della cassa pensione, inizio della rendita AVS, inizio e fine della simulazione. La fine dovrebbe essere fissata così tardi da non doverla verosimilmente superare in vita (ad esempio a 95 anni).
@@ -48,35 +54,118 @@ La verifica in basso a destra mostra errori e avvertenze ancora prima del calcol
 ## @bedienung Utilizzo e scelte rapide da tastiera
 Parole chiave: menu, tastiera, scorciatoie, salvare, aprire, annullare, F1, lingua, aperti di recente, sostenere, donazione, caffè, video, video introduttivo
 
-- **File:** Nuova (una **pianificazione vuota con valori standard**: inizio nel mese attuale, senza nome del progetto, una persona senza nome, nessun importo e nessun immobile; rendimenti, tabelle delle aliquote e parametri delle strategie adottano i valori standard), Aprire, Aperti di recente, Salvare, Salvare con nome. Una pianificazione è un singolo file con l’estensione `.vplan`. Si può copiare e archiviare.
+- **File:** Nuova (una **pianificazione vuota con valori standard**: inizio nel mese attuale, senza nome del progetto, una persona senza nome, nessun importo e nessun immobile; rendimenti, tabelle delle aliquote e parametri delle strategie adottano i valori standard), Aprire,
+<!-- app -->
+  Aperti di recente,
+<!-- all -->
+  Salvare, Salvare con nome. Una pianificazione è un singolo file con l’estensione `.vplan`. Si può copiare e archiviare.
+<!-- web -->
+  «Salvare» mette il file nella cartella dei download del Suo browser.
+<!-- all -->
+<!-- app -->
 - **Aperti di recente:** Il sottomenu sotto File → Aprire mostra fino a 10 pianificazioni aperte o salvate per ultime, la più recente in alto (nome del file senza `.vplan`; con la cartella se i nomi sono uguali). Un clic apre la pianificazione come «Aprire…»; se ci sono modifiche non salvate, l’app chiede prima. Se il file non esiste più, l’app lo segnala e rimuove la voce. «Cancella elenco» svuota l’elenco; se è vuoto, mostra «Nessuna voce».
+<!-- all -->
+<!-- app -->
 - **Avvio e chiusura:** all’avvio l’app desktop apre la pianificazione che ha aperto o salvato per ultima; il nome del file figura nell’intestazione e nel titolo della finestra. Se non ve n’è una, se il file è scomparso o non è leggibile, apre la **pianificazione d’esempio** fornita (con avvertenza sul nome del file, tranne al primissimo avvio). La pianificazione d’esempio è considerata una pianificazione nuova, non salvata: «Salvare» chiede un percorso, non viene mai sovrascritta. Finché non ha un file, l’intestazione e il titolo della finestra indicano «Pianificazione d’esempio», una pianificazione vuota (File → Nuova pianificazione) si chiama «Nuova pianificazione». Uscendo con modifiche non salvate (pulsante di chiusura della finestra, ⌘Q o Ctrl+Q oppure File → Uscire) l’app chiede se desidera salvare, scartare o interrompere. «Annulla» lascia l’app aperta; se la richiesta del percorso al salvataggio viene interrotta, resta anch’essa aperta. Viene memorizzato solo il percorso del file, in locale nella cartella dei dati dell’app.
+<!-- web -->
+- **Inizio e fine:** nel browser VivaPlan comincia sempre con la **pianificazione d’esempio** fornita; la Sua pianificazione la apre dal Suo file con «Aprire». La pianificazione d’esempio è considerata una pianificazione nuova, non salvata, e non viene mai sovrascritta. Salvi la Sua pianificazione prima di chiudere o ricaricare la pagina: le modifiche non salvate vanno perse.
+<!-- all -->
+<!-- app -->
 - **Salvare prima della simulazione:** se la pianificazione ha modifiche non salvate, l’app desktop chiede prima di ogni simulazione se desidera salvare: «Salvare» (per una nuova pianificazione con richiesta del percorso), «Simulare senza salvare» o «Annulla». La domanda si può disattivare nelle impostazioni.
-- **Benvenuto:** al primissimo avvio l’app chiede come desidera iniziare: **Esplorare l’esempio** (carica la pianificazione d’esempio e apre l’aiuto [Che cosa sa fare VivaPlan](#start)), **Iniziare una pianificazione propria** (carica la pianificazione d’esempio come modello, apre «Economia domestica e progetto» e azzera la lista di controllo [Primi passi](#quickstart)) o **Pianificazione vuota** (come File → Nuova). Esc chiude il dialogo senza modifiche. In seguito non appare più da sé; *Aiuto → Benvenuto …* lo apre in qualsiasi momento, con domanda di conferma se vi sono modifiche non salvate. Se l’app viene avviata con un file (doppio clic), non appare.
+<!-- all -->
+- **Benvenuto:** al primissimo avvio l’app chiede come desidera iniziare: **Esplorare l’esempio** (carica la pianificazione d’esempio e apre l’aiuto [Che cosa sa fare VivaPlan](#start)), **Iniziare una pianificazione propria** (carica la pianificazione d’esempio come modello, apre «Economia domestica e progetto» e azzera la lista di controllo [Primi passi](#quickstart)) o **Pianificazione vuota**
+<!-- app -->
+  (come File → Nuova).
+<!-- web -->
+  (come il pulsante «Nuova»).
+<!-- all -->
+  Esc chiude il dialogo senza modifiche.
+<!-- app -->
+  In seguito non appare più da sé; *Aiuto → Benvenuto …* lo apre in qualsiasi momento, con domanda di conferma se vi sono modifiche non salvate. Se l’app viene avviata con un file (doppio clic), non appare.
+<!-- web -->
+  In seguito non appare più da sé in questo browser; «Benvenuto …» in fondo alla navigazione lo apre in qualsiasi momento, con domanda di conferma se vi sono modifiche non salvate.
+<!-- all -->
 - **Annullare / Ripristinare:** ⌘Z e ⇧⌘Z (con Windows e Linux Ctrl+Z e Ctrl+Shift+Z) annullano gli inserimenti.
-- **Cambiare sezione:** da ⌘1 a ⌘9 e ⌘0 saltano alle sezioni, ⌘↑ e ⌘↓ vanno avanti o indietro di una. Nei risultati gli stessi tasti cambiano la scheda.
+- **Cambiare sezione:**
+<!-- app -->
+  da ⌘1 a ⌘9 e ⌘0 saltano alle sezioni, ⌘↑ e ⌘↓ vanno avanti o indietro di una.
+<!-- web -->
+  ⌘↑ e ⌘↓ vanno avanti o indietro di una sezione.
+<!-- all -->
+  Nei risultati gli stessi tasti cambiano la scheda.
 - **Aiuto:** **F1** apre l’aiuto sul tema attuale (a seconda di dove si trova: campo, sezione, grafico dei risultati). Il pulsante «? Aiuto» e i segni ⓘ accanto ai campi fanno lo stesso. ⌘⇧? apre l’indice, Esc chiude l’aiuto.
 - **Chiudere l’anteprima:** il pulsante ▶ in alto nell’anteprima la riduce a una striscia stretta (con il risultato in breve); ◀ la riapre. L’editor prende la larghezza liberata. La scelta resta al cambio di sezione e al prossimo avvio. Se la finestra è troppo stretta per navigazione, inserimenti (almeno 900 px) e anteprima, l’app chiude da sé l’anteprima e la riapre appena la finestra è abbastanza larga; se nemmeno questo basta, gli inserimenti scorrono in orizzontale. I campi non vengono mai riordinati.
 - **Linea del tempo:** sopra l’editor mostra tutte le tappe. Un clic su di essa apre le tappe. Sotto la linea figurano gli **eventi immobiliari** dell’anteprima (triangoli verdi per acquisto e vendita, arancioni per le vendite forzate) con una breve didascalia come ‹Acquisto Wohnung 09.2027›. Con più di 15 eventi appaiono solo i simboli, il testo figura allora nel tooltip.
 - **Valori dipendenti dal tempo:** molti importi si possono registrare come costante o come sequenza di valori, vedi [Valori dipendenti dal tempo](#f-timed).
-- **Lingua:** menu *Vista → Lingua* o le [Impostazioni](#f-settings). Il cambio ha effetto subito; pianificazione e vista restano. L’aiuto appare nella lingua scelta; se un capitolo non è ancora tradotto, appare in tedesco.
-- **Video introduttivi:** *Aiuto → Video introduttivi …* mostra i video «VivaPlan in 2 minuti» e «VivaPlan in 10 minuti»; la finestra di benvenuto contiene il link «Guardare VivaPlan in 2 minuti». Un clic apre il video nella lingua impostata nel Suo browser (Internet Archive).
+- **Lingua:**
+<!-- app -->
+  menu *Vista → Lingua* o le [Impostazioni](#f-settings).
+<!-- web -->
+  nelle [Impostazioni](#f-settings).
+<!-- all -->
+  Il cambio ha effetto subito; pianificazione e vista restano. L’aiuto appare nella lingua scelta; se un capitolo non è ancora tradotto, appare in tedesco.
+- **Video introduttivi:**
+<!-- app -->
+  *Aiuto → Video introduttivi …* mostra
+<!-- web -->
+  «Video introduttivi …» in fondo alla navigazione mostra
+<!-- all -->
+  i video «VivaPlan in 2 minuti» e «VivaPlan in 10 minuti»; la finestra di benvenuto contiene il link «Guardare VivaPlan in 2 minuti». Un clic apre il video nella lingua impostata
+<!-- app -->
+  nel Suo browser (Internet Archive).
+<!-- web -->
+  in una nuova scheda (Internet Archive).
+<!-- all -->
+<!-- app -->
 - **Collegare a un’IA:** *Aiuto → Collegare a un’IA …* mostra come configurare VivaPlan in Claude Desktop, Claude Code, l’app desktop di ChatGPT o LM Studio, ogni volta con il luogo della configurazione e una riga da copiare ([collegare programmi di IA](#ref-mcp)). VivaPlan non configura nulla da sé.
-- **Sostenere VivaPlan:** VivaPlan è gratuito. Se desidera sostenere liberamente l’autore offrendogli un caffè: *Aiuto → Sostenere VivaPlan…*, la riga «☕ Sostenere VivaPlan» in fondo alla navigazione o il link nella finestra «Informazioni su VivaPlan» aprono la pagina buymeacoffee.com/vivaplan nel Suo browser. L’app stessa non carica nulla da Internet.
+<!-- all -->
+- **Sostenere VivaPlan:** VivaPlan è gratuito. Se desidera sostenere liberamente l’autore offrendogli un caffè:
+<!-- app -->
+  *Aiuto → Sostenere VivaPlan…*, la riga «☕ Sostenere VivaPlan» in fondo alla navigazione o il link nella finestra «Informazioni su VivaPlan» aprono la pagina buymeacoffee.com/vivaplan nel Suo browser. L’app stessa non carica nulla da Internet.
+<!-- web -->
+  La riga «☕ Sostenere VivaPlan» in fondo alla navigazione o il link nella finestra «Informazioni su VivaPlan» aprono la pagina buymeacoffee.com/vivaplan in una nuova scheda.
+<!-- all -->
 
-L’elenco completo delle scelte rapide da tastiera si trova nel menu *Aiuto → Scelte rapide da tastiera* e nel [capitolo di riferimento](#ref-shortcuts). Le finestre che si limitano a informare (per esempio «Informazioni su VivaPlan» e le scelte rapide da tastiera) hanno un solo pulsante «OK»; Esc e Invio le chiudono.
+L’elenco completo delle scelte rapide da tastiera
+<!-- app -->
+si trova nel menu *Aiuto → Scelte rapide da tastiera* e nel [capitolo di riferimento](#ref-shortcuts).
+<!-- web -->
+si apre con ⌘/; si trova anche nel [capitolo di riferimento](#ref-shortcuts).
+<!-- all -->
+Le finestre che si limitano a informare (per esempio «Informazioni su VivaPlan» e le scelte rapide da tastiera) hanno un solo pulsante «OK»; Esc e Invio le chiudono.
 
 ## @privacy Protezione dei dati e dati locali
 Parole chiave: Internet, cloud, luogo di salvataggio, sicurezza, rete, protezione dei dati, aggiornamenti
 
+<!-- app -->
 Calcolo e salvataggio avvengono interamente sul Suo computer, senza Internet; l’app non scarica dati e non invia statistiche. I dati lasciano il computer solo se collega e usa Lei stesso un’IA (vedi il punto sui programmi di IA qui sotto). **L’app stessa si collega a Internet solo per cercare aggiornamenti, e solo con il Suo consenso:** al primo avvio VivaPlan chiede se può cercare nuove versioni all’avvio. Con «Sì» l’app consulta la pagina di download di VivaPlan su GitHub; vengono trasmessi solo la versione di VivaPlan e il sistema operativo (e, come per ogni accesso a Internet, l’indirizzo IP), mai dati di pianificazione. Con «No» l’app resta completamente offline. La scelta si può modificare in qualsiasi momento ([impostazioni](#f-settings), scheda «Generale»). Solo due tipi di link aprono il Suo browser: i [video introduttivi](#start) e il link per le donazioni «Sostenere VivaPlan» ([uso](#bedienung)). Gli indirizzi sono fissati nell’app; l’app stessa non carica nulla.
+<!-- web -->
+VivaPlan funziona interamente nel Suo browser. Il server fornisce solo i file della pagina (programma, testi, aiuto e serie temporali); il calcolo avviene sul Suo dispositivo. **La Sua pianificazione, i Suoi inserimenti e i Suoi risultati non vengono mai inviati a un server**; non ci sono né account utente, né statistiche, né cookie. Come per ogni sito web, al caricamento il gestore del server vede il Suo indirizzo IP e le indicazioni che il browser trasmette da sé (per esempio nome e versione del browser). Solo due tipi di link aprono un’altra pagina, e solo con un Suo clic: i [video introduttivi](#start) e il link per le donazioni «Sostenere VivaPlan» ([uso](#bedienung)).
+<!-- all -->
 
-- Le **pianificazioni** si trovano dove salva il file `.vplan`. I percorsi delle ultime pianificazioni aperte o salvate (elenco «Aperti di recente») figurano nel file `einstellungen.json` nella cartella dei dati dell’app.
+- Le **pianificazioni** si trovano dove salva il file `.vplan`.
+<!-- app -->
+  I percorsi delle ultime pianificazioni aperte o salvate (elenco «Aperti di recente») figurano nel file `einstellungen.json` nella cartella dei dati dell’app.
+<!-- web -->
+  Le impostazioni si trovano nella memoria del Suo browser.
+<!-- all -->
+<!-- app -->
 - Le **serie temporali** (la biblioteca di dati) si trovano nella cartella dei dati dell’app. Con macOS è `~/Library/Application Support/ch.vivaplan-app.desktop/Zeitreihen`.
+<!-- web -->
+- Le **serie temporali** (la biblioteca di dati) sono parte fissa della pagina e vengono caricate con essa.
+<!-- all -->
+<!-- app -->
 - **L’elenco dei risultati** si trova nella memoria locale dell’app (non nel file di pianificazione). Chi dispone del Suo account utente su questo computer può leggerlo. Elimini le voci che non desidera conservare.
+<!-- web -->
+- **L’elenco dei risultati** si trova nella memoria del Suo browser (non nel file di pianificazione). Chi può usare questo browser sul Suo dispositivo può leggerlo. Elimini le voci che non desidera conservare. Se cancella i dati dei siti nel browser o usa una finestra privata, l’elenco e le impostazioni vanno persi.
+<!-- all -->
+<!-- app -->
 - **Programmi di IA:** se collega VivaPlan a un’IA ([collegare programmi di IA](#ref-mcp)), l’IA legge dati della Sua pianificazione tramite il programma `vivaplan mcp`. Con un’IA nel cloud (per esempio Claude o ChatGPT) questi dati vanno al suo fornitore. Con un modello locale (per esempio in LM Studio) restano sul Suo computer. VivaPlan stesso non invia nulla.
+<!-- all -->
 
+<!-- app -->
 I nuovi dati della biblioteca (Shiller, BNS) li scarica Lei stesso dai rispettivi siti web e li importa con i pulsanti nella [strategia d’investimento](#f-ret-series).
+<!-- all -->
 
 ## @limits Limiti del modello
 Parole chiave: ipotesi, non considerato, consulenza, responsabilità, decesso

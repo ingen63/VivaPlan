@@ -25,9 +25,13 @@ const I18n = (() => {
   /** Replaces the placeholders `{name}` with the values of `params`; unknown placeholders stay. */
   const format = (text, params) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
 
+  /** #498: The web version has its own text for some keys: `web.<key>`. */
+  const isWeb = !!window.VivaPlanWeb;
+  const textOf = key => (isWeb ? table[`web.${key}`] ?? base[`web.${key}`] : undefined) ?? table[key] ?? base[key];
+
   /** Text of the key in the current language (fallback: German); an unknown key is reported and shown as such. */
   function tr(key, params) {
-    const text = table[key] ?? base[key];
+    const text = textOf(key);
     if (text === undefined) {
       if (!reported.has(key)) { reported.add(key); report(`i18n: unknown key ${key}`); }
       return key;
@@ -131,12 +135,12 @@ const I18n = (() => {
 
   /** #171: Text of a message of the engine (`{code, params, text}`) in the current language (`engineText`, util.js);
    *  #143/AK2: a tax amount in it rounded to 100 francs; #232: earned income per year. */
-  const message = m => engineText(incomeYearly(taxRounded(m)), key => table[key] ?? base[key]);
+  const message = m => engineText(incomeYearly(taxRounded(m)), textOf);
 
   return {
     SYSTEM, tr, format, shortcuts, use, boot, applyStatic, languageOf, pick, message,
     /** Template of a key without formatting (undefined if the key is missing, without a report). */
-    text: key => table[key] ?? base[key],
+    text: textOf,
     language: () => lang,
     choice: () => choice,
     languages: () => ({ ...languages }),

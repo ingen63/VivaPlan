@@ -208,12 +208,21 @@ fn issue_496_ak5_missing_own_series_is_a_message() {
     assert!(answers[4]["ok"]["error"].is_null());
 }
 
-/// #496/AK6: The module can reach nothing but the clock and the panic text of the page.
+/// #496/AK6: The module can reach nothing but the clock, the progress (#498) and the panic text of the page.
 #[test]
 fn issue_496_ak6_module_imports_only_clock_and_log() {
     let (mut imports, _) = run_module(Value::Null, &[]);
     imports.sort();
-    assert_eq!(imports, ["host.epoch_ms", "host.log", "host.now_ms"]);
+    assert_eq!(
+        imports,
+        [
+            "host.epoch_ms",
+            "host.log",
+            "host.now_ms",
+            "host.preparing",
+            "host.progress"
+        ]
+    );
 }
 
 /// #497/AK1, AK2, AK3: Computed in parts, each in an instance of its own, the module gives the answer it gives undivided,
@@ -263,5 +272,38 @@ fn issue_497_ak1_parts_in_several_instances_give_the_undivided_answer() {
         for (divided, n) in answers[1..].iter().zip(counts) {
             assert!(divided == whole, "{name}: {n} parts differ");
         }
+    }
+}
+
+/// #498/AK4: The module reports its progress while it computes, also with a single strategy (which only one worker
+/// computes).
+#[test]
+fn issue_498_ak4_progress_during_the_computation() {
+    let mut plan = engine::api::example_plan();
+    plan["returns"]["source"] = json!("bootstrap");
+    plan["returns"]["bootstrap"]["paths"] = json!(500);
+    plan["scenarios"] = json!({ "sweeps": [] });
+    let search = json!({ "strategies": ["fixed_rate"], "paths": 200, "checkPaths": 200, "samples": 3 });
+    let answers = ask(&[
+        json!({ "cmd": "run_simulation", "args": { "plan": plan, "jobId": 1 }, "progress": true }),
+        json!({ "cmd": "optimize", "args": { "plan": plan, "request": search, "jobId": 2 }, "progress": true }),
+    ]);
+    let steps = |i: usize| -> Vec<[f64; 2]> { serde_json::from_value(answers[i]["steps"].clone()).unwrap() };
+    for (i, runs) in [(0, 500.0), (1, 1000.0)] {
+        let steps = steps(i);
+        assert!(steps.len() >= 50, "{i}: {} steps", steps.len());
+        assert!(steps.windows(2).all(|w| w[1][0] > w[0][0]), "{i}: counts up");
+        assert!(steps.iter().all(|s| s[1] >= 500.0), "{i}: total known");
+        assert!(steps.last().unwrap()[0] >= runs, "{i}: {:?}", steps.last());
+    }
+    // The optimization first generates its return paths (search and check); this is reported too.
+    let prepared: Vec<[f64; 2]> = serde_json::from_value(answers[1]["prepared"].clone()).unwrap();
+    assert!(prepared.len() >= 200, "{} steps", prepared.len());
+    assert_eq!(prepared.last(), Some(&[200.0, 200.0]));
+    for w in prepared.windows(2) {
+        assert!(
+            w[1][0] > w[0][0] || w[0][0] == w[0][1],
+            "a preparation ends before the next one: {w:?}"
+        );
     }
 }

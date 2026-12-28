@@ -1,0 +1,31 @@
+# ADR 0012: Webversion aus statischen Dateien, gerechnet wird im Browser
+
+- **Status:** Vorgeschlagen (umgesetzt mit #498, noch nicht freigegeben)
+- **Quelle:** #496, #497, #498
+
+## Kontext
+
+VivaPlan soll ohne Installation im Browser laufen. Pensionsplanungen sind private Daten und dürfen dafür nicht auf einen Server ([ADR 0004](0004-kein-netzwerk.md)).
+
+## Entscheid
+
+- Die Webversion ist ein Ordner mit statischen Dateien (`make web`): dieselbe Oberfläche wie in der Desktop-App und derselbe Rechenkern als WebAssembly. Es gibt keinen eigenen Server, kein Benutzerkonto, keine Cookies und keine Auswertungen.
+- **«Keine Netzwerkzugriffe» heisst im Web:** Der Browser lädt die Dateien der Seite, von derselben Herkunft, mit GET und ohne Parameter. Planung, Eingaben und Ergebnisse verlassen das Gerät nie. Eine Content-Security-Policy in der Seite verbietet Verbindungen zu anderen Adressen. Der Betreiber des Webservers sieht wie bei jeder Webseite IP-Adresse und Angaben des Browsers; die Hilfe sagt das.
+- Gerechnet wird in Web Workern: ein dauerhafter für kurze Befehle, eigene für jede lange Rechnung. Abbrechen beendet diese Worker.
+- Die Anbindung ist von Hand geschrieben, ohne `wasm-bindgen` und ohne Build-Schritt für die Oberfläche ([ADR 0003](0003-oberflaeche-ohne-bibliotheken.md)).
+- Was der Browser nicht kann oder die Seite nicht soll, fehlt ganz statt gesperrt zu sein: KI einrichten, Suche nach Updates, zuletzt geöffnete Dateien, Beenden, Import alter Planungen, Aktualisieren der Zeitreihen.
+
+## Verworfen
+
+- **Rechnen auf einem Server:** Planungen verliessen das Gerät.
+- **Ein WebAssembly-Modul mit gemeinsamem Speicher (Threads):** braucht besondere Kopfzeilen des Webservers; statische Dateien auf einem beliebigen Server genügten nicht mehr. Stattdessen rechnen mehrere Instanzen je einen Teil (#497).
+
+## Folgen
+
+- Jeder Worker hält eine eigene Kopie der Daten im Speicher. Kleine Geräte bekommen weniger Worker, neue Planungen dort weniger Pfade.
+- Texte und Hilfe, die nur in der Desktop-App stimmen, brauchen eine Fassung für das Web (`web.<Schlüssel>`, `<!-- web -->`).
+- Der Inhalt der Seite ist so vertrauenswürdig wie der Server, der sie ausliefert.
+
+## Prüfung
+
+`e2e/ui-web.spec.js` (Anfragen, Content-Security-Policy, gleiche Zahlen wie nativ, Texte), `make wasm`, `make network-free`.

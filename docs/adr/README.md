@@ -19,3 +19,4 @@ Kurze Entscheide mit Kontext, Folgen und **Prüfung**. Ein Entscheid ohne maschi
 | [0009](0009-texte-als-schluessel.md) | Oberflächentexte als Schlüssel in vier Sprachen | Angenommen | `make ui-texts`, `make i18n-check` |
 | [0010](0010-grenzen-funktionen-dateien.md) | Grenzen für Funktionen und Dateien | Angenommen | clippy, `make test-blocks` |
 | [0011](0011-ablauf-ein-mensch.md) | Arbeit direkt auf main, ein Issue je Änderung, Abnahme durch den Menschen | Angenommen | vorgeschlagen |
+| [0012](0012-webversion.md) | Webversion aus statischen Dateien, gerechnet wird im Browser | Vorgeschlagen | `e2e/ui-web.spec.js`, `make wasm` |

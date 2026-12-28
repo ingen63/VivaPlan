@@ -10,15 +10,21 @@ Sur Mac, ⌘ (commande) s’applique, sous Windows et Linux **Ctrl**. ⇧ est la
 | **F1** | Aide sur le thème actuel (champ, section ou graphique des résultats) |
 | ⌘⇧? | Manuel (table des matières) |
 | Échap | Fermer l’aide; sinon retour à l’éditeur |
+<!-- app -->
 | ⌘N | Nouvelle planification |
+<!-- all -->
 | ⌘O | Ouvrir |
 | ⌘S | Enregistrer |
 | ⇧⌘S | Enregistrer sous |
+<!-- app -->
 | ⌘I | Importer un ancien `config.json` |
+<!-- all -->
 | ⌘↩ | Lancer la simulation |
 | ⌘Z | Annuler |
 | ⇧⌘Z | Rétablir |
+<!-- app -->
 | ⌘1 … ⌘9, ⌘0 | Section 1 à 10 dans l’éditeur, l’onglet dans les résultats |
+<!-- all -->
 | ⌘↑ et ⌘↓ | section précédente ou suivante |
 | ⌘/ | Vue d’ensemble des raccourcis clavier |
 
@@ -53,10 +59,13 @@ Une planification est **un fichier texte** au format JSON avec l’extension `.v
 - **Rendement imposable:** `taxes.investmentYield` avec `stocks` et `bonds` comme taux par an (0.02 = 2 %); s’il manque, 0 % s’applique.
 - **Valeur fiscale par défaut:** `realestate.defaultTaxValue: true` (nouvelles planifications); les biens sans `taxValue` comptent alors à 50 % de la valeur vénale. Si le champ manque, la valeur vénale s’applique.
 - **Origine bordereau d’impôt:** les lignes de `taxes.deductions` reprises du bordereau d’impôt ([Déductions du bordereau d’impôt](#f-tax-bill)) portent `taxBill` avec l’année fiscale, par exemple `{"from": "start", "kind": "own", "amount": 25000, "taxBill": 2025}`; cela ne change pas le calcul.
+<!-- app -->
 - Le format complet est fourni par `vivaplan schema` dans le terminal.
+<!-- all -->
 
 Le fichier ne contient **aucun résultat**. L’application classe les résultats dans la [liste des résultats](#r-list).
 
+<!-- app -->
 ## @ref-cli Ligne de commande
 Mots-clés: terminal, vivaplan, commande, script, CLI
 
@@ -319,6 +328,7 @@ L’application de bureau gère la bibliothèque dans le dossier de données de 
 
 L’application ne complète pas d’elle-même une bibliothèque existante avec les séries nouvellement fournies. Copiez-les au besoin dans le dossier. Les indices figurent sous [Stratégie de placement](#f-ret-series).
 
+<!-- all -->
 ## @glossar Glossaire
 Mots-clés: termes, lexique, signification, abréviations
 
