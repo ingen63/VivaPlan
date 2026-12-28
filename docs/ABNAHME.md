@@ -58,11 +58,11 @@ Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung 
 
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 14 (davon 2 offen: #327, #328) |
-| Kriterien in dieser Liste | 80 |
-| davon geprüft: teilweise | 18 |
+| Issues in dieser Liste | 15 (davon 3 offen: #327, #328, #496) |
+| Kriterien in dieser Liste | 86 |
+| davon geprüft: teilweise | 19 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
-| im Issue nicht abgehakt | 9 |
+| im Issue nicht abgehakt | 10 |
 | Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 431 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
@@ -331,3 +331,16 @@ Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.
 | #328/AK3 | Ereignisse der eigenen Regel (ungültiger Wert, alle Gewichte 0) erscheinen mit Monat in den Ereignissen. | ☐ | **gilt** | [ui-eigene-regel.spec.js](../e2e/ui-eigene-regel.spec.js) «AK3» | 17.12.2026 teilweise: ungültiger Wert ok (e2e); «alle Gewichte 0» wartet auf #324/#325 |
 | #328/AK4 | `plan_apply` einer Variante aus `cma` übernimmt alle Parameter; die App zeigt den geänderten Plan. | ☑ | **gilt** | [mcp/tests.rs](../crates/cli/src/mcp/tests.rs) `issue_328_ak4_plan_apply_takes_over_every_parameter_of_a_cma_variant`, e2e «AK1» | 12.12.2026 ok (Test; App zeigt den Plan nach dem Öffnen der gespeicherten Datei) |
 | #328/AK5 | Hilfe zu «Eigene Regel», «Regionen» und «Optimieren mit KI»; BESCHREIBUNG, Spezifikation, `de.json`; e2e je AK1–AK3. | ☐ | **gilt** | e2e «AK1», «AK3»; `make ui-texts` | 17.12.2026 teilweise: Hilfe «Eigene Regel», «Optimieren mit KI» ok; Regionen warten auf #324/#325 |
+
+### #496 Rechenkern ohne Dateisystem und ohne Systemuhr nutzbar
+
+[Issue #496](https://github.com/ingen63/VivaPlan/issues/496) · offen · Umsetzung: 8fd1a5f · Annahmen als [Kommentar in #496](https://github.com/ingen63/VivaPlan/issues/496#issuecomment-8155285911)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #496/AK1 | `engine::dispatch::call` beantwortet in `wasm32-unknown-unknown` alle Befehle aus `compute` in `crates/app/ipc-commands.json` ohne Absturz; ein automatischer Test führt sie aus. | ☑ | **gilt** | [wasm/main.rs](../crates/engine/tests/wasm/main.rs) `issue_496_ak1_…` | 28.12.2026 ok (`make wasm`, Node) |
+| #496/AK2 | Die Golden-Fälle liefern in WebAssembly dieselben Zahlen wie nativ (Toleranz der Golden-Tests); Golden-Dateien unverändert. | ☑ | **gilt** | [wasm/main.rs](../crates/engine/tests/wasm/main.rs) `issue_496_ak2_…` | 28.12.2026 ok (`make wasm`, Node) |
+| #496/AK3 | Die mitgelieferten Datenreihen sind ohne Datenordner verfügbar, in der Berechnung und in `library_list`. | ☑ | **gilt** | [wasm/main.rs](../crates/engine/tests/wasm/main.rs), [library/tests.rs](../crates/engine/src/library/tests.rs) `issue_496_ak3_…` | 28.12.2026 ok (Tests) |
+| #496/AK4 | Der aktuelle Monat und die Rechendauer kommen im Browser vom Browser; ohne Angabe des Startmonats beginnt eine neue Planung dort im aktuellen Monat. | ☑ | **gilt** | [wasm/main.rs](../crates/engine/tests/wasm/main.rs) `issue_496_ak4_…` | 28.12.2026 ok (Node mit vorgegebener Uhr; im Browser erst mit #498) |
+| #496/AK5 | Fehlt eine eigene Datenreihe, erscheint die bestehende Fehlermeldung, kein Absturz. | ☑ | **gilt** | [wasm/main.rs](../crates/engine/tests/wasm/main.rs), [library/tests.rs](../crates/engine/src/library/tests.rs) `issue_496_ak5_…` | 28.12.2026 ok (Tests) |
+| #496/AK6 | CI übersetzt den Rechenkern für WebAssembly; `make network-free` prüft auch dieses Ziel. | ☐ | **gilt** | Job `wasm` in `test-quality.yml`; [test_check_network_free.py](../tools/test_check_network_free.py) `test_496_ak6_…`, [wasm/main.rs](../crates/engine/tests/wasm/main.rs) `issue_496_ak6_…` | 28.12.2026 teilweise: `make network-free` und `make wasm` lokal ok; Job auf GitHub vor dem Push noch nicht gelaufen |
