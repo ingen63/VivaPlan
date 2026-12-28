@@ -58,11 +58,11 @@ Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung 
 
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 17 (davon 5 offen: #327, #328, #496, #498, #500) |
-| Kriterien in dieser Liste | 105 |
-| davon geprüft: teilweise | 21 |
+| Issues in dieser Liste | 18 (davon 6 offen: #327, #328, #496, #498, #500, #501) |
+| Kriterien in dieser Liste | 111 |
+| davon geprüft: teilweise | 24 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
-| im Issue nicht abgehakt | 13 |
+| im Issue nicht abgehakt | 16 |
 | Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 433 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
@@ -379,3 +379,16 @@ Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.
 | #500/AK7 | Ist der Speicher voll oder gesperrt (privates Fenster), rechnet die Seite weiter und sagt, was nicht gesichert ist (Wiederherstellung, Ergebnisliste, Einstellungen). | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK7» | 28.12.2026 ok (e2e, nachgestellt) |
 | #500/AK8 | Der Export der Jahreswerte liefert dieselbe CSV-Datei wie in der Desktop-App. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK8» | 28.12.2026 ok (e2e) |
 | #500/AK9 | Hilfe und `docs/BESCHREIBUNG.md` sind nachgeführt. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK5, AK9» | 28.12.2026 ok (e2e je Sprache, gelesen); Übersetzungen nicht von einem Menschen geprüft |
+
+### #501 Webversion als Container mit Docker Compose
+
+[Issue #501](https://github.com/ingen63/VivaPlan/issues/501) · offen · Umsetzung: 747b6d6 · Annahmen als [Kommentar in #501](https://github.com/ingen63/VivaPlan/issues/501#issuecomment-8162407085), Ergebnis als Kommentar im Issue · Haltepunkt: Push und Versions-Tag
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #501/AK1 | `docker compose up -d` mit der `compose.yaml` aus dem Release startet die Seite; der Healthcheck wird innert 30 Sekunden grün. | ☑ | **gilt** | [web-image.container.js](../e2e/web-image.container.js) «AK1» | 28.12.2026 ok (arm64 auf dem Mac, 11 s; amd64 dort nur mit Emulation; Image lokal gebaut, noch kein Release) |
+| #501/AK2 | Der Container läuft ohne Root, mit schreibgeschütztem Dateisystem, ohne Zusatzrechte und ohne Volume (Test in CI). | ☐ | **gilt** | [web-image.container.js](../e2e/web-image.container.js) «AK2», `web-image.yml` | 28.12.2026 teilweise: lokal ok; Lauf auf GitHub nach dem Push offen |
+| #501/AK3 | Antworten tragen eine CSP nur mit eigenen Quellen, `nosniff` und `Referrer-Policy: no-referrer`; `.wasm` kommt als `application/wasm`. Nach einem Update des Containers erhält der Browser die neue Version, keine alte aus seinem Zwischenspeicher. Das Zugriffsprotokoll ist aus. | ☑ | **gilt** | [web-image.container.js](../e2e/web-image.container.js) «AK3» (2), [test_web_image.py](../tools/test_web_image.py) `test_issue_501_ak3_…` | 28.12.2026 ok (Chrome; Gegenprobe mit `max-age` scheitert; dazu alle 38 Tests der Webversion gegen den Container) |
+| #501/AK4 | Ein Versions-Tag baut das Image für amd64 und arm64 mit fester Version, dazu ein Archiv mit denselben Dateien, SBOM, Prüfsummen und Herkunftsnachweis. `latest` zeigt nie auf eine Vorabversion. | ☐ | **gilt** | [test_web_image.py](../tools/test_web_image.py) `test_issue_501_ak4_…`, `pakete.yml` | 28.12.2026 teilweise: Archiv, SBOM, Prüfsummen, Namen und beide Plattformen einzeln lokal ok; Veröffentlichung und Herkunftsnachweis erst mit einem Versions-Tag |
+| #501/AK5 | Basis-Images sind mit Digest festgelegt; bekannte Lücken meldet der Workflow `deps.yml`. | ☐ | **gilt** | [test_web_image.py](../tools/test_web_image.py) `test_issue_501_ak5_…`, `deps.yml` | 28.12.2026 teilweise: Digest ok, Prüfung mit grype lokal ohne Lücke; Lauf auf GitHub nach dem Push offen |
+| #501/AK6 | Anleitung in `docs/`: Start, Update, HTTPS hinter einem Reverse Proxy, Betrieb nur im Heimnetz als Vorgabe. | ☑ | **gilt** | [WEBVERSION-BETRIEB.md](WEBVERSION-BETRIEB.md) | 28.12.2026 ok (gelesen; Weg über einen nginx-Proxy ausprobiert, ohne HTTPS; Beispiel für Caddy nicht ausprobiert) |
