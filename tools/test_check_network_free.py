@@ -4,6 +4,7 @@ Usage: python3 -m unittest discover -s tools -p 'test_check_network_free.py'
 The cases check given lists in test mode (`--liste`), without cargo.
 """
 
+import os
 import pathlib
 import subprocess
 import tempfile
@@ -75,6 +76,30 @@ class NetworkFreeTest(unittest.TestCase):
                 r = check(lines, "--app-liste")
                 self.assertEqual(r.returncode, 1)
                 self.assertIn(f"  {crate}\n", r.stderr)
+
+    # #496/AK6: the module for the browser has no access to the functions of the page (fetch); elsewhere they are no hit.
+    def test_496_ak6_browser_module_without_bindings_to_the_page(self):
+        for crate in ["wasm-bindgen", "js-sys", "web-sys", "gloo-net", "reqwest"]:
+            with self.subTest(crate=crate):
+                r = check(["0vivaplan-web v1.0.0", "1vivaplan-engine v1.0.0", f"2{crate} v0.1.0"], "--web-liste")
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(f"  {crate}\n", r.stderr)
+        self.assertEqual(check(["0vivaplan-web v1.0.0", "1serde_json v1.0.0"], "--web-liste").returncode, 0)
+        self.assertEqual(check(["0vivaplan-engine v1.0.0", "1js-sys v0.3.0"]).returncode, 0)
+
+    # #496/AK6: the real run also checks the target of the browser.
+    def test_496_ak6_real_run_checks_the_browser_target(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = pathlib.Path(d) / "calls"
+            fake = pathlib.Path(d) / "cargo"
+            fake.write_text(f'#!/bin/sh\necho "$@" >> "{log}"\n'
+                            'case "$*" in *wasm32*) echo "1web-sys v0.3.0";; *) echo "1serde v1.0.0";; esac\n')
+            fake.chmod(0o755)
+            env = {**os.environ, "PATH": f"{d}{os.pathsep}{os.environ['PATH']}"}
+            r = subprocess.run(["bash", str(SCRIPT)], capture_output=True, text=True, env=env, cwd=SCRIPT.parent)
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertIn("  web-sys\n", r.stderr)
+            self.assertIn("-p vivaplan-web -e normal,build --target wasm32-unknown-unknown", log.read_text())
 
 
 if __name__ == "__main__":

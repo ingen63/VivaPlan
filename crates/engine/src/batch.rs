@@ -31,7 +31,7 @@ pub fn load_series(plan: &Plan, base_dir: &Path, library: Option<&Path>) -> Resu
 /// #307: completed with the interest environment of its months ([`crate::rates::RateHistory::complete`]).
 pub fn returns_series(plan: &Plan, base_dir: &Path, library: Option<&Path>) -> Result<Option<DataSet>> {
     let ds = match &plan.returns.series {
-        Some(s) => Some(DataSet::load_csv(&crate::library::resolve(s, base_dir, library)?)?),
+        Some(s) => Some(crate::library::load(s, base_dir, library)?),
         None => plan
             .returns
             .strategy

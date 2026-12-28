@@ -429,3 +429,15 @@ fn issue_396_ak3_defaults() {
     let via = crate::dispatch::call("defaults", &json!({}), Path::new("."), Path::new(".")).unwrap();
     assert_eq!(via, d);
 }
+
+/// #496/AK3: The answer names the folder of the data library; without a folder it is empty and the series are the same.
+#[test]
+fn issue_496_ak3_library_list_names_the_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let with = library_list(dir.path()).unwrap();
+    let without = library_list(Path::new(library::NO_FOLDER)).unwrap();
+    assert_eq!(with.dir, dir.path().to_string_lossy());
+    assert_eq!(without.dir, "");
+    let files = |l: &LibraryOut| l.entries.iter().map(|e| e.file.clone()).collect::<Vec<_>>();
+    assert_eq!(files(&with), files(&without));
+}

@@ -1,0 +1,18 @@
+[package]
+publish = false     # #457: nicht auf crates.io; Lizenz GPL-3.0 (LICENSE)
+name = "vivaplan-web"
+version.workspace = true
+edition.workspace = true
+
+# #496: Rechenkern als WebAssembly-Modul für den Browser (Ziel wasm32-unknown-unknown, `make wasm`)
+[lib]
+name = "vivaplan_web"
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+# Ohne `spreadsheet`: calamine zieht für WebAssembly wasm-bindgen nach, das Modul kommt ohne aus.
+vivaplan-engine = { path = "../engine", default-features = false }
+serde_json.workspace = true

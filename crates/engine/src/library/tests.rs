@@ -152,3 +152,53 @@ fn shiller_import_notes_when_snb_data_end_earlier() {
     assert!(r.notes.is_empty(), "{:?}", r.notes);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// #496/AK3: Without a library folder the bundled series come from the program, with the same values as from the folder.
+#[test]
+fn issue_496_ak3_bundled_series_without_a_folder() {
+    let (_tmp, dir) = scratch("builtin");
+    seed(&dir).unwrap();
+    for (file, _) in BUILTIN {
+        let reference = format!("{PREFIX}{file}");
+        let own = load(&reference, Path::new("/"), Some(Path::new(NO_FOLDER))).unwrap();
+        let from_folder = load(&reference, Path::new("/"), Some(&dir)).unwrap();
+        assert_eq!(own.name, from_folder.name);
+        assert_eq!(own.to_csv(), from_folder.to_csv(), "{file}");
+    }
+    let entries = |l: Vec<Entry>| serde_json::to_value(l).unwrap();
+    assert_eq!(
+        entries(list(Path::new(NO_FOLDER)).unwrap()),
+        entries(list(&dir).unwrap())
+    );
+}
+
+/// #496/AK3: With a folder the file in it counts, not the bundled text.
+#[test]
+fn issue_496_ak3_the_folder_has_priority() {
+    let (_tmp, dir) = scratch("own");
+    std::fs::write(dir.join(WORLD_FILE), "Date,Stocks,Bonds,Inflation\n2000-01,0.01,0,0\n").unwrap();
+    let reference = format!("{PREFIX}{WORLD_FILE}");
+    assert_eq!(load(&reference, Path::new("/"), Some(&dir)).unwrap().len(), 1);
+    assert!(
+        load(&reference, Path::new("/"), Some(Path::new(NO_FOLDER)))
+            .unwrap()
+            .len()
+            > 100
+    );
+}
+
+/// #496/AK5: A missing series of one's own is the known message, with and without a folder.
+#[test]
+fn issue_496_ak5_missing_own_series() {
+    let (_tmp, dir) = scratch("missing");
+    let none = Some(Path::new(NO_FOLDER));
+    let code = |series: &str, lib: Option<&Path>| {
+        let e = load(series, &dir, lib).unwrap_err();
+        serde_json::to_value(e.message()).unwrap()["code"].clone()
+    };
+    assert_eq!(code("library:Eigene.csv", none), "library_unknown");
+    assert_eq!(code("library:Eigene.csv", Some(&dir)), "series_unreadable");
+    assert_eq!(code("eigene.csv", none), "series_unreadable");
+    // A bundled name without the prefix is a file next to the plan.
+    assert_eq!(code(WORLD_FILE, none), "series_unreadable");
+}

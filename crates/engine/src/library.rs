@@ -19,6 +19,14 @@ pub const CH_BONDS_FILE: &str = "Shiller CHF + CH-Obligationen.csv";
 /// #68: World stock index (JST, GDP-weighted) with Swiss Confederation bonds, annual from 1900.
 pub const WORLD_FILE: &str = "Welt (JST).csv";
 
+/// #496: In place of the library folder where there are no files (browser): only the bundled series, read from the program.
+/// The NUL character makes sure that no folder has this name.
+pub const NO_FOLDER: &str = "\0builtin";
+
+fn no_folder(library: &Path) -> bool {
+    library == Path::new(NO_FOLDER)
+}
+
 /// Subfolder of the library with the SNB source data.
 pub const SOURCES_DIR: &str = "quellen";
 
@@ -61,8 +69,28 @@ pub fn resolve(series: &str, base_dir: &Path, library: Option<&Path>) -> Result<
     })
 }
 
+/// Text of the bundled series with this file name.
+pub(crate) fn builtin_text(file: &str) -> Option<&'static str> {
+    BUILTIN.iter().find(|(name, _)| *name == file).map(|(_, text)| *text)
+}
+
+/// Reads a series of the plan (reference as in [`resolve`]). #496: with [`NO_FOLDER`] the bundled series come from the
+/// program; every other series of the library is unknown.
+pub fn load(series: &str, base_dir: &Path, library: Option<&Path>) -> Result<DataSet> {
+    let without_folder = library.is_some_and(no_folder);
+    if without_folder {
+        if let Some((file, text)) = series.strip_prefix(PREFIX).and_then(|f| Some((f, builtin_text(f)?))) {
+            return DataSet::parse_csv(file.trim_end_matches(".csv"), text);
+        }
+    }
+    DataSet::load_csv(&resolve(series, base_dir, library.filter(|_| !without_folder))?)
+}
+
 /// Creates missing bundled series and SNB source data; existing files stay unchanged.
 pub fn seed(dir: &Path) -> Result<()> {
+    if no_folder(dir) {
+        return Ok(());
+    }
     let io = |e: std::io::Error| crate::io_error(dir, e);
     let src = dir.join(SOURCES_DIR);
     std::fs::create_dir_all(&src).map_err(io)?;
@@ -165,8 +193,41 @@ pub struct Entry {
     pub error: Option<Message>,
 }
 
+impl Entry {
+    fn of(file: String, series: Result<DataSet>) -> Entry {
+        let (info, error) = match series {
+            Ok(ds) => (Some(SeriesInfo::of(&ds)), None),
+            Err(e) => (None, Some(e.message())),
+        };
+        Entry {
+            reference: format!("{PREFIX}{file}"),
+            file,
+            info,
+            error,
+        }
+    }
+}
+
+/// #496: The bundled series, sorted by file name like the files of a folder in [`list`].
+fn builtin_list() -> Vec<Entry> {
+    let mut files: Vec<&str> = BUILTIN.iter().map(|(file, _)| *file).collect();
+    files.sort_unstable();
+    files
+        .into_iter()
+        .map(|file| {
+            Entry::of(
+                file.to_string(),
+                load(&format!("{PREFIX}{file}"), Path::new(""), Some(Path::new(NO_FOLDER))),
+            )
+        })
+        .collect()
+}
+
 /// All series in the library folder, sorted by file name.
 pub fn list(dir: &Path) -> Result<Vec<Entry>> {
+    if no_folder(dir) {
+        return Ok(builtin_list());
+    }
     let rd = std::fs::read_dir(dir).map_err(|e| crate::io_error(dir, e))?;
     let mut files: Vec<PathBuf> = rd
         .filter_map(|e| e.ok().map(|e| e.path()))
@@ -177,16 +238,7 @@ pub fn list(dir: &Path) -> Result<Vec<Entry>> {
         .into_iter()
         .map(|p| {
             let file = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            let (info, error) = match DataSet::load_csv(&p) {
-                Ok(ds) => (Some(SeriesInfo::of(&ds)), None),
-                Err(e) => (None, Some(e.message())),
-            };
-            Entry {
-                reference: format!("{PREFIX}{file}"),
-                file,
-                info,
-                error,
-            }
+            Entry::of(file, DataSet::load_csv(&p))
         })
         .collect())
 }
@@ -228,11 +280,13 @@ fn write_series(dir: &Path, file: &str, ds: &DataSet) -> Result<(String, SeriesI
 }
 
 /// Import a Shiller file: writes «Shiller USD.csv» and «Shiller CHF.csv» into the library.
+#[cfg(feature = "spreadsheet")]
 pub fn import_shiller(dir: &Path, shiller: &Path) -> Result<ImportReport> {
     import_shiller_raw(dir, &import::read_shiller(shiller)?)
 }
 
 /// Like [`import_shiller`], with the columns already read (testable without a spreadsheet file).
+#[cfg(feature = "spreadsheet")]
 fn import_shiller_raw(dir: &Path, raw: &import::ShillerRaw) -> Result<ImportReport> {
     let usd = import::shiller_dataset(raw)?;
     let snb = snb_data(dir)?;

@@ -61,12 +61,19 @@ Release-Profil (`release-golden`, `--run-ignored only`), `benchmark_paths` nur v
 innerhalb eines Tests (`#[cfg(target_os = "macos")]` in den Menütests) sind kein Überspringen; der Test läuft überall.
 Neue bedingte Tests verwenden `test_resource` und tragen sich hier ein.
 
+**WebAssembly (#496):** `make wasm` (Job `wasm` in `test-quality.yml`, bei einem Push mit geändertem Rust-Code) baut
+`crates/web` für `wasm32-unknown-unknown` und führt das Modul in Node aus: alle Rechenbefehle aus `ipc-commands.json`
+und jede mitgelieferte Reihe gegen den nativen Rechenkern, die Golden-Planungen gegen die Golden-Dateien (Toleranz der
+Golden-Tests), dazu Uhr, fehlende Reihen und die Importe des Moduls. Die Tests stehen in `crates/engine/tests/wasm/` und
+sind nicht Teil von `make test` (`test = false`), weil sie das Ziel und Node brauchen.
+
 **Netzwerkfreiheit (#157):** Die App verspricht, keine Netzwerkzugriffe zu machen. Zwei Prüfungen belegen das
 automatisch. `tools/check-network-free.sh` (`make network-free`, Job `network-free` in `test-quality.yml` bei jedem Push)
 führt `cargo tree -e normal,build` für `vivaplan-app`, `vivaplan-engine` und `vivaplan-cli` aus, ohne
 Entwicklungsabhängigkeiten, je Desktop-Ziel (Linux, Windows, macOS, je x86_64 und aarch64), und schlägt fehl, sobald ein
 Crate der Sperrliste im Skript vorkommt (u. a. `reqwest`, `hyper`, `h2`, `ureq`, `curl`, `tokio-tungstenite`,
-`tauri-plugin-http`, `tauri-plugin-updater`). Verglichen werden exakte Crate-Namen, keine Teilstrings (`dispatch2` ist
+`tauri-plugin-http`, `tauri-plugin-updater`). #496: Für `vivaplan-web` und `wasm32-unknown-unknown` sind zusätzlich
+`wasm-bindgen`, `js-sys`, `web-sys` und `gloo-net` gesperrt, über die ein Modul `fetch` erreichen könnte. Verglichen werden exakte Crate-Namen, keine Teilstrings (`dispatch2` ist
 nicht `h2`). Nicht `--target all`: `tauri` zieht für Android und iOS `reqwest` und `hyper` herein, für Mobilgeräte wird
 aber nicht gebaut. Dass ein Treffer wirklich fehlschlägt, prüfen die Tests des Skripts mit gestellten Listen
 (`--liste DATEI`): `python3 -m unittest discover -s tools -p 'test_check_network_free.py'`. Dazu prüft
@@ -274,6 +281,7 @@ make test-quiet                                  # dasselbe, nur Fehlschläge un
 make ui-unit                                     # Hilfsfunktionen der Oberfläche (node --test, ohne Browser)
 make clippy                                      # clippy, Warnungen sind Fehler (wie im Workflow, #88)
 make network-free                                # keine Netzwerk-Bibliothek in den Abhängigkeiten (#157)
+make wasm                                        # Rechenkern als WebAssembly in Node gegen nativ und Golden (#496)
 make deny                                        # Sicherheitslücken und Lizenzen der Abhängigkeiten (#457)
 make english                                     # deutsche Kommentare und Testnamen (#165)
 make test-blocks                                 # eingebettete Testblöcke über 100 Zeilen (#316)

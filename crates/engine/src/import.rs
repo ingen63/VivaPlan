@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+#[cfg(feature = "spreadsheet")]
 use calamine::{open_workbook_auto, Data, Reader};
 
 use crate::market::{DataSet, Freq, Meta};
@@ -35,6 +36,7 @@ pub struct ShillerRaw {
 }
 
 /// Reads the sheet «Data» of the Shiller file (`.xls`, `.xlsx` or `.ods`).
+#[cfg(feature = "spreadsheet")]
 pub fn read_shiller(path: &Path) -> Result<ShillerRaw> {
     let mut wb = open_workbook_auto(path).map_err(|e| crate::io_error(path, e))?;
     let range = wb.worksheet_range("Data").map_err(|e| {
@@ -48,6 +50,7 @@ pub fn read_shiller(path: &Path) -> Result<ShillerRaw> {
     parse_shiller(&rows)
 }
 
+#[cfg(feature = "spreadsheet")]
 fn cell_text(c: &Data) -> String {
     match c {
         Data::String(s) => s.trim().to_string(),
@@ -55,6 +58,7 @@ fn cell_text(c: &Data) -> String {
     }
 }
 
+#[cfg(feature = "spreadsheet")]
 fn cell_num(c: Option<&Data>) -> Option<f64> {
     match c? {
         Data::Float(v) => Some(*v),
@@ -66,12 +70,14 @@ fn cell_num(c: Option<&Data>) -> Option<f64> {
 }
 
 /// Shiller writes the month as a decimal number: 1871.01 = January, 2025.1 = October.
+#[cfg(feature = "spreadsheet")]
 fn shiller_month(v: f64) -> Option<YearMonth> {
     let y = v.floor();
     let m = ((v - y) * 100.0).round() as u32;
     (1..=12).contains(&m).then(|| YearMonth::new(y as i32, m))
 }
 
+#[cfg(feature = "spreadsheet")]
 pub fn parse_shiller(rows: &[Vec<Data>]) -> Result<ShillerRaw> {
     // Header row: first column «Date»; the column names are spread over several rows.
     let head = rows

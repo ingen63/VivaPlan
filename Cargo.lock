@@ -4789,6 +4789,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "vivaplan-web"
+version = "1.0.0"
+dependencies = [
+ "serde_json",
+ "vivaplan-engine",
+]
+
+[[package]]
 name = "vswhom"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

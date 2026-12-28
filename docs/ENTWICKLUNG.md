@@ -15,6 +15,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver); `main.rs` verteilt die Befehle, `args.rs` (Optionen, JSON-Ausgabe), `data.rs` (Datenordner der App, Projektdatei laden: `project`), Befehle in `cmd/` (`run`, `bench`, `validate`, `set`, `diff`, `import`, `library`, #397), `optimize.rs`, `evaluate.rs`, `describe.rs`, MCP-Server in `mcp/` |
 | `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
+| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON), `abi.rs` (Funktionen für die Seite) |
 | `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern; `src/main.rs` (Aufbau, Beenden, Rauchtest, Befehlsliste), Befehle nach Bereich (#397): `compute.rs` (Rechenkern), `files.rs` (Dateidialoge, Planungen, Importe), `plans.rs` (Start, Öffnen, zuletzt geöffnet, Fenstertitel), `menu.rs` (Menüs), `settings.rs` (Einstellungen, Updates), `info.rs` (Info, Beta, KI verbinden, Links) |
 | `crates/app/ui/` | Oberfläche: Editor, Live-Vorschau, Ergebnisansicht (HTML/JS ohne externe Bibliotheken), Hilfe in `hilfe/` |
 | `crates/app/ui/*.js` | Skripte der Oberfläche (#318), normale `<script>`-Dateien mit gemeinsamen globalen Namen, ohne Build-Schritt. Ladereihenfolge (`data-load` in `index.html`, danach `i18n.js` nach `api.js`): `util.js`, `charts.js`, `runs.js`, `optimum.js`, `app.js` (Grundgerüst: Konstanten, Zustand, `ACTIONS`, Einstellungen `Pref`, Darstellung `Theme`, Dialoge `dialogClosed`, Hilfsfunktionen, Zeit, Anbindung an den Rechenkern), `form.js` (Formularbausteine, Pflichteingaben, Meldungen am Feld und an den Zählern der Navigation), `editor.js` (Abschnitte «Allgemein» bis «Entnahme»), `editor-optimize.js` (Optimierung, Dauer, Fortschritt), `editor-taxes.js` (Steuern: Grundstückgewinnsteuer, Wohnort, Steuerrechnung), `editor-deductions-realestate-scenarios.js` (Steuern: Abzüge, Annahmen, Zeichnen; Immobilien, Szenarien), `render.js` (berechnete Anzeigen, Zeichnen des Editors), `commands.js` (Ereignisse, Rückgängig, Tastenkürzel, Links, Videos, KI verbinden, Menü), `actions.js` (Aktionen der Knöpfe und des Menüs, Dateien, Dialoge), `settings.js` (Einstellungen), `results.js` (Ergebnisansicht, Grafiken, Monte Carlo), `results-render.js` (Variationen, Beurteilung, Zeichnen der Ergebnisse), `compare.js` (gespeicherte Ergebnisse, Vergleich), `start.js` (Willkommen, erste Schritte, Start der Seite; letztes Skript der Oberfläche), `help.js` (Hilfe, danach). Was beim Laden läuft, darf nur Namen aus derselben oder einer früheren Datei brauchen. Gemeinsame Muster (#395): Jedes Skript meldet seine Aktionen mit `Object.assign(ACTIONS, …)` an; Zahlen und Daten formatieren nur die Hilfsfunktionen in `util.js` (`fmtInt`, `fmtNum`, `fmtPct`, `pctTxt`, `fmtDateTime`; `e2e/unit/ui-scripts.test.js` meldet `toLocaleString` anderswo); Dialoge mit Antwort öffnet `dialogClosed`; die Registerkarte der Ergebnisse setzt nur `setResultTab`; `crates/engine/src/labels.rs` liest die Eingaben aus denselben Dateien in derselben Reihenfolge |
@@ -380,6 +381,27 @@ Vermögensverlauf, liquides Vermögen nach Anlage (Beträge oder Anteile), Einna
 Entnahmerate, Immobilien (Wert, Hypothek, Eigenkapital), Vorsorge. Bei mehreren Läufen zusätzlich: Bandbreite,
 Wahrscheinlichkeit, dass das Geld reicht (über die Zeit), Verteilung von Endvermögen und Vermögen bei Pensionierung,
 Alter bei Erschöpfung. Szenarien: Erfolgsquote und Endvermögen je Variante (eine Variation) bzw. Heatmaps (zwei).
+
+## Rechenkern im Browser (WebAssembly, #496)
+
+`crates/web` übersetzt den Rechenkern für `wasm32-unknown-unknown`. `make wasm` baut das Modul
+(`target/wasm32-unknown-unknown/release/vivaplan_web.wasm`) und prüft es in Node; einmalig nötig:
+`rustup target add wasm32-unknown-unknown`. Erfolgreiches Übersetzen allein genügt nicht: `std::time` und Dateizugriffe
+übersetzen, brechen oder scheitern aber erst beim Rechnen.
+
+- **Schnittstelle** ohne `wasm-bindgen`: Die Seite holt mit `alloc(n)` Speicher, schreibt `{"cmd", "args"}` (UTF-8)
+  hinein und ruft `call(zeiger, n)`. Die Antwort ist `[Länge: u32, little endian][JSON]` mit `{"ok": …}` oder
+  `{"error": {code, params, text}}`. Beide Blöcke gibt sie mit `release` zurück (Antwort: Länge + 4). Befehle wie in
+  `engine::dispatch`. Beispiel einer Seite: `crates/engine/tests/wasm/host.mjs`.
+- **Importe** aus dem Modul `host`: `now_ms` (`performance.now()`), `epoch_ms` (`Date.now()`) und `log(zeiger, n)` (Text
+  eines Absturzes; danach die Instanz verwerfen). Weitere Importe lässt der Test nicht zu.
+- **Uhr:** Der Rechenkern nimmt Zeit nur aus `engine::clock` (`Instant`, `epoch_secs`), nie direkt aus `std::time`.
+- **Ohne Datenordner:** `crates/web` gibt als Datenbibliothek `library::NO_FOLDER` an. `library::load` liest dann die mitgelieferten Reihen aus
+  dem Programm, `library_list` zeigt sie mit leerem `dir`. Eigene Reihen gibt es noch nicht (#503); sie ergeben die
+  Meldung `library_unknown` oder `series_unreadable`.
+- **Feature `spreadsheet`** des Rechenkerns (Vorgabe: an): Import aus Tabellen mit `calamine`. Das Modul schaltet es ab,
+  weil `calamine` für WebAssembly `wasm-bindgen` nachzieht.
+- `rayon` rechnet dort auf einem Kern (#497).
 
 ## Beta-Token (#270, ausgebaut #426)
 

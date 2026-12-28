@@ -13,13 +13,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::OnceLock;
-use std::time::Instant;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::batch::{self, Paths};
+use crate::clock::Instant;
 use crate::market::DataSet;
 use crate::measure::{Aggregate, Measurement, Metric, MetricValue, Op};
 use crate::message::{arg, Message};

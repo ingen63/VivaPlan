@@ -80,10 +80,7 @@ fn builtin_series(file: &str, lib: Option<&Path>) -> Result<DataSet> {
     if let Some(p) = lib.map(|d| d.join(file)).filter(|p| p.exists()) {
         return DataSet::load_csv(&p);
     }
-    let (_, text) = library::BUILTIN
-        .iter()
-        .find(|(f, _)| *f == file)
-        .ok_or_else(|| invalid(msg!(series_not_shipped, file = file)))?;
+    let text = library::builtin_text(file).ok_or_else(|| invalid(msg!(series_not_shipped, file = file)))?;
     DataSet::parse_csv(file.trim_end_matches(".csv"), text)
 }
 

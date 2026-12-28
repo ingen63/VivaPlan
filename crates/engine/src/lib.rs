@@ -13,6 +13,7 @@ pub mod appdata;
 pub mod batch;
 pub mod calibrate;
 pub mod choices;
+pub mod clock;
 pub mod custom;
 pub mod describe;
 pub mod digest;

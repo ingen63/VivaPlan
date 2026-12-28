@@ -18,7 +18,12 @@ serde.workspace = true
 serde_json.workspace = true
 schemars = "0.8"
 rayon = "1"
-calamine = { version = "0.39", default-features = false }
+calamine = { version = "0.39", default-features = false, optional = true }
+
+[features]
+default = ["spreadsheet"]
+# #496: Import aus Tabellen (Shiller, JST). In WebAssembly abgeschaltet: calamine zieht dort wasm-bindgen nach.
+spreadsheet = ["dep:calamine"]
 
 [dev-dependencies]
 proptest = "1"
@@ -27,3 +32,10 @@ tempfile = "3"
 [[test]]
 name = "all"
 path = "tests/all.rs"
+
+# #496: führt das WebAssembly-Modul (crates/web) in Node aus. `test = false`: nur auf Wunsch (`make wasm`), weil es das
+# Ziel wasm32-unknown-unknown und Node braucht.
+[[test]]
+name = "wasm"
+path = "tests/wasm/main.rs"
+test = false

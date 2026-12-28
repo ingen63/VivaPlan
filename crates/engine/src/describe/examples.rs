@@ -1,11 +1,11 @@
 //! Examples, performance and limits of the model (#219).
 
 use std::path::Path;
-use std::time::Instant;
 
 use serde_json::{json, Value};
 
 use super::answer::{Example, Performance};
+use crate::clock::Instant;
 
 /// Probability of ruin (wealth depleted before the end).
 fn ruin() -> Value {

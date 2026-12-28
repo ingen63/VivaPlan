@@ -12,8 +12,8 @@
 //! - Countries without a return in a year drop out in that year; the remaining weights add up to 100 % again.
 
 use std::collections::BTreeMap;
-use std::path::Path;
 
+#[cfg(feature = "spreadsheet")]
 use calamine::{open_workbook_auto, Data, Reader};
 
 use crate::import::{bond_return, SnbData};
@@ -141,6 +141,7 @@ fn invalid(m: crate::message::Message) -> Error {
     Error::Invalid(m)
 }
 
+#[cfg(feature = "spreadsheet")]
 fn num(c: Option<&Data>) -> Option<f64> {
     match c? {
         Data::Float(v) => Some(*v),
@@ -155,9 +156,11 @@ fn all_countries() -> impl Iterator<Item = &'static str> {
     REGIONS.iter().flat_map(|r| r.countries.iter().copied())
 }
 
+/// Reading the table of the database, only with the feature `spreadsheet` (#496).
+#[cfg(feature = "spreadsheet")]
 impl JstData {
     /// Reads the table of the database (`JSTdatasetR6.xlsx`, first sheet).
-    pub fn read_xlsx(path: &Path) -> Result<JstData> {
+    pub fn read_xlsx(path: &std::path::Path) -> Result<JstData> {
         let mut wb = open_workbook_auto(path).map_err(|e| crate::io_error(path, e))?;
         let range = wb
             .worksheet_range_at(0)
@@ -209,7 +212,9 @@ impl JstData {
         }
         Ok(d)
     }
+}
 
+impl JstData {
     /// Extract in CSV format (`year,iso,pop,…`), empty cells for missing values.
     pub fn to_csv(&self) -> String {
         let mut out = format!("year,iso,{}\n", COLUMNS.join(","));

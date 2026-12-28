@@ -5,12 +5,12 @@
 
 use std::borrow::Cow;
 use std::path::Path;
-use std::time::Instant;
 
 use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::batch::{self, Bands, BatchSummary};
+use crate::clock::Instant;
 use crate::library::{self, ImportReport, SeriesInfo};
 use crate::market::{self, DataSet};
 use crate::message::Message;
@@ -42,10 +42,7 @@ pub fn example_plan() -> Value {
 
 /// #269: Current month (UTC) for a new plan when the caller gives none (AI server, command line).
 pub fn current_month() -> YearMonth {
-    let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
-    month_of_secs(secs)
+    month_of_secs(crate::clock::epoch_secs())
 }
 
 /// Month (UTC) of a point in time in seconds since 1970-01-01.
@@ -821,10 +818,7 @@ pub fn series_info(
 ) -> crate::Result<SeriesInfo> {
     let (mut ds, parts) = match crate::strategy::from_reference_with_parts(series, library) {
         Some(r) => r?,
-        None => (
-            DataSet::load_csv(&library::resolve(series, base_dir, library)?)?,
-            vec![],
-        ),
+        None => (library::load(series, base_dir, library)?, vec![]),
     };
     // #307: SARON gaps and the yield of the bonds as in the simulation
     crate::rates::RateHistory::load(library)?.complete(&mut ds);
@@ -841,15 +835,20 @@ pub struct LibraryOut {
     pub entries: Vec<library::Entry>,
 }
 
-/// Content of the data library; creates missing bundled series.
+/// Content of the data library; creates missing bundled series. #496: `dir` is empty with [`library::NO_FOLDER`].
 pub fn library_list(library: &Path) -> crate::Result<LibraryOut> {
     library::seed(library)?;
+    let dir = match library.to_string_lossy() {
+        d if d == library::NO_FOLDER => String::new(),
+        d => d.into_owned(),
+    };
     Ok(LibraryOut {
-        dir: library.to_string_lossy().into_owned(),
+        dir,
         entries: library::list(library)?,
     })
 }
 
+#[cfg(feature = "spreadsheet")]
 pub fn import_shiller(library: &Path, file: &Path) -> crate::Result<ImportReport> {
     library::seed(library)?;
     library::import_shiller(library, file)
@@ -915,10 +914,11 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     };
     let tmp = temp_path(&target);
     let result = (|| {
-        let mut f = std::fs::File::create(&tmp)?;
-        f.write_all(bytes)?;
-        f.sync_all()?;
-        drop(f);
+        {
+            let mut f = std::fs::File::create(&tmp)?;
+            f.write_all(bytes)?;
+            f.sync_all()?;
+        } // closed before it is renamed
         std::fs::rename(&tmp, &target)
     })();
     if result.is_err() {

@@ -2,7 +2,11 @@
 # #116: test_alloc.rs ist die Speichergrenze der Testprogramme (Testinfrastruktur, nicht Teil der App). Ein Mutant darin
 # veränderte den Speicherverwalter aller Tests und sagte nichts über die Tests der App aus.
 # #397: Die frühere CLI-main.rs ist in args.rs, data.rs und cmd/ geteilt; der Ausschluss gilt unverändert für diesen Code.
+# #496: Nur im WebAssembly-Modul übersetzt; der Mutationslauf testet nativ und fände darin keinen Mutanten. Geprüft mit
+# `make wasm`.
 exclude_globs = [
+    "crates/engine/src/clock/browser.rs",
+    "crates/web/src/abi.rs",
     "crates/cli/src/main.rs",
     "crates/cli/src/args.rs",
     "crates/cli/src/data.rs",

@@ -34,7 +34,7 @@ fn count_panics() {
     });
 }
 
-fn table() -> Value {
+pub(crate) fn table() -> Value {
     serde_json::from_str(include_str!("../../app/ipc-commands.json")).expect("Tabelle ist JSON")
 }
 
@@ -94,7 +94,7 @@ fn resolve(args: &Value) -> Value {
 }
 
 /// Commands of the table with their valid sample arguments (one entry per table row).
-fn samples() -> Vec<(String, Value)> {
+pub(crate) fn samples() -> Vec<(String, Value)> {
     table()["compute"]
         .as_array()
         .expect("compute")

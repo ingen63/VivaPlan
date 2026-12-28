@@ -279,7 +279,7 @@ pub(super) fn run_request_within(
     req: &Request,
     mut budget: usize,
 ) -> Result<Report> {
-    let t0 = std::time::Instant::now();
+    let t0 = crate::clock::Instant::now();
     let obj = req.objective();
     let has_property = has_property(base);
     check_request(req, &obj, has_property)?;

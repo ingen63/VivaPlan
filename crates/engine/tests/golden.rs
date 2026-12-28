@@ -135,7 +135,11 @@ pub(crate) fn cases() -> Vec<(&'static str, Value)> {
 fn snapshot(plan: &Value) -> Value {
     let out = api::run(plan, &library(), Some(&library()));
     assert!(out.error.is_none(), "{:?}", out.error);
-    let mut v = serde_json::to_value(&out).unwrap();
+    condensed(serde_json::to_value(&out).unwrap())
+}
+
+/// An answer of the simulation in the form of the golden files (see [`snapshot`]).
+pub(crate) fn condensed(mut v: Value) -> Value {
     v.as_object_mut().unwrap().remove("elapsedMs");
     without_codes(&mut v);
     thin(&mut v);
@@ -214,7 +218,7 @@ fn thin(v: &mut Value) {
 }
 
 /// Numbers with 1e-9 relative tolerance (and 1e-6 absolute), everything else exactly.
-fn diff(path: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
+pub(crate) fn diff(path: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => {
             let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
@@ -246,6 +250,13 @@ fn diff(path: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
     }
 }
 
+/// The checked-in golden master of a case.
+pub(crate) fn stored(name: &str) -> Value {
+    let text = std::fs::read_to_string(dir().join(format!("{name}.json")))
+        .unwrap_or_else(|_| panic!("{name}: Golden Master fehlt, mit GOLDEN_UPDATE=1 anlegen"));
+    serde_json::from_str(&text).unwrap()
+}
+
 // slow: runs every golden plan
 #[test]
 fn golden_masters() {
@@ -259,11 +270,8 @@ fn golden_masters() {
             std::fs::write(&file, serde_json::to_string_pretty(&now).unwrap() + "\n").unwrap();
             continue;
         }
-        let text = std::fs::read_to_string(&file)
-            .unwrap_or_else(|_| panic!("{name}: Golden Master fehlt, mit GOLDEN_UPDATE=1 anlegen"));
-        let expected: Value = serde_json::from_str(&text).unwrap();
         let mut d = vec![];
-        diff("", &now, &expected, &mut d);
+        diff("", &now, &stored(name), &mut d);
         if !d.is_empty() {
             failures.push(format!(
                 "{name}: {} Abweichungen, z. B. {}",
