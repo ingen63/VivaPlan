@@ -58,7 +58,7 @@ Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung 
 
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 15 (davon 3 offen: #327, #328, #496) |
+| Issues in dieser Liste | 16 (davon 4 offen: #327, #328, #496, #498) |
 | Kriterien in dieser Liste | 86 |
 | davon geprüft: teilweise | 19 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
