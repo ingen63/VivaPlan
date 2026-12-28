@@ -5294,3 +5294,15 @@ Platzhalter «Verwaltung, nicht öffentlich», kein Inhalt.
 | #490/AK2 | Lokaler `cargo mutants`-Lauf über die Dateien ohne nicht erkannte Mutanten. | ☑ | **gilt** | `cargo mutants` über die betroffenen Funktionen | 20.12.2026 ok (lokaler Lauf) |
 | #490/AK3 | Nächster Wochenlauf grün; Zeitüberschreitungen in `drop_rust_paths` geprüft. | ☑ | **gilt** | Run 50624301451 (manuell, mit wöchentlichem `mutants-diff`) | 20.12.2026 ok (CI grün) |
 | #490/AK4 | Keine Golden-Änderung, keine Abschwächung von Tests. | ☑ | **gilt** | Diff von 759eadf | 20.12.2026 ok (Durchsicht) |
+
+### #497 Monte-Carlo-Lauf in Teilen rechnen und zusammenführen
+
+[Issue #497](https://github.com/ingen63/VivaPlan/issues/497) · geschlossen · Umsetzung: 73b2712 · Annahmen als [Kommentar in #497](https://github.com/ingen63/VivaPlan/issues/497#issuecomment-8156383164)
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #497/AK1 | 1'000 Pfade, zerlegt in 1, 3 und 8 Teile, ergeben dieselbe Antwort wie der ungeteilte Lauf (ohne Rechendauer), für Bootstrap, parametrisch und rollend. | ☑ | **gilt** | [parts.rs](../crates/engine/tests/parts.rs), [wasm/main.rs](../crates/engine/tests/wasm/main.rs) `issue_497_ak1_…` | 28.12.2026 ok (Tests nativ und WebAssembly in Node, Zeichen für Zeichen gleich); rollend mit der Pfadzahl der Datenreihe |
+| #497/AK2 | Dasselbe gilt für Szenarien und für die nachgerechneten Einzelpfade (`rerun_paths`). | ☑ | **gilt** | [parts.rs](../crates/engine/tests/parts.rs) `issue_497_ak2_…` | 28.12.2026 ok (Tests nativ und WebAssembly) |
+| #497/AK3 | Eine Optimierung liefert zerlegt dieselbe Empfehlung und dieselben Kennzahlen wie ungeteilt. | ☑ | **gilt** | [parts.rs](../crates/engine/tests/parts.rs) `issue_497_ak3_…` | 28.12.2026 ok (Tests); geteilt nach Strategien, eine einzelne Strategie rechnet auf einem Kern |
+| #497/AK4 | Sonderfälle: weniger Pfade als Teile und ein einziger Pfad (feste Renditen) rechnen richtig. | ☑ | **gilt** | [parts.rs](../crates/engine/tests/parts.rs), [parts/tests.rs](../crates/engine/src/parts/tests.rs) `issue_497_ak4_…` | 28.12.2026 ok (Tests) |
+| #497/AK5 | Ergebnisse und Rechendauer der Desktop-App bleiben gleich (Golden-Dateien unverändert, `bench` höchstens 5 % langsamer). | ☑ | **gilt** | `golden::golden_masters`; Messung gegen 8d65e3b | 28.12.2026 ok: Golden unverändert; `bench` 22 Läufe im Wechsel, Median +1,0 %, Instruktionen +0,3 % (`run`: −1,4 %, +1,3 %) |

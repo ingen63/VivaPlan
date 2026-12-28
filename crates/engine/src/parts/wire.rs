@@ -208,7 +208,7 @@ pub(super) fn take_results(parts: &mut [Reader], paths: &Paths) -> Option<Vec<Si
 /// The values of all runs per month, each month sorted: merging sorted columns is fast.
 pub(super) fn put_columns(runs: &[Vec<f32>], months: usize, out: &mut Vec<u8>) {
     runs.len().put(out);
-    out.reserve(months * runs.len() * std::mem::size_of::<f32>());
+    out.reserve(runs.iter().map(|t| std::mem::size_of_val(t.as_slice())).sum());
     let mut column = Vec::with_capacity(runs.len());
     for k in 0..months {
         column.clear();

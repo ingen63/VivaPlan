@@ -79,6 +79,8 @@ fn merge_all(cmd: &str, args: &serde_json::Value, parts: &[Vec<u8>]) -> std::res
 fn issue_497_parts_that_do_not_fit_are_refused() {
     let cmd = "run_simulation";
     let args = json!({ "plan": plan(20) });
+    let mut reseeded = plan(20);
+    reseeded["returns"]["parametric"]["seed"] = json!(987);
     let good = compute_all(cmd, &args, 3);
     assert!(merge_all(cmd, &args, &good).is_ok());
     let changed = |f: &dyn Fn(&mut Vec<Vec<u8>>)| {
@@ -98,6 +100,11 @@ fn issue_497_parts_that_do_not_fit_are_refused() {
         (
             "of another division",
             changed(&|p| p[0] = compute_all(cmd, &args, 2)[0].clone()),
+        ),
+        // same number and size of all values: only the fingerprint of the request tells
+        (
+            "of the plan before a change",
+            changed(&|p| p[0] = compute_all(cmd, &json!({ "plan": reseeded }), 3)[0].clone()),
         ),
         (
             "of another plan",
@@ -140,4 +147,26 @@ fn issue_497_every_part_computes_only_its_share() {
     let shared = one.share(Paths::List(vec![named("a"), named("b"), named("c")]));
     assert_eq!((shared.len(), shared.get(0).label.to_string()), (1, "b".to_string()));
     assert_eq!(shared.label(0), shared.get(0).label);
+}
+
+/// #497: Work that the merging saves: it generates no paths, and as many runs as allowed are recomputed in the parts.
+#[test]
+fn issue_497_merging_leaves_the_work_to_the_parts() {
+    let p: crate::model::Plan = serde_json::from_value(plan(5)).unwrap();
+    let sim = Simulator::new(&p).unwrap();
+    let source = || batch::path_source(&p, &sim, None).unwrap();
+    let args = json!({});
+    let bytes = compute_all("optimize", &args, 1);
+    let merged = Runs::merged(&[&bytes[0]], fingerprint("optimize", &args)).unwrap();
+    let mut cache = PathCache::default();
+    assert!(matches!(merged.cached(source(), &mut cache), Paths::Parametric(_)));
+    assert!(matches!(Runs::Whole.cached(source(), &mut cache), Paths::Shared(_)));
+
+    let none = Path::new(crate::library::NO_FOLDER);
+    let part_of = |count: usize| {
+        let args = json!({ "plan": plan(5), "picks": vec![(50, 1); count] });
+        rerun_part(&args, none, Path::new("/"), part(0, 50))
+    };
+    assert!(part_of(crate::api::MAX_PICKS).is_some());
+    assert!(part_of(crate::api::MAX_PICKS + 1).is_none());
 }

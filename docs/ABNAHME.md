@@ -63,7 +63,7 @@ Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung 
 | davon geprüft: teilweise | 19 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
 | im Issue nicht abgehakt | 10 |
-| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 431 |
+| Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 432 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
 #31, #32, #34, #37, #41, #46, #57, #59, #60, #61, #70, #71, #72, #74, #75, #77, #78, #79, #80, #85, #86, #88, #89, #94,
@@ -72,6 +72,8 @@ Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet über
 Am 19./20.12.2026 nach der Einzelprüfung ins Archiv eingetragen (Gruppe aus der KI-Abnahme): #481 bis #489; dazu #490.
 
 Am 20.12.2026 nach der Handprüfung von #467/AK9 ins Archiv verschoben: #11, #42, #50, #52, #54, #69, #76, #90, #467.
+
+Am 28.12.2026 nach der Einzelprüfung ins Archiv eingetragen: #497.
 
 ## Offene Punkte (Stand 20.12.2026)
 
