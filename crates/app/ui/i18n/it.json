@@ -2538,5 +2538,17 @@
   "webFiles.clearTitle": "Eliminare tutti i dati in questo browser?",
   "webFiles.clearText": "Vengono eliminati la pianificazione caricata, le versioni non salvate, tutti i risultati, le impostazioni e tutti gli altri dati di VivaPlan in questo browser. L’operazione non si può annullare. I file salvati e scaricati restano.<br><br>Chiuda prima le altre schede con VivaPlan, altrimenti salvano di nuovo la loro versione.",
   "webFiles.clearOk": "Eliminare tutto",
-  "webFiles.clearFailed": "Il browser non ha eliminato tutto. Chiuda le altre schede con VivaPlan e riprovi, oppure elimini i dati del sito nelle impostazioni del browser."
+  "webFiles.clearFailed": "Il browser non ha eliminato tutto. Chiuda le altre schede con VivaPlan e riprovi, oppure elimini i dati del sito nelle impostazioni del browser.",
+  "webOffline.ready": "Pronto offline: in questo browser VivaPlan funziona anche senza rete.",
+  "webOffline.notReady": "Non ancora pronto offline. VivaPlan deve caricare una volta tutti i file della pagina; lasci la pagina aperta un momento con la connessione alla rete.",
+  "webOffline.nowReady": "VivaPlan è pronto offline.",
+  "webOffline.newVersion": "È pronta una nuova versione di VivaPlan.",
+  "webOffline.load": "Caricare la nuova versione",
+  "webOffline.title": "Caricare la nuova versione?",
+  "webOffline.dirtyText": "Ci sono modifiche non salvate, qui o in un’altra scheda. VivaPlan ricarica tutte le schede aperte e poi ripristina le pianificazioni. Restano non salvate.",
+  "webOffline.busyText": "Un calcolo in corso viene interrotto.",
+  "webOffline.notSafe": "Il browser non può conservare la pianificazione durante il ricaricamento, qui o in un’altra scheda. La salvi come file, chiuda le altre schede con VivaPlan e ricarichi la pagina. La nuova versione non è ancora caricata.",
+  "webOffline.failed": "Non è stato possibile caricare la nuova versione. VivaPlan continua con quella attuale.",
+  "webOffline.clearWithout": "Al momento il server non è raggiungibile. Dopo l’eliminazione VivaPlan si potrà riaprire solo quando sarà di nuovo raggiungibile.",
+  "webOffline.cleared": "Tutti i dati di VivaPlan in questo browser sono eliminati. Appena il server è raggiungibile, <a href=\"./\">ricarichi la pagina</a>."
 }

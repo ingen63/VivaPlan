@@ -62,7 +62,7 @@ test.describe("Container of the web version (#501)", () => {
 
   test("AK3: security headers, types and caching for every answer; no log of the requests", async ({ request }) => {
     const types = { "/": "text/html", "/vivaplan.wasm": "application/wasm", "/worker.js": "application/javascript", "/small.css": "text/css",
-      "/i18n/de.json": "application/json", "/favicon.svg": "image/svg+xml", "/missing": "text/html", "/hilfe/": "text/html" };
+      "/i18n/de.json": "application/json", "/sw.js": "application/javascript", "/manifest.json": "application/json", "/apple-touch-icon.png": "image/png", "/favicon.svg": "image/svg+xml", "/missing": "text/html", "/hilfe/": "text/html" };
     for (const [url, type] of Object.entries(types)) {
       const r = await request.get(url), h = r.headers();
       expect(r.status(), url).toBe({ "/missing": 404, "/hilfe/": 403 }[url] ?? 200);
@@ -98,17 +98,32 @@ test.describe("Container of the web version (#501)", () => {
     expect(await page.evaluate(() => window.refused)).toEqual([]);
     await noErrors(page, errors);
 
-    // Update: the same page with changed scripts, as next version of the image
-    const build = fs.mkdtempSync(path.join(folder, "next-"));
-    for (const file of ["web.js", "worker.js"])
-      fs.writeFileSync(path.join(build, file), inside("cat", `/srv/vivaplan/${file}`) + `\nself.UPDATED = "${file}";\n`);
-    fs.writeFileSync(path.join(build, "Dockerfile"), `FROM ${IMAGE}\nCOPY *.js /srv/vivaplan/\n`);
+    // #502: with the headers of the container the page gets ready for use without a network
+    const offline = p => p.evaluate(async () => (await caches.keys()).length === 2 && !!navigator.serviceWorker.controller);
+    await expect.poll(() => offline(page)).toBe(true);
+
+    // Update: the same page with changed scripts, as next version of the image (sealed again like in tools/build-web.sh)
+    const build = fs.mkdtempSync(path.join(folder, "next-")), web = path.join(build, "web");
+    docker("cp", `${container()}:/srv/vivaplan`, web);
+    const edit = (file, change) => fs.writeFileSync(path.join(web, file), change(fs.readFileSync(path.join(web, file), "utf8")));
+    for (const file of ["web.js", "worker.js"]) edit(file, t => `${t}\nself.UPDATED = "${file}";\n`);
+    edit("index.html", t => t.replace(/(name="vivaplan-build" content=")\w+/, "$1"));
+    edit("sw.js", t => t.replace(/const BUILD = \{[\s\S]*?\n\};/, 'const BUILD = { version: "", files: {} };'));
+    execFileSync("python3", [path.join(__dirname, "../tools/web_offline.py"), web]);
+    fs.writeFileSync(path.join(build, "Dockerfile"), `FROM ${IMAGE}\nCOPY web/ /srv/vivaplan/\n`);
     docker("build", "-q", "-t", NEXT, build);
     expect(await page.evaluate(() => window.UPDATED)).toBeUndefined();
     up(NEXT);
     await expect.poll(health, { intervals: [500] }).toBe("healthy");
     await page.goto("about:blank");
     await page.goto("/"); // no forced reload: the browser uses its cache if it may
+    await page.waitForSelector("html[data-ready='1']");
+    // #502/AK3: the new version is offered and loaded on click
+    await expect(page.locator("#updateNote")).toBeVisible();
+    expect(await page.evaluate(() => window.UPDATED)).toBeUndefined();
+    const loaded = page.waitForEvent("load");
+    await page.locator("#updateNote button").click();
+    await loaded;
     await page.waitForSelector("html[data-ready='1']");
     expect(await page.evaluate(() => window.UPDATED)).toBe("web.js");
     expect(await page.evaluate(() => fetch("worker.js").then(r => r.text()))).toContain("UPDATED");

@@ -43,11 +43,13 @@ einen eingebaut. Er muss auf demselben Server laufen, weil `compose.yaml` den Po
   `example.org/vivaplan` neben anderen Anwendungen. «Alle Daten in diesem Browser löschen» leert alles, was unter
   dieser Webadresse gespeichert ist, sonst auch die Daten der anderen Anwendungen.
 - **HTTPS:** Nur mit HTTPS kann «Speichern» in Chrome und Edge in dieselbe Datei schreiben. Ohne HTTPS lädt der Browser die
-  Datei jedes Mal herunter.
+  Datei jedes Mal herunter. Auch der Betrieb ohne Netz, das Ablegen auf dem Startbildschirm als App und die Meldung neuer
+  Versionen brauchen HTTPS (#502).
 - **Zertifikat:** Der Browser muss dem Zertifikat vertrauen. Für einen Namen einer eigenen Domain stellt Let's Encrypt
   eines aus, mit der DNS-Prüfung auch ohne Zugang aus dem Internet.
 - **Kopfzeilen:** Der Proxy darf `Content-Security-Policy`, `Cache-Control` und `ETag` nicht ändern und die Seite nicht
-  zwischenspeichern.
+  zwischenspeichern. Er darf auch den Inhalt der Dateien nicht verändern (zum Beispiel verkleinern oder ergänzen): Der
+  Browser prüft jede Datei, bevor er sie für den Betrieb ohne Netz ablegt.
 - **Protokoll:** VivaPlan führt keines, der Proxy je nach Einstellung schon.
 
 Beispiel für [Caddy](https://caddyserver.com), direkt auf dem Server installiert (`Caddyfile`), mit eigenem Zertifikat:
@@ -88,8 +90,15 @@ umgeht mit dieser Einstellung ausserdem die Regeln mancher Firewalls (zum Beispi
    docker compose up -d
    ```
 
-Beim nächsten Laden erhält der Browser die neue Version. Ein offener Tab arbeitet mit der alten weiter, bis Sie ihn neu
-laden; speichern Sie vorher. Zurück zur alten Version geht es auf demselben Weg.
+**Mit HTTPS** meldet VivaPlan die neue Version beim nächsten Laden der Seite, in einem offenen Tab spätestens, wenn Sie ihn
+nach mehr als einer Stunde wieder nach vorne holen. Der Browser arbeitet mit der alten weiter, bis der Nutzer «Neue Version
+laden» wählt. Die Planung bleibt dabei erhalten.
+
+**Ohne HTTPS** erhält der Browser die neue Version beim nächsten Laden. Ein offener Tab arbeitet mit der alten weiter, bis Sie
+ihn neu laden; speichern Sie vorher.
+
+Zurück zur alten Version geht es auf demselben Weg. Ändern Sie die Dateien der Seite nicht von Hand: Browser mit HTTPS
+übernehmen nur vollständige Versionen, wie `make web` sie baut.
 
 Die Version ist fest eingetragen, damit sich nichts ohne Ihr Zutun ändert. Aktualisieren Sie bei jeder neuen Version: Sie
 bringt auch Korrekturen für den Webserver im Container.

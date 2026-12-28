@@ -146,6 +146,25 @@ Below a width of 1100 px, the user interface is laid out differently; functions 
 - **Hints with a finger:** What otherwise appears when you point with the mouse appears when you tap. On buttons and fields, hold the finger for about half a second. The counter in the navigation shows its messages at the first tap and jumps to the field at the second.
 - **Charts:** A tap shows the values of the year. In the results, you select a range by dragging a finger across it; ‘All’ shows the whole period again.
 
+<!-- web -->
+## @offline Without a network and on the home screen
+Keywords: offline, without internet, install, app, home screen, new version, update, iPhone, iPad, Android
+
+After the first visit VivaPlan also works without a network: simulation, optimization, time series, tax rates, all languages and the help. During the first visit the browser loads all files of the page for this. Once they are all there, VivaPlan reports **“ready for offline use”**; after that the [settings](#f-settings), tab “General”, say so too.
+
+This needs an address with **HTTPS** and a browser that supports it. If one of them is missing, the settings do not mention it; VivaPlan still calculates, but needs the network to load the page.
+
+**Putting it on the home screen:** VivaPlan then opens like an app in a window of its own.
+
+- **iPhone and iPad:** in Safari tap *Share*, then *Add to Home Screen*.
+- **Android:** in Chrome open the menu ⋮, then *Add to home screen* or *Install app*.
+- **Chrome and Edge on a computer:** the install symbol at the right of the address bar.
+
+**Separate storage on iPhone and iPad:** There the app on the home screen has a different storage from Safari. Settings, the list of results and unsaved plans from Safari do not appear in it, and vice versa. So first save your plan as a file in Safari and open that file in the app. Open the app once with a network and wait for “ready for offline use”. “Delete all data in this browser …” only takes effect where you choose it.
+
+**New version:** If there is one, a notice appears at the top. VivaPlan continues with the current version until you choose **“Load new version”**, even after a restart. Then all open tabs reload and your plan is back, still marked as unsaved if it had unsaved changes. After that “Save” asks once for the file.
+<!-- all -->
+
 ## @privacy Privacy and local data
 Keywords: internet, cloud, storage location, security, network, data protection, updates
 
@@ -170,7 +189,7 @@ VivaPlan runs entirely in your browser. The server only delivers the files of th
 - **The list of results** is in the local storage of the app (not in the plan file). Anyone who has your user account on this computer can read it. Delete entries you do not want to keep.
 <!-- web -->
 - **The list of results** is in the storage of your browser (not in the plan file). Anyone who can use this browser on your device can read it. Delete entries you do not want to keep. If you clear the website data in the browser or use a private window, the list, the settings and plans that are not saved are lost. The browser itself can delete its storage too, for example when space runs low or when you have not visited the page for a while. Only your file is safe.
-- **Delete everything:** “Delete all data in this browser …” in the [settings](#f-settings) (tab “General”) removes, after a question, everything VivaPlan has stored in this browser. Your files stay. Use it above all on a device that is not yours or that you share.
+- **Delete everything:** “Delete all data in this browser …” in the [settings](#f-settings) (tab “General”) removes, after a question, everything VivaPlan has stored in this browser. Your files stay. Use it above all on a device that is not yours or that you share. The files for use [without a network](#offline) are removed too; the browser loads them again at the next visit.
 <!-- all -->
 <!-- app -->
 - **AI programs:** If you connect VivaPlan to an AI ([connect AI programs](#ref-mcp)), the AI reads data of your plan through the program `vivaplan mcp`. With a cloud AI (for example Claude or ChatGPT) this data goes to its provider. With a local model (for example in LM Studio) it stays on your computer. VivaPlan itself sends nothing.

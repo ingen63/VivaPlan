@@ -53,6 +53,14 @@ class IconTest(unittest.TestCase):
         self.assertEqual((APP / "ui" / "favicon.svg").read_bytes(), (ICONS / "icon-small.svg").read_bytes())
         self.assertIn('<link rel="icon" type="image/svg+xml" href="favicon.svg">', (APP / "ui" / "index.html").read_text())
 
+    def test_issue_502_ak2_icons_of_the_home_screen_are_full_squares_with_the_same_colors(self):
+        svg = (ICONS / "icon-web.svg").read_text()
+        for color in COLORS:
+            self.assertIn(color, svg)
+        www = ROOT / "crates" / "web" / "www"
+        for name, size in (("apple-touch-icon.png", 180), ("icon-maskable-512.png", 512)):
+            self.assertEqual(png_size((www / name).read_bytes()), (size, size), name)
+
     def test_dmg_volume_icon_shows_the_app_tile_on_a_drive(self):
         svg = (ICONS / "dmg-volume.svg").read_text()
         for color in COLORS:

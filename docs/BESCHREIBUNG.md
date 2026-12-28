@@ -782,7 +782,15 @@ jeder Webseite die IP-Adresse. Einstellungen und Ergebnisliste liegen im Speiche
   sagt, dass nur die Datei sicher ist. Ist der Speicher voll oder gesperrt, rechnet die Seite weiter und nennt, was nicht
   gesichert ist.
 - **Alle Daten löschen** (#500): Ein Knopf in den Einstellungen entfernt nach einer Rückfrage alles, was die Webadresse im
-  Browser gespeichert hat. Dateien bleiben.
+  Browser gespeichert hat, auch die Dateien für den Betrieb ohne Netz. Dateien der Nutzer bleiben.
+- **Ohne Netz** (#502): Beim ersten Besuch lädt der Browser alle Dateien der Seite und meldet dann «offline bereit». Danach
+  funktionieren Simulation, Optimierung, Zeitreihen, Steuertarife, alle Sprachen und die Hilfe ohne Netz. Das braucht HTTPS;
+  ohne HTTPS rechnet die Seite wie sonst und sagt nichts dazu.
+- **Auf dem Startbildschirm** (#502): Die Seite lässt sich auf iPhone, iPad, Android und in Chrome und Edge am Computer wie
+  eine App ablegen. Auf iPhone und iPad hat die abgelegte App einen eigenen, von Safari getrennten Speicher: Planungen
+  kommen als Datei hinein.
+- **Neue Version** (#502): Die Seite meldet sie und lädt sie erst auf Klick; bis dahin arbeitet sie auch nach einem Neustart
+  mit der bisherigen. Danach ist die Planung samt Ungespeichert-Zeichen wieder da, in jedem offenen Tab.
 - **Eigener Server** (#501): Die Seite lässt sich als Container mit Docker Compose im Heimnetz betreiben. Der Server liefert
   nur Dateien aus, ohne Anmeldung und ohne Zugriffsprotokoll. Anleitung: [WEBVERSION-BETRIEB.md](WEBVERSION-BETRIEB.md).
 - **Nicht im Web:** KI einrichten, Suche nach Updates, zuletzt geöffnete Dateien, Beenden, Import alter Planungen und das

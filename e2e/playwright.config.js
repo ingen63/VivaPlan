@@ -4,6 +4,8 @@ const { defineConfig } = require("@playwright/test");
 
 const PORT = process.env.PORT || 8812;
 const WEB_PORT = process.env.WEB_PORT || 8813; // #498: web version, built with `make web`
+/** A name for this computer that is not localhost: for the browser an address without https (not a secure context). */
+const HTTP = { launchOptions: { args: ["--host-resolver-rules=MAP vivaplan.test 127.0.0.1"] } };
 const env = { PATH: `${process.env.HOME}/.cargo/bin:${process.env.PATH}` };
 
 module.exports = defineConfig({
@@ -26,7 +28,9 @@ module.exports = defineConfig({
     { name: "main", testMatch: "*.spec.js", testIgnore: ["ui-cancel.spec.js", "ui-web*.spec.js"] },
     { name: "cancel", testMatch: "ui-cancel.spec.js", dependencies: ["main"], fullyParallel: false, workers: 1 },
     // #498: computes with several workers and measures times, therefore alone; on its own: npx playwright test ui-web --no-deps
-    { name: "web", testMatch: "ui-web*.spec.js", dependencies: ["cancel"], fullyParallel: false, workers: 1, use: { baseURL: `http://127.0.0.1:${WEB_PORT}` } },
+    { name: "web", testMatch: "ui-web*.spec.js", dependencies: ["cancel"], fullyParallel: false, workers: 1, use: { baseURL: `http://127.0.0.1:${WEB_PORT}`, ...HTTP } },
+    // #502/AK5: the same page without https, as in a home network: no service worker, no access to files
+    { name: "web-http", testMatch: "ui-web.spec.js", dependencies: ["web"], fullyParallel: false, workers: 1, use: { baseURL: `http://vivaplan.test:${WEB_PORT}`, ...HTTP } },
   ],
   webServer: [{
     command: `cargo build -q --release -p vivaplan-cli && target/release/vivaplan ui-dev --port ${PORT}`,

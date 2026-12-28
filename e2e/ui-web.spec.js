@@ -149,6 +149,8 @@ test.describe("Web version (#498)", () => {
 
   test("AK5: a failing worker gives a message with a way out, no result and leaves the plan as it is", async ({ page }) => {
     await prepare(page, { cores: 4 });
+    // #502: the page would get worker.js from the service worker, where the test cannot replace it
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "serviceWorker", { value: undefined }));
     await open(page);
     await setPlan(page, { "returns.source": "bootstrap", "returns.bootstrap.paths": 5000 });
     const plan = await planText(page), runs = () => page.evaluate(async () => (await Runs.list()).length);

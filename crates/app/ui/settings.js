@@ -112,7 +112,7 @@ function settingsFields(l, language = I18n.choice(), theme = Theme.choice(), af 
     general: `<label class="field" style="grid-column:1/-1"><span>${tr("settings.language")}</span><select id="set-language">${langs.map(([k, name]) => `<option value="${k}" ${k === language ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></label>`
       + `<label class="field" style="grid-column:1/-1"><span>${tr("settings.theme")}</span><select id="set-theme" class="plain">${Theme.CHOICES.map(k => `<option value="${k}" ${k === theme ? "selected" : ""}>${tr("theme." + k)}</option>`).join("")}</select></label>`
       // #498: the web version has no updates, no AI and does not ask for saving before a simulation
-      + (Engine.web ? `<div style="grid-column:1/-1"><button type="button" class="btn" data-action="web-clear">${tr("webFiles.clear")}</button><p class="hint">${tr("webFiles.clearHint")}</p></div>` // #500/AK6
+      + (Engine.web ? `<div style="grid-column:1/-1"><button type="button" class="btn" data-action="web-clear">${tr("webFiles.clear")}</button><p class="hint">${tr("webFiles.clearHint")}</p></div>${Engine.web.offline.settings()}` // #500/AK6
         : `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-askSave" ${askSaveOn() ? "checked" : ""}> ${tr("settings.askSave")}</label>`
       + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-updateCheck" ${Pref.get(UPDATE_KEY, false) === true ? "checked" : ""}> ${tr("settings.updateCheck")}</label>`
       + `<label class="check" style="grid-column:1/-1"><input type="checkbox" id="set-mcpbAutoOffer" ${Pref.get(MCPB_AUTO_KEY, true) !== false ? "checked" : ""}> ${tr("settings.mcpbAutoOffer")}</label>`),

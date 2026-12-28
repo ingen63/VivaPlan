@@ -146,6 +146,25 @@ Sotto i 1100 px di larghezza l’interfaccia si dispone in modo diverso; funzion
 - **Indicazioni con il dito:** ciò che di solito appare passando con il mouse appare toccando. Su pulsanti e campi tenga il dito per circa mezzo secondo. Il contatore nella navigazione mostra i suoi messaggi al primo tocco e porta al campo al secondo.
 - **Grafici:** un tocco mostra i valori dell’anno. Nei risultati si seleziona un intervallo trascinando il dito; «Tutto» mostra di nuovo tutto il periodo.
 
+<!-- web -->
+## @offline Senza rete e nella schermata Home
+Parole chiave: offline, senza Internet, installare, app, schermata Home, nuova versione, aggiornare, iPhone, iPad, Android
+
+Dopo la prima visita VivaPlan funziona anche senza rete: simulazione, ottimizzazione, serie temporali, tariffe fiscali, tutte le lingue e l’aiuto. Durante la prima visita il browser carica a questo scopo tutti i file della pagina. Quando ci sono tutti, VivaPlan segnala **«pronto offline»**; in seguito lo indicano anche le [impostazioni](#f-settings), scheda «Generale».
+
+Servono un indirizzo con **HTTPS** e un browser che lo permetta. Se manca uno dei due, le impostazioni non ne parlano; VivaPlan calcola comunque, ma ha bisogno della rete per caricare la pagina.
+
+**Aggiungere alla schermata Home:** VivaPlan si apre allora come un’app, in una finestra propria.
+
+- **iPhone e iPad:** in Safari toccare *Condividi*, poi *Aggiungi alla schermata Home*.
+- **Android:** in Chrome aprire il menu ⋮, poi *Aggiungi a schermata Home* o *Installa app*.
+- **Chrome e Edge al computer:** il simbolo di installazione a destra nella barra degli indirizzi.
+
+**Memoria separata su iPhone e iPad:** lì l’app nella schermata Home ha una memoria diversa da quella di Safari. Impostazioni, elenco dei risultati e pianificazioni non salvate di Safari non vi appaiono, e viceversa. Salvi quindi prima la Sua pianificazione come file in Safari e apra quel file nell’app. Apra l’app una volta con la rete e attenda «pronto offline». «Eliminare tutti i dati in questo browser …» agisce solo dove lo sceglie.
+
+**Nuova versione:** se ce n’è una, in alto appare un avviso. VivaPlan continua con la versione attuale finché non sceglie **«Caricare la nuova versione»**, anche dopo un riavvio. Poi tutte le schede aperte si ricaricano e la Sua pianificazione è di nuovo lì, ancora contrassegnata come non salvata se aveva modifiche non salvate. In seguito «Salvare» chiede una volta il file.
+<!-- all -->
+
 ## @privacy Protezione dei dati e dati locali
 Parole chiave: Internet, cloud, luogo di salvataggio, sicurezza, rete, protezione dei dati, aggiornamenti
 
@@ -170,7 +189,7 @@ VivaPlan funziona interamente nel Suo browser. Il server fornisce solo i file de
 - **L’elenco dei risultati** si trova nella memoria locale dell’app (non nel file di pianificazione). Chi dispone del Suo account utente su questo computer può leggerlo. Elimini le voci che non desidera conservare.
 <!-- web -->
 - **L’elenco dei risultati** si trova nella memoria del Suo browser (non nel file di pianificazione). Chi può usare questo browser sul Suo dispositivo può leggerlo. Elimini le voci che non desidera conservare. Se cancella i dati dei siti nel browser o usa una finestra privata, l’elenco, le impostazioni e le pianificazioni non salvate vanno persi. Anche il browser stesso può cancellare la sua memoria, per esempio quando manca spazio o quando non visita la pagina da tempo. Solo il Suo file è sicuro.
-- **Eliminare tutto:** «Eliminare tutti i dati in questo browser …» nelle [impostazioni](#f-settings) (scheda «Generale») rimuove, dopo una domanda, tutto ciò che VivaPlan ha salvato in questo browser. I Suoi file restano. Lo usi soprattutto su un dispositivo non Suo o condiviso.
+- **Eliminare tutto:** «Eliminare tutti i dati in questo browser …» nelle [impostazioni](#f-settings) (scheda «Generale») rimuove, dopo una domanda, tutto ciò che VivaPlan ha salvato in questo browser. I Suoi file restano. Lo usi soprattutto su un dispositivo non Suo o condiviso. Vengono rimossi anche i file per l’uso [senza rete](#offline); il browser li ricarica alla visita successiva.
 <!-- all -->
 <!-- app -->
 - **Programmi di IA:** se collega VivaPlan a un’IA ([collegare programmi di IA](#ref-mcp)), l’IA legge dati della Sua pianificazione tramite il programma `vivaplan mcp`. Con un’IA nel cloud (per esempio Claude o ChatGPT) questi dati vanno al suo fornitore. Con un modello locale (per esempio in LM Studio) restano sul Suo computer. VivaPlan stesso non invia nulla.

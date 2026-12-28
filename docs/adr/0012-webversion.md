@@ -1,7 +1,7 @@
 # ADR 0012: Webversion aus statischen Dateien, gerechnet wird im Browser
 
 - **Status:** Vorgeschlagen (umgesetzt mit #498, noch nicht freigegeben)
-- **Quelle:** #496, #497, #498, #500, #501
+- **Quelle:** #496, #497, #498, #500, #501, #502
 
 ## Kontext
 
@@ -17,6 +17,9 @@ VivaPlan soll ohne Installation im Browser laufen. Pensionsplanungen sind privat
   Ergebnisliste und den Einstellungen; der Nutzer kann ihn ganz löschen.
 - Für den eigenen Server gibt es ein Container-Image (#501): nginx ohne Root und mit schreibgeschütztem Dateisystem, dazu die
   statischen Dateien. Es ist für das Heimnetz gedacht; ohne Anmeldung, ohne Volume, ohne Zugriffsprotokoll.
+- Ein Service Worker hält alle Dateien einer Version auf dem Gerät (#502), damit die Seite ohne Netz läuft. Eine neue Version
+  gilt erst, wenn sie vollständig da ist und der Nutzer sie lädt. Massgebend ist die gemerkte Version, nicht der Zustand
+  des Service Workers: Browser starten einen wartenden von selbst, sobald alle Tabs zu sind.
 - Was der Browser nicht kann oder die Seite nicht soll, fehlt ganz statt gesperrt zu sein: KI einrichten, Suche nach Updates, zuletzt geöffnete Dateien, Beenden, Import alter Planungen, Aktualisieren der Zeitreihen.
 
 ## Verworfen
@@ -29,8 +32,9 @@ VivaPlan soll ohne Installation im Browser laufen. Pensionsplanungen sind privat
 - Jeder Worker hält eine eigene Kopie der Daten im Speicher. Kleine Geräte bekommen weniger Worker, neue Planungen dort weniger Pfade.
 - Texte und Hilfe, die nur in der Desktop-App stimmen, brauchen eine Fassung für das Web (`web.<Schlüssel>`, `<!-- web -->`).
 - «Alle Daten löschen» leert den Speicher der ganzen Herkunft; VivaPlan braucht darum eine eigene Domain.
+- Der Browser fragt den Server bei jedem Laden der Seite und danach höchstens stündlich nach einer neuen Version.
 - Der Inhalt der Seite ist so vertrauenswürdig wie der Server, der sie ausliefert.
 
 ## Prüfung
 
-`e2e/ui-web-dateien.spec.js` (Dateien, Speicher), `e2e/ui-web.spec.js` (Anfragen, Content-Security-Policy, gleiche Zahlen wie nativ, Texte), `make wasm`, `make network-free`, `make web-image-test` (Container).
+`e2e/ui-web-offline.spec.js` (ohne Netz, zwei Versionen), `e2e/ui-web-dateien.spec.js` (Dateien, Speicher), `e2e/ui-web.spec.js` (Anfragen, Content-Security-Policy, gleiche Zahlen wie nativ, Texte), `make wasm`, `make network-free`, `make web-image-test` (Container).

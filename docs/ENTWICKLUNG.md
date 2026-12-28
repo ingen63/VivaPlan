@@ -15,7 +15,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver); `main.rs` verteilt die Befehle, `args.rs` (Optionen, JSON-Ausgabe), `data.rs` (Datenordner der App, Projektdatei laden: `project`), Befehle in `cmd/` (`run`, `bench`, `validate`, `set`, `diff`, `import`, `library`, #397), `optimize.rs`, `evaluate.rs`, `describe.rs`, MCP-Server in `mcp/` |
 | `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
-| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON, Teile #497), `abi.rs` (Funktionen für die Seite); `www/` Skripte der Webversion (#498): `web.js` (Vermittler), `worker.js`, `files.js` (Dateien und Browser-Speicher, #500); `container/` Image und `compose.yaml` (#501) |
+| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON, Teile #497), `abi.rs` (Funktionen für die Seite); `www/` Skripte der Webversion (#498): `web.js` (Vermittler), `worker.js`, `sw.js` und `offline.js` (ohne Netz, neue Versionen, #502), `files.js` (Dateien und Browser-Speicher, #500); `container/` Image und `compose.yaml` (#501) |
 | `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern; `src/main.rs` (Aufbau, Beenden, Rauchtest, Befehlsliste), Befehle nach Bereich (#397): `compute.rs` (Rechenkern), `files.rs` (Dateidialoge, Planungen, Importe), `plans.rs` (Start, Öffnen, zuletzt geöffnet, Fenstertitel), `menu.rs` (Menüs), `settings.rs` (Einstellungen, Updates), `info.rs` (Info, Beta, KI verbinden, Links) |
 | `crates/app/ui/` | Oberfläche: Editor, Live-Vorschau, Ergebnisansicht (HTML/JS ohne externe Bibliotheken), Hilfe in `hilfe/` |
 | `crates/app/ui/*.js` | Skripte der Oberfläche (#318), normale `<script>`-Dateien mit gemeinsamen globalen Namen, ohne Build-Schritt. Ladereihenfolge (`data-load` in `index.html`, danach `i18n.js` nach `api.js`): `util.js`, `charts.js`, `runs.js`, `optimum.js`, `app.js` (Grundgerüst: Konstanten, Zustand, `ACTIONS`, Einstellungen `Pref`, Darstellung `Theme`, Dialoge `dialogClosed`, Hilfsfunktionen, Zeit, Anbindung an den Rechenkern), `form.js` (Formularbausteine, Pflichteingaben, Meldungen am Feld und an den Zählern der Navigation), `editor.js` (Abschnitte «Allgemein» bis «Entnahme»), `editor-optimize.js` (Optimierung, Dauer, Fortschritt), `editor-taxes.js` (Steuern: Grundstückgewinnsteuer, Wohnort, Steuerrechnung), `editor-deductions-realestate-scenarios.js` (Steuern: Abzüge, Annahmen, Zeichnen; Immobilien, Szenarien), `render.js` (berechnete Anzeigen, Zeichnen des Editors), `commands.js` (Ereignisse, Rückgängig, Tastenkürzel, Links, Videos, KI verbinden, Menü), `actions.js` (Aktionen der Knöpfe und des Menüs, Dateien, Dialoge), `settings.js` (Einstellungen), `results.js` (Ergebnisansicht, Grafiken, Monte Carlo), `results-render.js` (Variationen, Beurteilung, Zeichnen der Ergebnisse), `compare.js` (gespeicherte Ergebnisse, Vergleich), `small.js` (#499: Fenster unter 1100 px, Bedienung mit dem Finger, Bildschirmtastatur; Stile in `small.css`, gleiche Grenzen 1099.98 und 699.98 px), `start.js` (Willkommen, erste Schritte, Start der Seite; letztes Skript der Oberfläche), `help.js` (Hilfe, danach). Was beim Laden läuft, darf nur Namen aus derselben oder einer früheren Datei brauchen. Gemeinsame Muster (#395): Jedes Skript meldet seine Aktionen mit `Object.assign(ACTIONS, …)` an; Zahlen und Daten formatieren nur die Hilfsfunktionen in `util.js` (`fmtInt`, `fmtNum`, `fmtPct`, `pctTxt`, `fmtDateTime`; `e2e/unit/ui-scripts.test.js` meldet `toLocaleString` anderswo); Dialoge mit Antwort öffnet `dialogClosed`; die Registerkarte der Ergebnisse setzt nur `setResultTab`; `crates/engine/src/labels.rs` liest die Eingaben aus denselben Dateien in derselben Reihenfolge |
@@ -320,9 +320,10 @@ geschrieben);
 darunter muss die Antwort «outdated» lauten. Wird ein Argument umbenannt oder entfernt, schlägt er fehl. Ob ein Bruch in
 Kauf genommen wird, entscheidet der Mensch; er ist im Commit sichtbar (neue Vertragsdatei oder angehobene Nummer).
 
-**App-Icon (#185):** Quellen sind `crates/app/icons/icon.svg` (Variante «Gipfelweg – Abendrot», ab 48 px) und die
+**App-Icon (#185):** Quellen sind `crates/app/icons/icon.svg` (Variante «Gipfelweg – Abendrot», ab 48 px),
+`icon-web.svg` (dasselbe Motiv als volles Quadrat für den Startbildschirm der Webversion, #502) und die
 vereinfachte Fassung `crates/app/icons/icon-small.svg` (ohne Weg, grössere Sonne; 16, 24 und 32 px). Nach einer Änderung
-an einer der beiden Dateien alle Rasterdateien neu erzeugen (macOS):
+an einer dieser Dateien alle Rasterdateien neu erzeugen (macOS):
 
 ```sh
 make icons                     # = tools/make-icons.sh --preview
@@ -456,6 +457,17 @@ lädt `web.js` vor `api.js`. Ein beliebiger Webserver genügt, zum Beispiel loka
 - **Alles löschen (#500/AK6):** `STORAGES` in `files.js` leert jede Speicherart der ganzen Herkunft (Ursprung), auch was
   andere Seiten derselben Adresse ablegen: VivaPlan braucht eine eigene Domain. Neue Speicher in einer dieser Arten sind
   ohne Änderung dabei. Wer IndexedDB offen hält, muss bei `versionchange` schliessen (wie `runs.js`).
+- **Ohne Netz und neue Versionen (#502):** `sw.js` (Service Worker), `offline.js` (Seite, `Engine.web.offline`),
+  `manifest.json`. `tools/web_offline.py` gibt dem Bau als letzten Schritt seine Version (Prüfsumme über alle Dateien) und
+  schreibt die Liste der Dateien mit Prüfsummen in `sw.js`; neue Dateien im Ordner sind damit von selbst dabei.
+  - Je Version ein Cache `vivaplan-<Version>`; er gilt nur, wenn alle Dateien da sind und stimmen. `vivaplan-state` nennt die
+    Version in Gebrauch. Ein neuer Service Worker wird sofort aktiv, liefert aber weiter die alte Version, bis die Seite
+    `use` sendet. Die Befehle `status`, `fill`, `claim`, `use` versteht darum auch jede spätere Fassung.
+  - Beim Wechsel übergibt jeder offene Tab seine Planung über `sessionStorage` (`rp.update`) an sich selbst
+    (`files.handOver`). Der Zugriff auf die Datei geht dabei verloren: «Speichern» fragt einmal nach.
+  - Beim Entwickeln: Nach `make web` zeigt der Browser zuerst die alte Seite und den Hinweis «Neue Version laden». Ohne
+    Service Worker geht es über einen Namen, der nicht `localhost` ist, oder in den Entwicklerwerkzeugen mit «Bypass for
+    network».
 - **Texte:** Ein Schlüssel `web.<Schlüssel>` ersetzt im Web den Text `<Schlüssel>`, in allen vier Sprachen.
 - **Container (#501):** siehe «Container der Webversion».
 - **Hilfe:** Zeilen nach `<!-- app -->` gelten nur für die Desktop-App, nach `<!-- web -->` nur für das Web, nach
@@ -473,7 +485,7 @@ make web-image-oci     # Image für amd64 als OCI-Archiv mit Prüfsumme nach loc
 ```
 
 - **Dieselben Dateien:** Archiv und Image entstehen aus demselben Ordner; im Image wird nichts übersetzt.
-- **Update beim Nutzer:** Alle Antworten tragen `Cache-Control: no-cache`; der Browser fragt nach, ob sich die Datei geändert
+- **Update beim Nutzer:** Mit HTTPS über den Service Worker (#502), sonst so: Alle Antworten tragen `Cache-Control: no-cache`; der Browser fragt nach, ob sich die Datei geändert
   hat. nginx bildet den ETag aus Zeit und Grösse, darum setzt `tools/web_image.py pack` als Zeit jene des Commits (mit
   offenen Änderungen die aktuelle).
 - **Content-Security-Policy:** Sie steht in `tools/build-web.sh` (für jeden Webserver) und in `nginx.conf` (dort dazu

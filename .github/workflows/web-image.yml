@@ -13,6 +13,7 @@ on:
       - "Cargo.lock"
       - "Cargo.toml"
       - "tools/build-web.sh"
+      - "tools/web_offline.py"
       - "tools/web_image.py"
       - "tools/test_web_image.py"
       - "e2e/web-image.*"
@@ -41,7 +42,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: wasm32-unknown-unknown }
       - uses: Swatinem/rust-cache@v2
-      - run: python3 -m unittest -q tools/test_web_image.py
+      - run: python3 -m unittest -q tools/test_web_image.py tools/test_web_offline.py
       - run: make web
       - run: python3 tools/web_image.py pack
       - uses: actions/upload-artifact@v4

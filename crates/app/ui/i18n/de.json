@@ -2538,5 +2538,17 @@
   "webFiles.clearTitle": "Alle Daten in diesem Browser löschen?",
   "webFiles.clearText": "Gelöscht werden die geladene Planung, nicht gespeicherte Stände, alle Ergebnisse, die Einstellungen und alle weiteren Daten von VivaPlan in diesem Browser. Das lässt sich nicht rückgängig machen. Gespeicherte und heruntergeladene Dateien bleiben.<br><br>Schliessen Sie vorher andere Tabs mit VivaPlan, sonst sichern sie ihren Stand wieder.",
   "webFiles.clearOk": "Alles löschen",
-  "webFiles.clearFailed": "Der Browser hat nicht alles gelöscht. Schliessen Sie andere Tabs mit VivaPlan und versuchen Sie es nochmals, oder löschen Sie die Websitedaten in den Einstellungen des Browsers."
+  "webFiles.clearFailed": "Der Browser hat nicht alles gelöscht. Schliessen Sie andere Tabs mit VivaPlan und versuchen Sie es nochmals, oder löschen Sie die Websitedaten in den Einstellungen des Browsers.",
+  "webOffline.ready": "Offline bereit: VivaPlan funktioniert in diesem Browser auch ohne Netz.",
+  "webOffline.notReady": "Noch nicht offline bereit. VivaPlan lädt dafür einmal alle Dateien der Seite; lassen Sie die Seite mit Verbindung zum Netz kurz offen.",
+  "webOffline.nowReady": "VivaPlan ist offline bereit.",
+  "webOffline.newVersion": "Eine neue Version von VivaPlan ist bereit.",
+  "webOffline.load": "Neue Version laden",
+  "webOffline.title": "Neue Version laden?",
+  "webOffline.dirtyText": "Es gibt ungespeicherte Änderungen, hier oder in einem anderen Tab. VivaPlan lädt alle offenen Tabs neu und stellt die Planungen danach wieder her. Sie bleiben ungespeichert.",
+  "webOffline.busyText": "Eine laufende Berechnung wird abgebrochen.",
+  "webOffline.notSafe": "Der Browser kann die Planung nicht über das Neuladen hinweg sichern, hier oder in einem anderen Tab. Speichern Sie sie als Datei, schliessen Sie andere Tabs mit VivaPlan und laden Sie die Seite neu. Die neue Version ist noch nicht geladen.",
+  "webOffline.failed": "Die neue Version liess sich nicht laden. VivaPlan arbeitet mit der bisherigen weiter.",
+  "webOffline.clearWithout": "Der Server ist zurzeit nicht erreichbar. Nach dem Löschen lässt sich VivaPlan erst wieder öffnen, wenn er erreichbar ist.",
+  "webOffline.cleared": "Alle Daten von VivaPlan in diesem Browser sind gelöscht. Sobald der Server erreichbar ist, <a href=\"./\">laden Sie die Seite neu</a>."
 }

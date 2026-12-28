@@ -179,6 +179,12 @@ und laufen deshalb allein, nach allen anderen (Projekt `web`). Einzeln: `npx pla
 einmalig `rustup target add wasm32-unknown-unknown`. Ein laufender Server auf dem Port wird benutzt, auch mit einer alten
 Seite: nach Änderungen `make web`. Den Durchlauf in Safari prüft ein Mensch.
 
+**Webversion ohne Netz (#502):** `e2e/ui-web-offline.spec.js` baut aus `target/web` zwei Versionen A und B, die sich in
+Oberfläche, Rechenkern, Texten und Hilfe unterscheiden, und liefert sie über einen eigenen Webserver aus, der ausfallen oder
+Dateien verweigern kann. Geprüft sind erster Besuch, Abbruch, Betrieb ohne Netz, Wechsel erst auf Klick, zwei Tabs und das
+Löschen. Das Projekt `web-http` wiederholt `ui-web.spec.js` ohne HTTPS (Name `vivaplan.test`, nur im Browser auf diesen
+Rechner umgeleitet). Installation und eigener Speicher auf iPhone, iPad und Android prüft ein Mensch.
+
 **Container der Webversion (#501):** `make web-image-test` startet das mit `make web-image` gebaute Image mit der
 `compose.yaml` des Release und prüft Start, Rechte, Kopfzeilen, Protokoll, eine Simulation im Browser und das Update auf
 eine geänderte Seite (`e2e/web-image.container.js`, eigene Konfiguration; braucht Docker, den freien Port 8080 und Google

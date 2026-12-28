@@ -402,8 +402,11 @@ test.describe("Web version: files (#500)", () => {
     const other = await context.newPage();
     await prepare(other); await open(other);
     await other.evaluate(() => Runs.list());
+    // #502: next to the stand-in the real files for offline use, complete before anything is deleted
+    const version = await page.evaluate(() => document.querySelector('meta[name="vivaplan-build"]').content);
+    await expect.poll(async () => (await stored(page)).caches.sort()).toEqual(["offline", `vivaplan-${version}`, "vivaplan-state"].sort());
     const before = await stored(page);
-    expect([before.theme, before.session, before.databases, before.caches, before.files]).toEqual(["dark", "1", ["series"], ["offline"], ["folder", "own.csv"]]);
+    expect([before.theme, before.session, before.databases, before.caches, before.files]).toEqual(["dark", "1", ["series"], expect.arrayContaining(["offline", `vivaplan-${version}`]), ["folder", "own.csv"]]);
     const clear = async () => { await button(page, "settings"); await page.locator('#settings [data-action="web-clear"]').click(); await expect(ask(page)).toContainText("nicht rückgängig"); };
     await clear();
     await answer(page, "cancel");

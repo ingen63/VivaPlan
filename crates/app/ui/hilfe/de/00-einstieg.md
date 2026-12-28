@@ -146,6 +146,25 @@ Unter 1100 px Breite ordnet sich die Oberfläche neu; Funktionen und Ergebnisse 
 - **Hinweise mit dem Finger:** Was sonst beim Zeigen mit der Maus erscheint, kommt beim Antippen. Bei Knöpfen und Feldern halten Sie den Finger etwa eine halbe Sekunde darauf. Der Zähler in der Navigation zeigt beim ersten Tippen seine Meldungen, beim zweiten springt er zum Feld.
 - **Grafiken:** Antippen zeigt die Werte des Jahres. In den Ergebnissen wählen Sie einen Bereich, indem Sie den Finger darüber ziehen; «Alles» zeigt wieder den ganzen Zeitraum.
 
+<!-- web -->
+## @offline Ohne Netz und auf dem Startbildschirm
+Stichworte: offline, ohne Internet, installieren, App, Startbildschirm, Home-Bildschirm, neue Version, aktualisieren, iPhone, iPad, Android
+
+VivaPlan funktioniert nach dem ersten Besuch auch ohne Netz: Simulation, Optimierung, Zeitreihen, Steuertarife, alle Sprachen und die Hilfe. Beim ersten Besuch lädt der Browser dafür alle Dateien der Seite. Sind sie vollständig da, meldet VivaPlan **«offline bereit»**; danach steht das auch in den [Einstellungen](#f-settings), Reiter «Allgemein».
+
+Voraussetzung ist eine Adresse mit **HTTPS** und ein Browser, der das unterstützt. Fehlt etwas davon, steht in den Einstellungen nichts dazu; VivaPlan rechnet trotzdem, braucht aber zum Laden der Seite das Netz.
+
+**Auf dem Startbildschirm ablegen:** VivaPlan öffnet sich dann wie eine App in einem eigenen Fenster.
+
+- **iPhone und iPad:** in Safari auf *Teilen* tippen, dann *Zum Home-Bildschirm*.
+- **Android:** in Chrome das Menü ⋮ öffnen, dann *Zum Startbildschirm hinzufügen* oder *App installieren*.
+- **Chrome und Edge am Computer:** das Installationssymbol rechts in der Adresszeile.
+
+**Eigener Speicher auf iPhone und iPad:** Die abgelegte App hat dort einen anderen Speicher als Safari. Einstellungen, Ergebnisliste und nicht gespeicherte Planungen aus Safari erscheinen in ihr nicht, und umgekehrt. Speichern Sie Ihre Planung deshalb zuerst in Safari als Datei und öffnen Sie diese in der App. Öffnen Sie die App einmal mit Netz und warten Sie auf «offline bereit». «Alle Daten in diesem Browser löschen …» wirkt nur dort, wo Sie es wählen.
+
+**Neue Version:** Gibt es eine, erscheint oben ein Hinweis. VivaPlan arbeitet mit der bisherigen Version weiter, bis Sie **«Neue Version laden»** wählen, auch nach einem Neustart. Danach laden alle offenen Tabs neu, und Ihre Planung ist wieder da, bei ungespeicherten Änderungen weiterhin als ungespeichert. «Speichern» fragt danach einmal nach der Datei.
+<!-- all -->
+
 ## @privacy Datenschutz und lokale Daten
 Stichworte: Internet, Cloud, Speicherort, Sicherheit, Netzwerk, Updates
 
@@ -170,7 +189,7 @@ VivaPlan läuft ganz in Ihrem Browser. Der Server liefert nur die Dateien der Se
 - **Die Liste der Ergebnisse** liegt im lokalen Speicher der App (nicht in der Planungsdatei). Wer Ihren Benutzer-Account auf diesem Rechner hat, kann sie lesen. Löschen Sie Einträge, die Sie nicht aufbewahren möchten.
 <!-- web -->
 - **Die Liste der Ergebnisse** liegt im Speicher Ihres Browsers (nicht in der Planungsdatei). Wer diesen Browser auf Ihrem Gerät benutzen kann, kann sie lesen. Löschen Sie Einträge, die Sie nicht aufbewahren möchten. Löschen Sie die Websitedaten im Browser oder benutzen Sie ein privates Fenster, gehen die Liste, die Einstellungen und nicht gespeicherte Planungen verloren. Auch der Browser selbst kann seinen Speicher löschen, zum Beispiel wenn der Platz knapp wird oder Sie die Seite länger nicht besuchen. Sicher ist nur Ihre Datei.
-- **Alles löschen:** «Alle Daten in diesem Browser löschen …» in den [Einstellungen](#f-settings) (Reiter «Allgemein») entfernt nach einer Rückfrage alles, was VivaPlan in diesem Browser gespeichert hat. Ihre Dateien bleiben. Benutzen Sie das vor allem auf einem fremden oder gemeinsamen Gerät.
+- **Alles löschen:** «Alle Daten in diesem Browser löschen …» in den [Einstellungen](#f-settings) (Reiter «Allgemein») entfernt nach einer Rückfrage alles, was VivaPlan in diesem Browser gespeichert hat. Ihre Dateien bleiben. Benutzen Sie das vor allem auf einem fremden oder gemeinsamen Gerät. Auch die Dateien für den Betrieb [ohne Netz](#offline) werden entfernt; beim nächsten Besuch lädt der Browser sie neu.
 <!-- all -->
 <!-- app -->
 - **KI-Programme:** Verbinden Sie VivaPlan mit einer KI ([KI-Programme verbinden](#ref-mcp)), liest die KI über das Programm `vivaplan mcp` Daten Ihrer Planung. Mit einer Cloud-KI (zum Beispiel Claude oder ChatGPT) gehen diese Daten an deren Anbieter. Mit einem lokalen Modell (zum Beispiel in LM Studio) bleiben sie auf Ihrem Rechner. VivaPlan selbst sendet nichts.

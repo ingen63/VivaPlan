@@ -22,7 +22,9 @@ VivaPlanWeb.files = (() => {
   let downloaded = false;
   /** The entry holds a downloaded plan that another plan has replaced since; it stays until the next change. */
   let foreign = false;
-  let timer = 0, wiped = false, saving = false;
+  /** The page is loading again with a new version and takes its plan along (#502). */
+  const HANDOVER = "rp.update";
+  let timer = 0, wiped = false, saving = false, leaving = false;
 
   // ---------- What the browser does not keep (#500/AK5, AK7) ----------
   const failures = new Set();
@@ -75,7 +77,7 @@ VivaPlanWeb.files = (() => {
   });
   // #500/AK3: the browser asks before the page with unsaved changes closes
   addEventListener("beforeunload", e => {
-    if (!dirty || wiped) return;
+    if (!dirty || wiped || leaving) return;
     keepNow(); e.preventDefault(); e.returnValue = true;
   });
   navigator.locks?.request(KEY, () => new Promise(() => {})).catch(() => {});
@@ -117,14 +119,36 @@ VivaPlanWeb.files = (() => {
     }
     return false;
   }
-  async function restore(entry) {
+  /** `unsaved`, `loaded` (only downloaded) and `section`: as before the change to a new version (#502). */
+  async function restore(entry, { unsaved = true, loaded = false, section = "general" } = {}) {
     let notes;
     try { notes = await adopt(entry.plan, false); } catch { toast(tr("file.notProject")); return false; }
-    setFile(entry.name, true, entry.example); History.reset(); goto("general"); refreshSeriesInfo();
+    setFile(entry.name, unsaved, entry.example); downloaded = loaded; showDirty();
+    History.reset(); goto(section); refreshSeriesInfo();
     keep();
-    if (!failures.has("recovery")) localStorage.removeItem(entry.key); // only once this page has kept it itself
+    if (entry.key && !failures.has("recovery")) localStorage.removeItem(entry.key); // only once this page has kept it itself
     await showNotes(notes);
     return true;
+  }
+
+  /**
+   * #502/AK3: leaves the plan as it is to the next version, which loads in this tab right after; false if the browser does
+   * not store it. `trial`: only tries it.
+   */
+  function handOver(trial = false) {
+    try {
+      const entry = { key: foreign ? null : KEY, name: currentPath, example: exampleOpen, plan: planForFile(state) };
+      sessionStorage.setItem(HANDOVER, JSON.stringify({ entry, as: { unsaved: dirty, loaded: downloaded, section: current } }));
+      if (trial) sessionStorage.removeItem(HANDOVER);
+    } catch { return false; }
+    if (!trial) { keepNow(); leaving = true; }
+    return true;
+  }
+  /** The plan from before the change to a new version, without a question. */
+  async function takeOver() {
+    let kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem(HANDOVER)); sessionStorage.removeItem(HANDOVER); } catch { /* nothing readable */ }
+    return !!kept && restore(kept.entry, kept.as);
   }
 
   // ---------- Open and save (#500/AK1, AK2) ----------
@@ -198,7 +222,7 @@ VivaPlanWeb.files = (() => {
     q.onsuccess = ok; q.onerror = () => fail(q.error);
     q.onblocked = () => setTimeout(() => fail(new Error(`${name}: blocked`)), 3000); // other tabs close it first (runs.js)
   });
-  /** Every kind of storage of this web address, also what later functions put there (own series #503, offline #502). */
+  /** Every kind of storage of this web address, also what later functions put there (own series #503) and the files for offline use (#502). */
   const STORAGES = [
     () => localStorage.clear(),
     () => sessionStorage.clear(),
@@ -211,13 +235,17 @@ VivaPlanWeb.files = (() => {
     },
   ];
   async function clearAll() {
-    if (await ask(tr("webFiles.clearTitle"), tr("webFiles.clearText"), null, tr("webFiles.clearOk")) !== true) return;
+    // #502: without the server the page cannot load again once its files are deleted
+    const online = await VivaPlanWeb.offline.online();
+    const text = tr("webFiles.clearText") + (online ? "" : `<br><br><b>${tr("webOffline.clearWithout")}</b>`);
+    if (await ask(tr("webFiles.clearTitle"), text, null, tr("webFiles.clearOk")) !== true) return;
     wiped = true; clearTimeout(timer); timer = 0;
     let complete = true;
     for (const clear of STORAGES) {
       try { await clear(); } catch (e) { if (e?.name !== "SecurityError") { complete = false; console.error(e); } } // blocked: holds nothing
     }
-    if (complete) return location.reload();
+    if (complete && !online) { document.body.innerHTML = `<p style="padding:24px">${tr("webOffline.cleared")}</p>`; return; }
+    if (complete) { history.replaceState({ cleared: true }, ""); return location.reload(); } // offline.js stores nothing now
     wiped = false;
     await inform(tr("webFiles.clearTitle"), `<p>${tr("webFiles.clearFailed")}</p>`);
   }
@@ -225,9 +253,9 @@ VivaPlanWeb.files = (() => {
   Object.assign(ACTIONS, { "store-note": hideNotice, "web-clear": clearAll });
   I18n.onChange(showNotice);
   return {
-    open, save, opened, replaced, changed, failed, works, checkRuns,
+    open, save, handOver, opened, replaced, changed, failed, works, checkRuns,
     get downloaded() { return downloaded; },
     /** At the start of the page: checks the storage, offers what was kept. True if a plan was restored. */
-    async start() { showNotice(); await checkStorage(); return offerKept(); },
+    async start() { showNotice(); await checkStorage(); return await takeOver() || offerKept(); },
   };
 })();

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" width="1024" height="1024">
+  <!-- VivaPlan app icon (#185) as a full square for the home screen (#502): the system cuts the corners itself. Same motif as icon.svg. -->
+  <rect width="104" height="104" fill="#f28c38"/>
+  <circle cx="54" cy="46" r="20" fill="#ffd27a"/>
+  <polygon points="0,74 22,52 38,64 58,40 78,60 104,46 104,104 0,104" fill="#c0502a"/>
+  <polygon points="0,90 30,68 52,82 74,64 104,86 104,104 0,104" fill="#6b2a2a"/>
+  <polyline points="28,104 36,94 50,90 62,78 70,70" fill="none" stroke="#ffd27a" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 6"/>
+</svg>

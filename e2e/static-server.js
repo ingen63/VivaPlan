@@ -3,7 +3,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 
 const [root, port] = [path.resolve(process.argv[2]), +process.argv[3]];
-const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", md: "text/markdown", json: "application/json", wasm: "application/wasm" };
+const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", md: "text/markdown", json: "application/json", wasm: "application/wasm", png: "image/png" };
 
 http.createServer((req, res) => {
   const url = req.url === "/" ? "/index.html" : decodeURIComponent(req.url);

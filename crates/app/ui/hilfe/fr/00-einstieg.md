@@ -146,6 +146,25 @@ En dessous de 1100 px de largeur, l’interface se dispose autrement; les foncti
 - **Indications avec le doigt:** ce qui apparaît d’habitude au passage de la souris apparaît en touchant l’élément. Sur les boutons et les champs, maintenez le doigt environ une demi-seconde. Le compteur de la navigation affiche ses messages au premier toucher et mène au champ au second.
 - **Graphiques:** toucher un graphique affiche les valeurs de l’année. Dans les résultats, vous sélectionnez une plage en glissant le doigt; «Tout» affiche à nouveau toute la période.
 
+<!-- web -->
+## @offline Sans réseau et sur l’écran d’accueil
+Mots-clés: hors ligne, sans Internet, installer, application, écran d’accueil, nouvelle version, mettre à jour, iPhone, iPad, Android
+
+Après la première visite, VivaPlan fonctionne aussi sans réseau: simulation, optimisation, séries temporelles, barèmes fiscaux, toutes les langues et l’aide. Lors de la première visite, le navigateur charge pour cela tous les fichiers de la page. Dès qu’ils sont tous là, VivaPlan annonce **«prêt hors ligne»**; les [paramètres](#f-settings), onglet «Général», l’indiquent ensuite aussi.
+
+Il faut pour cela une adresse en **HTTPS** et un navigateur qui le permet. Si l’un des deux manque, les paramètres n’en disent rien; VivaPlan calcule quand même, mais a besoin du réseau pour charger la page.
+
+**Placer VivaPlan sur l’écran d’accueil:** il s’ouvre alors comme une application, dans sa propre fenêtre.
+
+- **iPhone et iPad:** dans Safari, toucher *Partager*, puis *Sur l’écran d’accueil*.
+- **Android:** dans Chrome, ouvrir le menu ⋮, puis *Ajouter à l’écran d’accueil* ou *Installer l’application*.
+- **Chrome et Edge sur ordinateur:** le symbole d’installation à droite dans la barre d’adresse.
+
+**Mémoire séparée sur iPhone et iPad:** l’application placée sur l’écran d’accueil y a une autre mémoire que Safari. Les paramètres, la liste des résultats et les planifications non enregistrées de Safari n’y apparaissent pas, et inversement. Enregistrez donc d’abord votre planification dans un fichier avec Safari, puis ouvrez ce fichier dans l’application. Ouvrez l’application une fois avec le réseau et attendez «prêt hors ligne». «Supprimer toutes les données de ce navigateur …» n’agit que là où vous le choisissez.
+
+**Nouvelle version:** s’il y en a une, un avis apparaît en haut. VivaPlan continue avec la version actuelle jusqu’à ce que vous choisissiez **«Charger la nouvelle version»**, même après un redémarrage. Ensuite, tous les onglets ouverts se rechargent et votre planification est de nouveau là, toujours marquée comme non enregistrée si elle avait des modifications non enregistrées. «Enregistrer» demande ensuite une fois le fichier.
+<!-- all -->
+
 ## @privacy Protection des données et données locales
 Mots-clés: Internet, cloud, emplacement, sécurité, réseau, protection des données, mises à jour
 
@@ -170,7 +189,7 @@ VivaPlan fonctionne entièrement dans votre navigateur. Le serveur ne fournit qu
 - **La liste des résultats** se trouve dans la mémoire locale de l’application (pas dans le fichier de planification). Quiconque dispose de votre compte d’utilisateur sur cet ordinateur peut la lire. Supprimez les entrées que vous ne souhaitez pas conserver.
 <!-- web -->
 - **La liste des résultats** se trouve dans la mémoire de votre navigateur (pas dans le fichier de planification). Quiconque peut utiliser ce navigateur sur votre appareil peut la lire. Supprimez les entrées que vous ne souhaitez pas conserver. Si vous effacez les données de sites dans le navigateur ou utilisez une fenêtre privée, la liste, les paramètres et les planifications non enregistrées sont perdus. Le navigateur peut aussi effacer sa mémoire de lui-même, par exemple lorsque la place manque ou que vous n’avez pas visité la page depuis longtemps. Seul votre fichier est sûr.
-- **Tout supprimer:** «Supprimer toutes les données de ce navigateur …» dans les [paramètres](#f-settings) (onglet «Général») supprime, après une question, tout ce que VivaPlan a enregistré dans ce navigateur. Vos fichiers restent. Utilisez cette fonction surtout sur un appareil qui n’est pas le vôtre ou que vous partagez.
+- **Tout supprimer:** «Supprimer toutes les données de ce navigateur …» dans les [paramètres](#f-settings) (onglet «Général») supprime, après une question, tout ce que VivaPlan a enregistré dans ce navigateur. Vos fichiers restent. Utilisez cette fonction surtout sur un appareil qui n’est pas le vôtre ou que vous partagez. Les fichiers pour l’utilisation [sans réseau](#offline) sont aussi supprimés; le navigateur les recharge à la prochaine visite.
 <!-- all -->
 <!-- app -->
 - **Programmes d’IA:** si vous connectez VivaPlan à une IA ([connecter des programmes d’IA](#ref-mcp)), l’IA lit des données de votre planification par le programme `vivaplan mcp`. Avec une IA dans le cloud (par exemple Claude ou ChatGPT), ces données vont à son fournisseur. Avec un modèle local (par exemple dans LM Studio), elles restent sur votre ordinateur. VivaPlan lui-même n’envoie rien.

@@ -2538,5 +2538,17 @@
   "webFiles.clearTitle": "Delete all data in this browser?",
   "webFiles.clearText": "This deletes the loaded plan, versions not saved, all results, the settings and all other data of VivaPlan in this browser. This cannot be undone. Saved and downloaded files stay.<br><br>Close other tabs with VivaPlan first, otherwise they store their version again.",
   "webFiles.clearOk": "Delete everything",
-  "webFiles.clearFailed": "The browser has not deleted everything. Close other tabs with VivaPlan and try again, or delete the website data in the settings of the browser."
+  "webFiles.clearFailed": "The browser has not deleted everything. Close other tabs with VivaPlan and try again, or delete the website data in the settings of the browser.",
+  "webOffline.ready": "Ready for offline use: VivaPlan also works without a network in this browser.",
+  "webOffline.notReady": "Not yet ready for offline use. VivaPlan has to load all files of the page once; keep the page open for a moment while connected to the network.",
+  "webOffline.nowReady": "VivaPlan is ready for offline use.",
+  "webOffline.newVersion": "A new version of VivaPlan is ready.",
+  "webOffline.load": "Load new version",
+  "webOffline.title": "Load the new version?",
+  "webOffline.dirtyText": "There are unsaved changes, here or in another tab. VivaPlan reloads all open tabs and then restores the plans. They stay unsaved.",
+  "webOffline.busyText": "A calculation in progress is cancelled.",
+  "webOffline.notSafe": "The browser cannot keep the plan while reloading, here or in another tab. Save it as a file, close other tabs with VivaPlan and reload the page. The new version is not loaded yet.",
+  "webOffline.failed": "The new version could not be loaded. VivaPlan continues with the current one.",
+  "webOffline.clearWithout": "The server cannot be reached at the moment. After deleting, VivaPlan can only be opened again once it can be reached.",
+  "webOffline.cleared": "All data of VivaPlan in this browser is deleted. As soon as the server can be reached, <a href=\"./\">reload the page</a>."
 }

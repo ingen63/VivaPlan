@@ -104,6 +104,7 @@ Der Dialog ist in die Reiter **Allgemein**, **Vorsorge**, **Simulation** und **I
 |  | Beim Start nach neuen Versionen suchen | Antwort auf die Frage beim ersten Start |
 <!-- web -->
 |  | Alle Daten in diesem Browser löschen … | Knopf, mit Rückfrage |
+|  | Offline bereit | nur Anzeige, siehe [Ohne Netz](#offline) |
 <!-- all -->
 | **Vorsorge** | AHV-Bezug: untere und obere Grenze | 63 und 70 Jahre |
 |  | Bezug Pensionskasse: untere und obere Grenze | 58 und 65 Jahre |

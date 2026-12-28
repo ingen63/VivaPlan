@@ -41,9 +41,10 @@ header .file{color:var(--muted);font-size:13px}
 header .dirty{color:var(--warn);font-size:12px;margin-left:4px}
 header .spacer{flex:1}
 /* #500: hint of the web version about the storage of the browser */
-#storeNote{display:flex;align-items:center;gap:8px;padding:2px 16px;font-size:12px;background:var(--accent-soft);border-bottom:1px solid var(--border)}
+#storeNote,#updateNote{display:flex;align-items:center;gap:8px;padding:2px 16px;font-size:12px;background:var(--accent-soft);border-bottom:1px solid var(--border)}
+#updateNote{background:var(--ok-soft)}
 #storeNote.bad{background:var(--warn-soft)}
-#storeNote span{flex:1}
+#storeNote span,#updateNote span{flex:1}
 #headMenu{display:contents}
 #menuBtn,#viewBar,#navToggle{display:none} /* #499: only in narrow windows (small.css) */
 .btn{border:1px solid var(--border);background:var(--panel);border-radius:7px;padding:6px 12px;cursor:pointer;white-space:nowrap}

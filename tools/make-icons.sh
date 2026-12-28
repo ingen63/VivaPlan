@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# #185: generates all app icons from the two SVG sources in crates/app/icons/:
+# #185: generates all app icons from the SVG sources in crates/app/icons/:
 #   icon.svg        full icon (dotted path), used from 48 px upwards
 #   icon-small.svg  simplified icon (no path, larger sun), used for 16, 24 and 32 px
+#   icon-web.svg    full square for the home screen (web version, #502)
 #   dmg-volume.svg  volume icon of the macOS disk image (app tile on a drive), see tools/dmg-volume-icon.sh
 # Output: 32x32.png, 64x64.png, 128x128.png, 128x128@2x.png, icon.png (512), icon.ico, icon.icns, dmg-volume.icns,
 # and the favicon of the user interface (crates/app/ui/favicon.svg, a copy of icon-small.svg).
@@ -23,6 +24,7 @@ render() { # render <svg> <dir> <sizes...>
 }
 render icons/icon-small.svg "$tmp/small" 16 24 32
 render icons/icon.svg "$tmp/big" 48 64 128 256 512 1024
+render icons/icon-web.svg "$tmp/web" 180 512
 render icons/dmg-volume.svg "$tmp/vol" 16 32 64 128 256 512 1024
 small() { echo "$tmp/small/${1}x${1}.png"; }
 big() { echo "$tmp/big/${1}x${1}.png"; }
@@ -33,6 +35,8 @@ cp "$(big 128)" "$icons/128x128.png"
 cp "$(big 256)" "$icons/128x128@2x.png"
 cp "$(big 512)" "$icons/icon.png"
 cp icons/icon-small.svg ui/favicon.svg
+cp "$tmp/web/180x180.png" "$root/crates/web/www/apple-touch-icon.png" # home screen of the web version (#502)
+cp "$tmp/web/512x512.png" "$root/crates/web/www/icon-maskable-512.png"
 
 # ICO with PNG entries (Windows Vista and later): small source up to 32 px, full source above.
 python3 - "$icons/icon.ico" "$(small 16)" "$(small 24)" "$(small 32)" "$(big 48)" "$(big 64)" "$(big 256)" <<'PY'
