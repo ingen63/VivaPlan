@@ -311,7 +311,7 @@ impl JstData {
                 weights += w;
             }
         }
-        (weights > 0.0).then(|| sum / weights)
+        (weights > 0.0).then_some(sum / weights)
     }
 
     /// Weights (shares, sum 1) of the countries with values in year `year`.

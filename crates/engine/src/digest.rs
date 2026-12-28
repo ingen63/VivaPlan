@@ -232,7 +232,7 @@ fn year_row(rs: &[MonthRecord], prev_last: Option<&MonthRecord>, start_total: f6
         draw,
         receipts,
         year_draw,
-        rate: (year_draw > 0.0 && base_total > 0.0).then(|| year_draw / base_total),
+        rate: (year_draw > 0.0 && base_total > 0.0).then_some(year_draw / base_total),
         deviation: receipts - spending,
         inflation: last.price_index / prev_index - 1.0,
         tax_yield: t.tax_yield,
