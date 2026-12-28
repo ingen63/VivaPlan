@@ -146,6 +146,7 @@ Object.assign(ACTIONS, {
     await disclaimerGate();
     document.documentElement.dataset.disclaimer = "ok";
   }
+  const restored = !!Engine.web && await Engine.web.files.start(); // #500/AK4: offers unsaved changes from before
   // #309/AK1, AK2: ask once whether to search for updates (desktop app; in the browser test access #updateask),
   // then search in the background; test access #updateoffer shows a version found without the app.
   if ((Engine.inApp || (!Engine.web && initial.includes("updateask"))) && !updateAsked()) await updateConsentGate();
@@ -154,7 +155,7 @@ Object.assign(ACTIONS, {
   if (!Engine.web && initial.includes("updateoffer")) showUpdateOffer({ version: "9.9.9", notes: JSON.stringify({ de: "Neu: Test", en: "New: test", fr: "Nouveau : test", it: "Nuovo: test" }) });
   // #70: Welcome dialog at the very first start, after the disclaimer (test access in the browser: #welcome). This is remembered immediately so that it
   // does not come back even if the app is quit without a choice.
-  if (startup?.first || (Engine.web && !Pref.get("welcomeShown", false)) || initial[0] === "welcome") { Pref.set("welcomeShown", true); showWelcome(); }
+  if (startup?.first || (Engine.web && !restored && !Pref.get("welcomeShown", false)) || initial[0] === "welcome") { Pref.set("welcomeShown", true); showWelcome(); }
   // #170: the app reports the notice as key of the text table with the file name
   if (startup?.notice) inform(tr("boot.startupTitle"), `<p>${esc(tr(startup.notice.key, { file: startup.notice.file }))}</p>`);
   else if (startup?.path) { await showNotes(startNotes); reserveNotice(state); }

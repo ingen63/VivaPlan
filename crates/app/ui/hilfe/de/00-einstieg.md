@@ -60,7 +60,7 @@ Stichworte: Menü, Tastatur, speichern, öffnen, rückgängig, F1, Sprache, zule
 <!-- all -->
   Speichern, Speichern unter. Eine Planung ist eine einzelne Datei mit der Endung `.vplan`. Sie lässt sich kopieren und archivieren.
 <!-- web -->
-  «Speichern» legt die Datei im Ordner für Downloads Ihres Browsers ab.
+  «Speichern» schreibt in Chrome und Edge in die geöffnete Datei; bei einer neuen Planung fragt der Browser nach dem Ort. Andere Browser (zum Beispiel Safari und Firefox, auch auf iPhone und iPad) können das nicht: Dort lädt «Speichern» die Datei in den Ordner für Downloads herunter, und die Planung gilt als «heruntergeladen». «Speichern unter» fragt dann nach dem Dateinamen.
 <!-- all -->
 <!-- app -->
 - **Zuletzt geöffnet:** Das Untermenü unter Datei → Öffnen zeigt die bis zu 10 Planungen, die Sie zuletzt geöffnet oder gespeichert haben, die neueste zuoberst (Dateiname ohne `.vplan`; bei gleichen Namen mit dem Ordner). Ein Klick öffnet die Planung wie «Öffnen …»; bei ungespeicherten Änderungen fragt die App zuerst nach. Gibt es die Datei nicht mehr, meldet die App das und entfernt den Eintrag. «Liste löschen» leert die Liste; ist sie leer, steht dort «Keine Einträge».
@@ -68,7 +68,8 @@ Stichworte: Menü, Tastatur, speichern, öffnen, rückgängig, F1, Sprache, zule
 <!-- app -->
 - **Start und Beenden:** Die Desktop-App öffnet beim Start die Planung, die Sie zuletzt geöffnet oder gespeichert haben; der Dateiname steht im Kopf und im Fenstertitel. Gibt es keine, ist die Datei verschwunden oder nicht lesbar, öffnet sie die mitgelieferte **Beispielplanung** (mit Hinweis auf den Dateinamen, ausser beim allerersten Start). Die Beispielplanung gilt als neue, ungespeicherte Planung: «Speichern» fragt nach einem Ort, sie wird nie überschrieben. Solange sie keine Datei hat, zeigen Kopf und Fenstertitel «Beispielplanung»; eine leere Planung (Datei → Neue Planung) heisst «Neue Planung». Beim Beenden mit ungespeicherten Änderungen (Schliessen-Knopf des Fensters, ⌘Q bzw. Ctrl+Q oder Datei → Beenden) fragt die App, ob Sie speichern, verwerfen oder abbrechen wollen. «Abbrechen» lässt die App offen; bricht die Ortsabfrage beim Speichern ab, bleibt sie ebenfalls offen. Gemerkt wird nur der Dateipfad, lokal im Datenordner der App.
 <!-- web -->
-- **Start und Ende:** VivaPlan beginnt im Browser immer mit der mitgelieferten **Beispielplanung**; Ihre eigene Planung öffnen Sie mit «Öffnen» aus Ihrer Datei. Die Beispielplanung gilt als neue, ungespeicherte Planung und wird nie überschrieben. Speichern Sie Ihre Planung, bevor Sie die Seite schliessen oder neu laden: Ungespeicherte Änderungen gehen dabei verloren.
+- **Start und Ende:** VivaPlan beginnt im Browser immer mit der mitgelieferten **Beispielplanung**; Ihre eigene Planung öffnen Sie mit «Öffnen» aus Ihrer Datei. Die Beispielplanung gilt als neue, ungespeicherte Planung und wird nie überschrieben. Bei ungespeicherten Änderungen warnt der Browser, bevor Sie die Seite schliessen oder neu laden (Safari auf iPhone und iPad warnt meist nicht).
+- **Wiederherstellen:** VivaPlan sichert ungespeicherte Änderungen wenige Sekunden nach der Eingabe im Browser. Wird die Seite geschlossen oder neu geladen, bietet sie beim nächsten Mal **«Wiederherstellen»** oder **«Verwerfen»** an, mit Dateiname und Zeitpunkt; «Abbrechen» verschiebt die Wahl. Auch eine heruntergeladene Planung bleibt so gesichert. Jeder offene Tab sichert für sich. Nach dem Wiederherstellen gilt die Planung als ungespeichert, und «Speichern» fragt wieder nach der Datei. **Das ersetzt das Speichern nicht:** Der Browser kann seinen Speicher löschen, sicher ist nur die Datei. Sagt ein Hinweis oben «Der Browser speichert nicht», ist der Speicher voll oder gesperrt; rechnen können Sie trotzdem.
 <!-- all -->
 <!-- app -->
 - **Speichern vor der Simulation:** Hat die Planung ungespeicherte Änderungen, fragt die Desktop-App vor jeder Simulation, ob Sie speichern wollen: «Speichern» (bei einer neuen Planung mit Ortsabfrage), «Ohne Speichern simulieren» oder «Abbrechen». Die Rückfrage lässt sich in den Einstellungen abschalten.
@@ -158,7 +159,7 @@ VivaPlan läuft ganz in Ihrem Browser. Der Server liefert nur die Dateien der Se
 <!-- app -->
   Die Pfade der zuletzt geöffneten oder gespeicherten Planungen (Liste «Zuletzt geöffnet») stehen in der Datei `einstellungen.json` im Datenordner der App.
 <!-- web -->
-  Die Einstellungen stehen im Speicher Ihres Browsers.
+  Die Einstellungen und nicht gespeicherte Planungen ([Wiederherstellen](#bedienung)) stehen im Speicher Ihres Browsers. Wer diesen Browser auf Ihrem Gerät benutzen kann, kann sie lesen.
 <!-- all -->
 <!-- app -->
 - **Zeitreihen** (die Datenbibliothek) liegen im Datenordner der App. Unter macOS ist das `~/Library/Application Support/ch.vivaplan-app.desktop/Zeitreihen`.
@@ -168,7 +169,8 @@ VivaPlan läuft ganz in Ihrem Browser. Der Server liefert nur die Dateien der Se
 <!-- app -->
 - **Die Liste der Ergebnisse** liegt im lokalen Speicher der App (nicht in der Planungsdatei). Wer Ihren Benutzer-Account auf diesem Rechner hat, kann sie lesen. Löschen Sie Einträge, die Sie nicht aufbewahren möchten.
 <!-- web -->
-- **Die Liste der Ergebnisse** liegt im Speicher Ihres Browsers (nicht in der Planungsdatei). Wer diesen Browser auf Ihrem Gerät benutzen kann, kann sie lesen. Löschen Sie Einträge, die Sie nicht aufbewahren möchten. Löschen Sie die Websitedaten im Browser oder benutzen Sie ein privates Fenster, gehen die Liste und die Einstellungen verloren.
+- **Die Liste der Ergebnisse** liegt im Speicher Ihres Browsers (nicht in der Planungsdatei). Wer diesen Browser auf Ihrem Gerät benutzen kann, kann sie lesen. Löschen Sie Einträge, die Sie nicht aufbewahren möchten. Löschen Sie die Websitedaten im Browser oder benutzen Sie ein privates Fenster, gehen die Liste, die Einstellungen und nicht gespeicherte Planungen verloren. Auch der Browser selbst kann seinen Speicher löschen, zum Beispiel wenn der Platz knapp wird oder Sie die Seite länger nicht besuchen. Sicher ist nur Ihre Datei.
+- **Alles löschen:** «Alle Daten in diesem Browser löschen …» in den [Einstellungen](#f-settings) (Reiter «Allgemein») entfernt nach einer Rückfrage alles, was VivaPlan in diesem Browser gespeichert hat. Ihre Dateien bleiben. Benutzen Sie das vor allem auf einem fremden oder gemeinsamen Gerät.
 <!-- all -->
 <!-- app -->
 - **KI-Programme:** Verbinden Sie VivaPlan mit einer KI ([KI-Programme verbinden](#ref-mcp)), liest die KI über das Programm `vivaplan mcp` Daten Ihrer Planung. Mit einer Cloud-KI (zum Beispiel Claude oder ChatGPT) gehen diese Daten an deren Anbieter. Mit einem lokalen Modell (zum Beispiel in LM Studio) bleiben sie auf Ihrem Rechner. VivaPlan selbst sendet nichts.

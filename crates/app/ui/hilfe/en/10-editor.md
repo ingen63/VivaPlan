@@ -102,6 +102,8 @@ The dialog is divided into the tabs **General**, **Pensions**, **Simulation** an
 |  | Appearance | System |
 <!-- app -->
 |  | Search for new versions at startup | answer to the question at the first start |
+<!-- web -->
+|  | Delete all data in this browser … | button, with a question |
 <!-- all -->
 | **Pensions** | AHV pension start: lower and upper limit | 63 and 70 years |
 |  | Pension fund payout: lower and upper limit | 58 and 65 years |

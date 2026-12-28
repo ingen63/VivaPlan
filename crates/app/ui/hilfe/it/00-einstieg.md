@@ -60,7 +60,7 @@ Parole chiave: menu, tastiera, scorciatoie, salvare, aprire, annullare, F1, ling
 <!-- all -->
   Salvare, Salvare con nome. Una pianificazione è un singolo file con l’estensione `.vplan`. Si può copiare e archiviare.
 <!-- web -->
-  «Salvare» mette il file nella cartella dei download del Suo browser.
+  In Chrome ed Edge «Salvare» scrive nel file aperto; per una nuova pianificazione il browser chiede la posizione. Altri browser (per esempio Safari e Firefox, anche su iPhone e iPad) non possono farlo: lì «Salvare» scarica il file nella cartella dei download e la pianificazione è considerata «scaricato». «Salvare con nome» chiede allora il nome del file.
 <!-- all -->
 <!-- app -->
 - **Aperti di recente:** Il sottomenu sotto File → Aprire mostra fino a 10 pianificazioni aperte o salvate per ultime, la più recente in alto (nome del file senza `.vplan`; con la cartella se i nomi sono uguali). Un clic apre la pianificazione come «Aprire…»; se ci sono modifiche non salvate, l’app chiede prima. Se il file non esiste più, l’app lo segnala e rimuove la voce. «Cancella elenco» svuota l’elenco; se è vuoto, mostra «Nessuna voce».
@@ -68,7 +68,8 @@ Parole chiave: menu, tastiera, scorciatoie, salvare, aprire, annullare, F1, ling
 <!-- app -->
 - **Avvio e chiusura:** all’avvio l’app desktop apre la pianificazione che ha aperto o salvato per ultima; il nome del file figura nell’intestazione e nel titolo della finestra. Se non ve n’è una, se il file è scomparso o non è leggibile, apre la **pianificazione d’esempio** fornita (con avvertenza sul nome del file, tranne al primissimo avvio). La pianificazione d’esempio è considerata una pianificazione nuova, non salvata: «Salvare» chiede un percorso, non viene mai sovrascritta. Finché non ha un file, l’intestazione e il titolo della finestra indicano «Pianificazione d’esempio», una pianificazione vuota (File → Nuova pianificazione) si chiama «Nuova pianificazione». Uscendo con modifiche non salvate (pulsante di chiusura della finestra, ⌘Q o Ctrl+Q oppure File → Uscire) l’app chiede se desidera salvare, scartare o interrompere. «Annulla» lascia l’app aperta; se la richiesta del percorso al salvataggio viene interrotta, resta anch’essa aperta. Viene memorizzato solo il percorso del file, in locale nella cartella dei dati dell’app.
 <!-- web -->
-- **Inizio e fine:** nel browser VivaPlan comincia sempre con la **pianificazione d’esempio** fornita; la Sua pianificazione la apre dal Suo file con «Aprire». La pianificazione d’esempio è considerata una pianificazione nuova, non salvata, e non viene mai sovrascritta. Salvi la Sua pianificazione prima di chiudere o ricaricare la pagina: le modifiche non salvate vanno perse.
+- **Inizio e fine:** nel browser VivaPlan comincia sempre con la **pianificazione d’esempio** fornita; la Sua pianificazione la apre dal Suo file con «Aprire». La pianificazione d’esempio è considerata una pianificazione nuova, non salvata, e non viene mai sovrascritta. In caso di modifiche non salvate il browser avverte prima che Lei chiuda o ricarichi la pagina (Safari su iPhone e iPad di solito non avverte).
+- **Ripristinare:** VivaPlan conserva le modifiche non salvate nel browser pochi secondi dopo l’immissione. Se la pagina viene chiusa o ricaricata, la volta successiva propone **«Ripristinare»** o **«Scartare»**, con nome del file e ora; «Annulla» rimanda la scelta. Anche una pianificazione scaricata resta così conservata. Ogni scheda aperta conserva la propria versione. Dopo il ripristino la pianificazione è considerata non salvata e «Salvare» chiede di nuovo il file. **Questo non sostituisce il salvataggio:** il browser può cancellare la sua memoria, solo il file è sicuro. Se una nota in alto dice «Il browser non salva», la memoria è piena o bloccata; può comunque calcolare.
 <!-- all -->
 <!-- app -->
 - **Salvare prima della simulazione:** se la pianificazione ha modifiche non salvate, l’app desktop chiede prima di ogni simulazione se desidera salvare: «Salvare» (per una nuova pianificazione con richiesta del percorso), «Simulare senza salvare» o «Annulla». La domanda si può disattivare nelle impostazioni.
@@ -158,7 +159,7 @@ VivaPlan funziona interamente nel Suo browser. Il server fornisce solo i file de
 <!-- app -->
   I percorsi delle ultime pianificazioni aperte o salvate (elenco «Aperti di recente») figurano nel file `einstellungen.json` nella cartella dei dati dell’app.
 <!-- web -->
-  Le impostazioni si trovano nella memoria del Suo browser.
+  Le impostazioni e le pianificazioni non salvate ([Ripristinare](#bedienung)) si trovano nella memoria del Suo browser. Chi può usare questo browser sul Suo dispositivo può leggerle.
 <!-- all -->
 <!-- app -->
 - Le **serie temporali** (la biblioteca di dati) si trovano nella cartella dei dati dell’app. Con macOS è `~/Library/Application Support/ch.vivaplan-app.desktop/Zeitreihen`.
@@ -168,7 +169,8 @@ VivaPlan funziona interamente nel Suo browser. Il server fornisce solo i file de
 <!-- app -->
 - **L’elenco dei risultati** si trova nella memoria locale dell’app (non nel file di pianificazione). Chi dispone del Suo account utente su questo computer può leggerlo. Elimini le voci che non desidera conservare.
 <!-- web -->
-- **L’elenco dei risultati** si trova nella memoria del Suo browser (non nel file di pianificazione). Chi può usare questo browser sul Suo dispositivo può leggerlo. Elimini le voci che non desidera conservare. Se cancella i dati dei siti nel browser o usa una finestra privata, l’elenco e le impostazioni vanno persi.
+- **L’elenco dei risultati** si trova nella memoria del Suo browser (non nel file di pianificazione). Chi può usare questo browser sul Suo dispositivo può leggerlo. Elimini le voci che non desidera conservare. Se cancella i dati dei siti nel browser o usa una finestra privata, l’elenco, le impostazioni e le pianificazioni non salvate vanno persi. Anche il browser stesso può cancellare la sua memoria, per esempio quando manca spazio o quando non visita la pagina da tempo. Solo il Suo file è sicuro.
+- **Eliminare tutto:** «Eliminare tutti i dati in questo browser …» nelle [impostazioni](#f-settings) (scheda «Generale») rimuove, dopo una domanda, tutto ciò che VivaPlan ha salvato in questo browser. I Suoi file restano. Lo usi soprattutto su un dispositivo non Suo o condiviso.
 <!-- all -->
 <!-- app -->
 - **Programmi di IA:** se collega VivaPlan a un’IA ([collegare programmi di IA](#ref-mcp)), l’IA legge dati della Sua pianificazione tramite il programma `vivaplan mcp`. Con un’IA nel cloud (per esempio Claude o ChatGPT) questi dati vanno al suo fornitore. Con un modello locale (per esempio in LM Studio) restano sul Suo computer. VivaPlan stesso non invia nulla.

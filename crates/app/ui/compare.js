@@ -100,6 +100,7 @@ async function rememberRun(r) {
     const now = new Date().toISOString();
     const meta = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), created: now, name: runTitle(base, m, now), note: "", ...m };
     await Runs.add(meta, { plan, result: r });
+    Engine.web?.files.checkRuns(); // #500/AK7
     // #125: the result just shown gets its name into the header
     if (lastRun === r && !savedView) { lastRunName = meta.name; if (resultHead) setResultsTitle(); }
     document.documentElement.dataset.saved = (+document.documentElement.dataset.saved || 0) + 1;
@@ -107,6 +108,7 @@ async function rememberRun(r) {
     // #147: report visibly (e.g. browser storage full); the user interface stays usable, the result stays displayed
     toast(tr("runs.notListed") + errText(e));
     noteError(tr("runs.notSaved") + errText(e));
+    Engine.web?.files.failed("runs");
   }
 }
 let runsIds = [];

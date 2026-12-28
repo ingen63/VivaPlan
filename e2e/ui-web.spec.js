@@ -3,48 +3,7 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const { MOD, open, noErrors, nav, setOpt, helpTitle } = require("./helpers");
-
-/** Development server with the native engine (same code as the desktop app), for comparing the numbers. */
-const NATIVE = `http://127.0.0.1:${process.env.PORT || 8812}`;
-const LANGUAGES = ["de", "en", "fr", "it"];
-
-/** Settings of somebody who already accepted the disclaimer; `cores`: what the browser reports as number of cores. */
-async function prepare(page, { cores = null, language = null } = {}) {
-  await page.addInitScript(({ cores, language }) => {
-    if (!location.protocol.startsWith("http")) return; // the empty page before; it has no storage in Firefox
-    if (cores) Object.defineProperty(navigator, "hardwareConcurrency", { value: cores });
-    if (!localStorage.getItem("rp.settings"))
-      localStorage.setItem("rp.settings", JSON.stringify({ disclaimerAccepted: 2, welcomeShown: true, ...(language && { language }) }));
-  }, { cores, language });
-}
-/** Collects the requests of the page and of its workers. */
-function requests(page) {
-  const list = [];
-  page.context().on("request", r => list.push({ method: r.method(), url: r.url(), body: r.postData() }));
-  return list;
-}
-const setPlan = (page, change) => page.evaluate(change => {
-  for (const [path, value] of Object.entries(change)) {
-    const keys = path.split("."), last = keys.pop();
-    keys.reduce((o, k) => o[k], state)[last] = value;
-  }
-  renderSection();
-}, change);
-/** A simulation that takes many seconds on every computer. */
-const LONG = { "returns.source": "parametric", "returns.parametric.paths": 50000 };
-const planText = page => page.evaluate(() => JSON.stringify(state));
-const simulate = page => page.locator('header button[data-action="run"]').click();
-const jobOff = (page, timeout = 60_000) => expect(page.locator("html")).toHaveAttribute("data-job", "off", { timeout });
-const done = async page => { await jobOff(page); await expect(page.locator("#resultsBody .kpi").first()).toBeVisible(); };
-
-/** Paths of all numbers that differ by more than the tolerance of the golden files, and of all other differences. */
-function differences(a, b, at = "") {
-  if (typeof a === "number" && typeof b === "number")
-    return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)) ? [] : [`${at}: ${a} ≠ ${b}`];
-  if (!a || !b || typeof a !== "object" || typeof b !== "object") return a === b ? [] : [`${at}: ${a} ≠ ${b}`];
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  return [...keys].flatMap(k => differences(a[k], b[k], `${at}.${k}`));
-}
+const { NATIVE, LANGUAGES, LONG, prepare, requests, setPlan, planText, simulate, jobOff, done, differences, withoutPickers } = require("./web");
 
 test.describe("Web version (#498)", () => {
   test("AK1, AK2: load, change, simulate, optimize and compare; only GET requests without parameters for own files", async ({ page, baseURL }) => {
@@ -352,6 +311,7 @@ test.describe("Web version on a smartphone (#499)", () => {
     test.setTimeout(180_000);
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
+    await withoutPickers(page);
     await page.goto("/#nobench");
     const view = v => page.locator(`#viewBar [data-view="${v}"]`), run = page.locator('header [data-action="run"]');
     // first start: disclaimer, then the example plan
@@ -386,7 +346,7 @@ test.describe("Web version on a smartphone (#499)", () => {
     await page.locator('[data-action="runs-compare"]').tap();
     await expect(page.locator('[data-action="cmp-tab"]').first()).toBeVisible();
     await expect(page.locator("#resultsBody table").first()).toBeVisible();
-    // save: a download until #500
+    // save: a download, as on iPhone and iPad (#500; the pickers of the browser cannot be operated here)
     await page.locator("#menuBtn").tap();
     const [file] = await Promise.all([page.waitForEvent("download"), page.locator('#headMenu [data-action="save"]').tap()]);
     expect(file.suggestedFilename()).toMatch(/\.vplan$/);

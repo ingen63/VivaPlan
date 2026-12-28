@@ -3,8 +3,13 @@
 
 // ---------- Events ----------
 /** Tells the desktop app whether there are unsaved changes (for the question when quitting). */
-function pushDirty() { if (Engine.inApp) Engine.call("set_dirty", { dirty }).catch(() => {}); }
-function markDirty() { dirty = true; $("#dirty").textContent = tr("file.unsaved"); pushDirty(); History.note(); stepTouched(); }
+function pushDirty() {
+  if (Engine.inApp) Engine.call("set_dirty", { dirty }).catch(() => {});
+  Engine.web?.files.changed(); // #500/AK4
+}
+/** Mark next to the file name: «ungespeichert», in the web version also «heruntergeladen» (#500/AK2). */
+function showDirty() { $("#dirty").textContent = dirty ? tr("file.unsaved") : Engine.web?.files.downloaded ? tr("webFiles.mark") : ""; }
+function markDirty() { dirty = true; showDirty(); pushDirty(); History.note(); stepTouched(); }
 
 // ---------- Undo / redo ----------
 /** History of the plan as JSON snapshots; quick inputs are merged. */
@@ -38,7 +43,7 @@ const History = {
   redo() { this.commit(); if (this.pos >= this.stack.length - 1) return toast(tr("history.nothingRedo")); this.pos++; this.apply(); },
   apply() {
     state = JSON.parse(this.stack[this.pos]); invalidFields.clear();
-    dirty = this.saved === null || this.stack[this.pos] !== this.saved; $("#dirty").textContent = dirty ? tr("file.unsaved") : ""; pushDirty();
+    dirty = this.saved === null || this.stack[this.pos] !== this.saved; showDirty(); pushDirty();
     if (!$("#results").hidden) showResults(false);
     renderSection(); refreshSeriesInfo();
   }

@@ -60,7 +60,7 @@ Keywords: menu, keyboard, shortcuts, save, open, undo, F1, language, open recent
 <!-- all -->
   Save, Save as. A plan is a single file with the extension `.vplan`. It can be copied and archived.
 <!-- web -->
-  “Save” puts the file in the downloads folder of your browser.
+  In Chrome and Edge “Save” writes to the opened file; for a new plan the browser asks for the location. Other browsers (for example Safari and Firefox, also on iPhone and iPad) cannot do that: there “Save” downloads the file to the downloads folder, and the plan counts as “downloaded”. “Save as” then asks for the file name.
 <!-- all -->
 <!-- app -->
 - **Open Recent:** The submenu below File → Open shows the up to 10 plans you opened or saved last, the most recent at the top (file name without `.vplan`; with the folder if names are equal). A click opens the plan like “Open…”; with unsaved changes the app asks first. If the file no longer exists, the app says so and removes the entry. “Clear List” empties the list; if it is empty, it shows “No Entries”.
@@ -68,7 +68,8 @@ Keywords: menu, keyboard, shortcuts, save, open, undo, F1, language, open recent
 <!-- app -->
 - **Starting and quitting:** At startup, the desktop app opens the plan you last opened or saved; the file name is shown in the header and in the window title. If there is none, or the file has disappeared or cannot be read, it opens the bundled **example plan** (with a notice naming the file, except at the very first start). The example plan counts as a new, unsaved plan: “Save” asks for a location, it is never overwritten. As long as it has no file, header and window title show “Example plan”; an empty plan (File → New plan) is called “New plan”. When you quit with unsaved changes (close button of the window, ⌘Q or Ctrl+Q, or File → Quit), the app asks whether you want to save, discard or cancel. “Cancel” leaves the app open; if you cancel the location dialog while saving, it also stays open. Only the file path is remembered, locally in the data folder of the app.
 <!-- web -->
-- **Start and end:** In the browser VivaPlan always starts with the bundled **example plan**; you open your own plan from your file with “Open”. The example plan counts as a new, unsaved plan and is never overwritten. Save your plan before you close or reload the page: unsaved changes are lost.
+- **Start and end:** In the browser VivaPlan always starts with the bundled **example plan**; you open your own plan from your file with “Open”. The example plan counts as a new, unsaved plan and is never overwritten. With unsaved changes the browser warns before you close or reload the page (Safari on iPhone and iPad usually does not warn).
+- **Restore:** VivaPlan keeps unsaved changes in the browser a few seconds after the input. If the page is closed or reloaded, it offers **“Restore”** or **“Discard”** the next time, with file name and time; “Cancel” postpones the choice. A downloaded plan is kept in this way too. Each open tab keeps its own version. After restoring, the plan counts as unsaved and “Save” asks for the file again. **This does not replace saving:** the browser can delete its storage, only the file is safe. If a note at the top says “The browser does not store”, the storage is full or blocked; you can still calculate.
 <!-- all -->
 <!-- app -->
 - **Saving before the simulation:** If the plan has unsaved changes, the desktop app asks before every simulation whether you want to save: “Save” (for a new plan with a location dialog), “Simulate without saving” or “Cancel”. The question can be turned off in the settings.
@@ -158,7 +159,7 @@ VivaPlan runs entirely in your browser. The server only delivers the files of th
 <!-- app -->
   The paths of the plans last opened or saved (list “Open Recent”) are in the file `einstellungen.json` in the data folder of the app.
 <!-- web -->
-  The settings are in the storage of your browser.
+  The settings and plans that are not saved ([Restore](#bedienung)) are in the storage of your browser. Anyone who can use this browser on your device can read them.
 <!-- all -->
 <!-- app -->
 - **Time series** (the data library) are in the data folder of the app. On macOS this is `~/Library/Application Support/ch.vivaplan-app.desktop/Zeitreihen`.
@@ -168,7 +169,8 @@ VivaPlan runs entirely in your browser. The server only delivers the files of th
 <!-- app -->
 - **The list of results** is in the local storage of the app (not in the plan file). Anyone who has your user account on this computer can read it. Delete entries you do not want to keep.
 <!-- web -->
-- **The list of results** is in the storage of your browser (not in the plan file). Anyone who can use this browser on your device can read it. Delete entries you do not want to keep. If you clear the website data in the browser or use a private window, the list and the settings are lost.
+- **The list of results** is in the storage of your browser (not in the plan file). Anyone who can use this browser on your device can read it. Delete entries you do not want to keep. If you clear the website data in the browser or use a private window, the list, the settings and plans that are not saved are lost. The browser itself can delete its storage too, for example when space runs low or when you have not visited the page for a while. Only your file is safe.
+- **Delete everything:** “Delete all data in this browser …” in the [settings](#f-settings) (tab “General”) removes, after a question, everything VivaPlan has stored in this browser. Your files stay. Use it above all on a device that is not yours or that you share.
 <!-- all -->
 <!-- app -->
 - **AI programs:** If you connect VivaPlan to an AI ([connect AI programs](#ref-mcp)), the AI reads data of your plan through the program `vivaplan mcp`. With a cloud AI (for example Claude or ChatGPT) this data goes to its provider. With a local model (for example in LM Studio) it stays on your computer. VivaPlan itself sends nothing.

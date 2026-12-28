@@ -179,6 +179,11 @@ und laufen deshalb allein, nach allen anderen (Projekt `web`). Einzeln: `npx pla
 einmalig `rustup target add wasm32-unknown-unknown`. Ein laufender Server auf dem Port wird benutzt, auch mit einer alten
 Seite: nach Änderungen `make web`. Den Durchlauf in Safari prüft ein Mensch.
 
+**Dateien im Browser (#500):** `e2e/ui-web-dateien.spec.js` prüft Öffnen, Speichern, Warnung, Wiederherstellung, Löschen und
+gesperrten Speicher. Die Dateiauswahl des Browsers ist ersetzt, geschrieben wird in echte Dateien des Dateisystems der
+Seite (OPFS); den Weg ohne Dateizugriff (Safari, Firefox) prüfen dieselben Tests in Chrome ohne diese Funktionen. Die
+Desktop-App vertritt die Oberfläche mit einem Ersatz für Tauri. iPhone, iPad und Android prüft ein Mensch.
+
 **Kleine Geräte (#499):** `e2e/ui-klein.spec.js` prüft Überlauf, Aufbau, Tippflächen, Hinweise und Tastatur bei 375, 768,
 1024, 1100 und 1600 px (Messhilfen in `e2e/small.js`), `e2e/ui-web.spec.js` den Durchlauf nur mit Tippen bei 375 px. Chrome
 bildet die Geräte nur nach; Smartphone und Tablet prüft zusätzlich ein Mensch.

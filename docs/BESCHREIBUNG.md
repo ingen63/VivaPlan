@@ -773,8 +773,16 @@ wird auf dem eigenen Gerät mit mehreren Kernen; die Zahlen sind dieselben wie i
 Ergebnisse verlassen das Gerät nie. Der Browser lädt nur die Dateien der Seite; der Betreiber des Webservers sieht wie bei
 jeder Webseite die IP-Adresse. Einstellungen und Ergebnisliste liegen im Speicher des Browsers.
 
-- **Start:** Die Seite beginnt immer mit der Beispielplanung. «Öffnen» liest eine `.vplan`-Datei, «Speichern» legt sie im
-  Ordner für Downloads ab. Vor dem Schliessen oder Neuladen der Seite selbst speichern.
+- **Dateien** (#500): Die Seite beginnt mit der Beispielplanung. «Öffnen» liest eine `.vplan`-Datei der Desktop-App und
+  umgekehrt. «Speichern» schreibt in Chrome und Edge in dieselbe Datei; andere Browser laden sie herunter, die Planung gilt
+  dann als «heruntergeladen». Bei ungespeicherten Änderungen fragt die Seite vor «Öffnen», «Neu» und Beispielplanung, und
+  der Browser warnt vor dem Schliessen (auf iPhone und iPad meist nicht).
+- **Wiederherstellen** (#500): Ungespeicherte Änderungen sichert die Seite nach wenigen Sekunden im Browser, je Tab getrennt,
+  und bietet sie beim nächsten Laden mit Dateiname und Zeitpunkt an. Der Browser kann seinen Speicher löschen; ein Hinweis
+  sagt, dass nur die Datei sicher ist. Ist der Speicher voll oder gesperrt, rechnet die Seite weiter und nennt, was nicht
+  gesichert ist.
+- **Alle Daten löschen** (#500): Ein Knopf in den Einstellungen entfernt nach einer Rückfrage alles, was die Webadresse im
+  Browser gespeichert hat. Dateien bleiben.
 - **Nicht im Web:** KI einrichten, Suche nach Updates, zuletzt geöffnete Dateien, Beenden, Import alter Planungen und das
   Aktualisieren von Shiller und SNB. Tastenkürzel, die der Browser selbst braucht (⌘N, ⌘1 bis ⌘9), fehlen. «Über
   VivaPlan», «Willkommen», «Erste Schritte» und die Einführungsvideos stehen unten in der Navigation.

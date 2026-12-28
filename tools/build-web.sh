@@ -23,9 +23,10 @@ find "$out" -name .DS_Store -delete
 # The page loads web.js first, and the browser refuses every address except those of the page itself.
 csp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
 sed -e "s|<meta charset=\"utf-8\">|&<meta http-equiv=\"Content-Security-Policy\" content=\"$csp\">|" \
-  -e 's|<script src="api.js"></script>|<script src="web.js"></script>&|' crates/app/ui/index.html > "$out/index.html"
-if [ "$(grep -c -e 'Content-Security-Policy' -e '<script src="web.js"></script><script src="api.js">' "$out/index.html")" != 2 ]; then
-  echo "crates/app/ui/index.html has changed: web.js or the security policy could not be inserted" >&2
+  -e 's|<script src="api.js"></script>|<script src="web.js"></script>&|' \
+  -e 's|small.js start.js help.js"|small.js files.js start.js help.js"|' crates/app/ui/index.html > "$out/index.html"
+if [ "$(grep -c -e 'Content-Security-Policy' -e '<script src="web.js"></script><script src="api.js">' -e ' files.js start.js ' "$out/index.html")" != 3 ]; then
+  echo "crates/app/ui/index.html has changed: web.js, files.js or the security policy could not be inserted" >&2
   exit 1
 fi
 echo "Web version: $out ($(du -sh "$out" | cut -f1))"

@@ -331,10 +331,7 @@ async function saveYearCsv() {
   const name = `${plan.project.name || tr("file.defaultName")} – ${tr("results.yearValues")} ${short}`.replace(/[\\/:*?"<>|]/g, "-");
   const text = yearCsv(run, runText);
   if (!Engine.inApp) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
-    a.download = `${name}.csv`; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    downloadFile("\uFEFF" + text, `${name}.csv`, "text/csv;charset=utf-8");
     return;
   }
   try {

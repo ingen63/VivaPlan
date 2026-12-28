@@ -102,6 +102,8 @@ Le dialogue est divisé en onglets **Général**, **Prévoyance**, **Simulation*
 |  | Apparence | Système |
 <!-- app -->
 |  | Rechercher de nouvelles versions au démarrage | réponse à la question au premier démarrage |
+<!-- web -->
+|  | Supprimer toutes les données de ce navigateur … | bouton, avec une question |
 <!-- all -->
 | **Prévoyance** | Début de la rente AVS: limite inférieure et supérieure | 63 et 70 ans |
 |  | Prestation de la caisse de pension: limite inférieure et supérieure | 58 et 65 ans |

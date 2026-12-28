@@ -23,10 +23,10 @@ module.exports = defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "main", testMatch: "*.spec.js", testIgnore: ["ui-cancel.spec.js", "ui-web.spec.js"] },
+    { name: "main", testMatch: "*.spec.js", testIgnore: ["ui-cancel.spec.js", "ui-web*.spec.js"] },
     { name: "cancel", testMatch: "ui-cancel.spec.js", dependencies: ["main"], fullyParallel: false, workers: 1 },
     // #498: computes with several workers and measures times, therefore alone; on its own: npx playwright test ui-web --no-deps
-    { name: "web", testMatch: "ui-web.spec.js", dependencies: ["cancel"], fullyParallel: false, workers: 1, use: { baseURL: `http://127.0.0.1:${WEB_PORT}` } },
+    { name: "web", testMatch: "ui-web*.spec.js", dependencies: ["cancel"], fullyParallel: false, workers: 1, use: { baseURL: `http://127.0.0.1:${WEB_PORT}` } },
   ],
   webServer: [{
     command: `cargo build -q --release -p vivaplan-cli && target/release/vivaplan ui-dev --port ${PORT}`,

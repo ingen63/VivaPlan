@@ -52,7 +52,7 @@ const Pref = {
   set(key, value) {
     this.cache[key] = value;
     if (Engine.inApp) Engine.call("settings_set", { key, value }).catch(() => { /* then applies only to this session */ });
-    else try { localStorage.setItem("rp.settings", JSON.stringify(this.cache)); } catch { /* as above */ }
+    else try { localStorage.setItem("rp.settings", JSON.stringify(this.cache)); Engine.web?.files.works("settings"); } catch { Engine.web?.files.failed("settings"); /* as above */ }
   },
 };
 /**

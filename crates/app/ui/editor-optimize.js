@@ -352,10 +352,12 @@ async function rememberOpt(o, plan, path) {
     const base = (path && baseName(path).replace(/\.[rv]plan$/, "")) || plan.project.name || tr("refs.plan");
     const meta = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), created: now, name: runTitle(base, m, now), note: "", ...m };
     await Runs.add(meta, { plan, opt: o });
+    Engine.web?.files.checkRuns(); // #500/AK7
     document.documentElement.dataset.saved = (+document.documentElement.dataset.saved || 0) + 1;
   } catch (e) {
     toast(tr("runs.notListed") + errText(e));
     noteError(tr("runs.notSaved") + errText(e));
+    Engine.web?.files.failed("runs");
   }
 }
 /** #201: After opening a plan the newest saved optimization matching it becomes the result of the section «Optimierung». */

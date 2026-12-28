@@ -102,6 +102,8 @@ Il dialogo è suddiviso nelle schede **Generale**, **Previdenza**, **Simulazione
 |  | Aspetto | Sistema |
 <!-- app -->
 |  | Cercare nuove versioni all’avvio | risposta alla domanda al primo avvio |
+<!-- web -->
+|  | Eliminare tutti i dati in questo browser … | pulsante, con domanda |
 <!-- all -->
 | **Previdenza** | Inizio della rendita AVS: limite inferiore e superiore | 63 e 70 anni |
 |  | Prestazione della cassa pensione: limite inferiore e superiore | 58 e 65 anni |

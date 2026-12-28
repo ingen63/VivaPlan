@@ -13,7 +13,10 @@ const Runs = (() => {
       if (memoryOnly) throw new Error("nur Arbeitsspeicher"); // i18n: allow (internal, never shown)
       const q = indexedDB.open(DB, 1);
       q.onupgradeneeded = () => { q.result.createObjectStore(META, { keyPath: "id" }); q.result.createObjectStore(DATA, { keyPath: "id" }); };
-      q.onsuccess = () => res(q.result);
+      q.onsuccess = () => {
+        q.result.onversionchange = () => { q.result.close(); dbp = null; }; // #500/AK6: lets another tab delete it
+        res(q.result);
+      };
       q.onerror = () => rej(q.error);
     } catch (e) { rej(e); }
   });
@@ -34,6 +37,8 @@ const Runs = (() => {
   return {
     /** For the user interface tests (headless Chrome does not complete IndexedDB queries). */
     memoryOnly() { memoryOnly = true; dbp = null; },
+    /** #500/AK7: false if the list is only in memory. */
+    persistent: () => open().then(() => true, () => false),
     get version() { return version; },
     async add(meta, data) {
       version++;

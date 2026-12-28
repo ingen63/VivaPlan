@@ -226,6 +226,7 @@ Object.assign(ACTIONS, {
     await adopt(await blankPlan(), false); setFile(null); History.reset(); goto("general"); refreshSeriesInfo();
   },
   open: async () => {
+    if (Engine.web) return Engine.web.files.open(); // #500
     if (!Engine.inApp) return $("#fileInput").click();
     if (!await confirmDiscard()) return;
     try { await showOpened(await Engine.call("open_plan")); } catch (e) { toast(errText(e)); }
@@ -332,7 +333,7 @@ function showFileName(name) {
  *  view (section, results tab, time range) stay as they are. */
 function redrawTexts() {
   if (!state) return;
-  $("#dirty").textContent = dirty ? tr("file.unsaved") : "";
+  showDirty();
   // #481: window title in the new language; a file opened in the browser keeps its name (header without data-i18n)
   showTitle(currentPath ? baseName(currentPath) : $("#fileName").dataset.i18n ? null : $("#fileName").textContent);
   $("#disclaimerText").textContent = DISCLAIMER_SHORT;
@@ -349,17 +350,19 @@ function redrawTexts() {
 I18n.onChange(redrawTexts);
 /** `example`: the plan without a file is the example plan (#481); any other plan ends that state. */
 function setFile(path, isDirty = false, example = false) {
+  Engine.web?.files.replaced(); // #500
   currentPath = path; dirty = isDirty; exampleOpen = !path && example;
   if (!isDirty && typeof History !== "undefined" && state) History.markSaved(); // #474
   showTitle(path ? baseName(path) : null);
   showFileName(path ? baseName(path) : null);
-  $("#dirty").textContent = isDirty ? tr("file.unsaved") : "";
+  showDirty();
   pushDirty();
 }
 async function confirmDiscard() {
   return !dirty || !!await ask(tr("quit.title"), tr("file.discardText"));
 }
 async function save(as) {
+  if (Engine.web) return Engine.web.files.save(as); // #500
   if (!Engine.inApp) { download(); setFile(currentPath, false, exampleOpen); return; }
   try {
     const p = await Engine.call("save_plan", { plan: planForFile(state), path: as ? null : currentPath });
@@ -382,12 +385,16 @@ async function ask(title, html, value = null, okLabel = "OK", discardLabel = nul
 }
 /** #484: pure information without a decision: a single button «OK»; Esc and Return close. */
 function inform(title, html) { return ask(title, html, null, tr("page.ok"), null, true); }
-function download() {
+/** Download of a text. The address stays valid for a while: Safari on iPhone and iPad asks first and reads it only then. */
+function downloadFile(text, name, type) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(planForFile(state), null, 2)], { type: "application/json" }));
-  a.download = (state.project.name || tr("file.defaultName")).replace(/[^\w\-äöüÄÖÜ ]/g, "") + ".vplan"; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 600_000);
 }
+/** File name proposed for the plan, from its name. */
+const planFileName = () => ((state.project.name || "").replace(/[^\w\-äöüÄÖÜ ]/g, "").trim() || tr("file.defaultName")) + ".vplan";
+const download = () => downloadFile(JSON.stringify(planForFile(state), null, 2), planFileName(), "application/json");
 Object.assign(ACTIONS, { "job-cancel": jobCancel });
 document.addEventListener("change", e => { if (/^opt(S)?-/.test(e.target.id || "")) readOptCfg(); });
 document.addEventListener("click", e => {
@@ -400,19 +407,24 @@ document.addEventListener("click", e => {
   if (el.type !== "checkbox") e.preventDefault();
   fn(el.dataset, el);
 });
-$("#fileInput").addEventListener("change", async e => {
-  const f = e.target.files[0]; if (!f) return;
+/** Opens a plan file that the browser gives; `handle`: the file for saving again (#500, web version). */
+async function openPlanFile(f, handle = null) {
   try {
     const obj = JSON.parse(await f.text());
     // #44: old format id pensionsplaner/1 stays readable (legacy: RetirementPlanner). #144: another format id comes
     // from a newer version and is rejected with its own message.
     if (typeof obj?.format === "string" && !KNOWN_FORMATS.includes(obj.format)) throw Object.assign(new Error(unknownFormatText(obj.format)), { unknownFormat: true });
     if (!KNOWN_FORMATS.includes(obj?.format)) throw 0;
-    const notes = await adopt(obj); setFile(null); History.reset(); showFileName(f.name); showTitle(f.name); goto("general"); refreshSeriesInfo();
+    const notes = await adopt(obj); setFile(Engine.web ? f.name : null); Engine.web?.files.opened(handle);
+    History.reset(); showFileName(f.name); showTitle(f.name); goto("general"); refreshSeriesInfo();
     toast(tr("file.opened", { path: f.name }));
     await showNotes(notes);
     await reserveNotice(state);
   } catch (err) { toast(err?.unknownFormat ? err.message : tr("file.notProject")); }
+}
+$("#fileInput").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  await openPlanFile(f);
   e.target.value = "";
 });
 let drawnWidth = window.innerWidth;
