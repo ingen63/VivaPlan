@@ -4,12 +4,14 @@
 # Usage:  tools/build-web.sh [folder]     default: target/web
 #
 # Contents: the user interface (crates/app/ui), the engine as WebAssembly module and its workers (crates/web/www). Needs
-# `rustup target add wasm32-unknown-unknown` and python3. The folder is replaced, but only if it is a web version or does not exist.
+# `rustup target add wasm32-unknown-unknown` and python3. The folder is replaced; one named
+# on the command line only if it is a web version, empty or does not exist. target/web is build output: the cache of the CI
+# brings back parts of it (#501).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 target="${CARGO_TARGET_DIR:-target}"
 out="${1:-$target/web}"
-if [ -e "$out" ] && [ ! -e "$out/vivaplan.wasm" ] && [ -n "$(ls -A "$out")" ]; then
+if [ -n "${1:-}" ] && [ -e "$out" ] && [ ! -e "$out/vivaplan.wasm" ] && [ -n "$(ls -A "$out")" ]; then
   echo "$out exists and is not a web version of VivaPlan" >&2
   exit 1
 fi
