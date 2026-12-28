@@ -1,5 +1,5 @@
 //! #496: The engine as WebAssembly module (`crates/web`) answers like the native one. The module runs in Node
-//! (`host.mjs`), without files and with a clock only from outside, like in the browser.
+//! (`host.mjs`), without files and with a clock only from outside, like in the browser. #497: also in parts.
 //!
 //! Run with `make wasm`, which builds the module first; not part of `make test` (`test = false` in `Cargo.toml`).
 
@@ -214,4 +214,54 @@ fn issue_496_ak6_module_imports_only_clock_and_log() {
     let (mut imports, _) = run_module(Value::Null, &[]);
     imports.sort();
     assert_eq!(imports, ["host.epoch_ms", "host.log", "host.now_ms"]);
+}
+
+/// #497/AK1, AK2, AK3: Computed in parts, each in an instance of its own, the module gives the answer it gives undivided,
+/// to the last digit.
+#[test]
+fn issue_497_ak1_parts_in_several_instances_give_the_undivided_answer() {
+    let plan = |source: &str| {
+        let mut p = engine::api::example_plan();
+        p["returns"]["source"] = json!(source);
+        p["returns"]["series"] = json!("library:Shiller CHF.csv");
+        for key in ["bootstrap", "parametric"] {
+            p["returns"][key]["paths"] = json!(1000);
+        }
+        p["scenarios"] = json!({ "sweeps": [] });
+        p
+    };
+    let mut varied = plan("bootstrap");
+    varied["scenarios"]["sweeps"] = json!([{ "param": "wealth.stockShare", "from": 0.4, "to": 0.6, "step": 0.1 }]);
+    let search = json!({ "strategies": ["standard", "fixed_rate"], "paths": 100, "checkPaths": 200, "samples": 3 });
+    let requests = [
+        json!({ "cmd": "run_simulation", "args": { "plan": plan("bootstrap") } }),
+        json!({ "cmd": "run_simulation", "args": { "plan": plan("parametric") } }),
+        json!({ "cmd": "run_simulation", "args": { "plan": plan("rolling") } }),
+        json!({ "cmd": "run_simulation", "args": { "plan": plan("fixed") } }),
+        json!({ "cmd": "run_simulation", "args": { "plan": varied } }),
+        json!({ "cmd": "rerun_paths", "args": { "plan": plan("bootstrap"), "picks": [[0, 7], [50, 999]] } }),
+        json!({ "cmd": "optimize", "args": { "plan": plan("parametric"), "request": search } }),
+    ];
+    let counts = [1, 3, 8];
+    let all: Vec<Value> = requests
+        .iter()
+        .flat_map(|r| {
+            let divided = counts.map(|n| {
+                let mut r = r.clone();
+                r["parts"] = json!(n);
+                r
+            });
+            std::iter::once(r.clone()).chain(divided)
+        })
+        .collect();
+    let mut answers = ask(&all);
+    answers.iter_mut().for_each(comparable);
+    for (request, answers) in requests.iter().zip(answers.chunks(1 + counts.len())) {
+        let name = format!("{} {}", request["cmd"], request["args"]["plan"]["returns"]["source"]);
+        let whole = &answers[0];
+        assert!(whole["ok"].is_object() && whole["ok"]["error"].is_null(), "{name}");
+        for (divided, n) in answers[1..].iter().zip(counts) {
+            assert!(divided == whole, "{name}: {n} parts differ");
+        }
+    }
 }

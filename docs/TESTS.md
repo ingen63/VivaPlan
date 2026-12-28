@@ -64,7 +64,9 @@ Neue bedingte Tests verwenden `test_resource` und tragen sich hier ein.
 **WebAssembly (#496):** `make wasm` (Job `wasm` in `test-quality.yml`, bei einem Push mit geändertem Rust-Code) baut
 `crates/web` für `wasm32-unknown-unknown` und führt das Modul in Node aus: alle Rechenbefehle aus `ipc-commands.json`
 und jede mitgelieferte Reihe gegen den nativen Rechenkern, die Golden-Planungen gegen die Golden-Dateien (Toleranz der
-Golden-Tests), dazu Uhr, fehlende Reihen und die Importe des Moduls. Die Tests stehen in `crates/engine/tests/wasm/` und
+Golden-Tests), dazu Uhr, fehlende Reihen und die Importe des Moduls. #497: Dieselben Anfragen, in 1, 3 und 8 Teilen auf
+eigene Instanzen verteilt, müssen Zeichen für Zeichen die ungeteilte Antwort ergeben; nativ prüft das
+`crates/engine/tests/parts.rs`. Die Tests stehen in `crates/engine/tests/wasm/` und
 sind nicht Teil von `make test` (`test = false`), weil sie das Ziel und Node brauchen.
 
 **Netzwerkfreiheit (#157):** Die App verspricht, keine Netzwerkzugriffe zu machen. Zwei Prüfungen belegen das

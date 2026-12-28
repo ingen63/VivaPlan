@@ -15,6 +15,7 @@ use crate::library::{self, ImportReport, SeriesInfo};
 use crate::market::{self, DataSet};
 use crate::message::Message;
 use crate::model::{Plan, ReturnSource};
+use crate::parts::Runs;
 use crate::scenarios::{self, ScenarioResult};
 use crate::sim::{SimResult, Simulator};
 use crate::time::YearMonth;
@@ -519,11 +520,22 @@ pub fn run(plan: &Value, base_dir: &Path, library: Option<&Path>) -> RunOut {
 
 /// Like [`run`], as a computation with the id `job` (cancellation and progress apply only to it); if not given, the
 /// engine assigns one.
+pub fn run_as(job: Option<crate::progress::JobId>, plan: &Value, base_dir: &Path, library: Option<&Path>) -> RunOut {
+    run_with(&mut Runs::Whole, job, plan, base_dir, library)
+}
+
+/// #497: [`run_as`] with the runs from `runs`. In a part the answer is empty.
 #[allow(
     clippy::too_many_lines,
     reason = "sequence: preparation, runs and answer of one computation with the checks for cancellation between the steps"
 )]
-pub fn run_as(job: Option<crate::progress::JobId>, plan: &Value, base_dir: &Path, library: Option<&Path>) -> RunOut {
+pub(crate) fn run_with(
+    runs: &mut Runs,
+    job: Option<crate::progress::JobId>,
+    plan: &Value,
+    base_dir: &Path,
+    library: Option<&Path>,
+) -> RunOut {
     let t0 = Instant::now();
     let fail = |issues, e: Message| RunOut {
         issues,
@@ -570,6 +582,8 @@ pub fn run_as(job: Option<crate::progress::JobId>, plan: &Value, base_dir: &Path
         Ok(x) => x,
         Err(e) => return fail(issues, e.message()),
     };
+    let count = source.len();
+    let source = runs.share(source);
     crate::progress::set_total(source.len() as u64);
     let cancelled = |issues| fail(issues, msg!(cancelled));
     // #215: With variations, all combinations and the plan itself use the same paths (generated once).
@@ -577,26 +591,32 @@ pub fn run_as(job: Option<crate::progress::JobId>, plan: &Value, base_dir: &Path
     let (scenarios, paths) = if p.scenarios.sweeps.is_empty() {
         (None, source)
     } else {
-        match run_scenarios(plan, &p, data.as_ref(), source.len(), &mut cache) {
-            Ok(s) => (Some(s), cache.paths(source)),
+        match run_scenarios(runs, plan, &p, data.as_ref(), source.len(), &mut cache) {
+            Ok(s) => (Some(s), runs.cached(source, &mut cache)),
             Err(e) => return fail(issues, e.message()),
         }
     };
     if crate::progress::cancelled() {
         return cancelled(issues);
     }
-    if paths.len() == 1 {
-        let single = sim.run(&paths.get(0), true);
-        return RunOut {
-            issues,
-            error: None,
-            single: Some(single),
-            batch: None,
-            scenarios,
-            elapsed_ms: t0.elapsed().as_secs_f64() * 1e3,
-        };
+    let answer = |issues, single, batch, scenarios| RunOut {
+        issues,
+        error: None,
+        single,
+        batch,
+        scenarios,
+        elapsed_ms: t0.elapsed().as_secs_f64() * 1e3,
+    };
+    if count == 1 {
+        // #497: too little for a part; merging computes the path
+        let single = (!runs.is_part()).then(|| sim.run(&paths.get(0), true));
+        return answer(issues, single, None, scenarios);
     }
-    let (results, bands) = batch::run_with_bands(&sim, &paths);
+    let (results, bands) = match runs.with_bands(&sim, &paths) {
+        Ok(Some(x)) => x,
+        Ok(None) => return answer(issues, None, None, None),
+        Err(e) => return fail(issues, e.message()),
+    };
     if crate::progress::cancelled() {
         return cancelled(issues);
     }
@@ -604,20 +624,14 @@ pub fn run_as(job: Option<crate::progress::JobId>, plan: &Value, base_dir: &Path
     let summary = batch::summarize(&results);
     let stats = batch::stats(&sim, &results);
     let [details, details_real] = detail_runs(&sim, &paths, [&summary.percentiles, &summary.percentiles_real]);
-    RunOut {
-        issues,
-        error: None,
-        single: None,
-        batch: Some(BatchOut {
-            summary,
-            bands,
-            stats,
-            details,
-            details_real,
-        }),
-        scenarios,
-        elapsed_ms: t0.elapsed().as_secs_f64() * 1e3,
-    }
+    let batch = BatchOut {
+        summary,
+        bands,
+        stats,
+        details,
+        details_real,
+    };
+    answer(issues, None, Some(batch), scenarios)
 }
 
 /// Recomputed runs of a variation step (#24).
@@ -678,6 +692,7 @@ pub fn rerun_paths(plan: &Value, picks: &[(u32, usize)], base_dir: &Path, librar
     reason = "loop over the combinations of the variations with the shared path cache; parts depend on each other"
 )]
 fn run_scenarios(
+    runs: &mut Runs,
     plan: &Value,
     p: &Plan,
     data: Option<&DataSet>,
@@ -703,8 +718,11 @@ fn run_scenarios(
                 let q: Plan = serde_json::from_value(v)
                     .map_err(|e| crate::Error::Invalid(msg!(raw_error, detail = e.to_string())))?;
                 let sim = Simulator::new(&q)?;
-                let paths = cache.paths(batch::path_source(&q, &sim, data)?);
-                let results = batch::run_paths(&sim, &paths);
+                let source = batch::path_source(&q, &sim, data)?;
+                let paths = runs.cached(runs.share(source), cache);
+                let Some(results) = runs.summaries(&sim, &paths)? else {
+                    return Ok(ScenarioResult::without_runs(values.clone(), None));
+                };
                 let s = batch::summarize(&results);
                 let pct = |x: u32| {
                     s.percentiles
@@ -743,20 +761,7 @@ fn run_scenarios(
                     error: None,
                 })
             })();
-            outcome.unwrap_or_else(|e| ScenarioResult {
-                values: values.clone(),
-                runs: 0,
-                success_rate: 0.0,
-                p5: 0.0,
-                p50: 0.0,
-                p95: 0.0,
-                p50_real: 0.0,
-                at_retirement: None,
-                earliest_depletion: None,
-                percentiles: vec![],
-                percentiles_real: vec![],
-                error: Some(e.message()),
-            })
+            outcome.unwrap_or_else(|e| ScenarioResult::without_runs(values.clone(), Some(e.message())))
         })
         .collect();
     if crate::progress::cancelled() {
@@ -948,9 +953,25 @@ pub fn optimize(
     base_dir: &Path,
     library: Option<&Path>,
 ) -> crate::Result<crate::optimize::Report> {
-    let req: crate::optimize::Request = serde_json::from_value(request.clone())
-        .map_err(|e| crate::Error::Invalid(msg!(optimize_problem, problem = e.to_string())))?;
+    let req = optimize_request(request)?;
     crate::optimize::run_request(plan, base_dir, library, &req)
+}
+
+/// #497: [`optimize`] with the searches from `runs`; `None` in a part.
+pub(crate) fn optimize_with(
+    runs: &mut Runs,
+    plan: &Value,
+    request: &Value,
+    base_dir: &Path,
+    library: Option<&Path>,
+) -> crate::Result<Option<crate::optimize::Report>> {
+    let req = optimize_request(request)?;
+    crate::optimize::run_request_with(runs, plan, base_dir, library, &req)
+}
+
+fn optimize_request(request: &Value) -> crate::Result<crate::optimize::Request> {
+    serde_json::from_value(request.clone())
+        .map_err(|e| crate::Error::Invalid(msg!(optimize_problem, problem = e.to_string())))
 }
 
 /// #207: Result of [`run`] in the fixed, compact format of the command line (`run --json`).

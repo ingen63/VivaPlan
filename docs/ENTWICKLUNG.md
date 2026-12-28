@@ -15,7 +15,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver); `main.rs` verteilt die Befehle, `args.rs` (Optionen, JSON-Ausgabe), `data.rs` (Datenordner der App, Projektdatei laden: `project`), Befehle in `cmd/` (`run`, `bench`, `validate`, `set`, `diff`, `import`, `library`, #397), `optimize.rs`, `evaluate.rs`, `describe.rs`, MCP-Server in `mcp/` |
 | `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
-| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON), `abi.rs` (Funktionen für die Seite) |
+| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON, Teile #497), `abi.rs` (Funktionen für die Seite) |
 | `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern; `src/main.rs` (Aufbau, Beenden, Rauchtest, Befehlsliste), Befehle nach Bereich (#397): `compute.rs` (Rechenkern), `files.rs` (Dateidialoge, Planungen, Importe), `plans.rs` (Start, Öffnen, zuletzt geöffnet, Fenstertitel), `menu.rs` (Menüs), `settings.rs` (Einstellungen, Updates), `info.rs` (Info, Beta, KI verbinden, Links) |
 | `crates/app/ui/` | Oberfläche: Editor, Live-Vorschau, Ergebnisansicht (HTML/JS ohne externe Bibliotheken), Hilfe in `hilfe/` |
 | `crates/app/ui/*.js` | Skripte der Oberfläche (#318), normale `<script>`-Dateien mit gemeinsamen globalen Namen, ohne Build-Schritt. Ladereihenfolge (`data-load` in `index.html`, danach `i18n.js` nach `api.js`): `util.js`, `charts.js`, `runs.js`, `optimum.js`, `app.js` (Grundgerüst: Konstanten, Zustand, `ACTIONS`, Einstellungen `Pref`, Darstellung `Theme`, Dialoge `dialogClosed`, Hilfsfunktionen, Zeit, Anbindung an den Rechenkern), `form.js` (Formularbausteine, Pflichteingaben, Meldungen am Feld und an den Zählern der Navigation), `editor.js` (Abschnitte «Allgemein» bis «Entnahme»), `editor-optimize.js` (Optimierung, Dauer, Fortschritt), `editor-taxes.js` (Steuern: Grundstückgewinnsteuer, Wohnort, Steuerrechnung), `editor-deductions-realestate-scenarios.js` (Steuern: Abzüge, Annahmen, Zeichnen; Immobilien, Szenarien), `render.js` (berechnete Anzeigen, Zeichnen des Editors), `commands.js` (Ereignisse, Rückgängig, Tastenkürzel, Links, Videos, KI verbinden, Menü), `actions.js` (Aktionen der Knöpfe und des Menüs, Dateien, Dialoge), `settings.js` (Einstellungen), `results.js` (Ergebnisansicht, Grafiken, Monte Carlo), `results-render.js` (Variationen, Beurteilung, Zeichnen der Ergebnisse), `compare.js` (gespeicherte Ergebnisse, Vergleich), `start.js` (Willkommen, erste Schritte, Start der Seite; letztes Skript der Oberfläche), `help.js` (Hilfe, danach). Was beim Laden läuft, darf nur Namen aus derselben oder einer früheren Datei brauchen. Gemeinsame Muster (#395): Jedes Skript meldet seine Aktionen mit `Object.assign(ACTIONS, …)` an; Zahlen und Daten formatieren nur die Hilfsfunktionen in `util.js` (`fmtInt`, `fmtNum`, `fmtPct`, `pctTxt`, `fmtDateTime`; `e2e/unit/ui-scripts.test.js` meldet `toLocaleString` anderswo); Dialoge mit Antwort öffnet `dialogClosed`; die Registerkarte der Ergebnisse setzt nur `setResultTab`; `crates/engine/src/labels.rs` liest die Eingaben aus denselben Dateien in derselben Reihenfolge |
@@ -401,7 +401,31 @@ Alter bei Erschöpfung. Szenarien: Erfolgsquote und Endvermögen je Variante (ei
   Meldung `library_unknown` oder `series_unreadable`.
 - **Feature `spreadsheet`** des Rechenkerns (Vorgabe: an): Import aus Tabellen mit `calamine`. Das Modul schaltet es ab,
   weil `calamine` für WebAssembly `wasm-bindgen` nachzieht.
-- `rayon` rechnet dort auf einem Kern (#497).
+- `rayon` rechnet dort auf einem Kern. Mehrere Kerne nutzt die Seite über mehrere Instanzen (nächster Abschnitt).
+
+### In Teilen rechnen (#497)
+
+`engine::parts` rechnet `run_simulation`, `rerun_paths` und `optimize` in Teilen, die nichts voneinander wissen, und
+führt sie zur Antwort des ungeteilten Laufs zusammen, auf das Bit gleich (ausser `elapsedMs`: nur das Zusammenführen).
+
+- **Ablauf der Seite:** Dieselbe Anfrage geht mit `part(zeiger, n, index, anzahl)` an mehrere Instanzen. Die Antwort
+  (`[Länge][Bytes]` wie bei `call`) beginnt mit 1, danach folgt der Teil; oder mit 0, danach folgt `{"error": …}`. Alle
+  Teile, ohne ihr erstes Byte und in beliebiger Reihenfolge, gehen an `merge(zeiger, n, tabelle, anzahl)` einer Instanz;
+  `tabelle` enthält je Teil Zeiger und Länge (`u32`). Die Antwort ist wie bei `call`. Beispiel: `divided` in `host.mjs`.
+- **Dieselbe Anfrage:** `cmd` und `args` müssen überall gleich sein (auch `jobId`). Teile einer anderen Anfrage, fehlende
+  und beschädigte Teile weist `merge` ab. Die Bytes gelten nur für dieselbe Version des Moduls, nicht zum Speichern.
+- **Gleicher Code:** Teil und Zusammenführen durchlaufen `dispatch::call_with` wie der ungeteilte Lauf. Nur die Herkunft
+  der teuren Ergebnisse wechselt (`parts::Runs`: ganz, Teil, zusammengeführt). Eine neue Auswertung über alle Pfade
+  braucht deshalb keine Anpassung, solange sie nur `Summary` und die Bänder verwendet.
+- **Simulation und Variationen:** Jeder Teil rechnet einen Bereich der Pfade. Er liefert Endwerte und Monatsvermögen
+  jedes Pfads, nie Perzentile: Perzentile von Teilen lassen sich nicht zusammenführen. Grösse: rund 8 Byte je Pfad und
+  Monat. Mehr Teile als Kerne sind erlaubt (höchstens `MAX_PARTS`) und ergeben einen Fortschritt.
+- **Optimierung:** Jeder Teil rechnet ganze Suchen (Strategie × «wie geplant»/«nie verkaufen», dazu die Referenz),
+  reihum verteilt. Weitere Teile bringen nichts; eine einzelne Strategie rechnet auf einem Kern.
+- **Fehler** der Rechnung stehen nicht im Teil; beim Zusammenführen treten sie erneut auf und lauten wie ungeteilt.
+- Ein einzelner Pfad (feste Renditen, historischer Verlauf) entsteht erst beim Zusammenführen.
+
+Desktop-App, Kommandozeile und `vivaplan mcp` rechnen ungeteilt mit `rayon`.
 
 ## Beta-Token (#270, ausgebaut #426)
 

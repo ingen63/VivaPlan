@@ -3,31 +3,65 @@
 // Usage: node host.mjs <module.wasm>, on stdin {"clock": {"epochMs", "stepMs"} | null, "requests": [{"cmd", "args"}]}.
 // With `clock` the time stands still at `epochMs` and `now_ms` advances by `stepMs` per call; otherwise the real clock.
 // Writes one line of JSON for the imports of the module and one per request: the answer of the module, or
-// {"crash": <text>} if it panicked. All requests go to the same instance, like in a page.
+// {"crash": <text>} if it panicked. All requests go to the same instance, like in a page. #497: A request with
+// `"parts": n` is computed in n parts, each in an instance of its own like in n workers, and merged in the first one.
 import { readFileSync, writeSync } from "node:fs";
 
 const { clock, requests } = JSON.parse(readFileSync(0, "utf8"));
 const module = await WebAssembly.compile(readFileSync(process.argv[2]));
 let ticks = 0;
 let panic = "";
-const text = (at, len) => new TextDecoder().decode(new Uint8Array(engine.memory.buffer, at, len));
+const text = (e, at, len) => new TextDecoder().decode(new Uint8Array(e.memory.buffer, at, len));
 const host = {
   now_ms: () => (clock ? clock.stepMs * ticks++ : performance.now()),
   epoch_ms: () => (clock ? clock.epochMs : Date.now()),
-  log: (at, len) => { panic = text(at, len); },
 };
-const engine = (await WebAssembly.instantiate(module, { host })).exports;
+async function start() {
+  const log = (at, len) => { panic = text(e, at, len); };
+  const e = (await WebAssembly.instantiate(module, { host: { ...host, log } })).exports;
+  return e;
+}
+const engine = await start();
+const workers = [];
 
-function ask(request) {
+// Copies bytes into the memory of the instance `e`; later calls may move the memory, not the copy.
+function put(e, bytes) {
+  const at = e.alloc(bytes.length);
+  new Uint8Array(e.memory.buffer, at, bytes.length).set(bytes);
+  return { at, len: bytes.length };
+}
+
+// Copy of the answer at `at`, which is given back.
+function take(e, at) {
+  const len = new DataView(e.memory.buffer).getUint32(at, true);
+  const bytes = new Uint8Array(e.memory.buffer, at + 4, len).slice();
+  e.release(at, len + 4);
+  return bytes;
+}
+
+async function ask({ parts, ...request }) {
   const bytes = new TextEncoder().encode(JSON.stringify(request));
-  const input = engine.alloc(bytes.length);
-  new Uint8Array(engine.memory.buffer, input, bytes.length).set(bytes);
-  const output = engine.call(input, bytes.length);
-  const len = new DataView(engine.memory.buffer).getUint32(output, true);
-  const answer = text(output + 4, len);
-  engine.release(input, bytes.length);
-  engine.release(output, len + 4);
+  const input = put(engine, bytes);
+  const output = parts ? await divided(bytes, input, parts) : engine.call(input.at, input.len);
+  const answer = new TextDecoder().decode(take(engine, output));
+  engine.release(input.at, input.len);
   return answer;
+}
+
+async function divided(bytes, input, count) {
+  const blocks = [];
+  for (let i = 0; i < count; i++) {
+    const worker = workers[i] ??= await start();
+    const request = put(worker, bytes);
+    const part = take(worker, worker.part(request.at, request.len, i, count));
+    worker.release(request.at, request.len);
+    if (part[0] !== 1) throw new Error(new TextDecoder().decode(part.subarray(1)));
+    blocks.push(put(engine, part.subarray(1)));
+  }
+  const table = put(engine, new Uint8Array(new Uint32Array(blocks.flatMap(b => [b.at, b.len])).buffer));
+  const output = engine.merge(input.at, input.len, table.at, count);
+  for (const b of [...blocks, table]) engine.release(b.at, b.len);
+  return output;
 }
 
 function print(line) {
@@ -39,5 +73,5 @@ function print(line) {
 
 print(JSON.stringify(WebAssembly.Module.imports(module).map(i => `${i.module}.${i.name}`)));
 for (const request of requests) {
-  try { print(ask(request)); } catch (e) { print(JSON.stringify({ crash: `${e}: ${panic}` })); }
+  try { print(await ask(request)); } catch (e) { print(JSON.stringify({ crash: `${e}: ${panic}` })); }
 }

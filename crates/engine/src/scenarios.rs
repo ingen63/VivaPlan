@@ -186,6 +186,25 @@ pub struct ScenarioResult {
     pub error: Option<crate::message::Message>,
 }
 
+impl ScenarioResult {
+    pub(crate) fn without_runs(values: Vec<Value>, error: Option<crate::message::Message>) -> Self {
+        ScenarioResult {
+            values,
+            runs: 0,
+            success_rate: 0.0,
+            p5: 0.0,
+            p50: 0.0,
+            p95: 0.0,
+            p50_real: 0.0,
+            at_retirement: None,
+            earliest_depletion: None,
+            percentiles: vec![],
+            percentiles_real: vec![],
+            error,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

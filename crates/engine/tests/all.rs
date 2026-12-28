@@ -64,6 +64,7 @@ mod optimize_goal;
 mod optimize_ranges;
 mod parametric_fit;
 mod part_year_taxes;
+mod parts;
 mod path_reuse;
 mod person_inputs;
 mod pictet;

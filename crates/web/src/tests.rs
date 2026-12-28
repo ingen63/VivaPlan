@@ -31,3 +31,25 @@ fn issue_496_ak3_library_without_folder() {
         engine::library::BUILTIN.len()
     );
 }
+
+/// #497/AK1: The parts of the module merge into the answer of `answer`; an error comes as an answer after a byte 0.
+#[test]
+fn issue_497_ak1_parts_merge_into_the_answer() {
+    let mut plan = engine::api::example_plan();
+    plan["returns"]["source"] = json!("parametric");
+    let request = json!({ "cmd": "rerun_paths", "args": { "plan": plan, "picks": [[0, 1], [50, 0], [99, 2]] } });
+    let request = request.to_string().into_bytes();
+    let parts: Vec<Vec<u8>> = (0..2).map(|i| part(&request, i, 2)).collect();
+    assert!(parts.iter().all(|p| p[0] == 1));
+    let bodies: Vec<&[u8]> = parts.iter().map(|p| &p[1..]).collect();
+    let whole = answer(&request);
+    assert!(whole.starts_with(br#"{"ok":{"details":[["#));
+    assert!(merge(&request, &bodies) == whole);
+
+    let error = |bytes: &[u8]| serde_json::from_slice::<Value>(bytes).unwrap()["error"]["code"].clone();
+    assert_eq!(error(&merge(&request, &bodies[..1])), "raw_error");
+    for (request, index) in [(&request[..], 2), (b"{", 0), (br#"{ "cmd": "preview" }"#, 0)] {
+        let bytes = part(request, index, 2);
+        assert_eq!((bytes[0], error(&bytes[1..])), (0, json!("raw_error")));
+    }
+}

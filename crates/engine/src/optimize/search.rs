@@ -145,6 +145,34 @@ pub(crate) fn search<T>(
     Ok((bx, bm, bf))
 }
 
+/// Result of one search, without what follows from the plan and the request (#497: this is what a part passes on).
+pub(crate) struct Found {
+    /// Best values of the varied parameters.
+    x: Vec<f64>,
+    fitted: Metrics,
+    pub(super) validated: Metrics,
+    evaluations: usize,
+}
+
+crate::parts::wire::fields!(Found {
+    x,
+    fitted,
+    validated,
+    evaluations
+});
+
+impl Found {
+    /// One evaluation without a search.
+    pub(super) fn single(m: Metrics) -> Self {
+        Found {
+            x: vec![],
+            fitted: m,
+            validated: m,
+            evaluations: 1,
+        }
+    }
+}
+
 /// Optimizes a strategy with the paths `paths`.
 pub fn optimize_strategy(
     base: &Value,
@@ -155,45 +183,79 @@ pub fn optimize_strategy(
     st: &Settings,
     ranges: &Ranges,
 ) -> Result<Outcome> {
+    let defs = split_defs(strategy, ranges)?;
+    let found = find(base, strategy, retire, &paths, o, st, &defs.0)?;
+    outcome(base, strategy, retire, o, &defs, found)
+}
+
+/// The search of [`optimize_strategy`] over the varied parameters `defs`.
+pub(super) fn find(
+    base: &Value,
+    strategy: OptStrategy,
+    retire: YearMonth,
+    paths: &PathSets<'_, '_>,
+    o: &Objective,
+    st: &Settings,
+    defs: &[ParamDef],
+) -> Result<Found> {
     let PathSets { fit, check } = paths;
-    let (defs, fixed_defs) = split_defs(strategy, ranges)?;
     let fit_obj = fit_objective(o, fit.len());
     let o_fit = &fit_obj;
     let mut evals = 0usize;
     let eval = |x: &[f64]| -> Result<(Metrics, f64)> {
         evals += 1;
-        let plan = parse_plan(&with_params(base, strategy, &defs, x, retire))?;
+        let plan = parse_plan(&with_params(base, strategy, defs, x, retire))?;
         let m = evaluate(&plan, fit, o_fit)?;
         let f = m.fitness(o_fit);
         Ok((m, f))
     };
     let bounds: Vec<(f64, f64)> = defs.iter().map(|d| (d.lo, d.hi)).collect();
-    let (bx, bm, _) = search(start_points(base, &defs, st), &bounds, eval)?;
-
-    let best_plan = with_params(base, strategy, &defs, &bx, retire);
+    let (x, fitted, _) = search(start_points(base, defs, st), &bounds, eval)?;
+    let best_plan = with_params(base, strategy, defs, &x, retire);
     let validated = evaluate(&parse_plan(&best_plan)?, check, o)?;
+    Ok(Found {
+        x,
+        fitted,
+        validated,
+        evaluations: evals,
+    })
+}
+
+/// The result of a search with names, fixed parameters and the values for the plan. `defs`: varied and fixed parameters.
+pub(super) fn outcome(
+    base: &Value,
+    strategy: OptStrategy,
+    retire: YearMonth,
+    o: &Objective,
+    (defs, fixed_defs): &(Vec<ParamDef>, Vec<ParamDef>),
+    found: Found,
+) -> Result<Outcome> {
+    if found.x.len() != defs.len() {
+        return Err(Error::Invalid(msg!(raw_error, detail = "wrong number of parameters")));
+    }
+    let plan = with_params(base, strategy, defs, &found.x, retire);
     Ok(Outcome {
         patch: json!({
-            "withdrawal": best_plan["withdrawal"],
-            "wealth": { "stockShare": best_plan["wealth"]["stockShare"], "reserveMonths": best_plan["wealth"]["reserveMonths"] },
+            "withdrawal": plan["withdrawal"],
+            "wealth": { "stockShare": plan["wealth"]["stockShare"], "reserveMonths": plan["wealth"]["reserveMonths"] },
         }),
         strategy: strategy_name(strategy),
         params: defs
             .iter()
-            .zip(&bx)
+            .zip(&found.x)
             .map(|(d, v)| (d.key.to_string(), d.shown(), *v, d.percent))
             .collect(),
         fixed: fixed_defs
             .iter()
             .filter_map(|d| {
-                let v = current(&best_plan, d.key).or_else(|| model_default(d.key))?;
+                let v = current(&plan, d.key).or_else(|| model_default(d.key))?;
                 Some((d.key.to_string(), d.shown(), v, d.percent))
             })
             .collect(),
-        fitted: bm,
-        validated,
-        feasible: validated.feasible(o),
-        evaluations: evals,
+        fitted: found.fitted,
+        validated: found.validated,
+        feasible: found.validated.feasible(o),
+        evaluations: found.evaluations,
         never_sell: false,
     })
 }
@@ -207,26 +269,18 @@ pub fn compare_strategy(
     paths: &Paths<'_>,
     o: &Objective,
 ) -> Result<Outcome> {
+    let found = measure_as_planned(base, strategy, retire, paths, o)?;
+    outcome(base, strategy, retire, o, &(vec![], param_defs(strategy)), found)
+}
+
+/// The evaluation of [`compare_strategy`].
+pub(super) fn measure_as_planned(
+    base: &Value,
+    strategy: OptStrategy,
+    retire: YearMonth,
+    paths: &Paths<'_>,
+    o: &Objective,
+) -> Result<Found> {
     let plan = with_params(base, strategy, &[], &[], retire);
-    let m = evaluate(&parse_plan(&plan)?, paths, o)?;
-    Ok(Outcome {
-        patch: json!({
-            "withdrawal": plan["withdrawal"],
-            "wealth": { "stockShare": plan["wealth"]["stockShare"], "reserveMonths": plan["wealth"]["reserveMonths"] },
-        }),
-        strategy: strategy_name(strategy),
-        params: vec![],
-        fixed: param_defs(strategy)
-            .iter()
-            .filter_map(|d| {
-                let v = current(&plan, d.key).or_else(|| model_default(d.key))?;
-                Some((d.key.to_string(), d.shown(), v, d.percent))
-            })
-            .collect(),
-        fitted: m,
-        validated: m,
-        feasible: m.feasible(o),
-        evaluations: 1,
-        never_sell: false,
-    })
+    evaluate(&parse_plan(&plan)?, paths, o).map(Found::single)
 }

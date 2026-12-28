@@ -138,6 +138,10 @@ impl Bootstrap<'_> {
         self.params.paths == 0
     }
 
+    pub fn label(&self, index: usize) -> crate::message::Message {
+        msg!(path_bootstrap, n = index + 1)
+    }
+
     /// Sequence of historical positions (months or years of the series).
     fn positions(&self, rng: &mut Rng, count: usize, mean_len: f64) -> Vec<usize> {
         let n = self.data.len();
@@ -160,7 +164,7 @@ impl Bootstrap<'_> {
     pub fn path(&self, index: usize) -> MarketPath {
         let ds = self.data;
         let mut rng = Rng::new(self.params.seed, index as u64);
-        let mut p = MarketPath::with_capacity(msg!(path_bootstrap, n = index + 1), self.months);
+        let mut p = MarketPath::with_capacity(self.label(index), self.months);
         let saron = |i: usize, m: YearMonth| {
             ds.saron
                 .as_ref()
@@ -312,6 +316,10 @@ impl Parametric<'_> {
         self.params.paths == 0
     }
 
+    pub fn label(&self, index: usize) -> crate::message::Message {
+        msg!(path_random, n = index + 1)
+    }
+
     #[allow(
         clippy::too_many_lines,
         reason = "generator of one Monte Carlo path: the steps of the model per month share their random state"
@@ -324,7 +332,7 @@ impl Parametric<'_> {
         let drift = (q.mu - 0.5 * q.sigma * q.sigma) * dt;
         let vol = q.sigma * dt.sqrt();
         let lambda = q.jump_lambda * dt;
-        let mut p = MarketPath::with_capacity(msg!(path_random, n = index + 1), self.months);
+        let mut p = MarketPath::with_capacity(self.label(index), self.months);
         let mut jumps = Jumps::new(lambda, &mut rng);
         let mut month = |rng: &mut Rng| {
             let mut log = 0.0;

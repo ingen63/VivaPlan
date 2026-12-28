@@ -90,6 +90,8 @@ pub enum Paths<'a> {
     Shared(&'a [MarketPath]),
     Bootstrap(Bootstrap<'a>),
     Parametric(Parametric<'a>),
+    /// #497: Share of one part of a divided computation (see [`crate::parts`]).
+    Range(Box<Paths<'a>>, std::ops::Range<usize>),
 }
 
 impl Paths<'_> {
@@ -99,6 +101,7 @@ impl Paths<'_> {
             Paths::Shared(v) => v.len(),
             Paths::Bootstrap(b) => b.len(),
             Paths::Parametric(p) => p.len(),
+            Paths::Range(_, range) => range.len(),
         }
     }
 
@@ -112,6 +115,18 @@ impl Paths<'_> {
             Paths::Shared(v) => Cow::Borrowed(&v[i]),
             Paths::Bootstrap(b) => Cow::Owned(b.path(i)),
             Paths::Parametric(p) => Cow::Owned(p.path(i)),
+            Paths::Range(all, range) => all.get(range.start + i),
+        }
+    }
+
+    /// Name of path `i`, without generating it.
+    pub(crate) fn label(&self, i: usize) -> crate::message::Message {
+        match self {
+            Paths::List(v) => v[i].label.clone(),
+            Paths::Shared(v) => v[i].label.clone(),
+            Paths::Bootstrap(b) => b.label(i),
+            Paths::Parametric(p) => p.label(i),
+            Paths::Range(all, range) => all.label(range.start + i),
         }
     }
 
@@ -123,6 +138,12 @@ impl Paths<'_> {
     pub(crate) fn key(&self) -> Option<PathKey> {
         let (fixed, start, months, generator) = match self {
             Paths::List(_) | Paths::Shared(_) => return None,
+            Paths::Range(all, range) => {
+                return all.key().map(|key| PathKey {
+                    range: Some(range.clone()),
+                    ..key
+                })
+            }
             Paths::Bootstrap(b) => (
                 b.fixed,
                 b.start,
@@ -147,6 +168,7 @@ impl Paths<'_> {
             start,
             months,
             generator,
+            range: None,
         })
     }
 
@@ -176,6 +198,7 @@ pub(crate) struct PathKey {
     start: YearMonth,
     months: usize,
     generator: Generator,
+    range: Option<std::ops::Range<usize>>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -437,6 +460,11 @@ pub struct Bands {
 
 impl Bands {
     fn from_columns(months: Vec<YearMonth>, runs: &[Vec<f32>]) -> Bands {
+        Bands::from_months(months, |k, column| column.extend(runs.iter().map(|t| t[k])))
+    }
+
+    /// `fill` appends the values of all runs in month `k` to the empty column.
+    pub(crate) fn from_months(months: Vec<YearMonth>, fill: impl Fn(usize, &mut Vec<f32>)) -> Bands {
         let n = months.len();
         let mut b = Bands {
             months,
@@ -450,10 +478,10 @@ impl Bands {
             p99: Vec::with_capacity(n),
             real: None,
         };
-        let mut column = Vec::with_capacity(runs.len());
+        let mut column = vec![];
         for k in 0..n {
             column.clear();
-            column.extend(runs.iter().map(|t| t[k]));
+            fill(k, &mut column);
             column.sort_by(f32::total_cmp);
             // #135: without runs (cancelled before the first block) 0, as for the minimum
             let q = |p: f64| {
@@ -544,23 +572,27 @@ pub fn stats(sim: &Simulator, results: &[SimResult]) -> BatchStats {
     }
 }
 
-/// Like [`run_all`], additionally with the bands per month.
-pub fn run_with_bands(sim: &Simulator, paths: &Paths) -> (Vec<SimResult>, Bands) {
+/// Results of the runs with the monthly total wealth of each run, nominal and in prices of the start month.
+pub(crate) fn run_with_totals(sim: &Simulator, paths: &Paths) -> (Vec<SimResult>, Vec<Vec<f32>>, Vec<Vec<f32>>) {
     let runs: Vec<(SimResult, Vec<f32>, Vec<f32>)> = crate::progress::par_map(paths.len(), |i| {
         let r = sim.run(&paths.get(i), true);
         let totals = r.records.iter().map(|x| x.total as f32).collect();
         let real = r.records.iter().map(|x| (x.total / x.price_index) as f32).collect();
         (summary_only(r), totals, real)
     });
+    runs.into_iter()
+        .fold((vec![], vec![], vec![]), |(mut a, mut b, mut c), (r, t, x)| {
+            a.push(r);
+            b.push(t);
+            c.push(x);
+            (a, b, c)
+        })
+}
+
+/// Like [`run_all`], additionally with the bands per month.
+pub fn run_with_bands(sim: &Simulator, paths: &Paths) -> (Vec<SimResult>, Bands) {
+    let (results, nominal, real) = run_with_totals(sim, paths);
     let months: Vec<YearMonth> = (0..sim.months()).map(|k| sim.start.plus(k as i32)).collect();
-    let (results, nominal, real): (Vec<_>, Vec<_>, Vec<_>) =
-        runs.into_iter()
-            .fold((vec![], vec![], vec![]), |(mut a, mut b, mut c), (r, t, x)| {
-                a.push(r);
-                b.push(t);
-                c.push(x);
-                (a, b, c)
-            });
     let mut bands = Bands::from_columns(months.clone(), &nominal);
     bands.real = Some(Box::new(Bands::from_columns(months, &real)));
     (results, bands)

@@ -2,6 +2,7 @@
 //! module of `optimize`).
 
 use super::*;
+use crate::parts::Runs;
 
 fn d_ruin() -> f64 {
     0.05
@@ -277,8 +278,31 @@ pub(super) fn run_request_within(
     base_dir: &std::path::Path,
     library: Option<&std::path::Path>,
     req: &Request,
-    mut budget: usize,
+    budget: usize,
 ) -> Result<Report> {
+    let report = run_units(&mut Runs::Whole, base, base_dir, library, req, budget)?;
+    Ok(report.expect("only a part has no report"))
+}
+
+/// #497: [`run_request`] with the searches from `runs`; `None` in a part.
+pub(crate) fn run_request_with(
+    runs: &mut Runs,
+    base: &Value,
+    base_dir: &std::path::Path,
+    library: Option<&std::path::Path>,
+    req: &Request,
+) -> Result<Option<Report>> {
+    run_units(runs, base, base_dir, library, req, crate::batch::PATH_CACHE_BYTES)
+}
+
+fn run_units(
+    runs: &mut Runs,
+    base: &Value,
+    base_dir: &std::path::Path,
+    library: Option<&std::path::Path>,
+    req: &Request,
+    mut budget: usize,
+) -> Result<Option<Report>> {
     let t0 = crate::clock::Instant::now();
     let obj = req.objective();
     let has_property = has_property(base);
@@ -315,16 +339,19 @@ pub(super) fn run_request_within(
         sim: &sim,
         data: data.as_ref(),
     };
-    let (mut outcomes, reference, fit_paths, check_paths) = if req.compare {
-        run.compare(&mut budget)?
+    let found = if req.compare {
+        run.compare(runs, &mut budget)?
     } else {
-        run.optimize(base, req, &mut budget)?
+        run.optimize(runs, base, req, &mut budget)?
+    };
+    let Some((mut outcomes, reference, fit_paths, check_paths)) = found else {
+        return Ok(None);
     };
     for o in outcomes.iter_mut().filter(|o| o.never_sell) {
         o.patch["neverSell"] = json!(true);
     }
     outcomes.sort_by(|a, b| rank(b, &obj).total_cmp(&rank(a, &obj)));
-    Ok(Report {
+    Ok(Some(Report {
         goal: req.goal,
         compare: req.compare,
         property,
@@ -336,7 +363,7 @@ pub(super) fn run_request_within(
         reference,
         outcomes,
         elapsed_ms: t0.elapsed().as_secs_f64() * 1e3,
-    })
+    }))
 }
 
 /// Runs of the request for the progress (0 when comparing), at most [`MAX_RUNS`].
@@ -399,7 +426,8 @@ fn check_path_memory(req: &Request, plan: &Plan, sim: &Simulator) -> Result<()> 
 /// Outcomes, reference and the numbers of search and check paths.
 type StrategyOutcomes = (Vec<Outcome>, Reference, usize, usize);
 
-/// The strategies on every base (as planned, never selling) of one request.
+/// The strategies on every base (as planned, never selling) of one request. #497: the reference and then every strategy
+/// on every base are the units a part takes on; in a part there are no outcomes (`None`).
 struct StrategyRun<'a> {
     strategies: &'a [OptStrategy],
     bases: &'a [(bool, Value)],
@@ -412,57 +440,87 @@ struct StrategyRun<'a> {
 
 impl StrategyRun<'_> {
     /// Reference of the plan's own strategy on the paths `paths`.
-    fn reference(&self, paths: &Paths) -> Result<Reference> {
-        Ok(Reference {
+    fn reference(&self, runs: &mut Runs, paths: &Paths) -> Result<Option<Reference>> {
+        let found = runs.unit(|| evaluate(self.plan, paths, self.obj).map(Found::single))?;
+        Ok(found.map(|f| Reference {
             strategy: strategy_name(OptStrategy::of(&self.plan.withdrawal)),
-            metrics: evaluate(self.plan, paths, self.obj)?,
-        })
+            metrics: f.validated,
+        }))
+    }
+
+    /// Units after the reference.
+    fn searches(&self) -> std::ops::Range<usize> {
+        1..1 + self.strategies.len() * self.bases.len()
     }
 
     /// #197: Compares the strategies on the plan's own paths, as in `run`; #215: generated once for all strategies.
-    fn compare(&self, budget: &mut usize) -> Result<StrategyOutcomes> {
+    fn compare(&self, runs: &mut Runs, budget: &mut usize) -> Result<Option<StrategyOutcomes>> {
         use crate::batch;
-        let paths = batch::prepare(batch::path_source(self.plan, self.sim, self.data)?, budget);
-        crate::progress::set_total(((self.bases.len() * self.strategies.len() + 1) * paths.len()) as u64);
-        let reference = self.reference(&paths)?;
+        let mut paths = batch::path_source(self.plan, self.sim, self.data)?;
+        if runs.computes(0..self.searches().end) {
+            paths = batch::prepare(paths, budget);
+        }
+        crate::progress::set_total((self.searches().end * paths.len()) as u64);
+        let reference = self.reference(runs, &paths)?;
         let mut outcomes = Vec::new();
         for &s in self.strategies {
             for (never, b) in self.bases {
-                let mut o = compare_strategy(b, s, self.retire, &paths, self.obj)?;
+                let Some(found) = runs.unit(|| measure_as_planned(b, s, self.retire, &paths, self.obj))? else {
+                    continue;
+                };
+                let mut o = outcome(b, s, self.retire, self.obj, &(vec![], param_defs(s)), found)?;
                 o.never_sell = *never;
                 outcomes.push(o);
             }
         }
-        Ok((outcomes, reference, paths.len(), paths.len()))
+        Ok(reference.map(|r| (outcomes, r, paths.len(), paths.len())))
     }
 
     /// Optimizes the strategies on the search paths and checks them on independent paths.
-    fn optimize(&self, base: &Value, req: &Request, budget: &mut usize) -> Result<StrategyOutcomes> {
+    fn optimize(
+        &self,
+        runs: &mut Runs,
+        base: &Value,
+        req: &Request,
+        budget: &mut usize,
+    ) -> Result<Option<StrategyOutcomes>> {
         use crate::batch;
         let p_fit = parse_plan(&with_paths(base, req.paths, 0))?;
         let p_check = parse_plan(&with_paths(base, req.check_paths, CHECK_SEED_OFFSET))?;
         // Create the search and check paths once, so that not every candidate recomputes them (#215: within the
-        // memory limit, the search paths first).
-        let fit = batch::prepare(batch::path_source(&p_fit, self.sim, self.data)?, budget);
-        let check = batch::prepare(batch::path_source(&p_check, self.sim, self.data)?, budget);
-        let reference = self.reference(&check)?;
+        // memory limit, the search paths first). #497: a part uses the check paths only once per search and does not
+        // keep them, since all parts are in memory at the same time.
+        let mut fit = batch::path_source(&p_fit, self.sim, self.data)?;
+        if runs.computes(self.searches()) {
+            fit = batch::prepare(fit, budget);
+        }
+        let mut check = batch::path_source(&p_check, self.sim, self.data)?;
+        if runs.is_whole() {
+            check = batch::prepare(check, budget);
+        }
+        let reference = self.reference(runs, &check)?;
         let settings = Settings {
             samples: req.samples,
             seed: req.seed,
         };
+        let paths = PathSets {
+            fit: &fit,
+            check: &check,
+        };
         let mut outcomes = Vec::new();
         for &s in self.strategies {
+            let defs = split_defs(s, &req.ranges)?;
             for (never, b) in self.bases {
-                let paths = PathSets {
-                    fit: &fit,
-                    check: &check,
+                let search = || find(b, s, self.retire, &paths, self.obj, &settings, &defs.0);
+                let Some(found) = runs.unit(search)? else {
+                    continue;
                 };
-                let mut o = optimize_strategy(b, s, self.retire, paths, self.obj, &settings, &req.ranges)?;
+                let mut o = outcome(b, s, self.retire, self.obj, &defs, found)?;
                 o.never_sell = *never;
                 outcomes.push(o);
             }
         }
-        Ok((outcomes, reference, fit.len(), check.len()))
+        Ok(reference.map(|r| (outcomes, r, fit.len(), check.len())))
     }
 }
 

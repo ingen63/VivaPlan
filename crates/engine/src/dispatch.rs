@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::{json, Value};
 
+use crate::parts::Runs;
 use crate::{api, progress};
 
 /// All commands that [`call`] answers. Commands with a file dialog, settings or windows exist only in the
@@ -71,11 +72,22 @@ fn to(v: &impl Serialize) -> Result<Value, crate::message::Message> {
 /// Answers a compute command. `library` is the data library, `fallback` the folder for relative paths if
 /// the plan has not been saved yet (desktop app: user folder, development server: working directory).
 /// #171: An error is a message (code, parameters, German text) like the errors of the desktop app.
+pub fn call(cmd: &str, args: &Value, library: &Path, fallback: &Path) -> Result<Value, crate::message::Message> {
+    call_with(cmd, args, library, fallback, &mut Runs::Whole)
+}
+
+/// #497: [`call`] with the runs from `runs` (whole, one part or merged; see [`crate::parts`]).
 #[allow(
     clippy::too_many_lines,
     reason = "dispatcher: one arm per compute command of the user interface"
 )]
-pub fn call(cmd: &str, args: &Value, library: &Path, fallback: &Path) -> Result<Value, crate::message::Message> {
+pub(crate) fn call_with(
+    cmd: &str,
+    args: &Value,
+    library: &Path,
+    fallback: &Path,
+    runs: &mut Runs,
+) -> Result<Value, crate::message::Message> {
     let plan = args.get("plan").cloned().unwrap_or(Value::Null);
     let base = || dir_of(args, "path", fallback);
     let lib = Some(library);
@@ -112,7 +124,7 @@ pub fn call(cmd: &str, args: &Value, library: &Path, fallback: &Path) -> Result<
         ))?,
         "preview" => to(&api::preview(&plan, &base(), lib))?,
         "spending_taxes" => to(&api::spending_taxes(&plan, &base(), lib))?,
-        "run_simulation" => to(&api::run_as(job_id(args), &plan, &base(), lib))?,
+        "run_simulation" => to(&api::run_with(runs, job_id(args), &plan, &base(), lib))?,
         "rerun_paths" => {
             let picks: Vec<(u32, usize)> = serde_json::from_value(args.get("picks").cloned().unwrap_or_default())
                 .map_err(|e| msg!(raw_error, detail = e.to_string()))?;
@@ -141,7 +153,7 @@ pub fn call(cmd: &str, args: &Value, library: &Path, fallback: &Path) -> Result<
             if let (Some(id), Some(obj)) = (job_id(args), req.as_object_mut()) {
                 obj.insert("jobId".into(), id.into());
             }
-            to(&api::optimize(&plan, &req, &base(), lib).map_err(|e| e.message())?)?
+            to(&api::optimize_with(runs, &plan, &req, &base(), lib).map_err(|e| e.message())?)?
         }
         "library_list" => to(&api::library_list(library).map_err(|e| e.message())?)?,
         // #209: evaluation of results the user interface holds (no plan, no computation of runs)

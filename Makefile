@@ -21,7 +21,7 @@ network-free:; python3 -m unittest discover -s tools -p 'test_check_network_free
 # #496: Rechenkern als WebAssembly-Modul (crates/web) bauen, prüfen und in Node gegen den nativen Rechenkern und die
 # Golden-Dateien rechnen lassen; braucht `rustup target add wasm32-unknown-unknown` und Node
 WASM = --target wasm32-unknown-unknown
-wasm:        ; cargo clippy -p vivaplan-web $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --lib --no-default-features $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --test wasm -- -D warnings && cargo build --release -p vivaplan-web $(WASM) && cargo nextest run -p vivaplan-engine --test wasm -E 'test(/^issue_496_/)'
+wasm:        ; cargo clippy -p vivaplan-web $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --lib --no-default-features $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --test wasm -- -D warnings && cargo build --release -p vivaplan-web $(WASM) && cargo nextest run -p vivaplan-engine --test wasm -E 'test(/^issue_49[67]_/)'
 # #457: bekannte Sicherheitslücken und Lizenzen der Abhängigkeiten (cargo-deny, deny.toml; lädt die Datenbank von RustSec)
 deny:        ; cargo deny --locked check && cargo deny --locked --manifest-path fuzz/Cargo.toml --config deny.toml check advisories sources
 # #165: deutsche Kommentare und Testnamen (ohne Pfade der Übergangsliste), samt Tests des Skripts
