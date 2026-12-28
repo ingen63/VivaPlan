@@ -60,9 +60,9 @@ Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung 
 |---|---|
 | Issues in dieser Liste | 17 (davon 5 offen: #327, #328, #496, #498, #499) |
 | Kriterien in dieser Liste | 105 |
-| davon geprüft: teilweise | 22 |
+| davon geprüft: teilweise | 21 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
-| im Issue nicht abgehakt | 14 |
+| im Issue nicht abgehakt | 13 |
 | Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 432 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
@@ -366,14 +366,14 @@ Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.
 
 ### #499 Bedienung auf Tablet und Smartphone
 
-[Issue #499](https://github.com/ingen63/VivaPlan/issues/499) · offen · Umsetzung: 47166e2 · Annahmen als [Kommentar in #499](https://github.com/ingen63/VivaPlan/issues/499#issuecomment-8159649971), Ergebnis als [Kommentar](https://github.com/ingen63/VivaPlan/issues/499#issuecomment-8160746698) · Haltepunkte: AK4 (Entscheid zu zwei Tests), AK8 (Handtest)
+[Issue #499](https://github.com/ingen63/VivaPlan/issues/499) · offen · Umsetzung: 47166e2 · Annahmen als [Kommentar in #499](https://github.com/ingen63/VivaPlan/issues/499#issuecomment-8159649971), Ergebnis als [Kommentar](https://github.com/ingen63/VivaPlan/issues/499#issuecomment-8160746698) · Haltepunkt: AK8 (Handtest)
 
 | Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
 |---|---|---|---|---|---|
 | #499/AK1 | Bei 375, 768 und 1024 px hat in keinem der 12 Abschnitte und in keiner Ergebnisansicht die Seite, der Inhaltsbereich oder ein Dialog waagrechten Überlauf (`scrollWidth` nicht grösser als `clientWidth`), in allen vier Sprachen und mit Beträgen bis 99'999'999; nur Tabellen und Diagramme scrollen in sich. | ☑ | **gilt** | [ui-klein.spec.js](../e2e/ui-klein.spec.js) «AK1» | 28.12.2026 ok (e2e, 3 Breiten, 4 Sprachen) |
 | #499/AK2 | Unter 700 px: eine Spalte, untere Leiste mit Eingaben, Vorschau und Ergebnissen; «Simulation starten» ist immer erreichbar, die übrigen Knöpfe der Kopfzeile stehen in einem Menü. | ☑ | **gilt** | [ui-klein.spec.js](../e2e/ui-klein.spec.js) «AK2» | 28.12.2026 ok (e2e) |
 | #499/AK3 | 700 bis 1099 px: Die Navigation lässt sich einklappen, die Vorschau öffnet sich über dem Inhalt. | ☑ | **gilt** | [ui-klein.spec.js](../e2e/ui-klein.spec.js) «AK3» | 28.12.2026 ok (e2e) |
-| #499/AK4 | Bei 1100 und 1600 px bleiben Spaltenbreiten und Verhalten der Vorschau wie in 1.0.0; bestehende e2e-Tests unverändert grün. | ☐ | **gilt** | [ui-klein.spec.js](../e2e/ui-klein.spec.js) «AK4» | 28.12.2026 teilweise: Breiten und Vorschau bei 1100 und 1600 px ok (e2e); zwei Tests zu #336 (`ui-darstellung.spec.js:281`, `ui-optimierung.spec.js:709`) verlangen bei 700 px das alte Verhalten und sind rot; wartet auf Entscheid (700 → 1100 px) |
+| #499/AK4 | Bei 1100 und 1600 px bleiben Spaltenbreiten und Verhalten der Vorschau wie in 1.0.0; bestehende e2e-Tests unverändert grün. | ☑ | **gilt** | [ui-klein.spec.js](../e2e/ui-klein.spec.js) «AK4» | 28.12.2026 ok (e2e; zwei Tests zu #336 nach Entscheid von 700 auf 1100 px gesetzt, c062d5a) |
 | #499/AK5 | Knöpfe, Eingabe- und Auswahlfelder, Häkchen, ✕, ⓘ und Links ausserhalb von Fliesstext haben unter 1100 px eine Tippfläche von mindestens 44 px Höhe. | ☑ | **gilt** | [ui-klein.spec.js](../e2e/ui-klein.spec.js) «AK5» | 28.12.2026 ok (e2e, gemessen) |
 | #499/AK6 | Durch Tippen erreichbar sind: Hinweistexte (`title`, `td.ptip`), Zähler in der Navigation, Diagrammwerte sowie Zoom und Zurücksetzen in den Diagrammen. | ☑ | **gilt** | [ui-klein.spec.js](../e2e/ui-klein.spec.js) «AK6» | 28.12.2026 ok (e2e) |
 | #499/AK7 | Zahlenfelder öffnen eine Tastatur, mit der sich jeder gültige Wert eingeben lässt, auch Minus und Dezimalpunkt (z. B. -1.5 %). Beim Öffnen und Schliessen der Tastatur bleiben Fokus und getippter Wert erhalten, und das Feld bleibt sichtbar. | ☑ | **gilt** | [ui-klein.spec.js](../e2e/ui-klein.spec.js) «AK7» | 28.12.2026 ok (e2e, Bildschirmtastatur nachgestellt); echte Geräte im Handtest zu AK8 |
