@@ -73,7 +73,7 @@ Am 19./20.12.2026 nach der Einzelprüfung ins Archiv eingetragen (Gruppe aus der
 
 Am 20.12.2026 nach der Handprüfung von #467/AK9 ins Archiv verschoben: #11, #42, #50, #52, #54, #69, #76, #90, #467.
 
-Am 28.12.2026 nach der Einzelprüfung ins Archiv eingetragen: #497, #499.
+Am 28.12.2026 nach der Einzelprüfung ins Archiv eingetragen: #497, #499, #503.
 
 ## Offene Punkte (Stand 20.12.2026)
 
@@ -375,7 +375,7 @@ Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.
 | #500/AK3 | Bei ungespeicherten Änderungen fragen «Öffnen», «Neu» und Beispielplanung vor dem Verwerfen, und das Schliessen des Tabs warnt. Abbrechen lässt alles unverändert. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK3» | 28.12.2026 ok (e2e) |
 | #500/AK4 | Spätestens 5 Sekunden nach einer Änderung ist der Stand im Browser gesichert. Nach Neuladen bietet die Seite «Wiederherstellen» oder «Verwerfen» mit Dateiname und Zeitpunkt an. Zwei offene Tabs überschreiben den Stand des anderen nicht. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK4» | 28.12.2026 ok (e2e) |
 | #500/AK5 | Ein sichtbarer Hinweis sagt, dass der Browser seinen Speicher löschen kann und nur die Datei sicher ist. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK5» | 28.12.2026 ok (e2e je Sprache) |
-| #500/AK6 | «Alle Daten in diesem Browser löschen» entfernt nach einer Rückfrage Planung, Ergebnisse, Einstellungen, eigene Datenreihen und den Offline-Speicher. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK6» | 28.12.2026 ok (e2e; Offline-Speicher echt seit #502, #503 mit Stellvertreter) |
+| #500/AK6 | «Alle Daten in diesem Browser löschen» entfernt nach einer Rückfrage Planung, Ergebnisse, Einstellungen, eigene Datenreihen und den Offline-Speicher. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK6» | 28.12.2026 ok (e2e; Offline-Speicher echt seit #502, eigene Datenreihen seit #503: [ui-web-reihen.spec.js](../e2e/ui-web-reihen.spec.js) «#500/AK6») |
 | #500/AK7 | Ist der Speicher voll oder gesperrt (privates Fenster), rechnet die Seite weiter und sagt, was nicht gesichert ist (Wiederherstellung, Ergebnisliste, Einstellungen). | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK7» | 28.12.2026 ok (e2e, nachgestellt) |
 | #500/AK8 | Der Export der Jahreswerte liefert dieselbe CSV-Datei wie in der Desktop-App. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK8» | 28.12.2026 ok (e2e) |
 | #500/AK9 | Hilfe und `docs/BESCHREIBUNG.md` sind nachgeführt. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK5, AK9» | 28.12.2026 ok (e2e je Sprache, gelesen); Übersetzungen nicht von einem Menschen geprüft |
