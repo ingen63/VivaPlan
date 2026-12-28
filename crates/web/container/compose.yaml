@@ -4,7 +4,7 @@
 name: vivaplan
 services:
   web:
-    image: ghcr.io/ingen63/vivaplan-web:1.0.0   # feste Version, nie latest
+    image: ghcr.io/ingen63/vivaplan-web:1.1.0   # feste Version, nie latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"                   # nur dieser Rechner; im Heimnetz hinter einem Reverse Proxy mit HTTPS

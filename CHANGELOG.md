@@ -1,5 +1,23 @@
 # Changelog
 
+## Version 1.1.0
+
+VivaPlan gibt es jetzt auch als WebApp für Computer, Tablet und Smartphone, betrieben mit Docker auf dem eigenen Server (#501). Eine öffentliche Seite gibt es nicht. Automatisch geprüft ist die WebApp in Chrome am Computer; Safari, Firefox und die Bedienung auf iPhone, iPad und Android sind erst teilweise geprüft (#498, #500, #502). Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.1.0.0; Installationspakete gibt es für macOS, Windows und Linux. Die Pakete sind weiterhin nicht signiert (#458); wie man sie öffnet, steht im README unter «Installation».
+
+### Neu, geändert, behoben
+
+- **VivaPlan im Browser (#498):** Dieselbe Oberfläche und derselbe Rechenkern wie in der Desktop-App. Gerechnet wird auf dem eigenen Gerät, Planungen verlassen es nicht. Nicht enthalten sind KI-Anbindung, Suche nach Updates und das Aktualisieren der Datenreihen. Auf Geräten mit Fingerbedienung beginnen neue Planungen vorläufig mit 5'000 Pfaden.
+- **Docker (#501):** `compose.yaml` und Image `ghcr.io/ingen63/vivaplan-web` für amd64 und arm64, ohne Root, mit schreibgeschütztem Dateisystem und ohne gespeicherte Daten; dazu ein Archiv für andere Webserver. Die Anleitung steht in `docs/WEBVERSION-BETRIEB.md`. Die Seite hat keine Anmeldung und ist für das Heimnetz gedacht.
+- **Tablet, Smartphone und schmale Fenster (#499):** Eine Spalte mit unterer Leiste, einklappbare Navigation, grössere Tippflächen und Hinweistexte durch Tippen. Die neue Anordnung gilt unter 1100 px Breite auch in der Desktop-App.
+- **Planungen im Browser (#500):** Öffnen und Speichern als `.vplan`-Datei, Warnung vor dem Verwerfen, Wiederherstellen nach dem Neuladen und «Alle Daten in diesem Browser löschen».
+- **Ohne Netz und auf dem Startbildschirm (#502):** Mit HTTPS läuft die WebApp ohne Netz und lässt sich wie eine App ablegen; eine neue Version lädt sie erst auf Klick.
+- **Eigene Datenreihen im Browser (#503):** Eigene Reihen lassen sich als CSV importieren und verwenden. Die Desktop-App ersetzt eine solche Reihe beim Öffnen der Planung durch «Welt (JST)» und weist darauf hin; die Ergebnisse sind dort dann anders.
+
+### Tests und Entwicklung
+
+- Rechenkern als WebAssembly ohne Dateisystem und Systemuhr (#496) und Rechnung in Teilen auf mehreren Kernen (#497), mit denselben Zahlen wie zuvor.
+- Abhängigkeiten mit bekannter Lücke oder zurückgezogener Version aktualisiert (#494, #495); Prüfung mit clippy von Rust 1.101 (#88).
+
 ## Version 1.0.0
 
 Erste stabile Version. Das Windows-Installationspaket `.msi` trägt die Versionsnummer 1.0.0.9; Installationspakete gibt es für macOS, Windows und Linux. Die Pakete sind nicht signiert (#458): Beim ersten Start warnen macOS (Gatekeeper) und Windows (SmartScreen); wie man sie trotzdem öffnet, steht im README unter «Installation». Das automatische Update ist unter Linux (`.AppImage`) nicht geprüft; dort die neue Version von Hand laden (#460).

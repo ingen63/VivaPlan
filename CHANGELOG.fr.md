@@ -2,6 +2,24 @@
 
 Traduction française de `CHANGELOG.md` (allemand, version de référence) à partir de la version 1.0.0-beta.1.
 
+## Version 1.1.0
+
+VivaPlan existe désormais aussi en application web pour ordinateur, tablette et smartphone, exploitée avec Docker sur votre propre serveur (#501). Il n’y a pas de site public. L’application web est testée automatiquement dans Chrome sur ordinateur; Safari, Firefox et l’utilisation sur iPhone, iPad et Android ne sont encore testés qu’en partie (#498, #500, #502). Le paquet d’installation Windows `.msi` porte le numéro de version 1.1.0.0; il existe des paquets pour macOS, Windows et Linux. Les paquets ne sont toujours pas signés (#458); la manière de les ouvrir est décrite dans le README sous «Installation».
+
+### Nouveautés, modifications, corrections
+
+- **VivaPlan dans le navigateur (#498):** La même interface et le même noyau de calcul que dans l’application de bureau. Le calcul se fait sur votre appareil, les planifications ne le quittent pas. La connexion à une IA, la recherche de mises à jour et la mise à jour des séries de données n’en font pas partie. Sur les appareils tactiles, les nouvelles planifications commencent pour l’instant avec 5'000 trajectoires.
+- **Docker (#501):** `compose.yaml` et image `ghcr.io/ingen63/vivaplan-web` pour amd64 et arm64, sans root, avec un système de fichiers en lecture seule et sans données enregistrées; en plus, une archive pour d’autres serveurs web. Le guide se trouve dans `docs/WEBVERSION-BETRIEB.md` (en allemand). La page ne demande pas de mot de passe et est destinée au réseau domestique.
+- **Tablette, smartphone et fenêtres étroites (#499):** Une colonne avec une barre en bas, une navigation repliable, des zones tactiles plus grandes et des infobulles au toucher. Au-dessous de 1100 px de largeur, la nouvelle disposition s’applique aussi à l’application de bureau.
+- **Planifications dans le navigateur (#500):** Ouvrir et enregistrer sous forme de fichier `.vplan`, avertissement avant d’abandonner des modifications, restauration après un rechargement et suppression de toutes les données dans ce navigateur.
+- **Hors ligne et sur l’écran d’accueil (#502):** Avec HTTPS, l’application web fonctionne sans réseau et se place sur l’écran d’accueil comme une app; elle ne charge une nouvelle version que sur un clic.
+- **Vos propres séries de données dans le navigateur (#503):** Vos séries peuvent être importées en CSV et utilisées. À l’ouverture d’une telle planification, l’application de bureau remplace la série par la série mondiale JST et le signale; les résultats y sont alors différents.
+
+### Tests et développement
+
+- Noyau de calcul en WebAssembly sans système de fichiers ni horloge système (#496) et calcul par parties sur plusieurs cœurs (#497), avec les mêmes chiffres qu’avant.
+- Dépendances avec une faille connue ou une version retirée mises à jour (#494, #495); contrôle avec clippy de Rust 1.101 (#88).
+
 ## Version 1.0.0
 
 Première version stable. Le paquet d’installation Windows `.msi` porte le numéro de version 1.0.0.9; des paquets d’installation existent pour macOS, Windows et Linux. Les paquets ne sont pas signés (#458): au premier démarrage, macOS (Gatekeeper) et Windows (SmartScreen) affichent un avertissement; le README explique sous «Installation» comment les ouvrir quand même. La mise à jour automatique n’est pas testée sous Linux (`.AppImage`); y télécharger la nouvelle version à la main (#460).

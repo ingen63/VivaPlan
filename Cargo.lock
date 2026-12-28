@@ -4743,7 +4743,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vivaplan-app"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4759,7 +4759,7 @@ dependencies = [
 
 [[package]]
 name = "vivaplan-cli"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4769,7 +4769,7 @@ dependencies = [
 
 [[package]]
 name = "vivaplan-engine"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "calamine",
  "proptest",
@@ -4782,7 +4782,7 @@ dependencies = [
 
 [[package]]
 name = "vivaplan-mcpb"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde_json",
  "tempfile",
@@ -4790,7 +4790,7 @@ dependencies = [
 
 [[package]]
 name = "vivaplan-web"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde_json",
  "vivaplan-engine",

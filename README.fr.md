@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-GPL%20v3-blue" alt="Licence GPL v3"></a>
-  <img src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey" alt="macOS, Windows, Linux">
+  <img src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20Web-lightgrey" alt="macOS, Windows, Linux">
   <a href="https://github.com/ingen63/VivaPlan/actions/workflows/test-quality.yml"><img src="https://github.com/ingen63/VivaPlan/actions/workflows/test-quality.yml/badge.svg" alt="Test quality"></a>
 </p>
 
@@ -45,6 +45,10 @@ variantes et explique les résultats ([en savoir plus](#utiliser-vivaplan-avec-u
 facultative et n’est pas locale: avec une IA dans le cloud, les données de votre planification sont transmises à son
 fournisseur ([ce que cela signifie](#utiliser-vivaplan-avec-une-ia)).
 
+**Nouveau, aussi en application web:** VivaPlan fonctionne dans le navigateur sur ordinateur, tablette et smartphone. Vous
+exploitez la page avec Docker sur votre propre serveur; le calcul se fait toujours sur votre appareil
+([en savoir plus](#vivaplan-dans-le-navigateur-application-web-avec-docker)).
+
 ## Ce que VivaPlan sait faire
 
 - 🤖 **Planifier avec une IA:** l’IA ouvre, modifie, calcule et compare des planifications et explique les résultats
@@ -75,6 +79,9 @@ fournisseur ([ce que cela signifie](#utiliser-vivaplan-avec-une-ia)).
   chaleur
 - 🕰️ **Ce qui se serait passé:** «Comment m’en serais-je sorti si j’avais pris ma retraite en 1973?»
 - 🗂️ **Comparer des simulations:** chaque simulation est enregistrée avec la planification de l’époque
+- 📱 **Dans le navigateur:** application web pour ordinateur, tablette et smartphone, aussi hors ligne et sur l’écran
+  d’accueil; exploitation avec Docker sur votre propre serveur
+  ([en savoir plus](#vivaplan-dans-le-navigateur-application-web-avec-docker))
 - ❓ **Aide avec F1:** pour le champ sur lequel vous travaillez, avec un [manuel](crates/app/ui/hilfe/fr/00-einstieg.md)
   et une recherche, ainsi que deux vidéos d’introduction (*Aide → Vidéos d’introduction …*)
 - 🌗 **Clair ou sombre:** paramètre «Apparence» avec un thème clair et un thème sombre ou comme le système
@@ -135,21 +142,25 @@ La seule exception est une IA que vous connectez vous-même: avec une IA dans le
 que l’IA lit sont transmises à son fournisseur; ce n’est qu’avec un modèle local qu’elles restent sur votre ordinateur
 ([en savoir plus](#utiliser-vivaplan-avec-une-ia)).
 
+L’application web ne charge que ses propres fichiers depuis votre serveur. Planifications, saisies et résultats restent dans
+le navigateur; le serveur ne les reçoit pas et ne les enregistre pas.
+
 Une planification est un seul fichier (`.vplan`) que vous enregistrez, copiez et archivez comme tout autre
 document.
 
 ## Installation
 
-Les liens téléchargent directement les paquets de la version 1.0.0; toutes les versions se trouvent sur la
+Les liens téléchargent directement les paquets de la version 1.1.0; toutes les versions se trouvent sur la
 [page des versions](https://github.com/ingen63/VivaPlan/releases):
 
 | Système | Paquet |
 |---|---|
-| macOS (puce Apple) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_aarch64.dmg) |
-| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_x64_de-DE.msi) ou [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_x64-setup.exe) |
-| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_amd64.deb) ou [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_amd64.AppImage) (`.rpm` uniquement pour les versions sans «beta») |
-| Claude Desktop sous macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_aarch64.mcpb), le paquet en un clic pour la connexion à une IA |
-| Claude Desktop sous Windows | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_x64.mcpb), le paquet en un clic pour la connexion à une IA |
+| macOS (puce Apple) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_aarch64.dmg) |
+| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_x64_de-DE.msi) ou [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_x64-setup.exe) |
+| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_amd64.deb) ou [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_amd64.AppImage) (`.rpm` uniquement pour les versions sans «beta») |
+| Navigateur, tablette, smartphone | [`compose.yaml`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/compose.yaml) pour Docker Compose, voir [ci-dessous](#vivaplan-dans-le-navigateur-application-web-avec-docker) |
+| Claude Desktop sous macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_aarch64.mcpb), le paquet en un clic pour la connexion à une IA |
+| Claude Desktop sous Windows | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_x64.mcpb), le paquet en un clic pour la connexion à une IA |
 
 Les paquets ne sont pas signés. Au premier démarrage, le système d’exploitation affiche donc un avertissement:
 
@@ -170,6 +181,32 @@ Claude Desktop. Si vous avez le paquet de la version 1.0.0-beta.4 ou antérieure
 **Jeton bêta:** depuis la version 1.0.0-rc.2, VivaPlan n’a plus besoin d’activation. L’app et le `.mcpb` démarrent
 sans jeton. Le `.mcpb` jusqu’à la version 1.0.0-rc.2 demande encore le champ «Beta token» lors de l’installation dans
 Claude Desktop; laissez-le vide, il n’a aucun effet. Les paquets suivants n’ont plus ce champ.
+
+## VivaPlan dans le navigateur (application web avec Docker)
+
+L’application web a la même interface et le même noyau de calcul que l’application de bureau. Il n’existe pas de site public:
+vous l’exploitez vous-même, par exemple sur un NAS ou un mini-PC (amd64 ou arm64) dans votre réseau domestique.
+
+1. Télécharger [`compose.yaml`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/compose.yaml) dans un dossier vide sur le serveur.
+2. Démarrer dans ce dossier:
+
+   ```sh
+   docker compose up -d
+   ```
+
+3. Ouvrir `http://127.0.0.1:8080` sur le serveur. Pour une tablette, un smartphone ou un autre ordinateur, il faut un reverse
+   proxy avec HTTPS.
+
+- **Image:** `ghcr.io/ingen63/vivaplan-web:1.1.0`; elle fonctionne sans root, avec un système de fichiers en lecture seule, et
+  n’enregistre aucune donnée.
+- **Connexion:** la page ne demande pas de mot de passe. Elle est destinée au réseau domestique, pas à l’internet ouvert.
+- **Avec HTTPS,** la page peut être placée sur l’écran d’accueil et utilisée hors ligne; elle ne charge une nouvelle version
+  que sur un clic.
+- **Enregistrer:** seul le fichier `.vplan` est sûr. Le navigateur peut effacer sa propre mémoire.
+- **Absent de l’application web:** connexion à une IA, recherche de mises à jour et mise à jour des séries de données.
+
+Démarrage, mise à jour, HTTPS et exploitation sans conteneur: [docs/WEBVERSION-BETRIEB.md](docs/WEBVERSION-BETRIEB.md) (en
+allemand).
 
 ## Premiers pas
 

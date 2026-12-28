@@ -767,7 +767,7 @@ geprüft im November 2026); der Absatz «Inkognito-Chats» unter «KI-Programme 
 
 ## Webversion
 
-Neben der Desktop-App gibt es eine **Webversion** (#498), noch nicht veröffentlicht: dieselbe Oberfläche, dieselbe Hilfe in
+Neben der Desktop-App gibt es seit 1.1.0 eine **Webversion** (#498): dieselbe Oberfläche, dieselbe Hilfe in
 vier Sprachen und derselbe Rechenkern, ohne Installation im Browser. Sie besteht nur aus statischen Dateien. Gerechnet
 wird auf dem eigenen Gerät mit mehreren Kernen; die Zahlen sind dieselben wie in der Desktop-App. Planung, Eingaben und
 Ergebnisse verlassen das Gerät nie. Der Browser lädt nur die Dateien der Seite; der Betreiber des Webservers sieht wie bei

@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%20v3-blue" alt="License GPL v3"></a>
-  <img src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey" alt="macOS, Windows, Linux">
+  <img src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20Web-lightgrey" alt="macOS, Windows, Linux">
   <a href="https://github.com/ingen63/VivaPlan/actions/workflows/test-quality.yml"><img src="https://github.com/ingen63/VivaPlan/actions/workflows/test-quality.yml/badge.svg" alt="Test quality"></a>
 </p>
 
@@ -44,6 +44,9 @@ explains the results ([more](#using-vivaplan-with-an-ai)).
 **The app is 100 % local:** it calculates on your computer and sends nothing. The AI connection is optional and not
 local: with a cloud AI your plan data goes to its provider ([what this means](#using-vivaplan-with-an-ai)).
 
+**New, also as a web app:** VivaPlan runs in the browser on computers, tablets and smartphones. You run the page with Docker
+on your own server; the calculation still happens on your device ([more](#vivaplan-in-the-browser-web-app-with-docker)).
+
 ## What VivaPlan can do
 
 - 🤖 **Plan with an AI:** the AI opens, changes, computes and compares plans and explains the results in words; set up
@@ -69,6 +72,8 @@ local: with a cloud AI your plan data goes to its provider ([what this means](#u
 - 🔀 **Scenarios:** “What if I retire at 63 and take half as a lump sum?” as curves and heat maps
 - 🕰️ **What would have happened:** “How would I have fared if I had retired in 1973?”
 - 🗂️ **Compare simulations:** every simulation is saved together with the plan as it was then
+- 📱 **In the browser:** as a web app on computers, tablets and smartphones, also offline and on the home screen; run it
+  with Docker on your own server ([more](#vivaplan-in-the-browser-web-app-with-docker))
 - ❓ **Help on F1:** for the field you are working on, plus a [manual](crates/app/ui/hilfe/en/00-einstieg.md) with
   search and two introductory videos (*Help → Introductory videos …*)
 - 🌗 **Light or dark:** setting “Appearance” with a light and a dark theme or like the system
@@ -124,21 +129,25 @@ the calculation core nor the MCP server `vivaplan mcp`.
 The only exception is an AI that you connect yourself: with a cloud AI the plan data the AI reads goes to its
 provider; only with a local model does it stay on your computer ([more](#using-vivaplan-with-an-ai)).
 
+The web app loads only its own files from your server. Plans, inputs and results stay in the browser; the server neither
+receives nor stores them.
+
 A plan is a
 single file (`.vplan`) that you save, copy and archive like any other document.
 
 ## Installation
 
-The links download the packages of version 1.0.0 directly; all versions are on the
+The links download the packages of version 1.1.0 directly; all versions are on the
 [release page](https://github.com/ingen63/VivaPlan/releases):
 
 | System | Package |
 |---|---|
-| macOS (Apple chip) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_aarch64.dmg) |
-| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_x64_de-DE.msi) or [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_x64-setup.exe) |
-| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_amd64.deb) or [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_amd64.AppImage) (`.rpm` only for versions without “beta”) |
-| Claude Desktop on macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_aarch64.mcpb), the one-click package for the AI connection |
-| Claude Desktop on Windows | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.0.0/VivaPlan_1.0.0_x64.mcpb), the one-click package for the AI connection |
+| macOS (Apple chip) | [`.dmg`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_aarch64.dmg) |
+| Windows | [`.msi`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_x64_de-DE.msi) or [`-setup.exe`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_x64-setup.exe) |
+| Linux | [`.deb`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_amd64.deb) or [`.AppImage`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_amd64.AppImage) (`.rpm` only for versions without “beta”) |
+| Browser, tablet, smartphone | [`compose.yaml`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/compose.yaml) for Docker Compose, see [below](#vivaplan-in-the-browser-web-app-with-docker) |
+| Claude Desktop on macOS | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_aarch64.mcpb), the one-click package for the AI connection |
+| Claude Desktop on Windows | [`.mcpb`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/VivaPlan_1.1.0_x64.mcpb), the one-click package for the AI connection |
 
 The packages are not signed. The operating system therefore warns on the first start:
 
@@ -158,6 +167,29 @@ or earlier, install the new package once.
 **Beta token:** Since version 1.0.0-rc.2 VivaPlan needs no activation any more. The app and the `.mcpb` start without a
 token. The `.mcpb` up to 1.0.0-rc.2 still asks for the field “Beta token” when installing it in Claude Desktop; leave it
 empty, it has no effect. Later packages no longer have the field.
+
+## VivaPlan in the browser (web app with Docker)
+
+The web app has the same user interface and the same calculation core as the desktop app. There is no public site: you run it
+yourself, for example on a NAS or mini PC (amd64 or arm64) in your home network.
+
+1. Download [`compose.yaml`](https://github.com/ingen63/VivaPlan/releases/download/v1.1.0/compose.yaml) into an empty folder on the server.
+2. Start it in this folder:
+
+   ```sh
+   docker compose up -d
+   ```
+
+3. Open `http://127.0.0.1:8080` on the server. Tablets, smartphones and other computers need a reverse proxy with HTTPS.
+
+- **Image:** `ghcr.io/ingen63/vivaplan-web:1.1.0`; it runs without root and with a read-only file system and stores no data.
+- **Sign-in:** The page has none. It is meant for your home network, not for the open internet.
+- **With HTTPS** the page can be placed on the home screen and used offline; it loads a new version only when you click.
+- **Saving:** Only the `.vplan` file is safe. The browser may delete its own storage.
+- **Not in the web app:** AI connection, update search and updating the data series.
+
+Start, update, HTTPS and use without a container are described in
+[docs/WEBVERSION-BETRIEB.md](docs/WEBVERSION-BETRIEB.md) (in German).
 
 ## Getting started
 

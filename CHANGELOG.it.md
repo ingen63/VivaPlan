@@ -2,6 +2,24 @@
 
 Traduzione italiana di `CHANGELOG.md` (tedesco, versione di riferimento) a partire dalla versione 1.0.0-beta.1.
 
+## Versione 1.1.0
+
+VivaPlan è ora disponibile anche come applicazione web per computer, tablet e smartphone, gestita con Docker sul proprio server (#501). Non esiste un sito pubblico. L’applicazione web è testata automaticamente in Chrome su computer; Safari, Firefox e l’uso su iPhone, iPad e Android sono testati finora solo in parte (#498, #500, #502). Il pacchetto di installazione Windows `.msi` porta il numero di versione 1.1.0.0; ci sono pacchetti per macOS, Windows e Linux. I pacchetti non sono ancora firmati (#458); come aprirli è descritto nel README sotto «Installazione».
+
+### Novità, modifiche, correzioni
+
+- **VivaPlan nel browser (#498):** La stessa interfaccia e lo stesso nucleo di calcolo dell’applicazione desktop. Il calcolo avviene sul proprio dispositivo, le pianificazioni non lo lasciano. Non sono compresi il collegamento a un’IA, la ricerca di aggiornamenti e l’aggiornamento delle serie di dati. Sui dispositivi touch le nuove pianificazioni iniziano per ora con 5'000 percorsi.
+- **Docker (#501):** `compose.yaml` e immagine `ghcr.io/ingen63/vivaplan-web` per amd64 e arm64, senza root, con file system in sola lettura e senza dati salvati; inoltre un archivio per altri server web. La guida si trova in `docs/WEBVERSION-BETRIEB.md` (in tedesco). La pagina non chiede una password ed è pensata per la rete di casa.
+- **Tablet, smartphone e finestre strette (#499):** Una colonna con una barra in basso, navigazione comprimibile, aree da toccare più grandi e suggerimenti al tocco. Sotto i 1100 px di larghezza la nuova disposizione vale anche nell’applicazione desktop.
+- **Pianificazioni nel browser (#500):** Aprire e salvare come file `.vplan`, avviso prima di scartare le modifiche, ripristino dopo il ricaricamento e cancellazione di tutti i dati in questo browser.
+- **Senza rete e nella schermata Home (#502):** Con HTTPS l’applicazione web funziona senza rete e si può mettere nella schermata Home come un’app; carica una nuova versione solo con un clic.
+- **Serie di dati proprie nel browser (#503):** Le proprie serie si possono importare come CSV e usare. All’apertura di una tale pianificazione l’applicazione desktop sostituisce la serie con la serie mondiale JST e lo segnala; lì i risultati sono quindi diversi.
+
+### Test e sviluppo
+
+- Nucleo di calcolo in WebAssembly senza file system e orologio di sistema (#496) e calcolo in parti su più core (#497), con le stesse cifre di prima.
+- Dipendenze con una falla nota o una versione ritirata aggiornate (#494, #495); controllo con clippy di Rust 1.101 (#88).
+
 ## Versione 1.0.0
 
 Prima versione stabile. Il pacchetto di installazione Windows `.msi` porta il numero di versione 1.0.0.9; i pacchetti di installazione esistono per macOS, Windows e Linux. I pacchetti non sono firmati (#458): al primo avvio macOS (Gatekeeper) e Windows (SmartScreen) mostrano un avviso; il README spiega in «Installazione» come aprirli comunque. L’aggiornamento automatico non è verificato su Linux (`.AppImage`); lì scaricare la nuova versione a mano (#460).

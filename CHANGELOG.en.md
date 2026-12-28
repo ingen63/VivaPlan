@@ -2,6 +2,24 @@
 
 English translation of `CHANGELOG.md` (German, authoritative) from version 1.0.0-beta.1 on.
 
+## Version 1.1.0
+
+VivaPlan is now also available as a web app for computers, tablets and smartphones, run with Docker on your own server (#501). There is no public site. The web app is tested automatically in Chrome on a computer; Safari, Firefox and use on iPhone, iPad and Android are only partly tested so far (#498, #500, #502). The Windows installer `.msi` carries the version number 1.1.0.0; installers are built for macOS, Windows and Linux. The packages are still not signed (#458); how to open them is described in the README under “Installation”.
+
+### New, changed, fixed
+
+- **VivaPlan in the browser (#498):** The same user interface and the same calculation core as in the desktop app. The calculation runs on your own device, plans do not leave it. Not included are the AI connection, the update search and updating the data series. On devices operated by finger, new plans start with 5'000 paths for the time being.
+- **Docker (#501):** `compose.yaml` and image `ghcr.io/ingen63/vivaplan-web` for amd64 and arm64, without root, with a read-only file system and without stored data; also an archive for other web servers. The guide is in `docs/WEBVERSION-BETRIEB.md` (in German). The page has no sign-in and is meant for the home network.
+- **Tablet, smartphone and narrow windows (#499):** One column with a bar at the bottom, collapsible navigation, larger touch areas and hints by tapping. Below a width of 1100 px the new layout also applies in the desktop app.
+- **Plans in the browser (#500):** Open and save as a `.vplan` file, warning before discarding, restoring after a reload and deleting all data in this browser.
+- **Offline and on the home screen (#502):** With HTTPS the web app works without a network and can be placed on the home screen like an app; it loads a new version only when you click.
+- **Your own data series in the browser (#503):** Your own series can be imported as CSV and used. When opening such a plan, the desktop app replaces the series with the JST world series and says so; the results there are then different.
+
+### Tests and development
+
+- Calculation core as WebAssembly without file system and system clock (#496) and calculation in parts on several cores (#497), with the same figures as before.
+- Dependencies with a known vulnerability or a withdrawn version updated (#494, #495); check with clippy of Rust 1.101 (#88).
+
 ## Version 1.0.0
 
 First stable version. The Windows installer `.msi` carries the version number 1.0.0.9; installers are built for macOS, Windows and Linux. The packages are not signed (#458): on first start macOS (Gatekeeper) and Windows (SmartScreen) warn; how to open them anyway is described in the README under “Installation”. The automatic update is not tested on Linux (`.AppImage`); download the new version by hand there (#460).
