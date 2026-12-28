@@ -58,11 +58,11 @@ Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung 
 
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 16 (davon 4 offen: #327, #328, #496, #498) |
-| Kriterien in dieser Liste | 96 |
-| davon geprüft: teilweise | 20 |
+| Issues in dieser Liste | 17 (davon 5 offen: #327, #328, #496, #498, #500) |
+| Kriterien in dieser Liste | 105 |
+| davon geprüft: teilweise | 21 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
-| im Issue nicht abgehakt | 12 |
+| im Issue nicht abgehakt | 13 |
 | Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 433 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
@@ -363,3 +363,19 @@ Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.
 | #498/AK8 | Texte wie «auf diesem Rechner» und die Hilfe stimmen auch für das Web, in allen vier Sprachen; der Info-Dialog zeigt die Version. `docs/BESCHREIBUNG.md` ist nachgeführt. | ☑ | **gilt** | [ui-web.spec.js](../e2e/ui-web.spec.js) «AK8» | 28.12.2026 ok (e2e je Sprache); Übersetzungen nicht von einem Menschen gelesen |
 | #498/AK9 | Neues ADR zur Webversion; ADR 0004 und `CLAUDE.md` sagen, was «keine Netzwerkzugriffe» im Web heisst. | ☑ | **gilt** | – | 28.12.2026 ok (gelesen); ADR 0012 «Vorgeschlagen» |
 | #498/AK10 | Desktop-App unverändert; bestehende Tests grün. | ☑ | **gilt** | alle | 28.12.2026 ok (Rust-Tests, e2e, Rauchtest; Golden unverändert) |
+
+### #500 Planungen im Browser öffnen und speichern
+
+[Issue #500](https://github.com/ingen63/VivaPlan/issues/500) · offen · Umsetzung: 22a8040 · Annahmen als [Kommentar in #500](https://github.com/ingen63/VivaPlan/issues/500#issuecomment-8161217953), Ergebnis und Anleitung als [Kommentar](https://github.com/ingen63/VivaPlan/issues/500#issuecomment-8162051198) · Haltepunkt: Handtest auf echten Geräten
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #500/AK1 | Eine `.vplan`-Datei ist nach Öffnen und Speichern ohne Änderung feldweise gleich, von der Desktop-App in den Browser und umgekehrt; das Ergebnis ist dasselbe. Geprüft auch auf iOS und Android. | ☐ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK1» | 28.12.2026 teilweise: e2e in Chrome ok (Desktop-App mit Ersatz für Tauri); Handtest auf iOS und Android offen (Anleitung im Issue) |
+| #500/AK2 | «Speichern» schreibt in dieselbe Datei, wo der Browser das erlaubt. Sonst lädt es die Datei herunter und sagt das; die Planung gilt danach als heruntergeladen, die Wiederherstellung (AK4) bleibt bestehen. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK2» | 28.12.2026 ok (e2e; Dateiauswahl des Browsers im Test ersetzt) |
+| #500/AK3 | Bei ungespeicherten Änderungen fragen «Öffnen», «Neu» und Beispielplanung vor dem Verwerfen, und das Schliessen des Tabs warnt. Abbrechen lässt alles unverändert. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK3» | 28.12.2026 ok (e2e) |
+| #500/AK4 | Spätestens 5 Sekunden nach einer Änderung ist der Stand im Browser gesichert. Nach Neuladen bietet die Seite «Wiederherstellen» oder «Verwerfen» mit Dateiname und Zeitpunkt an. Zwei offene Tabs überschreiben den Stand des anderen nicht. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK4» | 28.12.2026 ok (e2e) |
+| #500/AK5 | Ein sichtbarer Hinweis sagt, dass der Browser seinen Speicher löschen kann und nur die Datei sicher ist. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK5» | 28.12.2026 ok (e2e je Sprache) |
+| #500/AK6 | «Alle Daten in diesem Browser löschen» entfernt nach einer Rückfrage Planung, Ergebnisse, Einstellungen, eigene Datenreihen und den Offline-Speicher. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK6» | 28.12.2026 ok (e2e; #502 und #503 mit Stellvertretern) |
+| #500/AK7 | Ist der Speicher voll oder gesperrt (privates Fenster), rechnet die Seite weiter und sagt, was nicht gesichert ist (Wiederherstellung, Ergebnisliste, Einstellungen). | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK7» | 28.12.2026 ok (e2e, nachgestellt) |
+| #500/AK8 | Der Export der Jahreswerte liefert dieselbe CSV-Datei wie in der Desktop-App. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK8» | 28.12.2026 ok (e2e) |
+| #500/AK9 | Hilfe und `docs/BESCHREIBUNG.md` sind nachgeführt. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK5, AK9» | 28.12.2026 ok (e2e je Sprache, gelesen); Übersetzungen nicht von einem Menschen geprüft |
