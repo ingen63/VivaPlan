@@ -86,10 +86,19 @@ window.VivaPlanWeb = (() => {
     return answer.ok;
   }
 
+  /**
+   * The request as the engine reads it. #503: with the own series it needs (`series`: reference → text), otherwise those of
+   * the plan (series.js).
+   */
+  async function encoded(cmd, args, series) {
+    const own = series ?? await VivaPlanWeb.series?.forRequest(cmd, args);
+    return new TextEncoder().encode(JSON.stringify({ cmd, args, ...(own && { series: own }) }));
+  }
+
   // ---------- Short commands ----------
   let steady = null, queue = Promise.resolve();
-  function short(request) {
-    const answer = queue.then(async () => {
+  async function short(cmd, args, series) {
+    const request = await encoded(cmd, args, series), answer = queue.then(async () => {
       const module = await engineModule();
       if (!steady || steady.dead) steady = startWorker(module);
       return result(await steady.ask({ op: "call", request }));
@@ -148,7 +157,7 @@ window.VivaPlanWeb = (() => {
     workers.slice(1).forEach(w => w.stop()); // gives back their memory before merging
     return workers[0].ask({ op: "merge", request, parts }, { transfer: parts });
   }
-  async function long(cmd, args, request) {
+  async function long(cmd, args) {
     const job = { done: [0], prepared: [0], total: 0, shown: 0, cancelled: false }, workers = [], t0 = performance.now();
     const stopped = new Promise((_, reject) => {
       job.cancel = () => { job.cancelled = true; reject({ code: "cancelled", params: {}, text: "Cancelled" }); };
@@ -156,7 +165,7 @@ window.VivaPlanWeb = (() => {
     stopped.catch(() => {}); // also if it is cancelled at the very end
     if (args.jobId != null) jobs.set(args.jobId, job);
     const compute = async () => {
-      const module = await engineModule(), count = partCount(cmd, args);
+      const request = await encoded(cmd, args), module = await engineModule(), count = partCount(cmd, args);
       if (job.cancelled) return null;
       for (let i = Math.min(workerCount(), count); i > 0; i--) workers.push(startWorker(module));
       if (count > 1) return divided(job, workers, request, count, cmd === "optimize");
@@ -182,17 +191,16 @@ window.VivaPlanWeb = (() => {
     return { id, active: !!job, cancelled: !!job?.cancelled, done: job ? Math.round(share(job) * total) : 0, total: job ? total : 0 };
   }
 
-  async function call(cmd, args) {
+  async function call(cmd, args, series) {
     if (cmd === "progress_get") return progress(args.jobId);
     if (cmd === "cancel_job") { jobs.get(args.jobId)?.cancel(); return null; }
-    const request = new TextEncoder().encode(JSON.stringify({ cmd, args }));
     if (!HEAVY.includes(cmd)) {
-      const out = await short(request);
+      const out = await short(cmd, args, series);
       if (["example_plan", "blank_plan"].includes(cmd) && smallDevice())
         for (const source of ["bootstrap", "parametric"]) if (out.returns?.[source]) out.returns[source].paths = SMALL_DEVICE_PATHS;
       return out;
     }
-    const out = await long(cmd, args, request);
+    const out = await long(cmd, args);
     if (cmd === "bench_plan") { // measured with one worker, a simulation uses all
       const n = workerCount();
       out.usPerRun /= n; out.usGenerate /= n; out.cores = n;

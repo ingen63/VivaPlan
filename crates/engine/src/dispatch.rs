@@ -117,7 +117,7 @@ pub(crate) fn call_with(
         "defaults" => to(&api::defaults())?,
         "tax_locations" => to(&api::tax_locations())?,
         "validate" => to(&api::validate_with_data(&plan, &base(), lib))?,
-        "upgrade_plan" => to(&api::upgrade_plan(&plan))?,
+        "upgrade_plan" => to(&api::upgrade_plan_with(&plan, crate::library::no_folder(library)))?,
         "tax_bill" => to(&crate::taxbill::tax_bill(
             &plan,
             args.get("bill").unwrap_or(&Value::Null),

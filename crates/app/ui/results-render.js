@@ -358,6 +358,7 @@ function paramSections(plan, full = false) {
       rrows.push([tr("params.paths"), num(q.paths)], [tr("optRanges.params"), q.auto ? tr("params.suggestedValues") : tr("params.ownValues")], [tr("params.expectedReturn"), pc(q.mu)], [tr("optimize.volatility"), pc(q.sigma)], [tr("params.dof"), num(q.df)], [tr("returns.jumps"), num(q.jumpLambda)], [tr("params.jumpMean"), pc(q.jumpMu)], [tr("params.jumpSpread"), pc(q.jumpSigma)], [tr("returns.seed"), num(q.seed)]);
       if (r.strategy) { const st = r.strategy, name = (list, k) => list.find(x => x[0] === k)?.[1] ?? k;
         rrows.push([tr("params.stocksStrategy"), name(STOCK_INDICES, st.stocks)], [tr("returns.bondsInfl"), tr("params.randomCorrelated", { bondIndices: name(BOND_INDICES, st.bonds) })]); }
+      else if (r.series) rrows.push([tr("params.series"), seriesShort(r.series)]); // #503
       else rrows.push([tr("params.bondsYear"), pc(f.bonds)], [tr("params.inflationYear"), pc(f.inflation)]); }
     if (r.extrapolation) rrows.push([tr("returns.extrapolationTitle"), `${r.extrapolation.method ?? "–"}${r.extrapolation.range ? ` (${r.extrapolation.range} ${tr("unit.yearsShort")})` : ""}`]);
   }

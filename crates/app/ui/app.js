@@ -414,8 +414,9 @@ function normalize(p) {
   // #284: real wage growth for the AHV mixed index (engine default 0.5 %)
   p.returns.realWageGrowth ??= 0.005;
   // #69: investment strategy (older plans: taken over from the time series, see upgrade_plan)
-  p.returns.strategy ??= { stocks: "worldJst", bonds: "ch" };
-  p.returns.strategy.weights ??= { ch: 0.2, usa: 0.4, eu: 0.3, apac: 0.1 };
+  // #503: a plan of the web version with a series of the user's own has none
+  if (!p.returns.series) p.returns.strategy ??= { stocks: "worldJst", bonds: "ch" };
+  if (p.returns.strategy) p.returns.strategy.weights ??= { ch: 0.2, usa: 0.4, eu: 0.3, apac: 0.1 };
   for (const k of ["stocks", "bonds", "inflation", "saron"]) {
     const v = p.returns.fixed[k];
     if (v && typeof v === "object" && v.mode === "const") p.returns.fixed[k] = v.value;

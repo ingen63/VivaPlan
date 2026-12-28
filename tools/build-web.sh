@@ -27,9 +27,9 @@ head='<meta name="vivaplan-build" content=""><link rel="manifest" href="manifest
 csp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; manifest-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
 sed -e "s|<meta charset=\"utf-8\">|&<meta http-equiv=\"Content-Security-Policy\" content=\"$csp\">$head|" \
   -e 's|<script src="api.js"></script>|<script src="web.js"></script>&|' \
-  -e 's|small.js start.js help.js"|small.js files.js offline.js start.js help.js"|' crates/app/ui/index.html > "$out/index.html"
-if [ "$(grep -c -e 'Content-Security-Policy' -e '<script src="web.js"></script><script src="api.js">' -e ' files.js offline.js start.js ' "$out/index.html")" != 3 ]; then
-  echo "crates/app/ui/index.html has changed: web.js, files.js, offline.js or the security policy could not be inserted" >&2
+  -e 's|small.js start.js help.js"|small.js files.js series.js offline.js start.js help.js"|' crates/app/ui/index.html > "$out/index.html"
+if [ "$(grep -c -e 'Content-Security-Policy' -e '<script src="web.js"></script><script src="api.js">' -e ' files.js series.js offline.js start.js ' "$out/index.html")" != 3 ]; then
+  echo "crates/app/ui/index.html has changed: web.js, files.js, series.js, offline.js or the security policy could not be inserted" >&2
   exit 1
 fi
 python3 tools/web_offline.py "$out" # last: checksums of all files

@@ -188,7 +188,7 @@ VivaPlan runs entirely in your browser. The server only delivers the files of th
 <!-- app -->
 - **The list of results** is in the local storage of the app (not in the plan file). Anyone who has your user account on this computer can read it. Delete entries you do not want to keep.
 <!-- web -->
-- **The list of results** is in the storage of your browser (not in the plan file). Anyone who can use this browser on your device can read it. Delete entries you do not want to keep. If you clear the website data in the browser or use a private window, the list, the settings and plans that are not saved are lost. The browser itself can delete its storage too, for example when space runs low or when you have not visited the page for a while. Only your file is safe.
+- **The list of results** is in the storage of your browser (not in the plan file). Anyone who can use this browser on your device can read it. Delete entries you do not want to keep. If you clear the website data in the browser or use a private window, the list, the settings, custom time series and plans that are not saved are lost. The browser itself can delete its storage too, for example when space runs low or when you have not visited the page for a while. Only your file is safe.
 - **Delete everything:** “Delete all data in this browser …” in the [settings](#f-settings) (tab “General”) removes, after a question, everything VivaPlan has stored in this browser. Your files stay. Use it above all on a device that is not yours or that you share. The files for use [without a network](#offline) are removed too; the browser loads them again at the next visit.
 <!-- all -->
 <!-- app -->

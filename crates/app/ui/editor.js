@@ -216,6 +216,9 @@ onLanguage(() => BOND_INDICES = [
 ]);
 const REGION_KEYS = ["ch", "usa", "eu", "apac"];
 function strategyCard() {
+  const own = Engine.web?.series; // #503: the web version computes with series of the user's own
+  if (own && state.returns.series) return `<div class="card"><h3>${tr("strategy.title", { info: "" })}</h3>
+    ${own.field()}<p class="hint">${C("strategyinfo")}</p>${own.hint()}${own.button()}</div>`;
   const s = state.returns.strategy, desc = (list, k) => esc(list.find(x => x[0] === k)?.[2] || "");
   const weights = s.stocks !== "worldCustom" ? "" : `<div class="grid2">${F("returns.strategy.weights.ch", tr("strategy.swiss"), "pct")}${F("returns.strategy.weights.usa", "USA", "pct")}
       ${F("returns.strategy.weights.eu", "EU", "pct", { hint: tr("strategy.eu") })}${F("returns.strategy.weights.apac", tr("strategy.apac"), "pct", { hint: tr("strategy.apacCountries") })}</div>
@@ -225,13 +228,13 @@ function strategyCard() {
     <p>${tr("strategy.annualHint")}</p>
     <p>${tr("strategy.jstLicense")}</p>
     ${s.stocks === "chPictet" || s.bonds === "chPictet" ? `<p>${tr("strategy.pictetSource")}</p>` : ""}`);
-  return `<div class="card"><h3>${tr("strategy.title", { info })}</h3>
+  return `<div class="card"><h3>${tr("strategy.title", { info })}</h3>${own?.field() ?? ""}
     <div class="grid2"><label class="field"><span>${tr("strategy.stocks")}</span>${Sel("returns.strategy.stocks", STOCK_INDICES.map(([k, l]) => [k, l]), { rerender: 1 })}<span class="computed">${desc(STOCK_INDICES, s.stocks)}</span></label>
       <label class="field"><span>${tr("strategy.bonds")}</span>${Sel("returns.strategy.bonds", BOND_INDICES.map(([k, l]) => [k, l]), { rerender: 1 })}<span class="computed">${desc(BOND_INDICES, s.bonds)}</span></label></div>
     ${weights}
     <p class="hint">${C("strategyinfo")}</p>
-    ${Engine.web ? "" : `<div class="libbtns"><button class="btn small" data-action="import-shiller">${tr("strategy.updateShiller")}</button>
-      <button class="btn small" data-action="import-snb">${tr("strategy.updateSnb")}</button></div>`}</div>`; // #498: the web version has no import
+    ${own ? own.button() : `<div class="libbtns"><button class="btn small" data-action="import-shiller">${tr("strategy.updateShiller")}</button>
+      <button class="btn small" data-action="import-snb">${tr("strategy.updateSnb")}</button></div>`}</div>`; // #498: the web version does not update the bundled series
 }
 
 let SOURCES;

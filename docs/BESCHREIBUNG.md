@@ -463,7 +463,7 @@ Die Renditen stammen aus den Indizes der Anlagestrategie. Dahinter stehen diese 
   Variante mit 10-jährigen Obligationen der Eidgenossenschaft.
 
 Neuere Shiller- und SNB-Dateien lassen sich selbst herunterladen und importieren. Eigene Zeitreihen im CSV-Format
-verwendet die App nicht mehr. Ältere Planungen mit der Reihe «Pictet CH» erhalten beim Öffnen «Schweiz (Pictet)» für Aktien und Obligationen. Alle Indizes sind in
+verwendet die Desktop-App nicht mehr; die [Webversion](#webversion) rechnet damit (#503). Ältere Planungen mit der Reihe «Pictet CH» erhalten beim Öffnen «Schweiz (Pictet)» für Aktien und Obligationen. Alle Indizes sind in
 CHF; die App weist darauf hin, wenn die Planung in einer anderen Währung ist.
 
 Die Zeitreihen fallen nicht unter die Lizenz des Programms (GPL v3). Die Rechte an den Grunddaten liegen bei den
@@ -781,6 +781,12 @@ jeder Webseite die IP-Adresse. Einstellungen und Ergebnisliste liegen im Speiche
   und bietet sie beim nächsten Laden mit Dateiname und Zeitpunkt an. Der Browser kann seinen Speicher löschen; ein Hinweis
   sagt, dass nur die Datei sicher ist. Ist der Speicher voll oder gesperrt, rechnet die Seite weiter und nennt, was nicht
   gesichert ist.
+- **Eigene Zeitreihen** (#503): Unter «Vermögen & Anlage» liest die Seite eine CSV-Datei mit Renditen von Aktien und
+  Obligationen und der Teuerung ein; danach steht die Reihe unter «Renditen aus» an Stelle der Indizes zur Wahl. Sie liegt
+  nur in diesem Browser, auch ohne Netz und nach einer neuen Version; die Planung verweist auf den Dateinamen. Fehlt die
+  Datei, zum Beispiel auf einem anderen Gerät oder bei einer Planung mit Pfad der Desktop-App, nennt die Seite beim Öffnen
+  den Dateinamen und bietet den Import an. Bis dahin rechnet sie nicht mit einer anderen Reihe, und Speichern lässt den
+  Verweis unverändert. Eine fehlerhafte Datei wird mit Grund und Zeile abgewiesen.
 - **Alle Daten löschen** (#500): Ein Knopf in den Einstellungen entfernt nach einer Rückfrage alles, was die Webadresse im
   Browser gespeichert hat, auch die Dateien für den Betrieb ohne Netz. Dateien der Nutzer bleiben.
 - **Ohne Netz** (#502): Beim ersten Besuch lädt der Browser alle Dateien der Seite und meldet dann «offline bereit». Danach

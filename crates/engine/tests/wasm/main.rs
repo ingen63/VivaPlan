@@ -208,6 +208,34 @@ fn issue_496_ak5_missing_own_series_is_a_message() {
     assert!(answers[4]["ok"]["error"].is_null());
 }
 
+/// #503/AK1, AK2: A series of the user's own comes with the request and gives the numbers of the native engine with the
+/// same file in its data library; without its text the message names the file.
+#[test]
+fn issue_503_ak1_own_series_computes_like_native() {
+    let folder = tempfile::tempdir().unwrap();
+    let text = library::BUILTIN[0].1.replacen("0.0", "0.01", 2000); // changed, so that no bundled series fits
+    std::fs::write(folder.path().join("Eigene.csv"), &text).unwrap();
+    let (_, mut plan) = golden::cases().swap_remove(5);
+    plan["returns"]["series"] = json!("library:Eigene.csv");
+    let args = json!({ "plan": plan });
+    let request = |series: Value| json!({ "cmd": "run_simulation", "args": args, "series": series });
+    let answers = ask(&[
+        request(json!({ "library:Eigene.csv": text })),
+        request(json!({ "library:Eigene.csv": null })),
+    ]);
+    let mut wasm = answers[0]["ok"].clone();
+    let mut native = dispatch::call("run_simulation", &args, folder.path(), Path::new("/")).unwrap();
+    assert!(native["error"].is_null(), "{}", native["error"]);
+    comparable(&mut wasm);
+    comparable(&mut native);
+    assert_eq!(differences(&wasm, &native), [""; 0]);
+    let error = &answers[1]["ok"]["error"];
+    assert_eq!(
+        (&error["code"], &error["params"]["file"]),
+        (&json!("library_unknown"), &json!("Eigene.csv"))
+    );
+}
+
 /// #496/AK6: The module can reach nothing but the clock, the progress (#498) and the panic text of the page.
 #[test]
 fn issue_496_ak6_module_imports_only_clock_and_log() {

@@ -61,6 +61,11 @@ fn milestone_month(ms: &Value, births: &[(String, YearMonth)]) -> Option<YearMon
 
 /// Brings a plan up to date; the notes describe every change.
 pub fn upgrade(v: &mut Value) -> Vec<Message> {
+    upgrade_with(v, false)
+}
+
+/// #503: [`upgrade`]; `keep_own`: a series of the user's own stays in the plan instead of being replaced (web version).
+pub fn upgrade_with(v: &mut Value, keep_own: bool) -> Vec<Message> {
     let mut notes = vec![];
     if !v.is_object() {
         return notes;
@@ -82,7 +87,7 @@ pub fn upgrade(v: &mut Value) -> Vec<Message> {
     milestones(v, &births, &limits, &mut notes);
     pension_refs(v, &births, &mut notes);
     pillar3a(v, &births, &mut notes);
-    strategy(v, &mut notes);
+    strategy(v, keep_own, &mut notes);
     parametric(v, &mut notes);
     sampler(v, &mut notes);
     thirteenth_ahv(v, &mut notes);
@@ -250,8 +255,8 @@ fn reference_amount(paid: f64, offset: i32) -> f64 {
 }
 
 /// #69: The series of an older plan becomes the investment strategy with the same values. Series without
-/// a matching strategy (in USD or own files) are replaced, with a note.
-fn strategy(v: &mut Value, notes: &mut Vec<Message>) {
+/// a matching strategy (in USD or own files) are replaced, with a note; own files not with `keep_own` (#503).
+fn strategy(v: &mut Value, keep_own: bool, notes: &mut Vec<Message>) {
     let Some(ret) = v.get_mut("returns").and_then(Value::as_object_mut) else {
         return;
     };
@@ -268,6 +273,10 @@ fn strategy(v: &mut Value, notes: &mut Vec<Message>) {
         Some("library:Shiller USD.csv") => {
             notes.push(msg!(note_strategy_usd));
             ("sp500", "usa")
+        }
+        Some(own) if keep_own => {
+            ret.insert("series".into(), json!(own));
+            return;
         }
         Some(other) => {
             let name = other.strip_prefix(crate::library::PREFIX).unwrap_or(other);

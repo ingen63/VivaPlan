@@ -158,8 +158,13 @@ pub struct UpgradeOut {
 /// Bring an older plan up to date when loading (#52, #51). The limits come along as `limits` in the
 /// plan (settings, #25); they are not taken over.
 pub fn upgrade_plan(plan: &Value) -> UpgradeOut {
+    upgrade_plan_with(plan, false)
+}
+
+/// #503: [`upgrade_plan`]; `keep_own`: a series of the user's own stays in the plan (web version).
+pub fn upgrade_plan_with(plan: &Value, keep_own: bool) -> UpgradeOut {
     let mut v = plan.clone();
-    let notes = crate::upgrade::upgrade(&mut v);
+    let notes = crate::upgrade::upgrade_with(&mut v, keep_own);
     if let Some(o) = v.as_object_mut() {
         o.remove("limits");
     }

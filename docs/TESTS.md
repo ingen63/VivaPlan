@@ -192,6 +192,10 @@ Chrome). Nicht in `npx playwright test` und `make test-quiet`; dort laufen nur d
 (`tools/test_web_image.py`). In CI: Workflow `web-image.yml`, auf arm64 ohne den Browser. Die Tests der Webversion gegen den
 Container: Container starten, dann `WEB_PORT=8080 npx playwright test ui-web --no-deps`.
 
+**Eigene Zeitreihen im Browser (#503):** `e2e/ui-web-reihen.spec.js` importiert erfundene CSV-Dateien und vergleicht Zahlen
+(1 und 4 Worker) und Fehlermeldungen mit dem nativen Rechenkern, der dieselbe Datei aus einem Ordner liest; dazu fehlende
+Reihen, voller und gesperrter Speicher und Löschen. Ohne Netz und nach einem Versionswechsel: `ui-web-offline.spec.js`.
+
 **Dateien im Browser (#500):** `e2e/ui-web-dateien.spec.js` prüft Öffnen, Speichern, Warnung, Wiederherstellung, Löschen und
 gesperrten Speicher. Die Dateiauswahl des Browsers ist ersetzt, geschrieben wird in echte Dateien des Dateisystems der
 Seite (OPFS); den Weg ohne Dateizugriff (Safari, Firefox) prüfen dieselben Tests in Chrome ohne diese Funktionen. Die

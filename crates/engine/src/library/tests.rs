@@ -202,3 +202,72 @@ fn issue_496_ak5_missing_own_series() {
     // A bundled name without the prefix is a file next to the plan.
     assert_eq!(code(WORLD_FILE, none), "series_unreadable");
 }
+
+/// #503: The user's own series of a request count for its reference only, only without a folder and only during the call;
+/// a missing one is named with its file name, also from a path of another operating system.
+#[test]
+fn issue_503_ak2_own_series_of_the_request() {
+    let none = Some(Path::new(NO_FOLDER));
+    let text = |stocks: f64| Some(format!("Years,Stocks,Bonds,Inflation\n2000,{stocks},0,0\n"));
+    let windows = r"C:\Reihen\Meine.v2.csv";
+    let own = || {
+        OwnSeries::from([
+            ("library:Eigene.csv".into(), text(0.5)),
+            (windows.into(), text(0.25)),
+            ("/Users/erika/Fehlt.csv".into(), None),
+            (format!("{PREFIX}{WORLD_FILE}"), text(0.75)),
+        ])
+    };
+    let code = |series: &str, lib: Option<&Path>| {
+        let e = load(series, Path::new("/nowhere"), lib).unwrap_err();
+        let v = serde_json::to_value(e.message()).unwrap();
+        (v["code"].as_str().unwrap().to_string(), v["params"]["file"].clone())
+    };
+    with_own(own(), || {
+        let ds = load("library:Eigene.csv", Path::new(""), none).unwrap();
+        assert_eq!((ds.name.as_str(), ds.stocks[0]), ("Eigene", 0.5));
+        let ds = load(windows, Path::new(""), none).unwrap();
+        assert_eq!((ds.name.as_str(), ds.stocks[0]), ("Meine.v2", 0.25));
+        assert_eq!(
+            code("/Users/erika/Fehlt.csv", none),
+            ("library_unknown".into(), "Fehlt.csv".into())
+        );
+        assert!(
+            load(&format!("{PREFIX}{WORLD_FILE}"), Path::new(""), none)
+                .unwrap()
+                .len()
+                > 100
+        );
+        assert_eq!(
+            code("library:Eigene.csv", Some(Path::new("/nowhere"))).0,
+            "series_unreadable"
+        );
+        with_own(OwnSeries::new(), || {
+            assert_eq!(code(windows, none).0, "series_unreadable")
+        });
+        assert!(load(windows, Path::new(""), none).is_ok());
+    });
+    assert_eq!(code("library:Eigene.csv", none).0, "library_unknown");
+}
+
+/// #503/AK2: `upgrade_plan` leaves a series of the user's own in the plan only without a folder (web version).
+#[test]
+fn issue_503_ak2_upgrade_keeps_the_own_series_without_a_folder() {
+    let upgraded = |lib: &str, series: &str| {
+        let args = serde_json::json!({ "plan": { "returns": { "series": series } } });
+        crate::dispatch::call("upgrade_plan", &args, Path::new(lib), Path::new("/")).unwrap()["plan"]["returns"].clone()
+    };
+    for own in ["library:Eigene.csv", r"C:\Reihen\Eigene.csv"] {
+        let web = upgraded(NO_FOLDER, own);
+        assert_eq!((&web["series"], web.get("strategy")), (&own.into(), None));
+        let desktop = upgraded("/library", own);
+        assert_eq!(
+            (desktop.get("series"), &desktop["strategy"]["stocks"]),
+            (None, &"worldJst".into())
+        );
+    }
+    assert_eq!(
+        upgraded(NO_FOLDER, "library:Shiller CHF.csv")["strategy"]["stocks"],
+        "sp500"
+    );
+}

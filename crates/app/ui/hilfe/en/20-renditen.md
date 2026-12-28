@@ -243,12 +243,22 @@ Below the selection are the period, the frequency and the mean annual returns (g
 - **Switzerland (Pictet):** Swiss stocks and bonds up to 2024 from one source; shorter than JST (from 1926), but closer to the present. Inflation comes from the Federal Statistical Office.
 - **World, custom:** if you want to reflect your own allocation, for example 30 % Switzerland, 40 % USA, 20 % EU, 10 % Asia-Pacific.
 
+<!-- app -->
 **Older plans:** A plan with a chosen time series gets the matching strategy when it is opened and calculates the same as before: ‘Shiller CHF’ → S&P 500 with USA 10 years, ‘Shiller CHF + CH-Obligationen’ → S&P 500 with Swiss Confederation 10 years. ‘Shiller USD’ becomes S&P 500 with USA 10 years in CHF; **your own time series** (CSV files) are no longer supported and are replaced by “World (JST)” with bonds of the Swiss Confederation. In these cases, the app reports this when the plan is opened, and the result changes. **Pictet:** A plan with the time series ‘Pictet CH’ gets “Switzerland (Pictet)” for stocks and bonds and calculates as before; a plan with “Switzerland (Pictet)” opens unchanged, without a note. A plan you saved in the meantime with “Switzerland (JST)” stays as it is; choose “Switzerland (Pictet)” yourself if you want it.
 
-<!-- app -->
 **Updating:** “Update Shiller data…” imports a new Shiller file (.xls, .xlsx or .ods; download the file `ie_data.xls` from shillerdata.com), “Update SNB data…” new cubes from data.snb.ch. The app never downloads data from the internet itself; you download it by hand. The JST data end in 2020 and are built in.
 <!-- web -->
-**State of the data:** The series are a fixed part of this web version and are renewed with it; your own files cannot be imported here. The JST data end in 2020.
+**Older plans:** A plan with a bundled time series gets the matching strategy when it is opened and calculates the same as before: ‘Shiller CHF’ → S&P 500 with USA 10 years, ‘Shiller CHF + CH-Obligationen’ → S&P 500 with Swiss Confederation 10 years, ‘Pictet CH’ → “Switzerland (Pictet)” for stocks and bonds. ‘Shiller USD’ becomes S&P 500 with USA 10 years in CHF; VivaPlan reports this when the plan is opened, and the result changes. A plan with a custom time series keeps it.
+
+**Custom time series:** “Import custom time series (CSV) …” reads in your own returns. The series can then be chosen under **“Returns from”**; it contains stocks, bonds and inflation and applies instead of the indices.
+
+- **Format:** Text file in UTF-8 with commas between the columns and a decimal point. The first line names the columns: `Date,Stocks,Bonds,Inflation`, optionally also `Saron`. One line per month (`1990-01`) or per year (`1990`) follows, without gaps. The values are shares: `0.012` means 1.2 %. `Stocks` and `Bonds` are the total returns of the month or year of the line. `Inflation` and `Saron` are always annual values, also with monthly lines (inflation against the same month of the year before). A line `# Currency: CHF` at the very top is optional; if it differs from the currency of the plan, a note appears.
+- **Errors:** If VivaPlan cannot read the file, a message names the reason and the line. The existing series stay unchanged.
+- **Keeping it:** The series is only in this browser, the plan refers to its file name. Keep the CSV file. On another device, or if the browser has deleted its storage, VivaPlan names the missing file when you open the plan and offers the import. Until then it does not calculate with another series, and saving leaves the reference unchanged.
+- **Same name:** VivaPlan asks before it replaces an imported series. The names of the bundled series are not possible.
+- **Installed program:** VivaPlan as an installed program does not calculate with custom time series and replaces them with “World (JST)” when opening the plan.
+
+**State of the data:** The bundled series are a fixed part of this web version and are renewed with it. The JST data end in 2020.
 <!-- all -->
 
 More background: [Data sources and their particularities](#ret-data).

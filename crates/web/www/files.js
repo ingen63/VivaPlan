@@ -38,7 +38,7 @@ VivaPlanWeb.files = (() => {
     if (bad ? hidden === failureKey() : Pref.get("storeNoteRead", false)) return old?.remove();
     const el = old ?? document.createElement("div");
     el.id = "storeNote"; el.setAttribute("role", "status"); el.className = bad ? "bad" : "";
-    const what = ["recovery", "runs", "settings"].filter(k => failures.has(k)).map(k => tr(`webFiles.${k}`)).join(", ");
+    const what = ["recovery", "runs", "settings", "series"].filter(k => failures.has(k)).map(k => tr(`webFiles.${k}`)).join(", ");
     el.innerHTML = `<span>${bad ? tr("webFiles.notKept", { what }) : tr("webFiles.notice")}</span>
       <button type="button" class="btn ghost small" data-action="store-note" aria-label="${esc(tr("webFiles.hideNotice"))}" title="${esc(tr("webFiles.hideNotice"))}">✕</button>`;
     if (!old) document.querySelector("header").after(el);
@@ -115,7 +115,9 @@ VivaPlanWeb.files = (() => {
       const answer = await ask(tr("webFiles.restoreTitle"), text, null, tr("webFiles.restore"), tr("webFiles.discard"));
       if (answer === null) return false;
       if (answer === "discard") { localStorage.removeItem(entry.key); continue; }
-      return restore(entry);
+      const restored = await restore(entry);
+      if (restored) await VivaPlanWeb.series.offer(); // #503
+      return restored;
     }
     return false;
   }

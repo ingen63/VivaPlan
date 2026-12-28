@@ -399,8 +399,13 @@ Alter bei Erschöpfung. Szenarien: Erfolgsquote und Endvermögen je Variante (ei
   `log(zeiger, n)` (Text eines Absturzes; danach die Instanz verwerfen). Weitere Importe lässt der Test nicht zu.
 - **Uhr:** Der Rechenkern nimmt Zeit nur aus `engine::clock` (`Instant`, `epoch_secs`), nie direkt aus `std::time`.
 - **Ohne Datenordner:** `crates/web` gibt als Datenbibliothek `library::NO_FOLDER` an. `library::load` liest dann die mitgelieferten Reihen aus
-  dem Programm, `library_list` zeigt sie mit leerem `dir`. Eigene Reihen gibt es noch nicht (#503); sie ergeben die
-  Meldung `library_unknown` oder `series_unreadable`.
+  dem Programm, `library_list` zeigt sie mit leerem `dir`. Eigene Reihen kommen mit der Anfrage (nächster Punkt); ohne sie
+  lautet die Meldung `library_unknown` oder `series_unreadable`.
+- **Eigene Reihen (#503):** Die Anfrage hat dafür das Feld `series`: `{Verweis: Text der CSV-Datei}`, oder `null`, wenn die
+  Seite die Reihe nicht hat (Meldung `library_unknown` mit dem Dateinamen). Der Verweis ist der Text aus der Planung, auch
+  ein Pfad. `library::with_own` gibt sie `library::load` für die Dauer des Aufrufs. Das Modul merkt sich nichts; in Teilen
+  (#497) haben darum alle Instanzen dieselbe Reihe. `upgrade_plan` lässt eigene Reihen im Web in der Planung
+  (`upgrade::upgrade_with`), die Desktop-App ersetzt sie weiterhin durch «Welt (JST)».
 - **Feature `spreadsheet`** des Rechenkerns (Vorgabe: an): Import aus Tabellen mit `calamine`. Das Modul schaltet es ab,
   weil `calamine` für WebAssembly `wasm-bindgen` nachzieht.
 - `rayon` rechnet dort auf einem Kern. Mehrere Kerne nutzt die Seite über mehrere Instanzen (nächster Abschnitt).
@@ -454,6 +459,10 @@ lädt `web.js` vor `api.js`. Ein beliebiger Webserver genügt, zum Beispiel loka
   ungespeicherte Stand liegt im `localStorage` unter `rp.recovery.<Kennung>`, je geladene Seite ein Eintrag; ein Web Lock
   gleichen Namens zeigt, dass die Seite noch offen ist (ohne https fehlt er, dann wird auch der Stand offener Tabs
   angeboten; der offene Tab sichert seinen gelöschten Eintrag sofort neu).
+- **Eigene Zeitreihen (#503):** `crates/web/www/series.js`, in der Oberfläche `Engine.web.series`. Die Dateien liegen in der
+  IndexedDB `vivaplan-series` (Schlüssel: Dateiname klein geschrieben, Umlaute zusammengesetzt), ohne Speicher nur in der
+  geöffneten Seite. `web.js` holt den Text vor jeder Anfrage mit einer Planung (`forRequest`). Eine eigene Reihe steht als
+  `returns.series` in der Planung, `returns.strategy` fehlt dann. Pfade findet die Seite über den Dateinamen.
 - **Alles löschen (#500/AK6):** `STORAGES` in `files.js` leert jede Speicherart der ganzen Herkunft (Ursprung), auch was
   andere Seiten derselben Adresse ablegen: VivaPlan braucht eine eigene Domain. Neue Speicher in einer dieser Arten sind
   ohne Änderung dabei. Wer IndexedDB offen hält, muss bei `versionchange` schliessen (wie `runs.js`).

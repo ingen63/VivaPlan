@@ -21,7 +21,7 @@ network-free:; python3 -m unittest discover -s tools -p 'test_check_network_free
 # #496: Rechenkern als WebAssembly-Modul (crates/web) bauen, prüfen und in Node gegen den nativen Rechenkern und die
 # Golden-Dateien rechnen lassen; braucht `rustup target add wasm32-unknown-unknown` und Node
 WASM = --target wasm32-unknown-unknown
-wasm:        ; cargo clippy -p vivaplan-web $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --lib --no-default-features $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --test wasm -- -D warnings && cargo build --release -p vivaplan-web $(WASM) && cargo nextest run -p vivaplan-engine --test wasm -E 'test(/^issue_49[678]_/)'
+wasm:        ; cargo clippy -p vivaplan-web $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --lib --no-default-features $(WASM) -- -D warnings && cargo clippy -p vivaplan-engine --test wasm -- -D warnings && cargo build --release -p vivaplan-web $(WASM) && cargo nextest run -p vivaplan-engine --test wasm -E 'test(/^issue_(49[678]|503)_/)'
 # #498: Webseite als Ordner mit statischen Dateien (Vorgabe target/web; anderer Ordner: make web WEB=<Ordner>)
 WEB ?=
 web:         ; ./tools/build-web.sh $(WEB)

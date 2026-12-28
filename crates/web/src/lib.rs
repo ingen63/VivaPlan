@@ -3,7 +3,8 @@
 //! The page writes the request `{"cmd": …, "args": …}` (UTF-8) into memory from `alloc` and passes it to `call`. The
 //! answer is `[length: u32, little endian][JSON]` with `{"ok": <result>}` or `{"error": <message>}`, where the message
 //! has `code`, `params` and `text`; the page gives both blocks back with `release`. Commands as in
-//! [`engine::dispatch`], without a data folder: only the bundled series exist.
+//! [`engine::dispatch`], without a data folder: there are the bundled series and those of the user that the page adds to
+//! the request as `series` (#503). Being part of the request, they are the same in all instances.
 //!
 //! #497: To use several cores, the page gives the same request to several instances with `part` (part `index` of
 //! `count`) and all their answers to one instance with `merge` ([`engine::parts`]).
@@ -14,6 +15,7 @@
 
 use std::path::Path;
 
+use engine::library::{with_own, OwnSeries};
 use engine::message::Message;
 use engine::parts::Part;
 use serde_json::{json, Value};
@@ -22,7 +24,10 @@ use serde_json::{json, Value};
 pub fn answer(request: &[u8]) -> Vec<u8> {
     envelope(parse(request).and_then(|v| {
         let (cmd, args) = command(&v);
-        engine::dispatch::call(cmd, args, library(), Path::new("")).map(|v| v.to_string())
+        with_own(own_series(&v), || {
+            engine::dispatch::call(cmd, args, library(), Path::new(""))
+        })
+        .map(|v| v.to_string())
     }))
 }
 
@@ -33,7 +38,9 @@ pub fn part(request: &[u8], index: usize, count: usize) -> Vec<u8> {
         let (cmd, args) = command(&v);
         let part = Part::new(index, count)
             .ok_or_else(|| engine::msg!(raw_error, detail = format!("no part {index} of {count}")))?;
-        engine::parts::compute(cmd, args, library(), Path::new(""), part)
+        with_own(own_series(&v), || {
+            engine::parts::compute(cmd, args, library(), Path::new(""), part)
+        })
     });
     let (ok, rest) = match part {
         Ok(bytes) => (1, bytes),
@@ -46,7 +53,9 @@ pub fn part(request: &[u8], index: usize, count: usize) -> Vec<u8> {
 pub fn merge(request: &[u8], parts: &[&[u8]]) -> Vec<u8> {
     envelope(parse(request).and_then(|v| {
         let (cmd, args) = command(&v);
-        engine::parts::merge(cmd, args, library(), Path::new(""), parts)
+        with_own(own_series(&v), || {
+            engine::parts::merge(cmd, args, library(), Path::new(""), parts)
+        })
     }))
 }
 
@@ -64,6 +73,14 @@ fn parse(request: &[u8]) -> Result<Value, Message> {
 
 fn command(request: &Value) -> (&str, &Value) {
     (request["cmd"].as_str().unwrap_or_default(), &request["args"])
+}
+
+/// #503: `series` of the request: reference → text of the file, or `null` if the browser does not have it.
+fn own_series(request: &Value) -> OwnSeries {
+    let texts = request["series"].as_object().into_iter().flatten();
+    texts
+        .map(|(reference, text)| (reference.clone(), text.as_str().map(str::to_string)))
+        .collect()
 }
 
 fn library() -> &'static Path {

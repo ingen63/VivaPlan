@@ -420,6 +420,7 @@ async function openPlanFile(f, handle = null) {
     toast(tr("file.opened", { path: f.name }));
     await showNotes(notes);
     await reserveNotice(state);
+    await Engine.web?.series.offer(); // #503
   } catch (err) { toast(err?.unknownFormat ? err.message : tr("file.notProject")); }
 }
 $("#fileInput").addEventListener("change", async e => {

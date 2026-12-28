@@ -275,6 +275,31 @@ test.describe("Web version without a network (#502)", () => {
     await expect(page.locator("#dirty")).toHaveText(mark);
   });
 
+  test("#503: an own time series computes without a network and stays after the change to a new version", async ({ page }) => {
+    test.setTimeout(120_000);
+    await start(page); await offlineReady(page); await controlled(page);
+    await publishB(page);
+    const text = `Years,Stocks,Bonds,Inflation\n${Array.from({ length: 90 }, (_, i) => `${1930 + i},${i % 3 ? 0.09 : -0.1},0.02,0.01`).join("\n")}\n`;
+    await nav(page, "Vermögen & Anlage");
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-action="series-import"]').click()]);
+    await chooser.setFiles({ name: "Eigene.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
+    await page.locator("#seriesFrom").selectOption({ label: "Eigene" });
+    await setPlan(page, { "returns.source": "bootstrap", "returns.bootstrap.paths": 200 });
+    const result = () => page.evaluate(async () => { const r = await Engine.call("run_simulation", { plan: state, path: null }); delete r.elapsedMs; return r; });
+    const before = await result();
+    expect([before.error, !!before.batch]).toEqual([null, true]);
+    await site.close();
+    await loadB(page);
+    await expect(page.locator("#ask")).toContainText("ungespeicherte Änderungen");
+    const loaded = page.waitForEvent("load");
+    await page.locator('#ask button[value="ok"]').click();
+    await loaded; await ready(page);
+    expect(await versions(page)).toEqual([B.mark]);
+    expect(await page.evaluate(() => state.returns.series)).toBe("library:Eigene.csv");
+    expect(differences(await result(), before).slice(0, 5)).toEqual([]);
+    await simulate(page); await done(page);
+  });
+
   test("AK3: if the browser cannot keep the plan, the new version is not loaded", async ({ page }) => {
     await start(page); await offlineReady(page); await controlled(page);
     await publishB(page);

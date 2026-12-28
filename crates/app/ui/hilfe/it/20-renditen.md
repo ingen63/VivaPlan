@@ -243,12 +243,22 @@ Sotto la selezione figurano periodo, frequenza e i rendimenti annui medi (geomet
 - **Svizzera (Pictet):** azioni e obbligazioni svizzere fino al 2024 da un’unica fonte; più breve di JST (dal 1926), ma più vicina al presente. Il rincaro proviene dall’Ufficio federale di statistica.
 - **Mondo personalizzato:** se vuole riprodurre la Sua ripartizione, ad esempio 30 % Svizzera, 40 % USA, 20 % UE, 10 % Asia-Pacifico.
 
+<!-- app -->
 **Pianificazioni meno recenti:** una pianificazione con una serie temporale scelta riceve all’apertura la strategia corrispondente e calcola come prima: ‹Shiller CHF› → S&P 500 con USA 10 anni, ‹Shiller CHF + CH-Obligationen› → S&P 500 con Confederazione 10 anni. ‹Shiller USD› diventa S&P 500 con USA 10 anni in CHF; le **serie temporali proprie** (file CSV) non sono più supportate e vengono sostituite da «Mondo (JST)» con obbligazioni della Confederazione. In questi casi l’app lo segnala all’apertura, e il risultato cambia. **Pictet:** una pianificazione con la serie temporale ‹Pictet CH› riceve «Svizzera (Pictet)» per azioni e obbligazioni e calcola come prima; una pianificazione con «Svizzera (Pictet)» si apre invariata, senza avviso. Una pianificazione salvata nel frattempo con «Svizzera (JST)» resta così; scegliete voi stessi «Svizzera (Pictet)» se lo desiderate.
 
-<!-- app -->
 **Aggiornare:** «Aggiornare i dati Shiller…» importa un nuovo file Shiller (.xls, .xlsx o .ods; download del file `ie_data.xls` su shillerdata.com), «Aggiornare i dati BNS…» nuovi cubi da data.snb.ch. L’app non scarica mai da sé dati da Internet, li scarica Lei a mano. I dati JST terminano nel 2020 e sono integrati in modo fisso.
 <!-- web -->
-**Stato dei dati:** le serie sono parte fissa di questa versione web e vengono aggiornate con essa; qui non si possono importare file propri. I dati JST terminano nel 2020.
+**Pianificazioni meno recenti:** una pianificazione con una serie temporale fornita riceve all’apertura la strategia corrispondente e calcola come prima: ‹Shiller CHF› → S&P 500 con USA 10 anni, ‹Shiller CHF + CH-Obligationen› → S&P 500 con Confederazione 10 anni, ‹Pictet CH› → «Svizzera (Pictet)» per azioni e obbligazioni. ‹Shiller USD› diventa S&P 500 con USA 10 anni in CHF; VivaPlan lo segnala all’apertura, e il risultato cambia. Una pianificazione con una serie temporale propria la mantiene.
+
+**Serie temporali proprie:** con «Importare una serie temporale propria (CSV) …» importa rendimenti propri. Poi può scegliere la serie sotto **«Rendimenti da»**; contiene azioni, obbligazioni e rincaro e vale al posto degli indici.
+
+- **Formato:** file di testo in UTF-8 con virgole tra le colonne e punto decimale. La prima riga nomina le colonne: `Date,Stocks,Bonds,Inflation`, se lo desidera anche `Saron`. Segue una riga per mese (`1990-01`) o per anno (`1990`), senza lacune. I valori sono quote: `0.012` significa 1,2 %. `Stocks` e `Bonds` sono i rendimenti totali del mese o dell’anno della riga. `Inflation` e `Saron` sono sempre valori annui, anche con righe mensili (rincaro rispetto allo stesso mese dell’anno precedente). Una riga `# Currency: CHF` all’inizio è facoltativa; se differisce dalla moneta della pianificazione, appare un avviso.
+- **Errori:** se VivaPlan non riesce a leggere il file, un messaggio indica il motivo e la riga. Le serie presenti restano invariate.
+- **Conservare:** la serie si trova solo in questo browser, la pianificazione rinvia al nome del file. Conservi il file CSV. Su un altro dispositivo, o se il browser ha cancellato la sua memoria, VivaPlan nomina all’apertura il file mancante e propone l’importazione. Fino ad allora non calcola con un’altra serie, e il salvataggio lascia invariato il rinvio.
+- **Stesso nome:** VivaPlan chiede prima di sostituire una serie importata. I nomi delle serie fornite non sono possibili.
+- **Programma installato:** VivaPlan come programma installato non calcola con serie temporali proprie e all’apertura le sostituisce con «Mondo (JST)».
+
+**Stato dei dati:** le serie fornite sono parte fissa di questa versione web e vengono aggiornate con essa. I dati JST terminano nel 2020.
 <!-- all -->
 
 Ulteriori informazioni: [Fonti dei dati e loro particolarità](#ret-data).

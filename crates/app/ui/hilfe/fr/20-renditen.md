@@ -243,12 +243,22 @@ Sous la sélection figurent la période, la fréquence et les rendements annuels
 - **Suisse (Pictet):** actions et obligations suisses jusqu’en 2024, d’une seule source; plus courte que JST (dès 1926), mais plus proche du présent. Le renchérissement provient de l’Office fédéral de la statistique.
 - **Monde personnalisé:** si vous voulez reproduire votre propre répartition, par exemple 30 % Suisse, 40 % USA, 20 % UE, 10 % Asie-Pacifique.
 
+<!-- app -->
 **Anciennes planifications:** une planification avec une série temporelle choisie reçoit à l’ouverture la stratégie correspondante et calcule comme avant: ‹Shiller CHF› → S&P 500 avec USA 10 ans, ‹Shiller CHF + CH-Obligationen› → S&P 500 avec Confédération 10 ans. ‹Shiller USD› devient S&P 500 avec USA 10 ans en CHF; les **séries temporelles propres** (fichiers CSV) ne sont plus prises en charge et sont remplacées par «Monde (JST)» avec des obligations de la Confédération. Dans ces cas, l’application le signale à l’ouverture, et le résultat change. **Pictet:** une planification avec la série temporelle ‹Pictet CH› reçoit «Suisse (Pictet)» pour les actions et les obligations et calcule comme avant; une planification avec «Suisse (Pictet)» s’ouvre inchangée, sans remarque. Une planification enregistrée entre-temps avec «Suisse (JST)» reste telle quelle; choisissez vous-même «Suisse (Pictet)» si vous le souhaitez.
 
-<!-- app -->
 **Mettre à jour:** «Mettre à jour les données Shiller…» importe un nouveau fichier Shiller (.xls, .xlsx ou .ods; téléchargement du fichier `ie_data.xls` sur shillerdata.com), «Mettre à jour les données BNS…» de nouveaux cubes de data.snb.ch. L’application ne télécharge jamais elle-même de données d’Internet, vous les téléchargez à la main. Les données JST se terminent en 2020 et sont intégrées de manière fixe.
 <!-- web -->
-**État des données:** les séries font partie de cette version web et sont renouvelées avec elle; il n’est pas possible d’importer ici vos propres fichiers. Les données JST se terminent en 2020.
+**Anciennes planifications:** une planification avec une série temporelle fournie reçoit à l’ouverture la stratégie correspondante et calcule comme avant: ‹Shiller CHF› → S&P 500 avec USA 10 ans, ‹Shiller CHF + CH-Obligationen› → S&P 500 avec Confédération 10 ans, ‹Pictet CH› → «Suisse (Pictet)» pour les actions et les obligations. ‹Shiller USD› devient S&P 500 avec USA 10 ans en CHF; VivaPlan le signale à l’ouverture, et le résultat change. Une planification avec une série temporelle propre la conserve.
+
+**Séries temporelles propres:** «Importer une série temporelle propre (CSV) …» lit vos propres rendements. La série peut ensuite être choisie sous **«Rendements selon»**; elle contient les actions, les obligations et le renchérissement et s’applique à la place des indices.
+
+- **Format:** fichier texte en UTF-8 avec des virgules entre les colonnes et un point décimal. La première ligne nomme les colonnes: `Date,Stocks,Bonds,Inflation`, au besoin aussi `Saron`. Suit une ligne par mois (`1990-01`) ou par année (`1990`), sans lacune. Les valeurs sont des parts: `0.012` signifie 1,2 %. `Stocks` et `Bonds` sont les rendements totaux du mois ou de l’année de la ligne. `Inflation` et `Saron` sont toujours des valeurs annuelles, aussi pour des lignes mensuelles (renchérissement par rapport au même mois de l’année précédente). Une ligne `# Currency: CHF` tout en haut est facultative; si elle diffère de la monnaie de la planification, une remarque apparaît.
+- **Erreurs:** si VivaPlan ne peut pas lire le fichier, un message indique la raison et la ligne. Les séries existantes restent inchangées.
+- **Conserver:** la série se trouve uniquement dans ce navigateur, la planification renvoie à son nom de fichier. Conservez le fichier CSV. Sur un autre appareil, ou si le navigateur a effacé sa mémoire, VivaPlan nomme le fichier manquant à l’ouverture et propose l’importation. D’ici là, il ne calcule pas avec une autre série, et l’enregistrement laisse le renvoi inchangé.
+- **Même nom:** VivaPlan demande avant de remplacer une série importée. Les noms des séries fournies ne sont pas possibles.
+- **Programme installé:** VivaPlan en tant que programme installé ne calcule pas avec des séries temporelles propres et les remplace à l’ouverture par «Monde (JST)».
+
+**État des données:** les séries fournies font partie de cette version web et sont renouvelées avec elle. Les données JST se terminent en 2020.
 <!-- all -->
 
 Pour en savoir plus: [Sources de données et leurs particularités](#ret-data).

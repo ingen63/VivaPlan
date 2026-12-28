@@ -1,6 +1,8 @@
 //! Data library: a folder with series (CSV). Plans refer to it with `library:<file>`,
 //! independent of where the project file is.
 
+use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
@@ -23,8 +25,45 @@ pub const WORLD_FILE: &str = "Welt (JST).csv";
 /// The NUL character makes sure that no folder has this name.
 pub const NO_FOLDER: &str = "\0builtin";
 
-fn no_folder(library: &Path) -> bool {
+pub(crate) fn no_folder(library: &Path) -> bool {
     library == Path::new(NO_FOLDER)
+}
+
+/// #503: The user's own series that come with a request where there are no files (browser): reference in the plan
+/// (`library:<file>` or a path of the desktop app) → text of the file, `None` if the browser does not have it.
+pub type OwnSeries = BTreeMap<String, Option<String>>;
+
+thread_local! {
+    static OWN: RefCell<OwnSeries> = const { RefCell::new(BTreeMap::new()) };
+}
+
+/// #503: Runs `f` with these own series for [`load`] with [`NO_FOLDER`]. They hold for this thread (series are loaded
+/// before the computation spreads over the cores) and only during the call.
+pub fn with_own<T>(series: OwnSeries, f: impl FnOnce() -> T) -> T {
+    let before = OWN.replace(series);
+    let out = f();
+    OWN.replace(before);
+    out
+}
+
+/// #503: File name of a reference, also of a path from another operating system.
+fn file_of(series: &str) -> &str {
+    let file = series.strip_prefix(PREFIX).unwrap_or(series);
+    file.rsplit(['/', '\\']).next().unwrap_or(file)
+}
+
+/// #503: The own series of the request with this reference, read like [`DataSet::load_csv`]; `None` without one.
+fn load_own(series: &str) -> Option<Result<DataSet>> {
+    let file = file_of(series);
+    OWN.with_borrow(|own| {
+        own.get(series).map(|text| match text {
+            Some(text) => {
+                let name = Path::new(file).file_stem().unwrap_or_default();
+                DataSet::parse_csv(&name.to_string_lossy(), text)
+            }
+            None => Err(Error::Invalid(msg!(library_unknown, file = file))),
+        })
+    })
 }
 
 /// Subfolder of the library with the SNB source data.
@@ -75,12 +114,15 @@ pub(crate) fn builtin_text(file: &str) -> Option<&'static str> {
 }
 
 /// Reads a series of the plan (reference as in [`resolve`]). #496: with [`NO_FOLDER`] the bundled series come from the
-/// program; every other series of the library is unknown.
+/// program, the user's own ones from the request ([`with_own`], #503); every other series of the library is unknown.
 pub fn load(series: &str, base_dir: &Path, library: Option<&Path>) -> Result<DataSet> {
     let without_folder = library.is_some_and(no_folder);
     if without_folder {
         if let Some((file, text)) = series.strip_prefix(PREFIX).and_then(|f| Some((f, builtin_text(f)?))) {
             return DataSet::parse_csv(file.trim_end_matches(".csv"), text);
+        }
+        if let Some(own) = load_own(series) {
+            return own;
         }
     }
     DataSet::load_csv(&resolve(series, base_dir, library.filter(|_| !without_folder))?)
