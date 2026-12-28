@@ -705,9 +705,9 @@ test.describe("Result table of the optimization without horizontal scrolling (#2
   });
 
   // #336/AK4 replaces the narrow layout: the card keeps at least 900 px and the editor scrolls sideways; the page
-  // itself still does not scroll.
+  // itself still does not scroll. #499: this holds from 1100 px; narrower windows have their own layout (ui-klein.spec.js).
   test("AK7: below 760 px the table scrolls inside the card, the page itself does not", async ({ browser }) => {
-    const context = await browser.newContext({ locale: "de-CH", viewport: { width: 700, height: 900 } });
+    const context = await browser.newContext({ locale: "de-CH", viewport: { width: 1100, height: 900 } });
     const page = await context.newPage();
     const errors = await open(page, "optimize/bootstrap");
     await compareFour(page);

@@ -283,7 +283,7 @@ test.describe("More room for the inputs, preview can be folded (#336)", () => {
     const errors = await open(page, "flows");
     expect(await fold(page)).toBe("auto");
     expect((await box(page, "main .card")).width).toBeGreaterThanOrEqual(900);
-    await page.setViewportSize({ width: 700, height: 900 });
+    await page.setViewportSize({ width: 1100, height: 900 }); // #499: narrower windows have their own layout (ui-klein.spec.js)
     expect(await fold(page)).toBe("auto");
     const [nav, main, aside] = [await box(page, "nav"), await box(page, "main"), await box(page, "aside")];
     expect(main.x).toBeGreaterThanOrEqual(nav.x + nav.width - 1); // beside the navigation, not below
