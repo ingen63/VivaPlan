@@ -6,6 +6,8 @@
 # «Installationspakete» → Run workflow, oder `gh workflow run pakete.yml -f tag=v1.0.0-beta.3 -f plattformen=windows,linux`)
 # baut nur die gewählten Plattformen (Vorgabe macOS, spart Actions-Minuten, #202): mit «tag» den Stand dieses Tags, die
 # Pakete kommen in dessen Release-Entwurf; ohne «tag» den Stand des gewählten Zweigs, nur als Artefakte.
+# #501: «web» baut die Webversion (Workflow web-image.yml: Archiv, compose.yaml, SBOM, Prüfsummen) und veröffentlicht mit
+# einem Tag das Image ghcr.io/ingen63/vivaplan-web:<Version> für amd64 und arm64.
 name: Installationspakete
 
 on:
@@ -18,7 +20,7 @@ on:
         required: false
         default: ""
       plattformen:
-        description: "Plattformen, durch Komma getrennt: macos, windows, linux"
+        description: "Plattformen, durch Komma getrennt: macos, windows, linux, web"
         required: false
         default: "macos"
 
@@ -36,19 +38,21 @@ jobs:
     runs-on: ubuntu-22.04
     outputs:
       include: ${{ steps.m.outputs.include }}
+      web: ${{ steps.m.outputs.web }}
     steps:
       - id: m
         env:
-          WANTED: ${{ github.event_name == 'push' && 'macos,windows,linux' || inputs.plattformen }}
+          WANTED: ${{ github.event_name == 'push' && 'macos,windows,linux,web' || inputs.plattformen }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
           runners = {"macos": "macos-latest", "windows": "windows-latest", "linux": "ubuntu-22.04"}
           wanted = [w.strip().lower() for w in os.environ["WANTED"].split(",") if w.strip()]
-          unknown = [w for w in wanted if w not in runners]
+          unknown = [w for w in wanted if w not in [*runners, "web"]]
           if unknown or not wanted:
-              raise SystemExit(f"unbekannte oder keine Plattform: {unknown or wanted}; erlaubt: macos, windows, linux")
-          print("include=" + json.dumps([{"name": w, "os": runners[w]} for w in dict.fromkeys(wanted)]))
+              raise SystemExit(f"unbekannte oder keine Plattform: {unknown or wanted}; erlaubt: macos, windows, linux, web")
+          print("include=" + json.dumps([{"name": w, "os": runners[w]} for w in dict.fromkeys(wanted) if w != "web"]))
+          print("web=" + str("web" in wanted).lower())
           PY
 
   test:
@@ -73,6 +77,7 @@ jobs:
 
   pakete:
     needs: [matrix, test]
+    if: needs.matrix.outputs.include != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -236,10 +241,82 @@ jobs:
             target/release/bundle/macos/*.app.tar.gz
             target/release/bundle/**/*.sig
 
-  release:
-    # job-level `if` kennt `env` nicht: dieselbe Bedingung wie TAG
+  # #501: Webversion bauen und den Container prüfen; veröffentlicht nichts
+  web:
+    needs: [matrix, test]
+    if: needs.matrix.outputs.web == 'true'
+    uses: ./.github/workflows/web-image.yml
+    with:
+      ref: ${{ github.event_name == 'push' && github.ref_name || inputs.tag || github.ref }}
+
+  # #501/AK4: Image aus dem geprüften Archiv für amd64 und arm64, mit SBOM und Herkunftsnachweis. Nur dieser Job darf Pakete
+  # schreiben. `latest` nur bei stabilen Versionen (tools/web_image.py tags).
+  web-publish:
+    needs: web
     if: github.event_name == 'push' || inputs.tag != ''
-    needs: pakete
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with: { name: vivaplan-web, path: target/web-image }
+      - name: Version prüfen, Archiv auspacken
+        run: |
+          python3 tools/web_image.py tags --tag "$TAG" | tee "$RUNNER_TEMP/names.txt"
+          (cd target/web-image && sha256sum -c ./*-SHA256SUMS)
+          mkdir -p target/web
+          tar -xzpf target/web-image/vivaplan-web-*.tar.gz -C target/web --strip-components=1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1   # v4.4.0
+        with:
+          image: tonistiigi/binfmt:latest@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069   # v4.4.1
+        with:
+          driver-opts: image=moby/buildkit:v0.30.0@sha256:0168606be2315b7c807a03b3d8aa79beefdb31c98740cebdffdfeebf31190c9f
+      - name: Image bauen und veröffentlichen
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          names=()
+          while read -r name; do names+=(-t "$name"); done < "$RUNNER_TEMP/names.txt"
+          docker buildx build --push --platform linux/amd64,linux/arm64 "${names[@]}" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=${TAG#v}" --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+            --label "org.opencontainers.image.title=VivaPlan" --label "org.opencontainers.image.licenses=GPL-3.0-only" \
+            --provenance=mode=max \
+            --attest type=sbom,generator=docker/buildkit-syft-scanner:1.13.0@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430 \
+            --metadata-file "$RUNNER_TEMP/meta.json" \
+            --build-context container=crates/web/container -f crates/web/container/Dockerfile target/web
+          digest=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["containerimage.digest"])' "$RUNNER_TEMP/meta.json")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          { cat "$RUNNER_TEMP/names.txt"; echo "$digest"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Herkunftsnachweis des Images
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8   # v4.2.2
+        with:
+          subject-name: ghcr.io/ingen63/vivaplan-web
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Herkunftsnachweis der Release-Dateien
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8   # v4.2.2
+        with:
+          subject-path: target/web-image/*
+
+  release:
+    # job-level `if` kennt `env` nicht: dieselbe Bedingung wie TAG; nicht gewählte Plattformen sind übersprungen (#501)
+    if: (!failure() && !cancelled()) && (github.event_name == 'push' || inputs.tag != '')
+    needs: [pakete, web, web-publish]
     runs-on: ubuntu-22.04
     permissions:
       contents: write

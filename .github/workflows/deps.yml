@@ -1,12 +1,13 @@
 name: Dependencies
 # #457: Bekannte Sicherheitslücken (RustSec) und Lizenzen der Abhängigkeiten mit cargo-deny (deny.toml).
+# #501: dazu die Lücken im Image der Webversion (Basis-Image, Alpine, nginx) mit grype.
 # Wöchentlich, weil neue Lücken auch ohne Änderung am Code bekannt werden, und bei jeder Änderung der Abhängigkeiten.
 on:
   push:
     branches: [main]
-    paths: ["Cargo.lock", "**/Cargo.toml", "fuzz/Cargo.lock", "deny.toml", ".github/workflows/deps.yml"]
+    paths: ["Cargo.lock", "**/Cargo.toml", "fuzz/Cargo.lock", "deny.toml", "crates/web/container/**", ".github/workflows/deps.yml"]
   pull_request:
-    paths: ["Cargo.lock", "**/Cargo.toml", "fuzz/Cargo.lock", "deny.toml", ".github/workflows/deps.yml"]
+    paths: ["Cargo.lock", "**/Cargo.toml", "fuzz/Cargo.lock", "deny.toml", "crates/web/container/**", ".github/workflows/deps.yml"]
   schedule:
     - cron: "43 3 * * 1"          # Montag 03:43 UTC (#159: nicht zur vollen oder halben Stunde)
   workflow_dispatch:
@@ -27,3 +28,34 @@ jobs:
         run: cargo deny --locked check
       - name: fuzz (Lücken, Herkunft; nicht ausgeliefert)
         run: cargo deny --locked --manifest-path fuzz/Cargo.toml --config deny.toml check advisories sources
+
+  # #501/AK5: Rot wird der Lauf nur, wenn es für eine Lücke schon eine Korrektur gibt, die ein neuer Bau nicht enthält:
+  # dann das Basis-Image erneuern (docs/ENTWICKLUNG.md). Lücken ohne Korrektur stehen nur im Protokoll.
+  web-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GRYPE: anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image der Webversion ohne die Seite bauen
+        run: |
+          mkdir -p "$RUNNER_TEMP/leer" "$RUNNER_TEMP/image"
+          docker buildx build --load -t vivaplan-web:deps --build-context container=crates/web/container \
+            -f crates/web/container/Dockerfile "$RUNNER_TEMP/leer"
+          docker save vivaplan-web:deps -o "$RUNNER_TEMP/image/image.tar"
+          chmod -R a+rX "$RUNNER_TEMP/image"
+      - name: Bekannte Lücken
+        run: |
+          grype() { docker run --rm -v "$RUNNER_TEMP/image:/image:ro" -v grype-db:/db -e GRYPE_DB_CACHE_DIR=/db "$GRYPE" "$@"; }
+          grype docker-archive:/image/image.tar
+          grype docker-archive:/image/image.tar --only-fixed --fail-on negligible -q
+      # Das veröffentlichte Image bleibt, wie es ist; ein Hinweis, wenn ein neues fällig ist.
+      - name: Bekannte Lücken im veröffentlichten Image (Hinweis)
+        run: |
+          image=ghcr.io/ingen63/vivaplan-web:latest
+          if ! docker pull -q "$image"; then echo "::notice::$image ist noch nicht veröffentlicht"; exit 0; fi
+          docker save "$image" -o "$RUNNER_TEMP/image/published.tar"
+          chmod a+r "$RUNNER_TEMP/image/published.tar"
+          docker run --rm -v "$RUNNER_TEMP/image:/image:ro" -v grype-db:/db -e GRYPE_DB_CACHE_DIR=/db "$GRYPE" \
+            docker-archive:/image/published.tar --only-fixed --fail-on high || echo "::warning::$image hat Lücken mit Korrektur: neue Version veröffentlichen"

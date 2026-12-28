@@ -783,6 +783,8 @@ jeder Webseite die IP-Adresse. Einstellungen und Ergebnisliste liegen im Speiche
   gesichert ist.
 - **Alle Daten löschen** (#500): Ein Knopf in den Einstellungen entfernt nach einer Rückfrage alles, was die Webadresse im
   Browser gespeichert hat. Dateien bleiben.
+- **Eigener Server** (#501): Die Seite lässt sich als Container mit Docker Compose im Heimnetz betreiben. Der Server liefert
+  nur Dateien aus, ohne Anmeldung und ohne Zugriffsprotokoll. Anleitung: [WEBVERSION-BETRIEB.md](WEBVERSION-BETRIEB.md).
 - **Nicht im Web:** KI einrichten, Suche nach Updates, zuletzt geöffnete Dateien, Beenden, Import alter Planungen und das
   Aktualisieren von Shiller und SNB. Tastenkürzel, die der Browser selbst braucht (⌘N, ⌘1 bis ⌘9), fehlen. «Über
   VivaPlan», «Willkommen», «Erste Schritte» und die Einführungsvideos stehen unten in der Navigation.

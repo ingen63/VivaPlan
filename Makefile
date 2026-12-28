@@ -1,4 +1,4 @@
-.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free wasm web english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config mutants-excludes deny
+.PHONY: test test-quiet ui-unit clippy coverage coverage-diff mutants mutants-diff proptest fuzz quality report network-free wasm web web-image web-image-test web-image-oci english ui-texts golden-numbers i18n-table i18n-check icons changelog test-blocks reference-run dev-agents-config mutants-excludes deny
 test:        ; cargo nextest run --workspace
 # #160: dieselben Tests, aber nur Fehlschläge, langsame Tests und die Zusammenfassung (für Claude Code: wenig Kontext)
 QUIET = --status-level fail --final-status-level slow --hide-progress-bar --cargo-quiet
@@ -8,7 +8,7 @@ QUIET = --status-level fail --final-status-level slow --hide-progress-bar --carg
 # #188: Release Notes in vier Sprachen gegen CHANGELOG.md, samt Tests des Skripts
 # #63: Tests des Werkzeugs für die Steuerdatei (tools/steuerdaten)
 # #316: keine eingebetteten Testblöcke über 100 Zeilen in crates/*/src (Ausnahmen in tools/check_test_blocks.py)
-test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_check_test_blocks.py tools/test_git_hooks.py tools/test_ki_durchsicht.py tools/test_ki_durchsicht_lauf.py tools/test_check_mutants_excludes.py && python3 tools/check_mutants_excludes.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py && $(MAKE) -s dev-agents-config
+test-quiet:  ; cargo nextest run --workspace $(QUIET) && ./tools/check-english.sh --gate && python3 tools/check_ui_texts.py && python3 tools/check_i18n.py && python3 -m unittest -q tools/test_icons.py tools/test_changelog.py tools/test_mcpb.py tools/test_update_manifest.py tools/test_web_image.py tools/test_check_test_blocks.py tools/test_git_hooks.py tools/test_ki_durchsicht.py tools/test_ki_durchsicht_lauf.py tools/test_check_mutants_excludes.py && python3 tools/check_mutants_excludes.py && python3 tools/changelog.py check && python3 -I -m unittest discover -q -s tools/steuerdaten && python3 tools/check_test_blocks.py && $(MAKE) -s dev-agents-config
 # #316/AK5: Unit-Tests in <modul>/tests.rs statt eingebettet; meldet Testblöcke über 100 Zeilen, samt Tests des Skripts
 test-blocks: ; python3 -m unittest discover -s tools -p 'test_check_test_blocks.py' && python3 tools/check_test_blocks.py
 # #316/AK2: Referenzrechnung (Beispielplanung, Bootstrap, Seed 42, 50'000 Läufe): Median über 5 Läufe, Spitzenspeicher
@@ -25,6 +25,19 @@ wasm:        ; cargo clippy -p vivaplan-web $(WASM) -- -D warnings && cargo clip
 # #498: Webseite als Ordner mit statischen Dateien (Vorgabe target/web; anderer Ordner: make web WEB=<Ordner>)
 WEB ?=
 web:         ; ./tools/build-web.sh $(WEB)
+# #501: Container der Webversion (braucht Docker mit buildx): Seite bauen, Release-Dateien nach target/web-image, Image mit
+# dem Namen aus compose.yaml. --no-cache: holt die neusten Korrekturen von Alpine. web-image-test prüft das gebaute Image;
+# web-image-oci legt es für eine Plattform als OCI-Archiv ab (Vorgabe amd64 nach local/web-image)
+WEB_IMAGE = docker buildx build --no-cache --build-context container=crates/web/container -f crates/web/container/Dockerfile
+PLATFORM ?= linux/amd64
+OCI ?= local/web-image
+web-image:   ; ./tools/build-web.sh && python3 tools/web_image.py pack && $(WEB_IMAGE) --load -t $$(python3 tools/web_image.py name) target/web
+web-image-test:; python3 -m unittest -q tools/test_web_image.py && cd e2e && npx playwright test -c web-image.config.js
+web-image-oci:
+	./tools/build-web.sh && python3 tools/web_image.py pack && mkdir -p $(OCI)
+	name=$$(python3 tools/web_image.py name); file=vivaplan-web-$${name##*:}-$$(basename $(PLATFORM)).oci.tar; \
+	  $(WEB_IMAGE) --platform $(PLATFORM) --provenance=false --output type=oci,dest=$(OCI)/$$file,name=$$name target/web && \
+	  cd $(OCI) && shasum -a 256 $$file | tee $$file.sha256
 # #457: bekannte Sicherheitslücken und Lizenzen der Abhängigkeiten (cargo-deny, deny.toml; lädt die Datenbank von RustSec)
 deny:        ; cargo deny --locked check && cargo deny --locked --manifest-path fuzz/Cargo.toml --config deny.toml check advisories sources
 # #165: deutsche Kommentare und Testnamen (ohne Pfade der Übergangsliste), samt Tests des Skripts

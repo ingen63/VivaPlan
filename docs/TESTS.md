@@ -179,6 +179,13 @@ und laufen deshalb allein, nach allen anderen (Projekt `web`). Einzeln: `npx pla
 einmalig `rustup target add wasm32-unknown-unknown`. Ein laufender Server auf dem Port wird benutzt, auch mit einer alten
 Seite: nach Änderungen `make web`. Den Durchlauf in Safari prüft ein Mensch.
 
+**Container der Webversion (#501):** `make web-image-test` startet das mit `make web-image` gebaute Image mit der
+`compose.yaml` des Release und prüft Start, Rechte, Kopfzeilen, Protokoll, eine Simulation im Browser und das Update auf
+eine geänderte Seite (`e2e/web-image.container.js`, eigene Konfiguration; braucht Docker, den freien Port 8080 und Google
+Chrome). Nicht in `npx playwright test` und `make test-quiet`; dort laufen nur die Tests ohne Docker
+(`tools/test_web_image.py`). In CI: Workflow `web-image.yml`, auf arm64 ohne den Browser. Die Tests der Webversion gegen den
+Container: Container starten, dann `WEB_PORT=8080 npx playwright test ui-web --no-deps`.
+
 **Dateien im Browser (#500):** `e2e/ui-web-dateien.spec.js` prüft Öffnen, Speichern, Warnung, Wiederherstellung, Löschen und
 gesperrten Speicher. Die Dateiauswahl des Browsers ist ersetzt, geschrieben wird in echte Dateien des Dateisystems der
 Seite (OPFS); den Weg ohne Dateizugriff (Safari, Firefox) prüfen dieselben Tests in Chrome ohne diese Funktionen. Die
@@ -301,6 +308,7 @@ make clippy                                      # clippy, Warnungen sind Fehler
 make network-free                                # keine Netzwerk-Bibliothek in den Abhängigkeiten (#157)
 make wasm                                        # Rechenkern als WebAssembly in Node gegen nativ und Golden (#496)
 make web                                         # Webversion als Ordner mit statischen Dateien (#498)
+make web-image web-image-test                    # Container der Webversion bauen und prüfen, braucht Docker (#501)
 make deny                                        # Sicherheitslücken und Lizenzen der Abhängigkeiten (#457)
 make english                                     # deutsche Kommentare und Testnamen (#165)
 make test-blocks                                 # eingebettete Testblöcke über 100 Zeilen (#316)
@@ -320,7 +328,8 @@ Entwicklungsabhängigkeiten, Ziele macOS, Windows, Linux) gegen die Liste der mi
 `deny.toml` und die Herkunft (nur crates.io). Der Befehl lädt die Datenbank aus dem Netz; App, Rechenkern und
 `vivaplan mcp` tun das nicht. Eine Meldung ohne Ausweg (keine behobene Version) kommt nur mit Grund in `ignore` von
 `[advisories]`; eine neue Lizenz nur nach Prüfung in `allow`. CI: Workflow `deps.yml`, wöchentlich (Montag) und bei
-jeder Änderung an `Cargo.lock`, `Cargo.toml` oder `deny.toml`; jede Meldung macht den Lauf rot.
+jeder Änderung an `Cargo.lock`, `Cargo.toml` oder `deny.toml`; jede Meldung macht den Lauf rot. Derselbe Workflow prüft das
+Image der Webversion (#501, `docs/ENTWICKLUNG.md` «Container der Webversion»).
 
 **Referenzrechnung (#316).** Massstab für Laufzeit und Speicher beim Refactoring (#315): `make reference-run`
 (`python3 tools/reference_run.py`) baut die Kommandozeile im Profil `release`, setzt in der mitgelieferten

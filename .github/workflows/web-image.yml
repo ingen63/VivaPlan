@@ -1,0 +1,82 @@
+# #501: Webversion als Container: Seite und Release-Dateien bauen (Archiv, compose.yaml, SBOM, Prüfsummen), Image auf amd64
+# und arm64 bauen, mit der compose.yaml starten und prüfen (Start, Rechte, Kopfzeilen, Rechnen im Browser, Update).
+# Veröffentlicht nichts; das macht `pakete.yml`, das diesen Workflow bei einem Versions-Tag aufruft.
+name: Web image
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "crates/web/**"
+      - "crates/app/ui/**"
+      - "crates/engine/src/**"
+      - "crates/engine/data/**"
+      - "Cargo.lock"
+      - "Cargo.toml"
+      - "tools/build-web.sh"
+      - "tools/web_image.py"
+      - "tools/test_web_image.py"
+      - "e2e/web-image.*"
+      - ".github/workflows/web-image.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Stand, der gebaut wird (Tag oder Zweig)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+      - run: python3 -m unittest -q tools/test_web_image.py
+      - run: make web
+      - run: python3 tools/web_image.py pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vivaplan-web
+          path: target/web-image/
+          if-no-files-found: error
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, args: "" }
+          - { os: ubuntu-24.04-arm, args: "--grep-invert @browser" }   # ohne Google Chrome
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/download-artifact@v4
+        with: { name: vivaplan-web, path: target/web-image }
+      - name: Image aus dem Archiv bauen
+        run: |
+          (cd target/web-image && sha256sum -c ./*-SHA256SUMS)
+          mkdir -p target/web
+          tar -xzpf target/web-image/vivaplan-web-*.tar.gz -C target/web --strip-components=1
+          docker buildx build --load -t "$(python3 tools/web_image.py name)" --build-context container=crates/web/container \
+            -f crates/web/container/Dockerfile target/web
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: e2e
+      - name: Container starten und prüfen (#501/AK1, AK2, AK3)
+        working-directory: e2e
+        run: npx playwright test -c web-image.config.js ${{ matrix.args }}

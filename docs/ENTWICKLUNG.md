@@ -15,7 +15,7 @@ Projektdatei und die Rechenregeln Schritt für Schritt. Was die App kann, steht 
 | `crates/engine/assets/` | Beispielplanungen (`example.vplan`, Vorlage `new.vplan`) |
 | `crates/cli/` | Kommandozeile `vivaplan` (Rechnen, Prüfen, Import, Vergleich, Entwicklungsserver); `main.rs` verteilt die Befehle, `args.rs` (Optionen, JSON-Ausgabe), `data.rs` (Datenordner der App, Projektdatei laden: `project`), Befehle in `cmd/` (`run`, `bench`, `validate`, `set`, `diff`, `import`, `library`, #397), `optimize.rs`, `evaluate.rs`, `describe.rs`, MCP-Server in `mcp/` |
 | `crates/mcpb/` | Starter `vivaplan-mcpb` des KI-Pakets für Claude Desktop: startet die `vivaplan` der installierten App (#383) |
-| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON, Teile #497), `abi.rs` (Funktionen für die Seite); `www/` Skripte der Webversion (#498): `web.js` (Vermittler), `worker.js`, `files.js` (Dateien und Browser-Speicher, #500) |
+| `crates/web/` | Rechenkern als WebAssembly-Modul für den Browser (#496): `lib.rs` (Anfrage und Antwort als JSON, Teile #497), `abi.rs` (Funktionen für die Seite); `www/` Skripte der Webversion (#498): `web.js` (Vermittler), `worker.js`, `files.js` (Dateien und Browser-Speicher, #500); `container/` Image und `compose.yaml` (#501) |
 | `crates/app/` | Desktop-App (Tauri 2): Fenster, Dateidialoge, Anbindung an den Rechenkern; `src/main.rs` (Aufbau, Beenden, Rauchtest, Befehlsliste), Befehle nach Bereich (#397): `compute.rs` (Rechenkern), `files.rs` (Dateidialoge, Planungen, Importe), `plans.rs` (Start, Öffnen, zuletzt geöffnet, Fenstertitel), `menu.rs` (Menüs), `settings.rs` (Einstellungen, Updates), `info.rs` (Info, Beta, KI verbinden, Links) |
 | `crates/app/ui/` | Oberfläche: Editor, Live-Vorschau, Ergebnisansicht (HTML/JS ohne externe Bibliotheken), Hilfe in `hilfe/` |
 | `crates/app/ui/*.js` | Skripte der Oberfläche (#318), normale `<script>`-Dateien mit gemeinsamen globalen Namen, ohne Build-Schritt. Ladereihenfolge (`data-load` in `index.html`, danach `i18n.js` nach `api.js`): `util.js`, `charts.js`, `runs.js`, `optimum.js`, `app.js` (Grundgerüst: Konstanten, Zustand, `ACTIONS`, Einstellungen `Pref`, Darstellung `Theme`, Dialoge `dialogClosed`, Hilfsfunktionen, Zeit, Anbindung an den Rechenkern), `form.js` (Formularbausteine, Pflichteingaben, Meldungen am Feld und an den Zählern der Navigation), `editor.js` (Abschnitte «Allgemein» bis «Entnahme»), `editor-optimize.js` (Optimierung, Dauer, Fortschritt), `editor-taxes.js` (Steuern: Grundstückgewinnsteuer, Wohnort, Steuerrechnung), `editor-deductions-realestate-scenarios.js` (Steuern: Abzüge, Annahmen, Zeichnen; Immobilien, Szenarien), `render.js` (berechnete Anzeigen, Zeichnen des Editors), `commands.js` (Ereignisse, Rückgängig, Tastenkürzel, Links, Videos, KI verbinden, Menü), `actions.js` (Aktionen der Knöpfe und des Menüs, Dateien, Dialoge), `settings.js` (Einstellungen), `results.js` (Ergebnisansicht, Grafiken, Monte Carlo), `results-render.js` (Variationen, Beurteilung, Zeichnen der Ergebnisse), `compare.js` (gespeicherte Ergebnisse, Vergleich), `small.js` (#499: Fenster unter 1100 px, Bedienung mit dem Finger, Bildschirmtastatur; Stile in `small.css`, gleiche Grenzen 1099.98 und 699.98 px), `start.js` (Willkommen, erste Schritte, Start der Seite; letztes Skript der Oberfläche), `help.js` (Hilfe, danach). Was beim Laden läuft, darf nur Namen aus derselben oder einer früheren Datei brauchen. Gemeinsame Muster (#395): Jedes Skript meldet seine Aktionen mit `Object.assign(ACTIONS, …)` an; Zahlen und Daten formatieren nur die Hilfsfunktionen in `util.js` (`fmtInt`, `fmtNum`, `fmtPct`, `pctTxt`, `fmtDateTime`; `e2e/unit/ui-scripts.test.js` meldet `toLocaleString` anderswo); Dialoge mit Antwort öffnet `dialogClosed`; die Registerkarte der Ergebnisse setzt nur `setResultTab`; `crates/engine/src/labels.rs` liest die Eingaben aus denselben Dateien in derselben Reihenfolge |
@@ -176,9 +176,9 @@ Ablauf pro Release:
 4. Prüfen: `make changelog` bzw. `python3 tools/changelog.py check` (läuft auch in `make test-quiet` und im Job
    `english`). Gemeldet werden abweichende Versionen, Abschnitte oder Issue-Nummern und verbotene Varianten aus dem
    Glossar.
-5. Versionsnummern nachführen, dazu die Direktlinks auf die Pakete in der Tabelle «Installation» der vier README
+5. Versionsnummern nachführen, auch in `crates/web/container/compose.yaml` (#501, geprüft in `make test-quiet`), dazu die Direktlinks auf die Pakete in der Tabelle «Installation» der vier README
    (Version im Pfad und im Dateinamen), committen und pushen (noch kein Tag).
-6. Pakete vorab prüfen (#262): `gh workflow run pakete.yml -f plattformen=macos,windows,linux` (ohne `tag`: Stand des
+6. Pakete vorab prüfen (#262): `gh workflow run pakete.yml -f plattformen=macos,windows,linux,web` (ohne `tag`: Stand des
    Zweigs, nur Artefakte), mit `gh run watch` abwarten. Erst nach grünem Lauf taggen; ein Paketfehler fällt sonst erst
    nach dem Tag auf (v1.0.0-beta.4/5, #261).
 7. Das Tag `v…` setzen und pushen. `pakete.yml` bricht ab, wenn die Version in
@@ -457,8 +457,38 @@ lädt `web.js` vor `api.js`. Ein beliebiger Webserver genügt, zum Beispiel loka
   andere Seiten derselben Adresse ablegen: VivaPlan braucht eine eigene Domain. Neue Speicher in einer dieser Arten sind
   ohne Änderung dabei. Wer IndexedDB offen hält, muss bei `versionchange` schliessen (wie `runs.js`).
 - **Texte:** Ein Schlüssel `web.<Schlüssel>` ersetzt im Web den Text `<Schlüssel>`, in allen vier Sprachen.
+- **Container (#501):** siehe «Container der Webversion».
 - **Hilfe:** Zeilen nach `<!-- app -->` gelten nur für die Desktop-App, nach `<!-- web -->` nur für das Web, nach
   `<!-- all -->` wieder für beide. Die Markierung steht allein auf der Zeile, auch mitten in Absatz, Liste oder Tabelle.
+
+### Container der Webversion (#501)
+
+nginx ohne Root mit den Dateien von `make web`, nichts weiter. Die Dateien liegen in `crates/web/container/` (`Dockerfile`,
+`nginx.conf`, `compose.yaml`), die Anleitung für Betreiber ist [`WEBVERSION-BETRIEB.md`](WEBVERSION-BETRIEB.md).
+
+```sh
+make web-image         # Seite, Release-Dateien (target/web-image) und Image mit dem Namen aus compose.yaml
+make web-image-test    # Container aus diesem Image starten und prüfen (docs/TESTS.md)
+make web-image-oci     # Image für amd64 als OCI-Archiv mit Prüfsumme nach local/web-image (PLATFORM=…, OCI=…)
+```
+
+- **Dieselben Dateien:** Archiv und Image entstehen aus demselben Ordner; im Image wird nichts übersetzt.
+- **Update beim Nutzer:** Alle Antworten tragen `Cache-Control: no-cache`; der Browser fragt nach, ob sich die Datei geändert
+  hat. nginx bildet den ETag aus Zeit und Grösse, darum setzt `tools/web_image.py pack` als Zeit jene des Commits (mit
+  offenen Änderungen die aktuelle).
+- **Content-Security-Policy:** Sie steht in `tools/build-web.sh` (für jeden Webserver) und in `nginx.conf` (dort dazu
+  `frame-ancestors`). Beide gelten gleichzeitig; ein Test hält sie gleich.
+- **Basis-Image erneuern:** Version und Digest in der Zeile `FROM` zusammen ändern
+  (`docker buildx imagetools inspect nginx/nginx-unprivileged:<Version>-alpine-slim`), dann `make web-image web-image-test`.
+  `apk upgrade` im Bau holt Korrekturen von Alpine, die neuer sind; zwei Bauten können sich darin unterscheiden.
+- **Bekannte Lücken:** Job `web-image` in `deps.yml`. Rot heisst: Es gibt eine Korrektur, die auch ein neuer Bau nicht enthält,
+  also das Basis-Image erneuern. Ein Hinweis meldet Lücken im veröffentlichten Image: neue Version veröffentlichen.
+- **Workflows:** `web-image.yml` baut und prüft auf amd64 und arm64, veröffentlicht aber nichts. Bei einem Versions-Tag ruft
+  `pakete.yml` ihn auf; danach veröffentlicht der Job `web-publish` das Image mit SBOM und Herkunftsnachweis. Archiv,
+  `compose.yaml`, SBOM und Prüfsummen kommen in den Release-Entwurf. Das Image ist schon mit dem Tag da, nicht erst mit dem
+  veröffentlichten Release; `latest` folgt nur stabilen Versionen.
+- **Einmalig nach der ersten Veröffentlichung:** Das Paket `vivaplan-web` auf GitHub öffentlich schalten (Package settings →
+  Change visibility), sonst kann niemand das Image laden.
 
 ## Beta-Token (#270, ausgebaut #426)
 
@@ -1471,7 +1501,8 @@ Quartal); der Import meldet das. Mehrere Kapitalbezüge (`LumpsumRatio`) werden 
   Von Hand gestartet (Eingaben `tag` und `plattformen`, Vorgabe nur macOS, #202/#203) baut er die gewählten Plattformen;
   mit `tag` den Stand dieses Tags und lädt die Pakete in dessen Release (auch Entwurf), z. B.
   `gh workflow run pakete.yml -f tag=v1.0.0-beta.3 -f plattformen=windows,linux`.
-  Lokal geht jeweils nur das eigene System (`npx tauri build`). Die Pakete sind nicht signiert.
+  Lokal geht jeweils nur das eigene System (`npx tauri build`). Die Pakete sind nicht signiert. Der Tag baut auch die
+  Webversion (#501, von Hand mit `plattformen=web`), siehe «Container der Webversion».
 
 ### Grundstückgewinnsteuer
 

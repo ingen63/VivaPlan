@@ -1,0 +1,20 @@
+# VivaPlan im Browser, auf dem eigenen Server (#501). Anleitung:
+# https://github.com/ingen63/VivaPlan/blob/main/docs/WEBVERSION-BETRIEB.md
+# Der Container liefert nur Dateien aus und speichert nichts: kein Volume, keine Zugangsdaten, kein Zugriffsprotokoll.
+name: vivaplan
+services:
+  web:
+    image: ghcr.io/ingen63/vivaplan-web:1.0.0   # feste Version, nie latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"                   # nur dieser Rechner; im Heimnetz hinter einem Reverse Proxy mit HTTPS
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

@@ -1,7 +1,7 @@
 # ADR 0012: Webversion aus statischen Dateien, gerechnet wird im Browser
 
 - **Status:** Vorgeschlagen (umgesetzt mit #498, noch nicht freigegeben)
-- **Quelle:** #496, #497, #498, #500
+- **Quelle:** #496, #497, #498, #500, #501
 
 ## Kontext
 
@@ -15,6 +15,8 @@ VivaPlan soll ohne Installation im Browser laufen. Pensionsplanungen sind privat
 - Die Anbindung ist von Hand geschrieben, ohne `wasm-bindgen` und ohne Build-Schritt für die Oberfläche ([ADR 0003](0003-oberflaeche-ohne-bibliotheken.md)).
 - Sicher gespeichert ist nur die `.vplan`-Datei (#500). Der Speicher des Browsers dient der Wiederherstellung, der
   Ergebnisliste und den Einstellungen; der Nutzer kann ihn ganz löschen.
+- Für den eigenen Server gibt es ein Container-Image (#501): nginx ohne Root und mit schreibgeschütztem Dateisystem, dazu die
+  statischen Dateien. Es ist für das Heimnetz gedacht; ohne Anmeldung, ohne Volume, ohne Zugriffsprotokoll.
 - Was der Browser nicht kann oder die Seite nicht soll, fehlt ganz statt gesperrt zu sein: KI einrichten, Suche nach Updates, zuletzt geöffnete Dateien, Beenden, Import alter Planungen, Aktualisieren der Zeitreihen.
 
 ## Verworfen
@@ -31,4 +33,4 @@ VivaPlan soll ohne Installation im Browser laufen. Pensionsplanungen sind privat
 
 ## Prüfung
 
-`e2e/ui-web-dateien.spec.js` (Dateien, Speicher), `e2e/ui-web.spec.js` (Anfragen, Content-Security-Policy, gleiche Zahlen wie nativ, Texte), `make wasm`, `make network-free`.
+`e2e/ui-web-dateien.spec.js` (Dateien, Speicher), `e2e/ui-web.spec.js` (Anfragen, Content-Security-Policy, gleiche Zahlen wie nativ, Texte), `make wasm`, `make network-free`, `make web-image-test` (Container).
