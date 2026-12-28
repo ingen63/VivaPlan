@@ -241,7 +241,8 @@ test.describe("Hints and charts with the finger (#499)", () => {
       await series.locator('[data-action="mini-zoom"][data-years="10"]').tap();
       await expect.poll(path).not.toBe(all);
       const zoomed = await page.evaluate(() => miniZoom["flows.income"] ?? Object.values(miniZoom)[0]);
-      await finger(page, mini, { dx: -80 });
+      // The finger rests before it lifts: after a flick Chrome on Linux swallows a tap that follows within 50 ms.
+      await finger(page, mini, { dx: -80, hold: 300 });
       const moved = await page.evaluate(() => miniZoom["flows.income"] ?? Object.values(miniZoom)[0]);
       expect(moved.from).toBeGreaterThan(zoomed.from);
       await series.locator('[data-action="mini-zoom"][data-years="0"]').tap();
