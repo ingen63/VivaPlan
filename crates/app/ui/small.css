@@ -1,0 +1,174 @@
+/* #499: narrow windows and operation with the finger. Under 1100 px: fluid cards, tap areas of at least 44 px, the
+   preview over the content; from 700 px the navigation folds, under 700 px one column with a bar at the bottom.
+   From 1100 px on nothing here applies (the styles of index.html). The limits are the same in small.js. */
+#touchTip{display:none;position:fixed;inset:auto;margin:0;z-index:50;width:max-content;max-width:min(340px,calc(100vw - 16px));background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:13px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none}
+#touchTip.show{display:block}
+
+@media (pointer:coarse){
+  /* A finger drags charts sideways and scrolls the page up and down; without a pointer cursor iOS reports no click */
+  svg.zoomable,svg.bigchart,#chart{touch-action:pan-y}
+  .hscroll svg.bigchart{touch-action:auto}
+  [data-action],.infopop,.badge{cursor:pointer}
+  button,[title]{-webkit-touch-callout:none}
+  button,.badge,.infopop{-webkit-user-select:none;user-select:none}
+  /* the hint of a disabled button is found from its parent (small.js) */
+  button:disabled[title]{pointer-events:none}
+  /* the hint of small.js instead of the one that a table frame cuts off */
+  td.ptip:hover::after,td.ptip:focus::after{display:none}
+}
+
+@media (max-width:1099.98px){
+  :root{--w-select:auto;--tap:44px}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{height:100dvh}
+  .layout,.layout.folded,.layout.wide{position:relative;grid-template-columns:230px minmax(0,1fr) 44px}
+  .layout.wide{grid-template-columns:230px minmax(0,1fr)}
+  /* #499/AK3: the preview opens over the content, its strip stays */
+  .layout:not(.folded)>aside{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);z-index:6;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
+  .layout.folded>aside{padding:0;border-left:1px solid var(--border)}
+  #asideToggle{min-width:43px}
+  .layout.folded .asidebar h3{display:none}
+  .layout.folded #asideMini{display:block}
+
+  /* Header in one row, the other buttons in the menu: with a keyboard on the screen every row counts */
+  header{flex-wrap:nowrap;gap:8px;padding:6px 10px;position:relative;z-index:8}
+  header .file{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header .dirty{flex:none;margin-left:0}
+  #menuBtn{display:inline-flex;min-width:var(--tap);padding:6px}
+  header .btn.primary{flex:none;padding:6px 10px}
+  #headMenu{display:none;position:absolute;top:100%;right:0;width:min(320px,100vw);max-height:calc(100dvh - 120px);overflow:auto;flex-direction:column;gap:6px;padding:10px;background:var(--panel);border:1px solid var(--border);border-radius:0 0 0 10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  body.menu-open #headMenu{display:flex}
+  #headMenu .btn{justify-content:flex-start}
+  /* while typing with little height the timeline and the bar make room (small.js) */
+  body.typing #timeline{height:0;padding:0;border:0;overflow:hidden}
+  body.typing #viewBar{display:none}
+
+  main{padding:16px 16px calc(60px + var(--keyboard,0px))}
+  #resultsBody{padding-bottom:calc(60px + var(--keyboard,0px))}
+  #results{padding:12px 16px 0}
+  .card{min-width:0;padding:14px}
+  main *,#results *{min-width:0}
+  .card h3,.phead,.shead,.thead,.sfoot,.seriesrow,.job .row{flex-wrap:wrap}
+  .grid2,.persons{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+  .grid3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+  .field,.computed,.hint,.check,.lead{overflow-wrap:break-word}
+
+  /* Tap areas (#499/AK5); 16 px so that iOS does not zoom into a field */
+  .btn,.seg button,.minizoom button,select,.inp input,.inp select,.askinput,.runedit,.wchoices button,#help .hh button,#help .hh input,input.num{min-height:var(--tap)}
+  .btn.small,.minizoom button{padding-left:12px;padding-right:12px;font-size:13px}
+  .minizoom button{min-width:var(--tap);font-size:13px}.minizoom span{font-size:12px}
+  .btn.ghost.small{min-width:var(--tap);padding-left:6px;padding-right:6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;margin-block:2px}header .btn,.askbtns .btn{margin-block:0}.btn[hidden]{display:none}
+  input,select{font-size:16px}
+  .inp.k-amount input{width:132px}.inp.k-month input{width:104px} /* the larger font needs more room */
+  select{max-width:100%;text-overflow:ellipsis}
+  nav a[data-sec]{min-height:var(--tap)}
+  nav a .badge{position:relative;font-size:13px;line-height:22px;padding:0 9px}
+  nav a .badge::after{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:30px;height:calc(var(--tap) + 2px)}
+  .hq,.infopop,#steps summary .x{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:var(--tap);margin:0;font-size:17px;vertical-align:middle}
+  .field:has(>span .hq,>span .infopop){gap:0}
+  .card h3:has(.hq,.infopop){margin:-8px 0 2px}
+  main h2:has(.hq){margin-top:-10px}
+  #steps li a,#videoList a,.wvideo a,.val a{display:inline-flex;align-items:center;min-height:var(--tap)}
+  th.sorth .sortbtn{min-height:var(--tap);align-items:center}
+  /* a check box alone in a cell: the whole cell counts (small.js) */
+  td:has(>input[type=checkbox]:only-child),th:has(>input[type=checkbox]:only-child){height:var(--tap);min-width:var(--tap)}
+  nav .navfoot a.navlink,nav .navfoot a.navsupport{display:flex;align-items:center;min-height:var(--tap);margin-top:0;font-size:13px}
+  .check,.disclaimerok,.aiopt,summary,#steps li{min-height:var(--tap)}
+  .disclaimerok,#connectAi .aiopt{align-items:center}
+  summary{padding-top:11px;padding-bottom:11px}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--accent)}
+  .val li{min-height:var(--tap);align-items:center;flex-wrap:wrap}.val li>span:nth-child(2){flex:1 1 180px}
+  #help .toc a{display:flex;align-items:center;min-height:var(--tap)}
+
+  /* Info popup as a sheet at the bottom: inside a frame it would be cut off or widen the page */
+  .infopop .infobody,.infopop .infobody.short{position:fixed;left:8px;right:8px;top:auto;bottom:calc(8px + var(--bar,0px));width:auto;max-height:60vh;overflow:auto;font-size:14px}
+
+  /* Inputs next to each other as far as there is room */
+  .row,.dedrow,.dedrow.inc,.dedrow.inc.ownval,.dedrow.inc.nokind{display:flex;flex-wrap:wrap;gap:8px}
+  .row>.refwrap,.dedwhen,.dedkind{flex:1 1 200px}
+  .row>.btn,.dedrow>.btn{margin-left:auto}
+  .row .ab,.dedrow .ab{width:auto}
+  .row.withtax .spendtax,.row.peryear .permonth{margin:0;flex-basis:100%;text-align:left}
+  .dedval{flex:1 1 240px}
+  .dedsub{margin-left:0}.deddetails .dedparts{min-width:0}
+  .refwrap{flex-wrap:wrap}.refwrap select{flex:1 1 150px}.refwrap .inp{width:auto;flex:0 1 130px}
+  .series .sbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+  .series .shead .seg{margin-left:0}
+  .seg{max-width:100%;flex-wrap:wrap}
+  .prop .phead .pworth{min-width:0}
+  .inp.k-text{width:100%}.inp.k-text input{width:100%}
+  .choices{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+  .seriesrow{align-items:flex-start}
+  .libbtns .btn,.askbtns .btn{white-space:normal}
+
+  /* Only tables and charts scroll in themselves */
+  main table.tbl,dialog table.tbl,.card>table.tbl,#help table{display:block;overflow-x:auto;max-width:100%}
+  .tscroll table.tbl,.tscroll>table.tbl{display:table;max-width:none}
+  main table.tbl input,main table.tbl select{min-width:110px}
+  main table.tbl .inp{width:max-content;max-width:none;flex:none}main table.tbl .refwrap{flex-wrap:nowrap}.mtbl .refwrap .inp{width:max-content}
+  .mtbl,.swtbl{table-layout:auto;min-width:0}
+  main table.tbl input[data-type=text]{min-width:170px}
+  main table.tbl input[type=checkbox]{min-width:0}
+  .runedit[data-f="name"]{min-width:16em}
+  .runedit[data-f="note"]{min-width:12em}
+
+  .rbar{gap:8px 12px}
+  #resultsTitle{flex-wrap:wrap}#resultsTitle .rtname{max-width:100%}#resultsTitle .rtkind{white-space:normal}
+  .rbar .spacer{display:none}
+  .rtabs{flex-basis:100%}
+  .rtabs .cmpwhy,.rtabs .cmpmax{position:static;width:auto;text-align:left}
+  .rbar:has(.rtabs [data-action="runs-compare"]){margin-bottom:14px}
+
+  dialog{max-width:calc(100vw - 16px)}
+  .askform{min-width:0}
+  .askbtns{flex-wrap:wrap}
+  dialog *{min-width:0;overflow-wrap:break-word}
+}
+
+@media (min-width:700px) and (max-width:1099.98px){
+  #navToggle{display:flex;margin:0 0 4px auto}
+  .layout.navfolded,.layout.navfolded.folded{grid-template-columns:60px minmax(0,1fr) 44px}
+  .layout.navfolded.wide{grid-template-columns:60px minmax(0,1fr)}
+  .layout.navfolded nav{padding:10px 6px}
+  .layout.navfolded nav a{padding:8px 4px;gap:2px}
+  .layout.navfolded nav .nt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .layout.navfolded nav .num{width:18px;text-align:center;font-size:14px}
+  .layout.navfolded nav a .badge{font-size:11px;line-height:18px;padding:0 5px}
+  .layout.navfolded nav a .badge::after{width:26px}
+  .layout.navfolded nav .navfoot{display:none}
+}
+
+@media (max-width:699.98px){
+  :root{--bar:56px}
+  header .brand{display:none}
+  /* the words «not saved» as a dot */
+  header .dirty{font-size:0}header .dirty:not(:empty)::before{content:"●";font-size:14px}
+  #viewBar{display:flex;flex:none;height:var(--bar);background:var(--panel);border-top:1px solid var(--border);order:9}
+  #viewBar button{flex:1;border:0;border-top:3px solid transparent;background:none;color:var(--muted);font-size:14px;cursor:pointer}
+  #viewBar button[aria-current]{border-top-color:var(--accent);color:var(--accent-text);font-weight:600}
+  #toast{bottom:calc(var(--bar) + 12px);width:max-content}
+  #help{top:57px;bottom:var(--bar);width:100%;border-left:0}
+  body.help-open{padding-right:0}
+
+  /* One view at a time; the list of sections scrolls with the inputs */
+  #timeline{margin:0 -16px 14px;border-top:1px solid var(--border);overflow-x:auto}
+  #timeline .tl-head{position:sticky;left:0;flex-wrap:wrap;gap:0 12px}
+  #tl{min-width:640px}
+  .layout:not([hidden]),.layout.wide:not([hidden]){display:block;overflow:auto}
+  .layout nav,.layout main{overflow:visible}
+  .layout nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px;padding:8px;border-right:0;border-bottom:1px solid var(--border)}
+  nav a[data-sec]{padding:6px 8px}
+  nav .navfoot{grid-column:1/-1;margin-top:4px;padding:6px 8px 0}
+  main{padding:14px 10px calc(40px + var(--keyboard,0px))}
+  #results{padding:10px 10px 0;display:block;overflow:auto}
+  #resultsBody{overflow:visible;padding-bottom:0}
+  .layout>aside,.layout.wide>aside{display:none}
+  body[data-view=preview] .layout>nav,body[data-view=preview] .layout>main{display:none}
+  body[data-view=preview] .layout>aside,body[data-view=preview] .layout.wide>aside{display:block;position:static;width:auto;border-left:0;box-shadow:none;overflow:visible}
+  #asideToggle{display:none}
+  .buckets{grid-template-columns:1fr}
+  .card{padding:12px}
+  .rbar [data-action=back],.rbar>[data-action=runs-open]{display:none}
+  .evlist li{flex-wrap:wrap;gap:2px 14px}
+}

@@ -129,10 +129,19 @@ async function blockedByErrors() {
 }
 /** #337: kind of field per type: the kind sets the width (CSS `.inp.k-<kind>`), the same everywhere. */
 const FIELD_KIND = { chf: "amount", chfopt: "amount", chfyear: "amount", pct: "pct", pctopt: "pct", month: "month", years: "years", months: "num", num: "num", text: "text" };
+/**
+ * #499/AK7: number fields for which the engine accepts no negative value: they open the keypad of small devices. It has no
+ * minus on iOS, so every other number field (and a date, for its point) opens the full keyboard. The e2e test asks the engine.
+ */
+const KEYPAD_PATHS = [/^household\.ahvCoupleCap$/, /^(pension|partner)\.(pk\.(capital|lumpsum|conversion)|ahv\.monthly)$/, /^pillar3a\.\d+\.(balance|contribution|payouts\.\d+\.amount)$/,
+  /^(flows|partner)\.income\.(value|rows\.\d+\.value)$/, /^flows\.spending\.(value|rows\.\d+\.value)$/, /^wealth\.(stocks|bonds|cash|(stockShare|reserveMonths)\.(value|rows\.\d+\.value))$/,
+  /^taxes\.(multiplier|investmentYield\.\w+|(income|wealth|capital)\.\d+\.\d+)$/, /^realestate\.properties\.\d+\.mortgage\.tranches\.\d+\.(amount|periods\.\d+\.term)$/,
+  /^withdrawal\.(floor|ceiling|fixedRate\.rate|buckets\.(cash|bond)Years|endowment\.\w+|guardrails\.\w+)$/, /^returns\.(bootstrap\.\w+|parametric\.(paths|seed|df|sigma|jumpLambda|jumpSigma))$/, /^milestones\.\d+\.years$/];
+const keypad = path => KEYPAD_PATHS.some(r => r.test(path)) ? ' inputmode="decimal"' : "";
 function F(path, label, type = "chf", o = {}) {
   const v = getP(path), unit = o.unit ?? (UNIT[type] ? UNIT[type]() : "");
   const cls = ["chf", "chfopt", "chfyear", "pct", "pctopt", "num", "months", "years"].includes(type) ? "num" : "";
-  const input = `<div class="inp${FIELD_KIND[type] ? ` k-${FIELD_KIND[type]}` : ""}"><input class="${cls}" data-path="${path}" data-type="${type}"${o.int ? ' data-int="1"' : ""}${o.size ? ` size="${o.size}"` : ""} value="${esc(showVal(type, v, path))}" ${type === "month" ? `placeholder="${tr("input.datePlaceholder")}"` : ""}>${unit ? `<span class="unit">${unit}</span>` : ""}</div>${type === "chfyear" ? perMonth(path) : ""}`;
+  const input = `<div class="inp${FIELD_KIND[type] ? ` k-${FIELD_KIND[type]}` : ""}"><input class="${cls}" data-path="${path}" data-type="${type}"${cls ? keypad(path) : ""}${o.int ? ' data-int="1"' : ""}${o.size ? ` size="${o.size}"` : ""} value="${esc(showVal(type, v, path))}" ${type === "month" ? `placeholder="${tr("input.datePlaceholder")}"` : ""}>${unit ? `<span class="unit">${unit}</span>` : ""}</div>${type === "chfyear" ? perMonth(path) : ""}`;
   if (o.bare) return input;
   return `<label class="field"><span>${label}${reqMark(path)}</span>${input}${o.hint ? `<span class="computed">${o.hint}</span>` : ""}</label>`;
 }
@@ -221,7 +230,7 @@ function Series(path, label, type, note = "", hint = "") {
   const s = seriesDef(path);
   // #218: a characteristic curve has no course over time, hence no mini chart.
   const mini = isCurve(s) ? "" : `<div class="miniwrap"><svg class="mini zoomable" data-mini="${path}" data-type="${type}"></svg><div class="tip"></div>
-      <div class="minizoom">${zoomButtons("mini-zoom", miniZoom[path]?.years, `data-path="${path}"`)}<span>${tr("series.zoomHint")}</span></div></div>`;
+      <div class="minizoom">${zoomButtons("mini-zoom", miniZoom[path]?.years, `data-path="${path}"`)}<span>${tr(touchDevice() ? "series.zoomHintTouch" : "series.zoomHint")}</span></div></div>`;
   return `<div class="series"><div class="shead"><span class="t">${label}</span><span class="computed">${note}</span>
     ${seriesForms(path, s.mode)}</div>${hint ? `<p class="computed shint">${hint}</p>` : ""}
     <div class="sbody">${seriesBody(path, type)}${mini}</div></div>`;
@@ -324,7 +333,7 @@ function openSectionIssues(sec) {
   goto(sec);
   const el = list.map(v => v.field && fieldEl(v.field)).find(Boolean);
   if (el) { el.scrollIntoView({ block: "center" }); el.focus(); return; }
-  if ($(".layout").classList.contains("folded")) ACTIONS["aside-toggle"]();
+  openPreview();
   const val = $("#val"), help = $("#help");
   if (help && !help.hidden && help.getBoundingClientRect().left < val.getBoundingClientRect().right) Help.close();
   val.scrollIntoView({ block: "nearest" });

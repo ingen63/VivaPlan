@@ -231,7 +231,7 @@ Planungsdateien werden beim Öffnen übernommen (feste Meilensteine, Säule 3a a
 gehen in die Einstellungen über); ein Dialog nennt jede Änderung. Gespeicherte Ergebnisse behalten die Tragbarkeit, mit der
 gerechnet wurde.
 
-Neben dem Editor zeigt eine **Live-Vorschau** den Vermögensverlauf, nach jeder Änderung neu gerechnet (bei Eingabefeldern beim Verlassen des Feldes). Die Vorschau lässt sich zu einem schmalen Streifen einklappen (Wahl bleibt erhalten); ist das Fenster zu schmal für Navigation, Karte (mindestens 900 px) und Vorschau, klappt sie von selbst ein, danach scrollt der Editor waagrecht, ohne die Felder umzuordnen (#336). Eine
+Neben dem Editor zeigt eine **Live-Vorschau** den Vermögensverlauf, nach jeder Änderung neu gerechnet (bei Eingabefeldern beim Verlassen des Feldes). Die Vorschau lässt sich zu einem schmalen Streifen einklappen (Wahl bleibt erhalten); ist ein Fenster ab 1100 px Breite zu schmal für Navigation, Karte (mindestens 900 px) und Vorschau, klappt sie von selbst ein, danach scrollt der Editor waagrecht, ohne die Felder umzuordnen (#336); schmalere Fenster: [Kleine Geräte](#kleine-geräte-und-schmale-fenster). Eine
 laufende **Prüfung** meldet Fehler und Hinweise, bevor gerechnet wird. Die Zahl der Meldungen je Abschnitt steht in der Navigation; ihr Tooltip nennt bis zu fünf Meldungen im Wortlaut, ein Klick führt zum ersten betroffenen Feld oder öffnet die Vorschau (#486). Eine **Zeitleiste** zeigt alle Meilensteine.
 
 ## Renditen: fix, historisch oder Monte Carlo
@@ -782,6 +782,21 @@ jeder Webseite die IP-Adresse. Einstellungen und Ergebnisliste liegen im Speiche
   gespeicherte Pfadzahl einer Planung bleibt.
 - **Ausfall:** Reicht der Speicher nicht oder lädt der Rechenkern nicht, sagt eine Meldung, was zu tun ist. Ein
   Teilergebnis gibt es nie, die Planung bleibt unverändert.
+
+## Kleine Geräte und schmale Fenster
+
+Unter 1100 px Breite ordnet sich die Oberfläche für Tablet und Smartphone neu (#499). Massgebend ist die Breite, nicht das
+Gerät: Ein schmales Fenster der Desktop-App verhält sich gleich. Ab 1100 px bleibt alles wie in 1.0.0.
+
+- **Kopf:** «Simulation starten» bleibt sichtbar, die übrigen Knöpfe liegen im Menü ☰.
+- **Tablet (700 bis 1099 px):** Die Navigation lässt sich einklappen, die Vorschau öffnet sich über den Eingaben.
+- **Smartphone (unter 700 px):** Alle Felder in einer Spalte; die Leiste unten wechselt zwischen «Eingaben», «Vorschau» und
+  «Ergebnisse». Die Zeitleiste steht in der Vorschau. Nur Tabellen und Grafiken scrollen seitlich, jede für sich.
+- **Bedienung mit dem Finger:** Tippflächen sind mindestens 44 px hoch. Antippen zeigt Hinweise und die Werte einer
+  Grafik, langes Drücken den Hinweis eines Knopfs oder Felds. Der Zähler in der Navigation zeigt beim ersten Tippen seine
+  Meldungen und führt beim zweiten zum Feld. Ziehen wählt in den Ergebnisgrafiken einen Bereich, «Alles» setzt ihn zurück.
+- **Tastatur:** Öffnet oder schliesst sich die Bildschirmtastatur, bleiben Fokus und Eingabe erhalten, und das Feld bleibt
+  sichtbar. Die Zifferntastatur erscheint nur bei Feldern, die keine negativen Werte annehmen.
 
 ## Installation
 

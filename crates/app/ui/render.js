@@ -225,7 +225,7 @@ const webMenu = () => !Engine.web ? "" : [["about", "about.title"], ["welcome", 
 function renderNav(vals) {
   const nav = $("#nav");
   if (nav.querySelectorAll("a[data-sec]").length !== SECTIONS.length)
-    nav.innerHTML = SECTIONS.map((s, i) => `<a data-action="goto" data-sec="${s.id}"><span class="num">${i + 1}</span>${s.title}</a>`).join("")
+    nav.innerHTML = navToggle() + SECTIONS.map((s, i) => `<a data-action="goto" data-sec="${s.id}"><span class="num">${i + 1}</span><span class="nt">${s.title}</span></a>`).join("")
       + `<div class="navfoot">${tr("nav.localData")}<a class="navsupport" href="#" data-action="link" data-link="donate" title="${esc(tr("nav.supportTitle"))}">${tr("nav.support")}</a>${webMenu()}</div>`;
   for (const a of nav.querySelectorAll("a[data-sec]")) {
     const id = a.dataset.sec, e = vals.filter(v => v.sec === id && v.sev === "err").length, w = vals.filter(v => v.sec === id && v.sev === "warn").length;
@@ -240,17 +240,20 @@ function renderNav(vals) {
   updateNavTip(vals); // #486/AK3
 }
 function renderSection() {
-  const m = $("#main"), y = m.scrollTop;
+  const m = $("#main"), box = editorScroller(), y = box.scrollTop;
   sortDated(); // #343/AK2: a new row or a changed point in time stands at its place
   // #200: in «Optimierung» the right column (preview, validation) gives its width to the result table
   $(".layout").classList.toggle("wide", current === "optimize");
   m.innerHTML = R[current]();
-  m.scrollTop = y;
+  box.scrollTop = y;
   refresh();
   if (current === "optimize" || current === "scenarios") { updateEstimates(); ensureBench(); }
   if (current === "optimize") ensureOptCatalog();
 }
-function goto(sec) { current = sec; $("#main").scrollTop = 0; renderSection(); }
+function goto(sec) {
+  current = sec; $("#main").scrollTop = 0; renderSection();
+  sectionShown(); // #499
+}
 
 let raf = 0;
 function scheduleRefresh() { cancelAnimationFrame(raf); raf = requestAnimationFrame(refresh); }
@@ -266,9 +269,9 @@ let asideForced = false;
 function applyFold() {
   const layout = $(".layout"), btn = $("#asideToggle");
   if (!layout || !btn) return;
-  const user = Pref.get("previewFolded", false) === true, auto = window.innerWidth < ASIDE_NEED;
+  const user = !smallWindow() && Pref.get("previewFolded", false) === true, auto = window.innerWidth < ASIDE_NEED;
   if (!auto) asideForced = false;
-  const folded = user || (auto && !asideForced);
+  const folded = !phoneWindow() && (user || (auto && !asideForced)); // #499: under 700 px the preview is a view of its own
   layout.classList.toggle("folded", folded);
   layout.dataset.fold = folded ? (user ? "user" : "auto") : "";
   btn.textContent = folded ? "◀" : "▶";
@@ -279,7 +282,7 @@ function renderDerived() {
   applyFold();
   if (!state) return;
   const vals = collectIssues();
-  renderNav(vals); renderVal(vals); renderTimeline(); renderChart("#chart", "#tip", lastSim); renderKpis();
+  renderNav(vals); applySmall(); renderVal(vals); renderTimeline(); renderChart("#chart", "#tip", lastSim); renderKpis();
   // #171: the basis of the preview (message of the engine) as subtitle «Einzellauf mit …» (keys `derived.<code>`)
   const sub = previewBasis ? engineText(previewBasis, key => I18n.text(key.replace(/^engine\./, "derived."))) : tr("derived.singleFixed");
   $("#previewSub").textContent = `${sub} ${tr("derived.live")}`;

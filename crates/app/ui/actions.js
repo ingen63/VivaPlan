@@ -11,7 +11,7 @@ Object.assign(ACTIONS, {
   // #336/AK2, AK3: fold or open the preview; the choice is kept in the settings of the app
   "aside-toggle": () => {
     const folded = $(".layout").classList.contains("folded");
-    Pref.set("previewFolded", !folded);
+    if (!smallWindow()) Pref.set("previewFolded", !folded); // #499/AK3: over the content the choice is not kept
     asideForced = folded && window.innerWidth < ASIDE_NEED;
     renderDerived();
   },
@@ -415,4 +415,10 @@ $("#fileInput").addEventListener("change", async e => {
   } catch (err) { toast(err?.unknownFormat ? err.message : tr("file.notProject")); }
   e.target.value = "";
 });
-window.addEventListener("resize", () => { renderDerived(); if (lastRun) renderResults(lastRun); });
+let drawnWidth = window.innerWidth;
+window.addEventListener("resize", () => {
+  // #499/AK7: on small devices the keyboard and the address bar change only the height: nothing to draw again
+  if (smallWindow() && window.innerWidth === drawnWidth) return;
+  drawnWidth = window.innerWidth;
+  renderDerived(); if (lastRun) renderResults(lastRun);
+});

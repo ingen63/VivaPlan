@@ -94,7 +94,7 @@ Stichworte: Menü, Tastatur, speichern, öffnen, rückgängig, F1, Sprache, zule
 <!-- all -->
   In den Ergebnissen wechseln dieselben Tasten die Registerkarte.
 - **Hilfe:** **F1** öffnet die Hilfe zum aktuellen Thema (je nachdem, wo Sie gerade sind: Feld, Abschnitt, Ergebnisgrafik). Der Knopf «? Hilfe» und die Zeichen ⓘ neben Feldern tun dasselbe. ⌘⇧? öffnet das Inhaltsverzeichnis, Esc schliesst die Hilfe.
-- **Vorschau einklappen:** Der Knopf ▶ oben in der Vorschau klappt sie zu einem schmalen Streifen ein (mit dem Ergebnis in Kurzform); ◀ klappt sie wieder aus. Der Editor nimmt die frei gewordene Breite. Die Wahl bleibt beim Wechsel des Abschnitts und beim nächsten Start erhalten. Ist das Fenster zu schmal für Navigation, Eingaben (mindestens 900 px) und Vorschau, klappt die App die Vorschau selbst ein und öffnet sie wieder, sobald das Fenster breit genug ist; reicht auch das nicht, lassen sich die Eingaben waagrecht scrollen. Die Felder werden nie umgeordnet.
+- **Vorschau einklappen:** Der Knopf ▶ oben in der Vorschau klappt sie zu einem schmalen Streifen ein (mit dem Ergebnis in Kurzform); ◀ klappt sie wieder aus. Der Editor nimmt die frei gewordene Breite. Die Wahl bleibt beim Wechsel des Abschnitts und beim nächsten Start erhalten. Ist das Fenster ab 1100 px Breite zu schmal für Navigation, Eingaben (mindestens 900 px) und Vorschau, klappt die App die Vorschau selbst ein und öffnet sie wieder, sobald das Fenster breit genug ist; reicht auch das nicht, lassen sich die Eingaben waagrecht scrollen. Die Felder werden dabei nicht umgeordnet. Schmalere Fenster: siehe [Smartphone, Tablet und schmale Fenster](#small).
 - **Zeitleiste:** Über dem Editor zeigt sie alle Meilensteine. Ein Klick darauf öffnet die Meilensteine. Unter der Linie stehen die **Immobilienereignisse** der Vorschau (grüne Dreiecke für Kauf und Verkauf, orange für Notverkäufe) mit Kurzbeschriftung wie «Kauf Wohnung 09.2027». Bei mehr als 15 Ereignissen erscheinen nur die Symbole, der Text steht dann im Tooltip.
 - **Zeitabhängige Werte:** Viele Beträge lassen sich als Konstante oder als Abfolge von Werten erfassen, siehe [Zeitabhängige Werte](#f-timed).
 - **Sprache:**
@@ -133,6 +133,17 @@ steht im Menü *Hilfe → Tastenkürzel* und im [Referenzkapitel](#ref-shortcuts
 zeigt ⌘/; sie steht auch im [Referenzkapitel](#ref-shortcuts).
 <!-- all -->
 Fenster, die nur informieren (zum Beispiel «Über VivaPlan» und die Tastenkürzel), haben einen einzigen Knopf «OK»; Esc und Return schliessen sie.
+
+## @small Smartphone, Tablet und schmale Fenster
+Stichworte: Handy, Smartphone, Tablet, Finger, tippen, antippen, kleiner Bildschirm, schmal, Menü
+
+Unter 1100 px Breite ordnet sich die Oberfläche neu; Funktionen und Ergebnisse bleiben dieselben.
+
+- **Menü ☰:** Oben bleiben «Simulation starten» und ☰. Hinter ☰ liegen «Neu», «Öffnen», «Speichern» und die übrigen Knöpfe.
+- **Tablet (700 bis 1099 px):** Die Navigation lässt sich mit dem Knopf an ihrem oberen Rand einklappen. ◀ öffnet die Vorschau über den Eingaben, ▶ schliesst sie.
+- **Smartphone (unter 700 px):** Alle Felder stehen untereinander. Die Leiste unten wechselt zwischen «Eingaben», «Vorschau» und «Ergebnisse»; die Zeitleiste steht in der Vorschau. Breite Tabellen und Grafiken lassen sich für sich seitlich schieben.
+- **Hinweise mit dem Finger:** Was sonst beim Zeigen mit der Maus erscheint, kommt beim Antippen. Bei Knöpfen und Feldern halten Sie den Finger etwa eine halbe Sekunde darauf. Der Zähler in der Navigation zeigt beim ersten Tippen seine Meldungen, beim zweiten springt er zum Feld.
+- **Grafiken:** Antippen zeigt die Werte des Jahres. In den Ergebnissen wählen Sie einen Bereich, indem Sie den Finger darüber ziehen; «Alles» zeigt wieder den ganzen Zeitraum.
 
 ## @privacy Datenschutz und lokale Daten
 Stichworte: Internet, Cloud, Speicherort, Sicherheit, Netzwerk, Updates

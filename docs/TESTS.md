@@ -179,6 +179,10 @@ und laufen deshalb allein, nach allen anderen (Projekt `web`). Einzeln: `npx pla
 einmalig `rustup target add wasm32-unknown-unknown`. Ein laufender Server auf dem Port wird benutzt, auch mit einer alten
 Seite: nach Änderungen `make web`. Den Durchlauf in Safari prüft ein Mensch.
 
+**Kleine Geräte (#499):** `e2e/ui-klein.spec.js` prüft Überlauf, Aufbau, Tippflächen, Hinweise und Tastatur bei 375, 768,
+1024, 1100 und 1600 px (Messhilfen in `e2e/small.js`), `e2e/ui-web.spec.js` den Durchlauf nur mit Tippen bei 375 px. Chrome
+bildet die Geräte nur nach; Smartphone und Tablet prüft zusätzlich ein Mensch.
+
 ### Oberflächentests unabhängig von der Rechnerlast (#111)
 
 Ob ein Oberflächentest grün ist, darf nicht davon abhängen, wie schnell der Rechner ist oder wie viele Tests parallel

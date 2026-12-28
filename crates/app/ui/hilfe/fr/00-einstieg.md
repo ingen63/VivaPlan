@@ -94,7 +94,7 @@ Mots-clés: menu, clavier, raccourcis, enregistrer, ouvrir, annuler, F1, langue,
 <!-- all -->
   Dans les résultats, les mêmes touches changent d’onglet.
 - **Aide:** **F1** ouvre l’aide sur le thème actuel (selon l’endroit où vous vous trouvez: champ, section, graphique des résultats). Le bouton «? Aide» et les signes ⓘ à côté des champs font de même. ⌘⇧? ouvre la table des matières, Échap ferme l’aide.
-- **Replier l’aperçu :** le bouton ▶ en haut de l’aperçu le replie en une bande étroite (avec le résultat en bref) ; ◀ le déplie à nouveau. L’éditeur prend la largeur libérée. Le choix est conservé lors du changement de section et au prochain démarrage. Si la fenêtre est trop étroite pour la navigation, les saisies (au moins 900 px) et l’aperçu, l’application replie elle-même l’aperçu et le déplie à nouveau dès que la fenêtre est assez large ; si cela ne suffit pas non plus, les saisies défilent horizontalement. Les champs ne sont jamais réarrangés.
+- **Replier l’aperçu :** le bouton ▶ en haut de l’aperçu le replie en une bande étroite (avec le résultat en bref) ; ◀ le déplie à nouveau. L’éditeur prend la largeur libérée. Le choix est conservé lors du changement de section et au prochain démarrage. Si une fenêtre de 1100 px ou plus est trop étroite pour la navigation, les saisies (au moins 900 px) et l’aperçu, l’application replie elle-même l’aperçu et le déplie à nouveau dès que la fenêtre est assez large ; si cela ne suffit pas non plus, les saisies défilent horizontalement. Les champs ne sont alors pas réarrangés. Fenêtres plus étroites: voir [Smartphone, tablette et fenêtres étroites](#small).
 - **Ligne du temps:** au-dessus de l’éditeur, elle montre tous les jalons. Un clic dessus ouvre les jalons. Sous la ligne figurent les **événements immobiliers** de l’aperçu (triangles verts pour l’achat et la vente, orange pour les ventes forcées) avec une brève légende comme ‹Achat Wohnung 09.2027›. Au-delà de 15 événements, seuls les symboles apparaissent; le texte figure alors dans l’infobulle.
 - **Valeurs dépendant du temps:** de nombreux montants peuvent être saisis comme constante ou comme suite de valeurs, voir [Valeurs dépendant du temps](#f-timed).
 - **Langue:**
@@ -133,6 +133,17 @@ figure dans le menu *Aide → Raccourcis clavier* et dans le [chapitre de réfé
 s’affiche avec ⌘/; elle figure aussi dans le [chapitre de référence](#ref-shortcuts).
 <!-- all -->
 Les fenêtres qui ne font qu’informer (par exemple «À propos de VivaPlan» et les raccourcis clavier) n’ont qu’un bouton «OK»; Échap et Retour les ferment.
+
+## @small Smartphone, tablette et fenêtres étroites
+Mots-clés: téléphone, smartphone, tablette, doigt, toucher, petit écran, étroit, menu
+
+En dessous de 1100 px de largeur, l’interface se dispose autrement; les fonctions et les résultats restent les mêmes.
+
+- **Menu ☰:** «Lancer la simulation» et ☰ restent en haut. Derrière ☰ se trouvent «Nouveau», «Ouvrir», «Enregistrer» et les autres boutons.
+- **Tablette (700 à 1099 px):** le bouton en haut de la navigation la replie. ◀ ouvre l’aperçu par-dessus les saisies, ▶ le ferme.
+- **Smartphone (moins de 700 px):** tous les champs sont les uns sous les autres. La barre du bas passe de «Saisies» à «Aperçu» et à «Résultats»; la chronologie se trouve dans l’aperçu. Les tableaux et graphiques larges défilent latéralement, chacun pour soi.
+- **Indications avec le doigt:** ce qui apparaît d’habitude au passage de la souris apparaît en touchant l’élément. Sur les boutons et les champs, maintenez le doigt environ une demi-seconde. Le compteur de la navigation affiche ses messages au premier toucher et mène au champ au second.
+- **Graphiques:** toucher un graphique affiche les valeurs de l’année. Dans les résultats, vous sélectionnez une plage en glissant le doigt; «Tout» affiche à nouveau toute la période.
 
 ## @privacy Protection des données et données locales
 Mots-clés: Internet, cloud, emplacement, sécurité, réseau, protection des données, mises à jour

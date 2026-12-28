@@ -40,6 +40,8 @@ header .brand{font-weight:650;letter-spacing:.2px}
 header .file{color:var(--muted);font-size:13px}
 header .dirty{color:var(--warn);font-size:12px;margin-left:4px}
 header .spacer{flex:1}
+#headMenu{display:contents}
+#menuBtn,#viewBar,#navToggle{display:none} /* #499: only in narrow windows (small.css) */
 .btn{border:1px solid var(--border);background:var(--panel);border-radius:7px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--panel2)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -404,12 +406,16 @@ table.num td:first-child,table.num th:first-child,table.num td.l,table.num th.l{
 .seriesrow{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .errcard{border-color:var(--err)}
 </style>
+<!-- #499: windows under 1100 px (tablet, smartphone); after the style above, which it overrides -->
+<link rel="stylesheet" href="small.css">
 </head>
 <body>
 <header>
   <span class="brand">VivaPlan</span>
   <span class="file" id="fileName"></span><span class="dirty" id="dirty"></span>
   <span class="spacer"></span>
+  <!-- #499/AK2: under 700 px these buttons are a menu; in wider windows the wrapper has no box of its own -->
+  <div id="headMenu">
   <button class="btn" data-action="new" data-i18n-title="page.newTitle" data-i18n="page.new"></button>
   <button class="btn" data-action="open" data-i18n-title="page.openTitle" data-i18n="page.open"></button>
   <button class="btn" data-action="save" data-i18n-title="page.saveTitle" data-i18n="quit.save"></button>
@@ -420,7 +426,9 @@ table.num td:first-child,table.num th:first-child,table.num td.l,table.num th.l{
   <button class="btn" data-action="settings" data-i18n-title="page.settingsTitle" data-i18n="shortcuts.settings"></button>
   <button class="btn" data-action="runs-open" data-i18n-title="page.runsTitle" data-i18n="page.runs"></button>
   <span id="est-run" data-i18n-title="page.estimateTitle"></span>
+  </div>
   <button class="btn primary" data-action="run" data-i18n-title="page.runTitle" data-i18n="page.run"></button>
+  <button type="button" class="btn" id="menuBtn" data-action="head-menu" aria-expanded="false" aria-controls="headMenu" data-i18n-title="small.menu" data-i18n-aria-label="small.menu">☰</button>
   <!-- legacy: RetirementPlanner – .rplan stays readable (#44) -->
   <input type="file" id="fileInput" accept=".json,.vplan,.rplan" hidden>
 </header>
@@ -456,6 +464,13 @@ table.num td:first-child,table.num th:first-child,table.num td.l,table.num th.l{
   <div id="resultsBody"></div>
   <footer class="rfoot" id="resultsFoot" data-i18n="disclaimer.foot"></footer>
 </section>
+
+<!-- #499/AK2: bar at the bottom of windows under 700 px -->
+<div id="viewBar" role="navigation" data-i18n-aria-label="small.views">
+  <button type="button" data-action="view" data-view="inputs" data-i18n="small.inputs"></button>
+  <button type="button" data-action="view" data-view="preview" data-i18n="small.preview"></button>
+  <button type="button" data-action="view" data-view="results" data-i18n="page.runs"></button>
+</div>
 
 <dialog id="ask"><form method="dialog" class="askform">
   <b id="askTitle"></b><div id="askText"></div><input id="askInput" class="askinput">
@@ -535,6 +550,6 @@ table.num td:first-child,table.num th:first-child,table.num td.l,table.num th.l{
 <script src="api.js"></script>
 <script src="i18n.js" data-load="util.js charts.js runs.js optimum.js app.js form.js editor.js editor-optimize.js
   editor-taxes.js editor-deductions-realestate-scenarios.js render.js commands.js actions.js settings.js results.js results-render.js
-  compare.js start.js help.js"></script>
+  compare.js small.js start.js help.js"></script>
 </body>
 </html>

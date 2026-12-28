@@ -346,6 +346,55 @@ test.describe("Web version on a small device (#498)", () => {
   });
 });
 
+test.describe("Web version on a smartphone (#499)", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 667 } });
+  test("AK8: with taps only: open the example plan, change an amount, simulate, read, compare, save", async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await page.goto("/#nobench");
+    const view = v => page.locator(`#viewBar [data-view="${v}"]`), run = page.locator('header [data-action="run"]');
+    // first start: disclaimer, then the example plan
+    await page.locator("#disclaimerCheck").tap();
+    await page.locator("#disclaimerOk").tap();
+    await page.locator('#welcome [value="explore"]').tap();
+    await page.locator('#help [data-h="close"]').tap();
+    await expect(page.locator("#fileName")).toHaveText("Beispielplanung");
+    // change an amount and simulate, twice for the comparison
+    const cash = page.locator('input[data-path="wealth.cash"]');
+    for (const [i, amount] of ["150000", "250000"].entries()) {
+      await view("inputs").tap();
+      if (i) await view("inputs").tap(); // back to the list of sections
+      await page.locator('#nav a[data-sec="wealth"]').tap();
+      await cash.tap();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type(amount);
+      await run.tap();
+      await done(page);
+      expect(await page.evaluate(() => state.wealth.cash)).toBe(+amount);
+    }
+    // read the result
+    await expect(page.locator("#resultsBody .verdict")).toBeVisible();
+    await page.locator('[data-action="rtab"][data-tab="table"]').tap();
+    await expect(page.locator("#resultsBody table.yt").first()).toBeVisible();
+    // compare
+    await view("inputs").tap();
+    await view("results").tap();
+    const boxes = page.locator('input[data-action="run-sel"]');
+    await expect(boxes).toHaveCount(2);
+    await boxes.nth(0).tap(); await boxes.nth(1).tap();
+    await page.locator('[data-action="runs-compare"]').tap();
+    await expect(page.locator('[data-action="cmp-tab"]').first()).toBeVisible();
+    await expect(page.locator("#resultsBody table").first()).toBeVisible();
+    // save: a download until #500
+    await page.locator("#menuBtn").tap();
+    const [file] = await Promise.all([page.waitForEvent("download"), page.locator('#headMenu [data-action="save"]').tap()]);
+    expect(file.suggestedFilename()).toMatch(/\.vplan$/);
+    expect(JSON.parse(fs.readFileSync(await file.path(), "utf8")).wealth.cash).toBe(250000);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe("Web version on a computer (#498)", () => {
   test("AK6: with mouse and keyboard a new plan has the paths of the desktop app", async ({ page, request }) => {
     await prepare(page);

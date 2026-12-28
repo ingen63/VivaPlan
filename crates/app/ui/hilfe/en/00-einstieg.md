@@ -94,7 +94,7 @@ Keywords: menu, keyboard, shortcuts, save, open, undo, F1, language, open recent
 <!-- all -->
   In the results, the same keys switch the tab.
 - **Help:** **F1** opens the help on the current topic (depending on where you are: field, section, result chart). The button “? Help” and the ⓘ signs next to fields do the same. ⌘⇧? opens the table of contents, Esc closes the help.
-- **Folding the preview:** The button ▶ at the top of the preview folds it to a narrow strip (with the result in short); ◀ opens it again. The editor takes the freed width. The choice is kept when you change the section and at the next start. If the window is too narrow for navigation, inputs (at least 900 px) and preview, the app folds the preview itself and opens it again as soon as the window is wide enough; if that is not enough either, the inputs scroll sideways. The fields are never rearranged.
+- **Folding the preview:** The button ▶ at the top of the preview folds it to a narrow strip (with the result in short); ◀ opens it again. The editor takes the freed width. The choice is kept when you change the section and at the next start. If a window of 1100 px or more is too narrow for navigation, inputs (at least 900 px) and preview, the app folds the preview itself and opens it again as soon as the window is wide enough; if that is not enough either, the inputs scroll sideways. The fields are not rearranged then. Narrower windows: see [Smartphone, tablet and narrow windows](#small).
 - **Timeline:** Above the editor, it shows all milestones. A click on it opens the milestones. Below the line are the **real estate events** of the preview (green triangles for purchase and sale, orange for emergency sales) with a short label such as ‘Purchase Wohnung 09.2027’. With more than 15 events, only the symbols appear; the text is then in the tooltip.
 - **Time-dependent values:** Many amounts can be entered as a constant or as a sequence of values, see [Time-dependent values](#f-timed).
 - **Language:**
@@ -133,6 +133,17 @@ is in the menu *Help → Keyboard shortcuts* and in the [reference chapter](#ref
 is shown by ⌘/; it is also in the [reference chapter](#ref-shortcuts).
 <!-- all -->
 Windows that only inform (for example “About VivaPlan” and the keyboard shortcuts) have a single button “OK”; Esc and Return close them.
+
+## @small Smartphone, tablet and narrow windows
+Keywords: phone, smartphone, tablet, finger, touch, tap, small screen, narrow, menu
+
+Below a width of 1100 px, the user interface is laid out differently; functions and results stay the same.
+
+- **Menu ☰:** ‘Start simulation’ and ☰ stay at the top. Behind ☰ are ‘New’, ‘Open’, ‘Save’ and the other buttons.
+- **Tablet (700 to 1099 px):** The button at the top of the navigation folds it. ◀ opens the preview over the inputs, ▶ closes it.
+- **Smartphone (below 700 px):** All fields are one below the other. The bar at the bottom switches between ‘Inputs’, ‘Preview’ and ‘Results’; the timeline is in the preview. Wide tables and charts scroll sideways on their own.
+- **Hints with a finger:** What otherwise appears when you point with the mouse appears when you tap. On buttons and fields, hold the finger for about half a second. The counter in the navigation shows its messages at the first tap and jumps to the field at the second.
+- **Charts:** A tap shows the values of the year. In the results, you select a range by dragging a finger across it; ‘All’ shows the whole period again.
 
 ## @privacy Privacy and local data
 Keywords: internet, cloud, storage location, security, network, data protection, updates

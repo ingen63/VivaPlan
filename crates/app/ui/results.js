@@ -13,6 +13,7 @@ function showResults(on) {
   savedOpt = null;
   $("#results").hidden = !on; $(".layout").hidden = on; $("#timeline").hidden = on;
   if (on) $("#resultsPick").innerHTML = "";
+  applySmall(); // #499
   if (!on) { lastRun = null; renderDerived(); }
 }
 /** Asks before a calculation of more than ${LONG_RUN_SECONDS} s estimated duration; `false` if the user cancels. */
@@ -174,7 +175,7 @@ const zoomAbs = (a, b) => setCustomZoom(a - startM(), b - startM());
 /** Zoom buttons of the result charts; the same state in all charts. After a mouse selection no button is active. */
 const resultZoomBar = () => {
   const custom = resultZoom && resultZoom.years == null, v = resultView();
-  const note = custom ? tr("results.customZoom", { v: fmtNum((v[0] - startM()) / 12, 1), v2: fmtNum((v[1] - startM()) / 12, 1) }) : tr("results.zoomHint");
+  const note = custom ? tr("results.customZoom", { v: fmtNum((v[0] - startM()) / 12, 1), v2: fmtNum((v[1] - startM()) / 12, 1) }) : tr(touchDevice() ? "results.zoomHintTouch" : "results.zoomHint");
   return `<div class="minizoom">${zoomButtons("res-zoom", resultZoom ? (resultZoom.years ?? -1) : 0)}<span>${note}</span></div>`;
 };
 const chartBox = (id, h = 300, zoom = false) => `${zoom ? resultZoomBar() : ""}<div class="chartwrap"><svg id="${id}" class="bigchart" style="height:${h}px"></svg><div id="${id}-tip" class="tip"></div></div>`;

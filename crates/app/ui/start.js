@@ -55,6 +55,7 @@ const Steps = {
   /** The list sits below the preview and key figures, often outside the visible area: scroll there, focus on the header. */
   reveal() {
     const el = $("#steps"); if (!el || el.hidden) return;
+    if (smallWindow()) openPreview(); // #499
     el.scrollIntoView({ block: "nearest" });
     el.querySelector("summary")?.focus({ preventScroll: true });
   },
