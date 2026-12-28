@@ -58,11 +58,11 @@ Grund; #40 ist ins Archiv verschoben (alle Kriterien ok). Nach der Handprüfung 
 
 | | Anzahl |
 |---|---|
-| Issues in dieser Liste | 18 (davon 6 offen: #327, #328, #496, #498, #500, #501) |
-| Kriterien in dieser Liste | 111 |
-| davon geprüft: teilweise | 24 |
+| Issues in dieser Liste | 19 (davon 7 offen: #327, #328, #496, #498, #500, #501, #502) |
+| Kriterien in dieser Liste | 117 |
+| davon geprüft: teilweise | 25 |
 | davon nicht geprüft (von Hand, lange Läufe) | 11 |
-| im Issue nicht abgehakt | 16 |
+| im Issue nicht abgehakt | 17 |
 | Issues im Archiv (`docs/ABNAHME-ARCHIV.md`) | 433 |
 
 Am 17.12.2026 ins Archiv verschoben (alle Kriterien belegt oder begründet überholt): #7, #13, #15, #18, #20, #25, #28,
@@ -375,7 +375,7 @@ Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.
 | #500/AK3 | Bei ungespeicherten Änderungen fragen «Öffnen», «Neu» und Beispielplanung vor dem Verwerfen, und das Schliessen des Tabs warnt. Abbrechen lässt alles unverändert. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK3» | 28.12.2026 ok (e2e) |
 | #500/AK4 | Spätestens 5 Sekunden nach einer Änderung ist der Stand im Browser gesichert. Nach Neuladen bietet die Seite «Wiederherstellen» oder «Verwerfen» mit Dateiname und Zeitpunkt an. Zwei offene Tabs überschreiben den Stand des anderen nicht. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK4» | 28.12.2026 ok (e2e) |
 | #500/AK5 | Ein sichtbarer Hinweis sagt, dass der Browser seinen Speicher löschen kann und nur die Datei sicher ist. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK5» | 28.12.2026 ok (e2e je Sprache) |
-| #500/AK6 | «Alle Daten in diesem Browser löschen» entfernt nach einer Rückfrage Planung, Ergebnisse, Einstellungen, eigene Datenreihen und den Offline-Speicher. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK6» | 28.12.2026 ok (e2e; #502 und #503 mit Stellvertretern) |
+| #500/AK6 | «Alle Daten in diesem Browser löschen» entfernt nach einer Rückfrage Planung, Ergebnisse, Einstellungen, eigene Datenreihen und den Offline-Speicher. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK6» | 28.12.2026 ok (e2e; Offline-Speicher echt seit #502, #503 mit Stellvertreter) |
 | #500/AK7 | Ist der Speicher voll oder gesperrt (privates Fenster), rechnet die Seite weiter und sagt, was nicht gesichert ist (Wiederherstellung, Ergebnisliste, Einstellungen). | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK7» | 28.12.2026 ok (e2e, nachgestellt) |
 | #500/AK8 | Der Export der Jahreswerte liefert dieselbe CSV-Datei wie in der Desktop-App. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK8» | 28.12.2026 ok (e2e) |
 | #500/AK9 | Hilfe und `docs/BESCHREIBUNG.md` sind nachgeführt. | ☑ | **gilt** | [ui-web-dateien.spec.js](../e2e/ui-web-dateien.spec.js) «AK5, AK9» | 28.12.2026 ok (e2e je Sprache, gelesen); Übersetzungen nicht von einem Menschen geprüft |
@@ -392,3 +392,16 @@ Vermerk 1.0 (20.12.2026): AK2, AK3, AK5 warten auf #324/#325 (Epic #491, nach 1.
 | #501/AK4 | Ein Versions-Tag baut das Image für amd64 und arm64 mit fester Version, dazu ein Archiv mit denselben Dateien, SBOM, Prüfsummen und Herkunftsnachweis. `latest` zeigt nie auf eine Vorabversion. | ☐ | **gilt** | [test_web_image.py](../tools/test_web_image.py) `test_issue_501_ak4_…`, `pakete.yml` | 28.12.2026 teilweise: Archiv, SBOM, Prüfsummen, Namen und beide Plattformen einzeln lokal ok; Veröffentlichung und Herkunftsnachweis erst mit einem Versions-Tag |
 | #501/AK5 | Basis-Images sind mit Digest festgelegt; bekannte Lücken meldet der Workflow `deps.yml`. | ☐ | **gilt** | [test_web_image.py](../tools/test_web_image.py) `test_issue_501_ak5_…`, `deps.yml` | 28.12.2026 teilweise: Digest ok, Prüfung mit grype lokal ohne Lücke; Lauf auf GitHub nach dem Push offen |
 | #501/AK6 | Anleitung in `docs/`: Start, Update, HTTPS hinter einem Reverse Proxy, Betrieb nur im Heimnetz als Vorgabe. | ☑ | **gilt** | [WEBVERSION-BETRIEB.md](WEBVERSION-BETRIEB.md) | 28.12.2026 ok (gelesen; Weg über einen nginx-Proxy ausprobiert, ohne HTTPS; Beispiel für Caddy nicht ausprobiert) |
+
+### #502 Webversion ohne Netz und auf dem Startbildschirm
+
+[Issue #502](https://github.com/ingen63/VivaPlan/issues/502) · offen · Umsetzung: 0753805 · Annahmen und Quelle zu iOS als [Kommentar in #502](https://github.com/ingen63/VivaPlan/issues/502#issuecomment-8163701328), Ergebnis und Anleitung als Kommentar im Issue · Haltepunkt: Handtest auf echten Geräten
+
+| Kennung | Kriterium | Im Issue | Einschätzung | Test | Geprüft |
+|---|---|---|---|---|---|
+| #502/AK1 | Nach einem vollständigen ersten Besuch über HTTPS funktionieren ohne Netz Simulation, Optimierung, mitgelieferte Datenreihen, Steuertarife und der Wechsel zwischen allen vier Sprachen samt Hilfe. Bricht der erste Besuch vorher ab, meldet die Seite nicht «offline bereit». | ☑ | **gilt** | [ui-web-offline.spec.js](../e2e/ui-web-offline.spec.js) «AK1» (2) | 28.12.2026 ok (e2e in Chrome über `localhost`) |
+| #502/AK2 | Auf iPhone, iPad und Android lässt sie sich installieren, mit Name und Symbol von VivaPlan (Handtest mit je der neusten Hauptversion von Safari und Chrome). | ☐ | **gilt** | [ui-web-offline.spec.js](../e2e/ui-web-offline.spec.js) «AK2» | 28.12.2026 teilweise: Manifest und Symbole in Chrome am Computer ok; Handtest auf Geräten offen (Anleitung im Issue) |
+| #502/AK3 | Eine neue Version wird gemeldet und erst auf Klick geladen. Bei ungespeicherten Änderungen wird zuerst gefragt; nach dem Neuladen ist der Stand samt Ungespeichert-Zeichen wieder da, auch in einem zweiten offenen Tab. | ☑ | **gilt** | [ui-web-offline.spec.js](../e2e/ui-web-offline.spec.js) «AK3» (3) | 28.12.2026 ok (e2e) |
+| #502/AK4 | Test mit zwei Versionen A und B: Vor dem Klick laden Oberfläche, Rechenkern, Texte und Hilfe nur aus A, auch nach Neustart ohne Netz; nach dem Klick nur aus B. Schlägt das Laden von B teilweise fehl, bleibt A nutzbar. | ☑ | **gilt** | [ui-web-offline.spec.js](../e2e/ui-web-offline.spec.js) «AK4» (3), [test_web_offline.py](../tools/test_web_offline.py) | 28.12.2026 ok (e2e) |
+| #502/AK5 | Ohne HTTPS gelten die Kriterien von #498 weiter; Installation und Offline-Betrieb werden nicht angeboten. | ☑ | **gilt** | [ui-web-offline.spec.js](../e2e/ui-web-offline.spec.js) «AK5», [ui-web.spec.js](../e2e/ui-web.spec.js) (Projekt `web-http`) | 28.12.2026 ok (e2e) |
+| #502/AK6 | Hilfe und `docs/BESCHREIBUNG.md` nennen Installation, Offline-Betrieb und dass die installierte App auf iOS einen eigenen Speicher hat (vor dem Schreiben prüfen). | ☑ | **gilt** | Hilfe `@offline`, [BESCHREIBUNG.md](BESCHREIBUNG.md) | 28.12.2026 ok (gelesen; Aussage zu iOS nach der Dokumentation von WebKit); Übersetzungen nicht von einem Menschen geprüft |
